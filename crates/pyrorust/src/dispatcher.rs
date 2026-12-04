@@ -37,7 +37,7 @@ pub struct RawUpdate {
 }
 
 /// A parsed update, as typed handlers see it (pyrofork's update parsers).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum Update {
     /// A new message (`updateNewMessage`, `updateNewChannelMessage`,

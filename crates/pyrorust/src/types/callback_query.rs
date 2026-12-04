@@ -6,7 +6,7 @@ use crate::file_id::b64_encode;
 use crate::types::{Message, User};
 
 /// A press of an inline keyboard button (pyrofork `types.CallbackQuery`).
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct CallbackQuery {
     /// Its id, for [`crate::Client::answer_callback_query`] (pyrofork: a string).
     pub id: i64,

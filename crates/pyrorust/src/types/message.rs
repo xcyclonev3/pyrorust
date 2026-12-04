@@ -6,7 +6,10 @@ use std::collections::HashMap;
 use pyrorust_tl::enums;
 
 use crate::parser;
-use crate::types::{Chat, ChatType, MessageEntity, ReplyMarkup, User};
+use crate::types::{
+    Animation, Audio, Chat, ChatType, Contact, Dice, Document, DocumentMedia, Location,
+    MessageEntity, Photo, ReplyMarkup, Sticker, User, Venue, Video, VideoNote, Voice,
+};
 use crate::utils::{get_peer_type, peer_id, raw_peer_id, PeerType};
 
 /// The kind of media a message carries (pyrofork `enums.MessageMediaType`).
@@ -319,7 +322,7 @@ impl MessageOrigin {
 }
 
 /// A message.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Message {
     /// Identifier in its chat.
     pub id: i32,
@@ -387,6 +390,30 @@ pub struct Message {
     pub forward_origin: Option<MessageOrigin>,
     /// Its keyboard.
     pub reply_markup: Option<ReplyMarkup>,
+    /// The photo, for photo messages.
+    pub photo: Option<Photo>,
+    /// The file, for general files.
+    pub document: Option<Document>,
+    /// The video.
+    pub video: Option<Video>,
+    /// The music file.
+    pub audio: Option<Audio>,
+    /// The voice note.
+    pub voice: Option<Voice>,
+    /// The animation.
+    pub animation: Option<Animation>,
+    /// The round video note.
+    pub video_note: Option<VideoNote>,
+    /// The sticker.
+    pub sticker: Option<Sticker>,
+    /// The shared contact.
+    pub contact: Option<Contact>,
+    /// The location (none for an empty point).
+    pub location: Option<Location>,
+    /// The venue.
+    pub venue: Option<Venue>,
+    /// The dice.
+    pub dice: Option<Dice>,
 }
 
 /// The media kind of a raw media, and whether the message keeps it as media
@@ -554,8 +581,48 @@ impl Message {
                 };
                 Self::set_sender(&mut out, m.from_id.as_ref(), &m.peer_id, users, chats);
                 Self::set_reply(&mut out, &m.reply_to);
+                if let Some(media) = &m.media {
+                    out.set_media_objects(media);
+                }
                 out
             }
+        }
+    }
+
+    /// The media objects of pyrofork's `Message._parse`.
+    fn set_media_objects(&mut self, media: &enums::MessageMedia) {
+        use enums::MessageMedia as M;
+        match media {
+            M::MessageMediaPhoto(p) => {
+                self.photo = p
+                    .photo
+                    .as_ref()
+                    .and_then(|ph| Photo::from_raw(ph, p.ttl_seconds))
+            }
+            M::MessageMediaGeo(g) => self.location = Location::from_raw(&g.geo, None),
+            M::MessageMediaGeoLive(g) => self.location = Location::from_raw(&g.geo, Some(g)),
+            M::MessageMediaContact(c) => self.contact = Some(Contact::from_raw(c)),
+            M::MessageMediaVenue(v) => self.venue = Some(Venue::from_raw(v)),
+            M::MessageMediaDice(d) => {
+                self.dice = Some(Dice {
+                    emoji: d.emoticon.clone(),
+                    value: d.value,
+                })
+            }
+            M::MessageMediaDocument(d) => {
+                if let Some(enums::Document::Document(doc)) = &d.document {
+                    match DocumentMedia::from_raw(doc, d.ttl_seconds) {
+                        DocumentMedia::Animation(a) => self.animation = Some(a),
+                        DocumentMedia::Sticker(s) => self.sticker = Some(s),
+                        DocumentMedia::Video(v) => self.video = Some(v),
+                        DocumentMedia::VideoNote(v) => self.video_note = Some(v),
+                        DocumentMedia::Voice(v) => self.voice = Some(v),
+                        DocumentMedia::Audio(a) => self.audio = Some(a),
+                        DocumentMedia::Document(x) => self.document = Some(x),
+                    }
+                }
+            }
+            _ => {}
         }
     }
 
@@ -610,6 +677,25 @@ impl Message {
                 .is_some_and(|c| c.kind == ChatType::Channel) => {}
             other => out.sender_chat = Chat::from_peer(other, users, chats),
         }
+    }
+
+    /// The file id and size of the message's downloadable media, if any
+    /// (what pyrofork's `download_media` takes from a message).
+    pub fn media_file(&self) -> Option<(&str, i64)> {
+        if let Some(p) = &self.photo {
+            return Some((&p.file_id, p.file_size));
+        }
+        let info = self
+            .document
+            .as_ref()
+            .map(|d| &d.info)
+            .or(self.video.as_ref().map(|v| &v.info))
+            .or(self.audio.as_ref().map(|a| &a.info))
+            .or(self.voice.as_ref().map(|v| &v.info))
+            .or(self.animation.as_ref().map(|a| &a.info))
+            .or(self.video_note.as_ref().map(|v| &v.info))
+            .or(self.sticker.as_ref().map(|s| &s.info))?;
+        Some((&info.file_id, info.file_size))
     }
 
     /// The text or caption.

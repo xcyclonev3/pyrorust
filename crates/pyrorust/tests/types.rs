@@ -226,3 +226,43 @@ fn user_statuses() {
         (9, Some(UserStatus::Offline), Some(7))
     );
 }
+
+#[test]
+fn media_files_of_messages() {
+    let photo = enums::MessageMedia::from_bytes(&golden("types.messageMediaPhoto unset")).unwrap();
+    // A photo without its Photo: no file.
+    assert_eq!(parse(&with_media("", photo)).media_file(), None);
+    let enums::Document::Document(mut doc) =
+        enums::Document::from_bytes(&golden("types.document unset")).unwrap()
+    else {
+        panic!("not a document")
+    };
+    doc.size = 77;
+    doc.attributes = vec![types::DocumentAttributeAudio {
+        voice: true,
+        duration: 2,
+        title: None,
+        performer: None,
+        waveform: None,
+    }
+    .into()];
+    let media: enums::MessageMedia = types::MessageMediaDocument {
+        nopremium: false,
+        spoiler: false,
+        video: false,
+        round: false,
+        voice: true,
+        document: Some(enums::Document::Document(doc)),
+        alt_documents: None,
+        video_cover: None,
+        video_timestamp: None,
+        ttl_seconds: None,
+    }
+    .into();
+    let m = parse(&with_media("", media));
+    let voice = m.voice.as_ref().unwrap();
+    assert_eq!(m.media_file(), Some((voice.info.file_id.as_str(), 77)));
+    // The file id decodes as a voice note.
+    let decoded = pyrorust::file_id::FileId::decode(&voice.info.file_id).unwrap();
+    assert_eq!(decoded.file_type, pyrorust::file_id::FileType::Voice);
+}

@@ -4,6 +4,7 @@ mod auth;
 mod callback_query;
 mod chat;
 mod keyboards;
+mod media;
 mod message;
 mod message_entity;
 mod user;
@@ -16,6 +17,10 @@ pub use keyboards::{
     KeyboardButton, KeyboardButtonKind, LoginUrl, PollType, ReplyKeyboardMarkup, ReplyMarkup,
     RequestPeerTypeChannel, RequestPeerTypeChat, RequestPeerTypeManagedBot, RequestPeerTypeUser,
     RequestedFields,
+};
+pub use media::{
+    Animation, Audio, Contact, Dice, Document, DocumentInfo, DocumentMedia, Location, Photo,
+    Sticker, Thumbnail, Venue, Video, VideoNote, Voice,
 };
 pub use message::{Message, MessageMediaType, MessageOrigin, MessageServiceType};
 pub use message_entity::{MessageEntity, MessageEntityType};

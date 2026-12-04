@@ -85,8 +85,40 @@ def parse(message, chats=()):
         is_topic_message=parsed.is_topic_message,
         reply_to_top_message_id=parsed.reply_to_top_message_id,
         reply_markup=type(parsed.reply_markup).__name__ if parsed.reply_markup is not None else None,
+        media_object=media_object(parsed),
     )
     return out
+
+
+MEDIA_FIELDS = ("file_id", "file_unique_id", "width", "height", "length", "duration", "file_size", "file_name",
+                "mime_type", "performer", "title", "supports_streaming", "is_animated", "is_video", "emoji",
+                "custom_emoji_id", "phone_number", "first_name", "last_name", "vcard", "user_id", "longitude",
+                "latitude", "address", "foursquare_id", "value", "date")
+
+
+def media_object(parsed):
+    for name in ("photo", "document", "video", "audio", "voice", "animation", "video_note", "sticker", "contact",
+                 "location", "venue", "dice"):
+        obj = getattr(parsed, name, None)
+        if obj is None:
+            continue
+        out = {"kind": name}
+        for field in MEDIA_FIELDS:
+            value = getattr(obj, field, None)
+            if value is None:
+                continue
+            if hasattr(value, "timestamp"):
+                value = int(value.timestamp())
+            out[field] = value
+        if name == "venue":
+            out["location"] = [obj.location.longitude, obj.location.latitude] if obj.location else None
+        if name == "dice":
+            out["emoji"] = obj.emoji
+        thumbs = getattr(obj, "thumbs", None)
+        if thumbs:
+            out["thumbs"] = [[t.file_id, t.file_unique_id, t.width, t.height, t.file_size] for t in thumbs]
+        return out
+    return None
 
 
 def emit(case, message, chats=()):
@@ -226,3 +258,51 @@ emit("force reply", raw.types.Message(
     reply_markup=raw.types.ReplyKeyboardForceReply(placeholder="p")))
 emit("keyboard hide", raw.types.Message(
     id=34, peer_id=PEER, from_id=PEER, date=1, message="kh", reply_markup=raw.types.ReplyKeyboardHide()))
+
+# Media objects with their file ids
+SIZES = [
+    raw.types.PhotoStrippedSize(type="i", bytes=b"x"),
+    raw.types.PhotoSize(type="s", w=90, h=60, size=1000),
+    raw.types.PhotoSize(type="m", w=320, h=240, size=9000),
+    raw.types.PhotoSizeProgressive(type="y", w=1280, h=960, sizes=[1, 5000, 70000]),
+]
+PHOTO = raw.types.Photo(id=555, access_hash=-77, file_reference=b"ref", date=1700000000, sizes=SIZES, dc_id=4)
+emit("photo object", plain(media=raw.types.MessageMediaPhoto(photo=PHOTO, ttl_seconds=10)))
+emit("photo only previews", plain(media=raw.types.MessageMediaPhoto(
+    photo=raw.types.Photo(id=556, access_hash=1, file_reference=b"", date=1, sizes=[SIZES[0]], dc_id=2))))
+
+
+def doc(*attributes, mime="application/octet-stream", thumbs=True):
+    return raw.types.MessageMediaDocument(document=raw.types.Document(
+        id=900, access_hash=-123456789, file_reference=b"\x01\x02", date=1700000001, mime_type=mime, size=123456,
+        dc_id=5, attributes=list(attributes), thumbs=[SIZES[1], SIZES[0]] if thumbs else None,
+    ))
+
+
+FN = raw.types.DocumentAttributeFilename(file_name="clip.mp4")
+VIDEO_ATTR = raw.types.DocumentAttributeVideo(duration=12.7, w=640, h=360, supports_streaming=True)
+for case, media in [
+    ("document object", doc(raw.types.DocumentAttributeFilename(file_name="a.pdf"), mime="application/pdf")),
+    ("video object", doc(VIDEO_ATTR, FN, mime="video/mp4")),
+    ("video note object", doc(raw.types.DocumentAttributeVideo(duration=5, w=240, h=240, round_message=True),
+                              mime="video/mp4", thumbs=False)),
+    ("animation object", doc(raw.types.DocumentAttributeAnimated(), VIDEO_ATTR, mime="video/mp4")),
+    ("animation without video", doc(raw.types.DocumentAttributeAnimated(), mime="image/gif")),
+    ("audio object", doc(raw.types.DocumentAttributeAudio(duration=200, title="Song", performer="Band"), FN,
+                         mime="audio/mpeg")),
+    ("voice object", doc(raw.types.DocumentAttributeAudio(duration=3, voice=True, waveform=b"\x00\x10"),
+                         mime="audio/ogg")),
+    ("sticker object", doc(raw.types.DocumentAttributeSticker(alt="😀", stickerset=raw.types.InputStickerSetEmpty()),
+                           raw.types.DocumentAttributeImageSize(w=512, h=500), mime="image/webp")),
+    ("animated sticker", doc(raw.types.DocumentAttributeSticker(alt="", stickerset=raw.types.InputStickerSetEmpty()),
+                             mime="application/x-tgsticker")),
+    ("contact object", raw.types.MessageMediaContact(phone_number="+15550000", first_name="Ann", last_name="",
+                                                     vcard="", user_id=7)),
+    ("location object", raw.types.MessageMediaGeo(geo=raw.types.GeoPoint(long=106.8, lat=-6.2, access_hash=1,
+                                                                        accuracy_radius=30))),
+    ("venue object", raw.types.MessageMediaVenue(geo=raw.types.GeoPoint(long=1.5, lat=2.5, access_hash=1),
+                                                 title="Cafe", address="Street 1", provider="foursquare",
+                                                 venue_id="abc", venue_type="food")),
+    ("dice object", raw.types.MessageMediaDice(value=6, emoticon="🎲")),
+]:
+    emit(case, plain(media=media))
