@@ -33,6 +33,39 @@ fn read(path: &Path) -> String {
     fs::read_to_string(path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()))
 }
 
+/// `rust-version` from the workspace `Cargo.toml`.
+fn workspace_msrv() -> String {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let manifest = read(&root.join("Cargo.toml"));
+    manifest
+        .lines()
+        .find_map(|line| line.strip_prefix("rust-version = "))
+        .map(|value| value.trim().trim_matches('"').to_string())
+        .expect("workspace.package.rust-version")
+}
+
+/// The CI workflow: active location first, pending location second (see PORTING.md D9).
+fn ci_workflow() -> String {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let active = root.join(".github/workflows/ci.yml");
+    let pending = root.join("ci/github-actions/ci.yml");
+    if active.is_file() {
+        read(&active)
+    } else {
+        read(&pending)
+    }
+}
+
+#[test]
+fn ci_tests_the_pinned_msrv() {
+    let ci = ci_workflow();
+    let msrv = workspace_msrv();
+    assert!(
+        ci.contains(&format!("\"{msrv}\"")),
+        "CI test matrix must include the MSRV {msrv} pinned in Cargo.toml"
+    );
+}
+
 #[test]
 fn every_crate_forbids_unsafe_code() {
     for dir in crate_dirs() {
