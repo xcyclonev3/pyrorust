@@ -36,6 +36,7 @@ pub use error::ClientError;
 pub use methods::auth::{LoginFuture, LoginInput, StaticLogin};
 pub use methods::bots::AnswerCallbackOptions;
 pub use methods::files::{download_path, DownloadOptions, FileDownload, Progress, UploadSource};
+pub use methods::input_media::{EditMessageMediaOptions, SendMediaGroupOptions};
 pub use methods::media::{
     AnimationAttributes, AudioAttributes, DocumentAttributes, InputFile, MediaKind,
     SendMediaOptions, StickerAttributes, VideoAttributes, VideoNoteAttributes, VoiceAttributes,

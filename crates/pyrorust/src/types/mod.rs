@@ -3,6 +3,7 @@
 mod auth;
 mod callback_query;
 mod chat;
+mod input_media;
 mod keyboards;
 mod media;
 mod message;
@@ -12,6 +13,10 @@ mod user;
 pub use auth::{NextCodeType, SentCode, SentCodeType};
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};
 pub use chat::{Chat, ChatType};
+pub use input_media::{
+    InputMedia, InputMediaAnimation, InputMediaAudio, InputMediaDocument, InputMediaPhoto,
+    InputMediaVideo,
+};
 pub use keyboards::{
     ButtonStyle, ChatPrivileges, InlineButtonAction, InlineKeyboardButton, InlineKeyboardMarkup,
     KeyboardButton, KeyboardButtonKind, LoginUrl, PollType, ReplyKeyboardMarkup, ReplyMarkup,

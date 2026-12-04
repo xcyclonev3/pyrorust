@@ -1,0 +1,618 @@
+//! Albums and media edits (port of pyrofork `send_media_group`,
+//! `edit_message_media` and `edit_message_caption`, with
+//! `utils.add_live_photo_video`).
+
+use pyrorust_tl::{enums, functions, types};
+
+use crate::client::{random_id, reply_to_message};
+use crate::file_id::{FileId, FileType};
+use crate::methods::files::Progress;
+use crate::methods::media::{input_media_from_file_id, InputFile};
+use crate::methods::messages::RawMessages;
+use crate::mime::guess_mime_type;
+use crate::parser::ParseMode;
+use crate::types::{
+    InlineKeyboardMarkup, InputMedia, InputMediaAudio, InputMediaPhoto, Message, MessageEntity,
+    ReplyMarkup,
+};
+use crate::{Client, ClientError, PeerRef, SendOptions};
+
+/// pyrofork sends albums with this flood-wait threshold.
+const GROUP_SLEEP_THRESHOLD: i64 = 60;
+
+/// Options of [`Client::send_media_group`].
+#[derive(Clone, Default)]
+pub struct SendMediaGroupOptions {
+    /// Send silently.
+    pub disable_notification: bool,
+    /// Reply to this message.
+    pub reply_to_message_id: Option<i32>,
+    /// Schedule for this unix time.
+    pub schedule_date: Option<i32>,
+    /// Protect from forwarding and saving.
+    pub protect_content: bool,
+    /// Pay for sending above the free broadcast limit (bots).
+    pub allow_paid_broadcast: bool,
+    /// A message effect (private chats).
+    pub message_effect_id: Option<i64>,
+    /// Show the captions above the media.
+    pub invert_media: bool,
+    /// Progress of each upload (not of thumbnails), as pyrofork.
+    pub progress: Option<Progress>,
+}
+
+impl std::fmt::Debug for SendMediaGroupOptions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendMediaGroupOptions")
+            .field("disable_notification", &self.disable_notification)
+            .field("reply_to_message_id", &self.reply_to_message_id)
+            .field("schedule_date", &self.schedule_date)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Options of [`Client::edit_message_media`].
+#[derive(Debug, Clone, Default)]
+pub struct EditMessageMediaOptions {
+    /// The new inline keyboard.
+    pub reply_markup: Option<InlineKeyboardMarkup>,
+    /// File name of an upload; the media's `file_name`, then the path's or
+    /// the bytes' name by default.
+    pub file_name: Option<String>,
+    /// Show the caption above the media.
+    pub invert_media: bool,
+}
+
+/// Where the media goes: albums upload everything first, edits send URLs as
+/// they are.
+#[derive(Clone, Copy, PartialEq)]
+enum Target {
+    Album,
+    Edit,
+}
+
+/// What an uploaded document is sent as.
+enum DocumentKind<'a> {
+    Video {
+        duration: f64,
+        width: i32,
+        height: i32,
+        supports_streaming: bool,
+        animation: bool,
+    },
+    Audio(&'a InputMediaAudio),
+    Document,
+}
+
+fn video_attribute(
+    duration: f64,
+    w: i32,
+    h: i32,
+    supports_streaming: bool,
+) -> enums::DocumentAttribute {
+    types::DocumentAttributeVideo {
+        round_message: false,
+        supports_streaming,
+        nosound: false,
+        duration,
+        w,
+        h,
+        preload_prefix_size: None,
+        video_start_ts: None,
+        video_codec: None,
+    }
+    .into()
+}
+
+fn input_photo(media: enums::MessageMedia) -> Result<types::InputPhoto, ClientError> {
+    match media {
+        enums::MessageMedia::MessageMediaPhoto(m) => match m.photo {
+            Some(enums::Photo::Photo(p)) => Ok(types::InputPhoto {
+                id: p.id,
+                access_hash: p.access_hash,
+                file_reference: p.file_reference.clone(),
+            }),
+            _ => Err(ClientError::UnexpectedAnswer(
+                "no photo in the uploaded media",
+            )),
+        },
+        _ => Err(ClientError::UnexpectedAnswer(
+            "the uploaded media is not a photo",
+        )),
+    }
+}
+
+fn input_document(media: enums::MessageMedia) -> Result<types::InputDocument, ClientError> {
+    match media {
+        enums::MessageMedia::MessageMediaDocument(m) => match m.document {
+            Some(enums::Document::Document(d)) => Ok(types::InputDocument {
+                id: d.id,
+                access_hash: d.access_hash,
+                file_reference: d.file_reference.clone(),
+            }),
+            _ => Err(ClientError::UnexpectedAnswer(
+                "no document in the uploaded media",
+            )),
+        },
+        _ => Err(ClientError::UnexpectedAnswer(
+            "the uploaded media is not a document",
+        )),
+    }
+}
+
+fn photo_media(id: types::InputPhoto, spoiler: bool) -> enums::InputMedia {
+    types::InputMediaPhoto {
+        spoiler,
+        live_photo: false,
+        id: id.into(),
+        ttl_seconds: None,
+        video: None,
+    }
+    .into()
+}
+
+fn document_media(id: types::InputDocument, spoiler: bool) -> enums::InputMedia {
+    types::InputMediaDocument {
+        spoiler,
+        id: id.into(),
+        video_cover: None,
+        video_timestamp: None,
+        ttl_seconds: None,
+        query: None,
+    }
+    .into()
+}
+
+fn document_external(url: &str, spoiler: bool) -> enums::InputMedia {
+    types::InputMediaDocumentExternal {
+        spoiler,
+        url: url.to_string(),
+        ttl_seconds: None,
+        video_cover: None,
+        video_timestamp: None,
+    }
+    .into()
+}
+
+impl Client {
+    /// Sends photos, videos, audios or documents as an album (pyrofork
+    /// `send_media_group`); returns the sent messages. Each media is uploaded
+    /// first with messages.uploadMedia, URLs too.
+    pub async fn send_media_group(
+        &self,
+        chat: impl Into<PeerRef>,
+        media: Vec<InputMedia>,
+        options: SendMediaGroupOptions,
+    ) -> Result<Vec<Message>, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let mut multi_media = Vec::with_capacity(media.len());
+        for item in &media {
+            let input = self
+                .raw_input_media(&peer, item, Target::Album, None, options.progress.clone())
+                .await?;
+            let (caption, parse_mode, entities) = item.caption();
+            let (message, entities) =
+                self.parse_caption(caption.unwrap_or(""), parse_mode, entities)?;
+            multi_media.push(
+                types::InputSingleMedia {
+                    media: input,
+                    random_id: random_id(),
+                    message,
+                    entities,
+                }
+                .into(),
+            );
+        }
+        let request = functions::messages::SendMultiMedia {
+            silent: options.disable_notification,
+            background: false,
+            clear_draft: false,
+            noforwards: options.protect_content,
+            update_stickersets_order: false,
+            invert_media: options.invert_media,
+            allow_paid_floodskip: options.allow_paid_broadcast,
+            peer,
+            reply_to: options.reply_to_message_id.map(reply_to_message),
+            multi_media,
+            schedule_date: options.schedule_date,
+            send_as: None,
+            quick_reply_shortcut: None,
+            effect: options.message_effect_id,
+            allow_paid_stars: None,
+        };
+        let answer = self
+            .invoke_with_sleep_threshold(&request, GROUP_SLEEP_THRESHOLD)
+            .await?;
+        let (updates, users, chats) = match answer {
+            enums::Updates::Updates(u) => (u.updates, u.users, u.chats),
+            enums::Updates::UpdatesCombined(u) => (u.updates, u.users, u.chats),
+            _ => (Vec::new(), Vec::new(), Vec::new()),
+        };
+        let messages = updates
+            .into_iter()
+            .filter_map(|u| match u {
+                enums::Update::UpdateNewMessage(u) => Some(u.message),
+                enums::Update::UpdateNewChannelMessage(u) => Some(u.message),
+                enums::Update::UpdateNewScheduledMessage(u) => Some(u.message),
+                enums::Update::UpdateBotNewBusinessMessage(u) => Some(u.message),
+                _ => None,
+            })
+            .collect();
+        let raw = RawMessages {
+            messages,
+            users,
+            chats,
+        };
+        self.parse_messages(raw, 0, 0).await
+    }
+
+    /// Replaces the media of a message, or the text of a text message with
+    /// a media (pyrofork `edit_message_media`). A caption of `None` keeps the
+    /// current one.
+    pub async fn edit_message_media(
+        &self,
+        chat: impl Into<PeerRef>,
+        message_id: i32,
+        media: impl Into<InputMedia>,
+        options: EditMessageMediaOptions,
+    ) -> Result<Message, ClientError> {
+        let media = media.into();
+        let peer = self.resolve_peer(chat).await?;
+        let (caption, parse_mode, entities) = media.caption();
+        let (message, entities) = match caption {
+            Some(c) => {
+                let (m, e) = self.parse_caption(c, parse_mode, entities)?;
+                (Some(m), e)
+            }
+            None => (None, None),
+        };
+        let input = self
+            .raw_input_media(&peer, &media, Target::Edit, options.file_name, None)
+            .await?;
+        let markup = options.reply_markup.map(ReplyMarkup::InlineKeyboard);
+        let request = functions::messages::EditMessage {
+            no_webpage: false,
+            invert_media: options.invert_media,
+            peer,
+            id: message_id,
+            message,
+            media: Some(input),
+            reply_markup: self.reply_markup_to_raw(markup.as_ref()).await?,
+            entities,
+            schedule_date: None,
+            schedule_repeat_period: None,
+            quick_reply_shortcut_id: None,
+            rich_message: None,
+        };
+        let result = self.invoke(&request).await?;
+        self.message_from_updates(&result, true)?
+            .ok_or(ClientError::UnexpectedAnswer(
+                "no edited message in the answer",
+            ))
+    }
+
+    /// Edits the caption of a media message (pyrofork
+    /// `edit_message_caption`, which is `edit_message_text` with the caption):
+    /// `options.entities` are the caption's entities.
+    pub async fn edit_message_caption(
+        &self,
+        chat: impl Into<PeerRef>,
+        message_id: i32,
+        caption: &str,
+        options: SendOptions,
+    ) -> Result<Message, ClientError> {
+        self.edit_message_text(chat, message_id, caption, options)
+            .await
+    }
+
+    fn parse_caption(
+        &self,
+        caption: &str,
+        parse_mode: Option<ParseMode>,
+        entities: Option<&[MessageEntity]>,
+    ) -> Result<(String, Option<Vec<enums::MessageEntity>>), ClientError> {
+        let options = SendOptions {
+            parse_mode,
+            entities: entities.map(<[MessageEntity]>::to_vec),
+            ..SendOptions::default()
+        };
+        self.parse_text(caption, &options)
+    }
+
+    async fn upload_media(
+        &self,
+        peer: &enums::InputPeer,
+        media: enums::InputMedia,
+    ) -> Result<enums::MessageMedia, ClientError> {
+        self.invoke(&functions::messages::UploadMedia {
+            business_connection_id: None,
+            peer: peer.clone(),
+            media,
+        })
+        .await
+    }
+
+    /// The raw media of an album item or an edit, as pyrofork builds it.
+    async fn raw_input_media(
+        &self,
+        peer: &enums::InputPeer,
+        item: &InputMedia,
+        target: Target,
+        file_name: Option<String>,
+        progress: Option<Progress>,
+    ) -> Result<enums::InputMedia, ClientError> {
+        let (kind, thumb, spoiler, item_name, file_type) = match item {
+            InputMedia::Photo(photo) => {
+                let media = self.raw_photo(peer, photo, target, progress).await?;
+                return match &photo.live_video {
+                    Some(video) => self.add_live_photo_video(peer, media, video).await,
+                    None => Ok(media),
+                };
+            }
+            InputMedia::Video(v) => (
+                DocumentKind::Video {
+                    duration: v.duration,
+                    width: v.width,
+                    height: v.height,
+                    supports_streaming: v.supports_streaming,
+                    animation: false,
+                },
+                &v.thumb,
+                v.has_spoiler,
+                &v.file_name,
+                FileType::Video,
+            ),
+            InputMedia::Animation(a) => (
+                DocumentKind::Video {
+                    duration: a.duration,
+                    width: a.width,
+                    height: a.height,
+                    supports_streaming: true,
+                    animation: true,
+                },
+                &a.thumb,
+                a.has_spoiler,
+                &None,
+                FileType::Animation,
+            ),
+            // pyrofork sends no spoiler for audios and documents.
+            InputMedia::Audio(a) => (
+                DocumentKind::Audio(a),
+                &a.thumb,
+                false,
+                &a.file_name,
+                FileType::Audio,
+            ),
+            InputMedia::Document(d) => (
+                DocumentKind::Document,
+                &d.thumb,
+                false,
+                &d.file_name,
+                FileType::Document,
+            ),
+        };
+        let file = item.media();
+        let source = match file {
+            InputFile::FileId(id) => {
+                // pyrofork's albums take video file ids for animations (and
+                // refuse animation ones); both are taken here.
+                let expected = match (target, file_type) {
+                    (Target::Album, FileType::Animation) => FileId::decode(id)
+                        .ok()
+                        .map(|f| f.file_type)
+                        .filter(|t| *t == FileType::Video)
+                        .unwrap_or(FileType::Animation),
+                    _ => file_type,
+                };
+                return input_media_from_file_id(id, Some(expected), spoiler, None);
+            }
+            InputFile::Url(url) if target == Target::Edit => {
+                return Ok(document_external(url, spoiler))
+            }
+            InputFile::Url(url) => {
+                let uploaded = self
+                    .upload_media(peer, document_external(url, spoiler))
+                    .await?;
+                return Ok(document_media(input_document(uploaded)?, spoiler));
+            }
+            InputFile::Path(_) | InputFile::Bytes { .. } => file.upload(),
+        };
+        let Some(source) = source else {
+            return Err(ClientError::InvalidArgument("nothing to send"));
+        };
+        let thumb = match thumb.as_ref().and_then(InputFile::upload) {
+            Some(t) => Some(self.save_file(t, None).await?),
+            None => None,
+        };
+        let saved = self.save_file(source, progress).await?;
+        let basename = file.file_name().unwrap_or_default();
+        let name = match target {
+            Target::Album => item_name.clone(),
+            Target::Edit => file_name.or_else(|| item_name.clone()),
+        }
+        .unwrap_or_else(|| basename.clone());
+        let filename: enums::DocumentAttribute =
+            types::DocumentAttributeFilename { file_name: name }.into();
+        let (default_mime, attributes, nosound_video) = match kind {
+            DocumentKind::Video {
+                duration,
+                width,
+                height,
+                supports_streaming,
+                animation,
+            } => {
+                let mut attributes = vec![
+                    video_attribute(duration, width, height, supports_streaming),
+                    filename,
+                ];
+                if animation {
+                    attributes.push(enums::DocumentAttribute::DocumentAttributeAnimated);
+                }
+                // Albums send animations as videos without sound.
+                (
+                    "video/mp4",
+                    attributes,
+                    animation && target == Target::Album,
+                )
+            }
+            DocumentKind::Audio(a) => (
+                "audio/mpeg",
+                vec![
+                    types::DocumentAttributeAudio {
+                        voice: false,
+                        duration: a.duration,
+                        title: Some(a.title.clone()),
+                        performer: Some(a.performer.clone()),
+                        waveform: None,
+                    }
+                    .into(),
+                    filename,
+                ],
+                false,
+            ),
+            DocumentKind::Document => ("application/zip", vec![filename], false),
+        };
+        let uploaded = types::InputMediaUploadedDocument {
+            nosound_video,
+            force_file: false,
+            spoiler,
+            file: saved,
+            thumb,
+            mime_type: guess_mime_type(&basename)
+                .unwrap_or(default_mime)
+                .to_string(),
+            attributes,
+            stickers: None,
+            video_cover: None,
+            video_timestamp: None,
+            ttl_seconds: None,
+        };
+        let answer = self.upload_media(peer, uploaded.into()).await?;
+        Ok(document_media(input_document(answer)?, spoiler))
+    }
+
+    /// The raw media of a photo: uploads go through messages.uploadMedia;
+    /// URLs too in albums.
+    async fn raw_photo(
+        &self,
+        peer: &enums::InputPeer,
+        photo: &InputMediaPhoto,
+        target: Target,
+        progress: Option<Progress>,
+    ) -> Result<enums::InputMedia, ClientError> {
+        let spoiler = photo.has_spoiler;
+        let to_upload: enums::InputMedia = match &photo.media {
+            InputFile::FileId(id) => {
+                return input_media_from_file_id(id, Some(FileType::Photo), spoiler, None)
+            }
+            InputFile::Url(url) => {
+                let external = types::InputMediaPhotoExternal {
+                    spoiler,
+                    url: url.clone(),
+                    ttl_seconds: None,
+                };
+                if target == Target::Edit {
+                    return Ok(external.into());
+                }
+                external.into()
+            }
+            file => {
+                let source = file
+                    .upload()
+                    .ok_or(ClientError::InvalidArgument("nothing to send"))?;
+                types::InputMediaUploadedPhoto {
+                    spoiler,
+                    live_photo: false,
+                    file: self.save_file(source, progress).await?,
+                    stickers: None,
+                    ttl_seconds: None,
+                    video: None,
+                }
+                .into()
+            }
+        };
+        let uploaded = self.upload_media(peer, to_upload).await?;
+        Ok(photo_media(input_photo(uploaded)?, spoiler))
+    }
+
+    /// pyrofork `utils.add_live_photo_video`: makes a photo a live photo.
+    /// The video is uploaded on its own first (a file id is used as is); a
+    /// photo given by URL is uploaded too, since an external photo cannot
+    /// carry the video.
+    pub(crate) async fn add_live_photo_video(
+        &self,
+        peer: &enums::InputPeer,
+        media: enums::InputMedia,
+        video: &InputFile,
+    ) -> Result<enums::InputMedia, ClientError> {
+        let input_video: enums::InputDocument = match video {
+            InputFile::FileId(id) => {
+                match input_media_from_file_id(id, Some(FileType::Video), false, None)? {
+                    enums::InputMedia::InputMediaDocument(d) => d.id,
+                    _ => return Err(ClientError::InvalidArgument("not a video file id")),
+                }
+            }
+            InputFile::Url(url) => {
+                let uploaded = self
+                    .upload_media(peer, document_external(url, false))
+                    .await?;
+                input_document(uploaded)?.into()
+            }
+            file => {
+                let source = file
+                    .upload()
+                    .ok_or(ClientError::InvalidArgument("no live video"))?;
+                // Like TDLib: an MPEG-4 video of unknown duration and size,
+                // which must stay a video without sound.
+                let uploaded = types::InputMediaUploadedDocument {
+                    nosound_video: true,
+                    force_file: false,
+                    spoiler: false,
+                    file: self.save_file(source, None).await?,
+                    thumb: None,
+                    mime_type: "video/mp4".into(),
+                    attributes: vec![video_attribute(0.0, 0, 0, false)],
+                    stickers: None,
+                    video_cover: None,
+                    video_timestamp: None,
+                    ttl_seconds: None,
+                };
+                input_document(self.upload_media(peer, uploaded.into()).await?)?.into()
+            }
+        };
+        let media = match media {
+            enums::InputMedia::InputMediaPhotoExternal(e) => {
+                let external = types::InputMediaPhotoExternal {
+                    spoiler: false,
+                    url: e.url.clone(),
+                    ttl_seconds: None,
+                };
+                let uploaded = self.upload_media(peer, external.into()).await?;
+                types::InputMediaPhoto {
+                    spoiler: e.spoiler,
+                    live_photo: false,
+                    id: input_photo(uploaded)?.into(),
+                    ttl_seconds: e.ttl_seconds,
+                    video: None,
+                }
+                .into()
+            }
+            other => other,
+        };
+        match media {
+            enums::InputMedia::InputMediaPhoto(mut p) => {
+                p.live_photo = true;
+                p.video = Some(input_video);
+                Ok(enums::InputMedia::InputMediaPhoto(p))
+            }
+            enums::InputMedia::InputMediaUploadedPhoto(mut p) => {
+                p.live_photo = true;
+                p.video = Some(input_video);
+                Ok(enums::InputMedia::InputMediaUploadedPhoto(p))
+            }
+            _ => Err(ClientError::InvalidArgument(
+                "only photos can be live photos",
+            )),
+        }
+    }
+}

@@ -187,6 +187,8 @@ pub struct SendOptions {
     pub schedule_date: Option<i32>,
     /// Protect from forwarding and saving.
     pub protect_content: bool,
+    /// Show the link preview (or a caption's media) above the text.
+    pub invert_media: bool,
     /// A keyboard.
     pub reply_markup: Option<crate::types::ReplyMarkup>,
 }
@@ -1066,7 +1068,7 @@ impl Client {
             clear_draft: false,
             noforwards: options.protect_content,
             update_stickersets_order: false,
-            invert_media: false,
+            invert_media: options.invert_media,
             allow_paid_floodskip: false,
             peer: peer.clone(),
             reply_to: options.reply_to_message_id.map(reply_to_message),
@@ -1125,7 +1127,7 @@ impl Client {
         let (message, entities) = self.parse_text(text, &options)?;
         let request = functions::messages::EditMessage {
             no_webpage: options.disable_web_page_preview,
-            invert_media: false,
+            invert_media: options.invert_media,
             peer,
             id: message_id,
             message: Some(message),

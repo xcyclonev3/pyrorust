@@ -20,7 +20,7 @@ use crate::{Client, ClientError, PeerRef, SendOptions};
 pub const VIEW_ONCE_TTL: i32 = i32::MAX;
 
 /// A media to send (pyrofork accepts a path, a URL, a file id or a file object).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum InputFile {
     /// A file on disk, uploaded.
     Path(PathBuf),
@@ -38,7 +38,7 @@ pub enum InputFile {
 }
 
 impl InputFile {
-    fn upload(&self) -> Option<UploadSource> {
+    pub(crate) fn upload(&self) -> Option<UploadSource> {
         match self {
             InputFile::Path(p) => Some(UploadSource::Path(p.clone())),
             InputFile::Bytes { data, name } => Some(UploadSource::Bytes {
@@ -49,7 +49,7 @@ impl InputFile {
         }
     }
 
-    fn file_name(&self) -> Option<String> {
+    pub(crate) fn file_name(&self) -> Option<String> {
         match self {
             InputFile::Path(p) => p.file_name().map(|n| n.to_string_lossy().into_owned()),
             InputFile::Bytes { name, .. } => Some(name.clone()),
