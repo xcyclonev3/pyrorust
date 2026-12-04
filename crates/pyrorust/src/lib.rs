@@ -44,5 +44,8 @@ pub use methods::media::{
     SendMediaOptions, StickerAttributes, VideoAttributes, VideoNoteAttributes, VoiceAttributes,
     VIEW_ONCE_TTL,
 };
+pub use methods::media_misc::{
+    ContactAttributes, LocationAttributes, VenueAttributes, DEFAULT_DICE_EMOJI,
+};
 pub use methods::messages::{GetMessagesOptions, MessageIds};
 pub use types::{Downloadable, MediaFile};

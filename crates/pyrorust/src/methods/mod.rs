@@ -6,5 +6,6 @@ pub mod files;
 pub mod forward;
 pub mod input_media;
 pub mod media;
+pub mod media_misc;
 pub mod messages;
 mod utilities;

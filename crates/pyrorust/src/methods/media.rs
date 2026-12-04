@@ -683,7 +683,7 @@ impl Client {
 
     /// messages.sendMedia, uploading missing parts again (at most once per
     /// part, so a server repeating FILE_PART_X_MISSING can't loop forever).
-    async fn send_media_request(
+    pub(crate) async fn send_media_request(
         &self,
         peer: enums::InputPeer,
         media: enums::InputMedia,
