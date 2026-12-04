@@ -72,6 +72,9 @@ pub struct ClientConfig {
     pub updates_watchdog_interval: std::time::Duration,
     /// Messages kept in the message cache (pyrofork `max_message_cache_size`, 10000).
     pub max_message_cache_size: usize,
+    /// Business connections kept (pyrofork
+    /// `max_business_user_connection_cache_size`, 10000).
+    pub max_business_user_connection_cache_size: usize,
     /// initConnection fields.
     pub init: InitParams,
     /// Connect here instead of the data center (`host:port`; test servers, fakes).
@@ -103,6 +106,10 @@ impl std::fmt::Debug for ClientConfig {
             .field("skip_updates", &self.skip_updates)
             .field("updates_watchdog_interval", &self.updates_watchdog_interval)
             .field("max_message_cache_size", &self.max_message_cache_size)
+            .field(
+                "max_business_user_connection_cache_size",
+                &self.max_business_user_connection_cache_size,
+            )
             .field("server_address", &self.server_address)
             .finish_non_exhaustive()
     }
@@ -134,6 +141,7 @@ impl ClientConfig {
             skip_updates: true,
             updates_watchdog_interval: std::time::Duration::from_secs(15 * 60),
             max_message_cache_size: 10_000,
+            max_business_user_connection_cache_size: 10_000,
             init: InitParams {
                 api_id,
                 ..InitParams::default()
@@ -244,6 +252,13 @@ pub(crate) struct Inner {
     /// Sessions on the other data centers, for the requests that must run
     /// there (inline message edits; pyrofork `dc_sessions`).
     pub(crate) dc_sessions: tokio::sync::Mutex<HashMap<i32, Session>>,
+    /// Business connections by id (pyrofork `business_user_connection_cache`).
+    pub(crate) business_connections:
+        Mutex<crate::cache::Cache<String, crate::types::BotBusinessConnection>>,
+    /// Connections that couldn't be read, not read again before this.
+    pub(crate) unreadable_business_connections: Mutex<HashMap<String, std::time::Instant>>,
+    /// One read of a connection at a time, for all the requests waiting for it.
+    pub(crate) business_connection_lookups: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
 }
 
 /// A Telegram client (cheap to clone; clones share everything).
@@ -275,6 +290,7 @@ impl Client {
     /// A client that is not connected yet.
     pub fn new(config: ClientConfig) -> Client {
         let cache_size = config.max_message_cache_size;
+        let business_cache_size = config.max_business_user_connection_cache_size;
         Client {
             inner: Arc::new(Inner {
                 config,
@@ -292,6 +308,9 @@ impl Client {
                 reads_flood_until: Mutex::new(None),
                 media_sessions: tokio::sync::Mutex::new(HashMap::new()),
                 dc_sessions: tokio::sync::Mutex::new(HashMap::new()),
+                business_connections: Mutex::new(crate::cache::Cache::new(business_cache_size)),
+                unreadable_business_connections: Mutex::new(HashMap::new()),
+                business_connection_lookups: Mutex::new(HashMap::new()),
             }),
         }
     }
@@ -514,6 +533,12 @@ impl Client {
     /// (pyrofork's update parsers, run in its handler workers).
     pub async fn parse_update(&self, raw: &RawUpdate) -> Option<Update> {
         let mut parsed = Update::parse(raw)?;
+        // Queries through the connection go to its data center
+        // (Client::invoke_with_business_connection).
+        if let Update::BotBusinessConnection(connection) = &parsed {
+            lock(&self.inner.business_connections)
+                .insert(connection.bot_connection_id.clone(), connection.clone());
+        }
         use enums::Update as U;
         let raw_message = match &raw.update {
             U::UpdateNewMessage(u) => Some(&u.message),
@@ -713,22 +738,7 @@ impl Client {
     /// is wrapped in `invokeWithoutUpdates`.
     pub async fn invoke<R: RemoteCall>(&self, request: &R) -> Result<R::Return, ClientError> {
         let session = self.session().await?;
-        let result = if self.inner.config.no_updates {
-            session
-                .invoke(&functions::InvokeWithoutUpdates { query: request })
-                .await?
-        } else {
-            session.invoke(request).await?
-        };
-        let (mut users, mut chats) = (Vec::new(), Vec::new());
-        result.collect_peers(&mut users, &mut chats);
-        if !users.is_empty() || !chats.is_empty() {
-            // The request was executed: a cache failure must not turn it into an error.
-            if let Err(e) = self.fetch_peers(users, chats) {
-                tracing::warn!(error = %e, "unable to cache the peers of a result");
-            }
-        }
-        Ok(result)
+        self.invoke_on(&session, request, None).await
     }
 
     /// [`Client::invoke`] with another flood wait threshold for this request
@@ -739,10 +749,22 @@ impl Client {
         sleep_threshold: i64,
     ) -> Result<R::Return, ClientError> {
         let session = self.session().await?;
-        let policy = RetryPolicy {
-            sleep_threshold,
-            ..session.config().retry.clone()
-        };
+        self.invoke_on(&session, request, Some(sleep_threshold))
+            .await
+    }
+
+    /// pyrofork `Client.invoke` on `session`: wrapped in invokeWithoutUpdates
+    /// for `no_updates` clients, with the peers of the result cached.
+    pub(crate) async fn invoke_on<R: RemoteCall>(
+        &self,
+        session: &Session,
+        request: &R,
+        sleep_threshold: Option<i64>,
+    ) -> Result<R::Return, ClientError> {
+        let mut policy = session.config().retry.clone();
+        if let Some(threshold) = sleep_threshold {
+            policy.sleep_threshold = threshold;
+        }
         let timeout = session.config().request_timeout;
         let result = if self.inner.config.no_updates {
             session
@@ -758,6 +780,7 @@ impl Client {
         let (mut users, mut chats) = (Vec::new(), Vec::new());
         result.collect_peers(&mut users, &mut chats);
         if !users.is_empty() || !chats.is_empty() {
+            // The request was executed: a cache failure must not turn it into an error.
             if let Err(e) = self.fetch_peers(users, chats) {
                 tracing::warn!(error = %e, "unable to cache the peers of a result");
             }
