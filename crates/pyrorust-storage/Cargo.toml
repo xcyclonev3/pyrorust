@@ -9,5 +9,13 @@ repository.workspace = true
 authors.workspace = true
 publish.workspace = true
 
+[dependencies]
+pyrorust-tl = { path = "../pyrorust-tl" }
+rusqlite = { version = "0.43", features = ["bundled"] }
+thiserror = "2"
+
+[dev-dependencies]
+rusqlite = { version = "0.43", features = ["bundled"] }
+
 [lints]
 workspace = true
