@@ -114,3 +114,57 @@ fn entities_render_back_to_html_and_markdown() {
     );
     assert_eq!(m.markdown().as_deref(), Some("**bold** and `code`"));
 }
+
+/// test_layer_roundtrip.py test_message_entity_parses_without_users and the
+/// layer 230 entity types.
+#[test]
+fn entities_of_layer_230_and_mentions_without_users() {
+    use pyrorust::types::{MessageEntity, MessageEntityType as ET};
+    let mention: enums::MessageEntity = types::MessageEntityMentionName {
+        offset: 0,
+        length: 1,
+        user_id: 7,
+    }
+    .into();
+    let e = MessageEntity::from_raw(&mention);
+    assert_eq!((e.kind, e.user_id), (ET::TextMention, Some(7)));
+    for (raw, kind) in [
+        (
+            enums::MessageEntity::from(types::MessageEntityTonAddress {
+                offset: 0,
+                length: 4,
+            }),
+            ET::TonAddress,
+        ),
+        (
+            types::MessageEntityDiffInsert {
+                offset: 0,
+                length: 4,
+            }
+            .into(),
+            ET::DiffInsert,
+        ),
+        (
+            types::MessageEntityDiffDelete {
+                offset: 0,
+                length: 4,
+            }
+            .into(),
+            ET::DiffDelete,
+        ),
+        (
+            types::MessageEntityDiffReplace {
+                offset: 0,
+                length: 4,
+                old_text: "old".into(),
+            }
+            .into(),
+            ET::DiffReplace,
+        ),
+    ] {
+        let e = MessageEntity::from_raw(&raw);
+        assert_eq!((e.kind, e.offset, e.length), (kind, 0, 4));
+        // Re-sending rebuilds the very same raw entity.
+        assert_eq!(e.to_raw(|_| None), Some(raw));
+    }
+}
