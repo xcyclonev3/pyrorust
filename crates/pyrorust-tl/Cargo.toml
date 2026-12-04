@@ -8,6 +8,24 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 publish.workspace = true
+build = "build.rs"
+
+[dependencies]
+flate2 = "1"
+thiserror = "2"
+
+[build-dependencies]
+pyrorust-tl-parser = { path = "../pyrorust-tl-parser" }
+pyrorust-tl-gen = { path = "../pyrorust-tl-gen" }
+
+[dev-dependencies]
+criterion = "0.8"
+flate2 = "1"
+hex = "0.4"
+
+[[bench]]
+name = "tl_read"
+harness = false
 
 [lints]
 workspace = true
