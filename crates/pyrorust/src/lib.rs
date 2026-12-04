@@ -36,6 +36,7 @@ pub use dispatcher::{Dispatcher, Handler, HandlerError, RawUpdate, SharedError, 
 pub use error::ClientError;
 pub use methods::auth::{LoginFuture, LoginInput, StaticLogin};
 pub use methods::bots::AnswerCallbackOptions;
+pub use methods::copy::{CopyOptions, CopyReplyMarkup};
 pub use methods::files::{download_path, DownloadOptions, FileDownload, Progress, UploadSource};
 pub use methods::forward::ForwardOptions;
 pub use methods::input_media::{EditMessageMediaOptions, SendMediaGroupOptions};

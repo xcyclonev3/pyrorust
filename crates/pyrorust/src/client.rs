@@ -205,6 +205,8 @@ pub struct SendOptions {
     pub schedule_date: Option<i32>,
     /// Protect from forwarding and saving.
     pub protect_content: bool,
+    /// Pay for sending above the free broadcast limit (bots; send_message).
+    pub allow_paid_broadcast: bool,
     /// Show the link preview (or a caption's media) above the text.
     pub invert_media: bool,
     /// A keyboard.
@@ -1088,7 +1090,7 @@ impl Client {
             noforwards: options.protect_content,
             update_stickersets_order: false,
             invert_media: options.invert_media,
-            allow_paid_floodskip: false,
+            allow_paid_floodskip: options.allow_paid_broadcast,
             peer: peer.clone(),
             reply_to,
             message: message.clone(),

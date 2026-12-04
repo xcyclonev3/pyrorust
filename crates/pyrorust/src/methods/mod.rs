@@ -2,6 +2,7 @@
 
 pub mod auth;
 pub mod bots;
+pub mod copy;
 pub mod files;
 pub mod forward;
 pub mod input_media;
