@@ -17,7 +17,7 @@ use pyrorust_session::{
     SessionConfig,
 };
 use pyrorust_storage::{PeerKind, PeerRecord, SqliteStorage, Storage, UpdateState};
-use pyrorust_tl::{enums, functions, types, Deserializable, RemoteCall};
+use pyrorust_tl::{enums, functions, types, Deserializable, Peers, RemoteCall};
 use tokio::sync::{mpsc, RwLock};
 use tokio::task::JoinHandle;
 
@@ -461,8 +461,29 @@ impl Client {
     }
 
     /// Sends a raw request (pyrofork `invoke`).
+    ///
+    /// The users and chats of the result are cached, so later requests can
+    /// use them (pyrofork caches the `users` / `chats` of every result and
+    /// of a nested `updates`). With [`ClientConfig::no_updates`] the request
+    /// is wrapped in `invokeWithoutUpdates`.
     pub async fn invoke<R: RemoteCall>(&self, request: &R) -> Result<R::Return, ClientError> {
-        Ok(self.session().await?.invoke(request).await?)
+        let session = self.session().await?;
+        let result = if self.inner.config.no_updates {
+            session
+                .invoke(&functions::InvokeWithoutUpdates { query: request })
+                .await?
+        } else {
+            session.invoke(request).await?
+        };
+        let (mut users, mut chats) = (Vec::new(), Vec::new());
+        result.collect_peers(&mut users, &mut chats);
+        if !users.is_empty() || !chats.is_empty() {
+            // The request was executed: a cache failure must not turn it into an error.
+            if let Err(e) = self.fetch_peers(users, chats) {
+                tracing::warn!(error = %e, "unable to cache the peers of a result");
+            }
+        }
+        Ok(result)
     }
 
     /// Moves the session to another data center with a new auth key (pyrofork's migrate handling).
@@ -525,10 +546,10 @@ impl Client {
     }
 
     /// Caches users and chats (pyrofork `fetch_peers`); returns whether any was "min".
-    pub fn fetch_peers(
+    pub fn fetch_peers<'a>(
         &self,
-        users: &[enums::User],
-        chats: &[enums::Chat],
+        users: impl IntoIterator<Item = &'a enums::User>,
+        chats: impl IntoIterator<Item = &'a enums::Chat>,
     ) -> Result<bool, ClientError> {
         let mut is_min = false;
         let mut peers = Vec::new();
@@ -648,20 +669,15 @@ impl Client {
                     }
                     Some(PeerType::Chat) => return Ok(types::InputPeerChat { chat_id: -id }.into()),
                     Some(PeerType::Channel) => {
-                        let chats = self
-                            .invoke(&functions::channels::GetChannels {
-                                id: vec![types::InputChannel {
-                                    channel_id: get_channel_id(id),
-                                    access_hash: 0,
-                                }
-                                .into()],
-                            })
-                            .await?;
-                        let chats = match chats {
-                            enums::messages::Chats::Chats(c) => c.chats,
-                            enums::messages::Chats::ChatsSlice(c) => c.chats,
-                        };
-                        self.fetch_peers(&[], &chats)?;
+                        // invoke() caches the channel.
+                        self.invoke(&functions::channels::GetChannels {
+                            id: vec![types::InputChannel {
+                                channel_id: get_channel_id(id),
+                                access_hash: 0,
+                            }
+                            .into()],
+                        })
+                        .await?;
                     }
                     None => return Err(ClientError::PeerNotFound(id.to_string())),
                 }
@@ -682,8 +698,8 @@ impl Client {
                         referer: None,
                     })
                     .await?;
+                // invoke() cached its users and chats.
                 let enums::contacts::ResolvedPeer::ResolvedPeer(r) = resolved;
-                self.fetch_peers(&r.users, &r.chats)?;
                 let id = crate::utils::peer_id(&r.peer);
                 self.with_storage(|s| s.get_peer_by_id(id))?
                     .map_err(|_| ClientError::PeerNotFound(name))
@@ -893,7 +909,7 @@ impl Client {
             enums::Updates::UpdatesCombined(u) => (&u.updates, &u.users, &u.chats),
             _ => return Ok(None),
         };
-        self.fetch_peers(users, chats)?;
+        // invoke() cached the peers already.
         let users: HashMap<i64, enums::User> =
             users.iter().map(|u| (user_id(u), u.clone())).collect();
         let chats: HashMap<i64, enums::Chat> = chats
@@ -1034,7 +1050,6 @@ impl Client {
             }
             _ => return,
         };
-        let _ = self.fetch_peers(&users, &chats);
         if let Some(message) = messages.into_iter().next() {
             let users = users.iter().map(|u| (user_id(u), u.clone())).collect();
             let chats = chats

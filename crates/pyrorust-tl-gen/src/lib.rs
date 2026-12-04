@@ -6,6 +6,10 @@
 //! `functions` (one struct per function, implementing `RemoteCall`).
 //! The code refers to the runtime of the `pyrorust-tl` crate through
 //! `crate::` paths, so it is meant to be `include!`d there.
+//!
+//! Every boxed type also implements `crate::Peers`: the users and chats a
+//! value carries in its `users` / `chats` fields, and in an `updates` field
+//! of type `Updates` (what pyrofork's `invoke` caches after each request).
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
@@ -96,6 +100,44 @@ fn struct_path(def: &Definition) -> String {
 
 fn enum_path(ty: &Type) -> String {
     path("enums", &ty.namespace, &camel(&ty.name))
+}
+
+/// How a constructor field carries peers.
+enum PeerField {
+    /// `Vector<User>`.
+    Users,
+    /// `Vector<Chat>`.
+    Chats,
+    /// `Updates` (its own users and chats).
+    Updates,
+}
+
+/// The fields of a constructor that carry peers, with whether they are optional.
+fn peer_fields(def: &Definition) -> Vec<(String, PeerField, bool)> {
+    let mut out = Vec::new();
+    for p in &def.params {
+        let ParamType::Normal { ty, flag } = &p.ty else {
+            continue;
+        };
+        let vector_of = |name: &str| {
+            ty.namespace.is_empty()
+                && ty.name == "Vector"
+                && ty
+                    .generic_arg
+                    .as_deref()
+                    .is_some_and(|a| a.namespace.is_empty() && a.name == name && !a.bare)
+        };
+        let kind = match p.name.as_str() {
+            "users" if vector_of("User") => PeerField::Users,
+            "chats" if vector_of("Chat") => PeerField::Chats,
+            "updates" if ty.namespace.is_empty() && ty.name == "Updates" && !ty.bare => {
+                PeerField::Updates
+            }
+            _ => continue,
+        };
+        out.push((field_name(&p.name), kind, flag.is_some()));
+    }
+    out
 }
 
 struct Gen {
@@ -304,6 +346,38 @@ impl Gen {
         ));
         s.push_str("        Self::deserialize_bare(reader)\n    }\n}\n");
 
+        let peers = peer_fields(def);
+        if def.category == Category::Types && !peers.is_empty() {
+            s.push_str(&format!("impl crate::Peers for {name} {{\n"));
+            s.push_str("    #[allow(unused_variables)]\n");
+            s.push_str("    fn collect_peers<'a>(&'a self, users: &mut ::std::vec::Vec<&'a crate::enums::User>, chats: &mut ::std::vec::Vec<&'a crate::enums::Chat>) {\n");
+            for (field, kind, optional) in &peers {
+                let value = if *optional {
+                    s.push_str(&format!(
+                        "        if let ::std::option::Option::Some(v) = &self.{field} {{\n    "
+                    ));
+                    "v".to_string()
+                } else {
+                    format!("self.{field}")
+                };
+                match kind {
+                    PeerField::Users => {
+                        s.push_str(&format!("        users.extend({value}.iter());\n"))
+                    }
+                    PeerField::Chats => {
+                        s.push_str(&format!("        chats.extend({value}.iter());\n"))
+                    }
+                    PeerField::Updates => s.push_str(&format!(
+                        "        crate::Peers::collect_peers(&{value}, users, chats);\n"
+                    )),
+                }
+                if *optional {
+                    s.push_str("        }\n");
+                }
+            }
+            s.push_str("    }\n}\n");
+        }
+
         if def.category == Category::Functions {
             let ret = if def.ty.generic_ref {
                 format!("{}::Return", def.ty.name)
@@ -377,6 +451,24 @@ impl Gen {
         }
         s.push_str("                _ => ::std::result::Result::Err(crate::DeserializeError::UnexpectedConstructor { id }),\n");
         s.push_str("            }\n        })\n    }\n}\n");
+        let with_peers: Vec<&&Definition> = ctors
+            .iter()
+            .filter(|c| !peer_fields(c).is_empty())
+            .collect();
+        if with_peers.is_empty() {
+            s.push_str(&format!("impl crate::Peers for {name} {{}}\n"));
+        } else {
+            s.push_str(&format!("impl crate::Peers for {name} {{\n"));
+            s.push_str("    #[allow(unreachable_patterns)]\n");
+            s.push_str("    fn collect_peers<'a>(&'a self, users: &mut ::std::vec::Vec<&'a crate::enums::User>, chats: &mut ::std::vec::Vec<&'a crate::enums::Chat>) {\n        match self {\n");
+            for c in with_peers {
+                s.push_str(&format!(
+                    "            Self::{}(x) => crate::Peers::collect_peers(x.as_ref(), users, chats),\n",
+                    camel(&c.name)
+                ));
+            }
+            s.push_str("            _ => {}\n        }\n    }\n}\n");
+        }
         for c in ctors {
             let variant = camel(&c.name);
             let sp = struct_path(c);

@@ -27,6 +27,7 @@ use common::{golden, peer_user, raw_message, raw_user, DATE};
 /// pyrofork's `types.config` with no optional field (golden vector).
 const CONFIG: &str = "1e241acc000000000700000007000000b57572990700000015c4b51c010000000da1b718000000000700000001730000070000000173000007000000070000000700000007000000070000000700000007000000070000000700000007000000070000000700000007000000070000000700000007000000070000000700000007000000070000000700000001730000070000000700000007000000";
 const INVOKE_WITH_LAYER: u32 = 0xda9b0d0d;
+const INVOKE_WITHOUT_UPDATES: u32 = 0xbf9459b7;
 const BOT_ID: i64 = 5_000_000_001;
 const USER_ID: i64 = 1_000_001;
 
@@ -58,6 +59,17 @@ fn responder(
     extra: impl Fn(&ReceivedRequest) -> Option<Vec<Reply>> + Send + Sync + 'static,
 ) -> Responder {
     Arc::new(move |request: &ReceivedRequest| {
+        // Requests of no_updates clients come wrapped in invokeWithoutUpdates.
+        let unwrapped;
+        let request = if request.constructor_id() == INVOKE_WITHOUT_UPDATES {
+            unwrapped = ReceivedRequest {
+                body: request.body[4..].to_vec(),
+                ..request.clone()
+            };
+            &unwrapped
+        } else {
+            request
+        };
         if let Some(replies) = extra(request) {
             return replies;
         }
@@ -911,4 +923,113 @@ async fn a_stopped_client_rejects_requests_and_keeps_its_session() {
     let storage = SqliteStorage::open_file(&dir.0.join("test.session")).unwrap();
     assert_eq!(storage.user_id().unwrap(), Some(BOT_ID));
     assert!(storage.get_peer_by_username("alice").is_ok());
+}
+
+/// pyrofork invoke(): the users and chats of any result (and of a nested
+/// `updates`) are cached.
+#[tokio::test]
+async fn invoke_caches_the_peers_of_any_result() {
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(|r| match r.constructor_id() {
+            functions::contacts::GetContacts::CONSTRUCTOR_ID => {
+                let contacts: enums::contacts::Contacts = types::contacts::Contacts {
+                    contacts: vec![],
+                    saved_count: 0,
+                    users: vec![raw_user(USER_ID, "Alice", Some("alice"), false)],
+                }
+                .into();
+                Some(vec![Reply::Result(contacts.to_bytes())])
+            }
+            functions::messages::ImportChatInvite::CONSTRUCTOR_ID => {
+                let enums::Chat::Channel(mut channel) =
+                    enums::Chat::from_bytes(&golden("types.channel unset")).unwrap()
+                else {
+                    panic!("not a channel")
+                };
+                channel.id = 777;
+                channel.access_hash = Some(5);
+                channel.username = Some("SomeGroup".into());
+                // Layer 234: the Updates come nested in chatInviteJoinResultOk.
+                let joined: enums::messages::ChatInviteJoinResult =
+                    types::messages::ChatInviteJoinResultOk {
+                        updates: types::Updates {
+                            updates: vec![],
+                            users: vec![],
+                            chats: vec![enums::Chat::Channel(channel)],
+                            date: DATE,
+                            seq: 0,
+                        }
+                        .into(),
+                    }
+                    .into();
+                Some(vec![Reply::Result(joined.to_bytes())])
+            }
+            _ => None,
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("invoke-cache");
+    let client = started(&server, &dir).await;
+    client
+        .invoke(&functions::contacts::GetContacts { hash: 0 })
+        .await
+        .unwrap();
+    assert_eq!(
+        client
+            .with_storage(|s| s.get_peer_by_username("alice"))
+            .unwrap()
+            .unwrap(),
+        types::InputPeerUser {
+            user_id: USER_ID,
+            access_hash: USER_ID * 7
+        }
+        .into()
+    );
+    client
+        .invoke(&functions::messages::ImportChatInvite { hash: "abc".into() })
+        .await
+        .unwrap();
+    assert_eq!(
+        client.resolve_peer("@somegroup").await.unwrap(),
+        types::InputPeerChannel {
+            channel_id: 777,
+            access_hash: 5
+        }
+        .into()
+    );
+    assert!(sent::<functions::contacts::ResolveUsername>(&server).is_empty());
+    client.stop().await;
+}
+
+/// pyrofork invoke(): with no_updates, requests go in invokeWithoutUpdates.
+#[tokio::test]
+async fn no_updates_clients_wrap_their_requests() {
+    let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))
+        .await
+        .unwrap();
+    let dir = WorkDir::new("no-updates");
+    session_file(&dir, Some(BOT_ID));
+    let client = Client::new(ClientConfig {
+        no_updates: true,
+        ..config(&server, &dir)
+    });
+    assert_eq!(client.start().await.unwrap().id, BOT_ID);
+    let wrapped: Vec<functions::InvokeWithoutUpdates<functions::users::GetUsers>> = server
+        .requests()
+        .iter()
+        .filter(|r| {
+            r.constructor_id() == INVOKE_WITHOUT_UPDATES
+                && r.body[4..8] == functions::users::GetUsers::CONSTRUCTOR_ID.to_le_bytes()
+        })
+        .map(|r| Deserializable::from_bytes(&r.body).unwrap())
+        .collect();
+    assert_eq!(wrapped.len(), 1);
+    assert_eq!(wrapped[0].query.id, vec![enums::InputUser::InputUserSelf]);
+    assert!(
+        sent::<functions::users::GetUsers>(&server).is_empty(),
+        "never sent unwrapped"
+    );
+    client.stop().await;
 }
