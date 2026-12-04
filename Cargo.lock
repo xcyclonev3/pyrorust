@@ -703,6 +703,7 @@ dependencies = [
 name = "pyrorust-mtproto"
 version = "0.0.0"
 dependencies = [
+ "crc32fast",
  "flate2",
  "getrandom 0.3.4",
  "hex",

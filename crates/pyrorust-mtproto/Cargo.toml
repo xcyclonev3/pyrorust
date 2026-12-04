@@ -10,6 +10,7 @@ authors.workspace = true
 publish.workspace = true
 
 [dependencies]
+crc32fast = "1"
 getrandom = "0.3"
 pyrorust-crypto = { path = "../pyrorust-crypto" }
 pyrorust-tl = { path = "../pyrorust-tl" }
