@@ -61,6 +61,55 @@ pub fn input_peer_id(peer: &enums::InputPeer) -> Option<i64> {
     }
 }
 
+/// The InputChannel of a channel's InputPeer (pyrofork sends the InputPeer
+/// itself where the schema wants an InputChannel).
+pub(crate) fn input_channel(peer: &enums::InputPeer) -> Option<enums::InputChannel> {
+    use pyrorust_tl::types;
+    match peer {
+        enums::InputPeer::InputPeerChannel(c) => Some(
+            types::InputChannel {
+                channel_id: c.channel_id,
+                access_hash: c.access_hash,
+            }
+            .into(),
+        ),
+        enums::InputPeer::InputPeerChannelFromMessage(c) => Some(
+            types::InputChannelFromMessage {
+                peer: c.peer.clone(),
+                msg_id: c.msg_id,
+                channel_id: c.channel_id,
+            }
+            .into(),
+        ),
+        _ => None,
+    }
+}
+
+/// The InputUser of a user's InputPeer (pyrofork sends the InputPeer itself
+/// where the schema wants an InputUser).
+pub(crate) fn input_user(peer: &enums::InputPeer) -> Option<enums::InputUser> {
+    use pyrorust_tl::types;
+    match peer {
+        enums::InputPeer::InputPeerSelf => Some(enums::InputUser::InputUserSelf),
+        enums::InputPeer::InputPeerUser(u) => Some(
+            types::InputUser {
+                user_id: u.user_id,
+                access_hash: u.access_hash,
+            }
+            .into(),
+        ),
+        enums::InputPeer::InputPeerUserFromMessage(u) => Some(
+            types::InputUserFromMessage {
+                peer: u.peer.clone(),
+                msg_id: u.msg_id,
+                user_id: u.user_id,
+            }
+            .into(),
+        ),
+        _ => None,
+    }
+}
+
 /// The raw id (user_id, chat_id or channel_id) of a `Peer`.
 pub fn raw_peer_id(peer: &enums::Peer) -> i64 {
     match peer {

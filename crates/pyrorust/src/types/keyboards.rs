@@ -292,8 +292,9 @@ pub enum PollType {
     Quiz,
 }
 
-/// An administrator's rights (pyrofork `types.ChatPrivileges`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+/// An administrator's rights (pyrofork `types.ChatPrivileges`; its default
+/// can manage the chat and nothing else, as pyrofork's).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(missing_docs)]
 pub struct ChatPrivileges {
     pub can_manage_chat: bool,
@@ -315,6 +316,32 @@ pub struct ChatPrivileges {
     pub can_manage_tags: bool,
     pub can_send_welcome_messages: bool,
     pub can_edit_chat_list: bool,
+}
+
+impl Default for ChatPrivileges {
+    fn default() -> Self {
+        ChatPrivileges {
+            can_manage_chat: true,
+            can_delete_messages: false,
+            can_manage_video_chats: false,
+            can_restrict_members: false,
+            can_promote_members: false,
+            can_change_info: false,
+            can_post_messages: false,
+            can_edit_messages: false,
+            can_invite_users: false,
+            can_pin_messages: false,
+            can_manage_topics: false,
+            can_post_stories: false,
+            can_edit_stories: false,
+            can_delete_stories: false,
+            is_anonymous: false,
+            can_manage_direct_messages: false,
+            can_manage_tags: false,
+            can_send_welcome_messages: false,
+            can_edit_chat_list: false,
+        }
+    }
 }
 
 impl ChatPrivileges {
