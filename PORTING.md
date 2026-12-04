@@ -5,16 +5,15 @@ Every session starts by reading this file and ends by updating it.
 
 ## Next session starts here
 
-**State (session 3, 2026-12-04):** `main` has phases 0–6 and phase 7 up to the media objects of messages (PRs
-#1–#16 merged by the user). Open PRs (the agent may not merge, D49), in this order:
-#17 `fix/macos-transfers-test` → main (macOS CI failure of the upload test: the fake server counted requests in
-flight server-wide; now by constructor, D52), #18 `port/media` → main (send_photo / send_video / ... /
-send_cached_media, mime types; contains #17), #19 `port/downloads` → port/media (download_media of messages / media
-objects with pyrofork's file names, D53).
+**State (session 4, 2026-12-04):** `main` has phases 0–6 and phase 7 up to send_* media (PRs #1–#18 merged by
+the user). #19 (`port/downloads`, download_media of messages / media objects, D53) was merged into `port/media` after
+`port/media` itself had been merged, so it never reached `main`: PR #20 `port/downloads` → main brings it. Branches
+are stacked on it (the agent may not merge, D49).
 
 1. Check the PRs (review comments, CI on macOS especially). Stacked PRs: after each merge, retarget the next PR to
-   `main` (`python3 /root/pr_update.py N '{"base": "main"}'`). The GitHub MCP tools can read PRs and CI but not
-   create PRs (403); `/root/pr.py` and `curl` with the token can.
+   `main` (`gh pr edit N --base main`) **before** merging it, or its commits land on a merged branch (what happened
+   to #19). The session runs on macOS arm64 since session 4, with `gh` (scopes `repo`, `workflow`); `cargo` is in
+   `~/.cargo/bin` (stable 1.100), the MSRV toolchain 1.89 is not installed locally (CI runs it).
 2. Next work items, each on a new branch stacked on the last one:
    - `send_media_group`, `edit_message_media` / `edit_message_caption` (`types/input_media`), video covers and
      live photos (`messages.uploadMedia`).
