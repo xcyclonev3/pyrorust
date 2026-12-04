@@ -8,28 +8,9 @@
 use aes::cipher::{Array, BlockCipherDecrypt, BlockCipherEncrypt, KeyInit};
 use aes::{Aes256Dec, Aes256Enc};
 
+use crate::blocks::{check_blocks, xor_block};
 use crate::error::CryptoError;
 use crate::BLOCK_SIZE;
-
-/// Checks the input rules shared by IGE and CBC.
-pub(crate) fn check_blocks(data: &[u8]) -> Result<(), CryptoError> {
-    if data.is_empty() {
-        return Err(CryptoError::EmptyData);
-    }
-    if !data.len().is_multiple_of(BLOCK_SIZE) {
-        return Err(CryptoError::NotBlockAligned { len: data.len() });
-    }
-    Ok(())
-}
-
-/// XORs two blocks.
-pub(crate) fn xor_block(a: &[u8], b: &[u8]) -> [u8; BLOCK_SIZE] {
-    let mut out = [0u8; BLOCK_SIZE];
-    for ((o, x), y) in out.iter_mut().zip(a).zip(b) {
-        *o = x ^ y;
-    }
-    out
-}
 
 /// Splits the 32-byte IGE IV into its two 16-byte halves.
 fn split_iv(iv: &[u8; 32]) -> ([u8; BLOCK_SIZE], [u8; BLOCK_SIZE]) {

@@ -8,10 +8,13 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+mod blocks;
+mod cbc;
 mod ctr;
 mod error;
 mod ige;
 
+pub use cbc::{cbc256_decrypt, cbc256_encrypt};
 pub use ctr::{ctr256_decrypt, ctr256_encrypt};
 pub use error::CryptoError;
 pub use ige::{ige256_decrypt, ige256_encrypt};
