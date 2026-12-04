@@ -20,7 +20,12 @@ tokio = { version = "1", features = ["net", "io-util", "time"] }
 tokio-socks = "0.5"
 tracing = "0.1"
 
+[features]
+# A fake server for offline tests (used by this crate's and the session's tests).
+testing = []
+
 [dev-dependencies]
+pyrorust-mtproto = { path = ".", features = ["testing"] }
 flate2 = "1"
 hex = "0.4"
 tokio = { version = "1", features = ["net", "io-util", "time", "rt", "macros", "sync"] }
