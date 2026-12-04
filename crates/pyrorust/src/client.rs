@@ -28,7 +28,9 @@ use crate::types::{Chat, ChatType, Message, MessageEntity, User};
 use crate::utils::{get_channel_id, get_peer_type, PeerType};
 
 /// Client settings (pyrofork's `Client(...)` parameters).
-#[derive(Debug, Clone)]
+///
+/// Its `Debug` output leaves out the secrets (api_hash, bot token, session string).
+#[derive(Clone)]
 pub struct ClientConfig {
     /// Session name: `<workdir>/<name>.session` unless in memory.
     pub name: String,
@@ -68,6 +70,31 @@ pub struct ClientConfig {
     pub server_address: Option<String>,
     /// RSA keys of the server for auth key exchanges (empty: Telegram's keys).
     pub server_keys: Vec<RsaPublicKey>,
+}
+
+impl std::fmt::Debug for ClientConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let redacted = |set: bool| if set { "<redacted>" } else { "None" };
+        f.debug_struct("ClientConfig")
+            .field("name", &self.name)
+            .field("api_id", &self.api_id)
+            .field("api_hash", &"<redacted>")
+            .field("bot_token", &redacted(self.bot_token.is_some()))
+            .field("session_string", &redacted(self.session_string.is_some()))
+            .field("in_memory", &self.in_memory)
+            .field("workdir", &self.workdir)
+            .field("test_mode", &self.test_mode)
+            .field("ipv6", &self.ipv6)
+            .field("alt_port", &self.alt_port)
+            .field("proxy", &self.proxy.is_some())
+            .field("transport", &self.transport)
+            .field("parse_mode", &self.parse_mode)
+            .field("sleep_threshold", &self.sleep_threshold)
+            .field("no_updates", &self.no_updates)
+            .field("workers", &self.workers)
+            .field("server_address", &self.server_address)
+            .finish_non_exhaustive()
+    }
 }
 
 impl ClientConfig {
@@ -270,16 +297,23 @@ impl Client {
         generated.map_err(|e| ClientError::Auth(e.to_string()))
     }
 
+    /// The session file (`<workdir>/<name>.session`), unless the session
+    /// is in memory or comes from a session string.
+    pub fn session_file(&self) -> Option<PathBuf> {
+        let c = &self.inner.config;
+        (c.session_string.is_none() && !c.in_memory)
+            .then(|| c.workdir.join(format!("{}.session", c.name)))
+    }
+
     fn open_storage(&self) -> Result<Box<dyn Storage>, ClientError> {
         let c = &self.inner.config;
         let storage: Box<dyn Storage> = if let Some(s) = &c.session_string {
             Box::new(SqliteStorage::from_session_string(s)?)
-        } else if c.in_memory {
-            Box::new(SqliteStorage::in_memory()?)
         } else {
-            Box::new(SqliteStorage::open_file(
-                &c.workdir.join(format!("{}.session", c.name)),
-            )?)
+            match self.session_file() {
+                Some(path) => Box::new(SqliteStorage::open_file(&path)?),
+                None => Box::new(SqliteStorage::in_memory()?),
+            }
         };
         Ok(storage)
     }
@@ -395,19 +429,39 @@ impl Client {
     }
 
     /// Connects, logs the bot in if needed, and loads the account (pyrofork `start`).
+    ///
+    /// A session that is not logged in needs a bot token; user logins go
+    /// through [`Client::start_with_login`].
     pub async fn start(&self) -> Result<User, ClientError> {
+        self.start_inner(None).await
+    }
+
+    /// [`Client::start`], logging a user in with `input` if the session is
+    /// not logged in yet (pyrofork's interactive `start`).
+    pub async fn start_with_login(
+        &self,
+        input: &dyn crate::methods::auth::LoginInput,
+    ) -> Result<User, ClientError> {
+        self.start_inner(Some(input)).await
+    }
+
+    async fn start_inner(
+        &self,
+        input: Option<&dyn crate::methods::auth::LoginInput>,
+    ) -> Result<User, ClientError> {
         let authorized = self.connect().await?;
         let result = async {
             if !authorized {
-                match self.inner.config.bot_token.clone() {
-                    Some(token) => {
+                match (self.inner.config.bot_token.clone(), input) {
+                    (Some(token), _) => {
                         self.sign_in_bot(&token).await?;
                     }
-                    None => {
-                        return Err(ClientError::UnexpectedAnswer(
-                            "not authorized: log in with send_code/sign_in",
-                        ))
+                    (None, Some(input)) => {
+                        self.authorize(input).await?;
                     }
+                    (None, None) => return Err(ClientError::LoginRequired(
+                        "the session is not logged in: give a bot token or use start_with_login",
+                    )),
                 }
             }
             // Independent requests, sent together (pyrofork gathers them):
@@ -487,7 +541,7 @@ impl Client {
     }
 
     /// Moves the session to another data center with a new auth key (pyrofork's migrate handling).
-    async fn switch_dc(&self, dc_id: i32) -> Result<(), ClientError> {
+    pub(crate) async fn switch_dc(&self, dc_id: i32) -> Result<(), ClientError> {
         if let Some(session) = self.inner.session.write().await.take() {
             session.stop().await;
         }

@@ -7,151 +7,23 @@
 
 mod common;
 
-use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
-use std::time::Duration;
 
 use pyrorust::filters::{self, CommandOptions};
 use pyrorust::parser::ParseMode;
 use pyrorust::types::MessageEntityType;
 use pyrorust::{Client, ClientConfig, ClientError, Handler, HandlerError, RawUpdate, SendOptions};
-use pyrorust_crypto::RsaPublicKey;
 use pyrorust_mtproto::transport::TransportKind;
-use pyrorust_session::testing::{test_auth_key, FakeServer, ReceivedRequest, Reply, Responder};
+use pyrorust_session::testing::{test_auth_key, FakeServer, Reply};
 use pyrorust_storage::{SqliteStorage, Storage};
 use pyrorust_tl::{enums, functions, types, Deserializable, Identifiable, Serializable};
 
-use common::{golden, peer_user, raw_message, raw_user, DATE};
-
-/// pyrofork's `types.config` with no optional field (golden vector).
-const CONFIG: &str = "1e241acc000000000700000007000000b57572990700000015c4b51c010000000da1b718000000000700000001730000070000000173000007000000070000000700000007000000070000000700000007000000070000000700000007000000070000000700000007000000070000000700000007000000070000000700000007000000070000000700000001730000070000000700000007000000";
-const INVOKE_WITH_LAYER: u32 = 0xda9b0d0d;
-const INVOKE_WITHOUT_UPDATES: u32 = 0xbf9459b7;
-const BOT_ID: i64 = 5_000_000_001;
-const USER_ID: i64 = 1_000_001;
-
-fn me() -> enums::User {
-    let enums::User::User(mut u) = raw_user(BOT_ID, "Test bot", Some("TestBot"), true) else {
-        unreachable!()
-    };
-    u.is_self = true;
-    enums::User::User(u)
-}
-
-fn updates(list: Vec<enums::Update>, users: Vec<enums::User>) -> enums::Updates {
-    types::Updates {
-        updates: list,
-        users,
-        chats: vec![],
-        date: DATE,
-        seq: 0,
-    }
-    .into()
-}
-
-fn bold(offset: i32, length: i32) -> enums::MessageEntity {
-    types::MessageEntityBold { offset, length }.into()
-}
-
-/// Answers initConnection, users.getUsers([inputUserSelf]) and updates.getState; `extra` first.
-fn responder(
-    extra: impl Fn(&ReceivedRequest) -> Option<Vec<Reply>> + Send + Sync + 'static,
-) -> Responder {
-    Arc::new(move |request: &ReceivedRequest| {
-        // Requests of no_updates clients come wrapped in invokeWithoutUpdates.
-        let unwrapped;
-        let request = if request.constructor_id() == INVOKE_WITHOUT_UPDATES {
-            unwrapped = ReceivedRequest {
-                body: request.body[4..].to_vec(),
-                ..request.clone()
-            };
-            &unwrapped
-        } else {
-            request
-        };
-        if let Some(replies) = extra(request) {
-            return replies;
-        }
-        match request.constructor_id() {
-            INVOKE_WITH_LAYER => vec![Reply::Result(hex::decode(CONFIG).unwrap())],
-            functions::users::GetUsers::CONSTRUCTOR_ID => {
-                vec![Reply::Result(vec![me()].to_bytes())]
-            }
-            functions::updates::GetState::CONSTRUCTOR_ID => {
-                let state: enums::updates::State = types::updates::State {
-                    pts: 1,
-                    qts: 0,
-                    date: DATE,
-                    seq: 0,
-                    unread_count: 0,
-                }
-                .into();
-                vec![Reply::Result(state.to_bytes())]
-            }
-            _ => vec![],
-        }
-    })
-}
-
-/// A temporary work directory, removed on drop.
-struct WorkDir(PathBuf);
-
-impl WorkDir {
-    fn new(test: &str) -> WorkDir {
-        static N: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!(
-            "pyrorust-client-{test}-{}-{}",
-            std::process::id(),
-            N.fetch_add(1, Ordering::SeqCst)
-        ));
-        std::fs::create_dir_all(&dir).unwrap();
-        WorkDir(dir)
-    }
-}
-
-impl Drop for WorkDir {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
-
-/// A session file with the fake server's auth key (and a logged-in account if `user_id`).
-fn session_file(dir: &WorkDir, user_id: Option<i64>) {
-    let mut s = SqliteStorage::open_file(&dir.0.join("test.session")).unwrap();
-    s.set_dc_id(2).unwrap();
-    s.set_api_id(Some(12345)).unwrap();
-    s.set_test_mode(false).unwrap();
-    s.set_auth_key(Some(test_auth_key().to_bytes())).unwrap();
-    s.set_user_id(user_id).unwrap();
-    s.set_is_bot(user_id.map(|_| true)).unwrap();
-    s.save().unwrap();
-}
-
-fn config(server: &FakeServer, dir: &WorkDir) -> ClientConfig {
-    ClientConfig {
-        workdir: dir.0.clone(),
-        server_address: Some(server.address.clone()),
-        ..ClientConfig::new("test", 12345, "0123456789abcdef0123456789abcdef")
-    }
-}
-
-/// Requests with this constructor id, parsed.
-fn sent<T: Deserializable + Identifiable>(server: &FakeServer) -> Vec<T> {
-    server
-        .requests()
-        .iter()
-        .filter(|r| r.constructor_id() == T::CONSTRUCTOR_ID)
-        .map(|r| T::from_bytes(&r.body).unwrap())
-        .collect()
-}
-
-async fn started(server: &FakeServer, dir: &WorkDir) -> Client {
-    session_file(dir, Some(BOT_ID));
-    let client = Client::new(config(server, dir));
-    client.start().await.unwrap();
-    client
-}
+use common::{
+    bold, config, golden, me, next, peer_user, raw_message, raw_user, responder, sent,
+    session_file, started, test_rsa_key, updates, WorkDir, BOT_ID, DATE, INVOKE_WITHOUT_UPDATES,
+    USER_ID,
+};
 
 #[tokio::test]
 async fn start_loads_the_account_and_caches_it() {
@@ -241,30 +113,12 @@ async fn without_a_token_an_unauthorized_start_fails_and_disconnects() {
     let client = Client::new(config(&server, &dir));
     assert!(matches!(
         client.start().await,
-        Err(ClientError::UnexpectedAnswer(_))
+        Err(ClientError::LoginRequired(_))
     ));
     assert!(matches!(
         client.get_me().await,
         Err(ClientError::NotConnected)
     ));
-}
-
-fn test_rsa_key() -> (RsaPublicKey, Vec<u8>) {
-    let text = include_str!("../../pyrorust-mtproto/tests/vectors/test_rsa_key.txt");
-    let field = |name: &str| {
-        let line = text
-            .lines()
-            .find(|l| l.starts_with(&format!("{name} ")))
-            .unwrap();
-        hex::decode(&line[name.len() + 1..]).unwrap()
-    };
-    let mut key = RsaPublicKey {
-        fingerprint: 0,
-        modulus: field("n").try_into().unwrap(),
-        exponent: 65537,
-    };
-    key.fingerprint = key.computed_fingerprint();
-    (key, field("d"))
 }
 
 /// pyrofork sign_in_bot: USER_MIGRATE_X moves the session to DC X with a new auth key.
@@ -680,13 +534,6 @@ async fn usernames_are_resolved_once_then_cached() {
         types::InputPeerChat { chat_id: 42 }.into()
     );
     client.stop().await;
-}
-
-async fn next<T>(rx: &mut tokio::sync::mpsc::UnboundedReceiver<T>) -> T {
-    tokio::time::timeout(Duration::from_secs(5), rx.recv())
-        .await
-        .expect("timed out")
-        .expect("channel closed")
 }
 
 #[tokio::test]

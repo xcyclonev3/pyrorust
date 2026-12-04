@@ -2,6 +2,9 @@
 # Pre-commit gate (PORTING.md session protocol): fails on the first red step.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Incremental artifacts of the generated TL crate fill disks fast (tens of GB
+# with two toolchains); the gate builds without them unless asked.
+export CARGO_INCREMENTAL="${CARGO_INCREMENTAL:-0}"
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace --all-features

@@ -31,6 +31,9 @@ pub enum ClientError {
     /// The peer is not in the cache and could not be resolved.
     #[error("peer not found: {0}")]
     PeerNotFound(String),
+    /// The session is not logged in, or a login needs an answer that was not given.
+    #[error("login required: {0}")]
+    LoginRequired(&'static str),
     /// Telegram answered with something this version does not handle.
     #[error("unexpected answer: {0}")]
     UnexpectedAnswer(&'static str),
