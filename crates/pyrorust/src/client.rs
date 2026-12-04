@@ -927,19 +927,15 @@ impl Client {
                 id: u.id,
                 chat: chat_id.map(minimal_chat),
                 from_user: self.me(),
-                sender_chat: None,
                 date: u.date,
-                edit_date: None,
-                text: Some(message),
-                caption: None,
+                text: Some(message).filter(|t| !t.is_empty()),
                 entities: entities.iter().map(MessageEntity::from_raw).collect(),
                 outgoing: u.out,
-                mentioned: false,
                 silent: options.disable_notification,
                 reply_to_message_id: options.reply_to_message_id,
-                media: None,
-                service: false,
-                empty: false,
+                has_protected_content: options.protect_content,
+                scheduled: options.schedule_date.is_some(),
+                ..Message::default()
             });
         }
         self.message_from_updates(&result, false)?

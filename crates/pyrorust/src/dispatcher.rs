@@ -39,7 +39,8 @@ pub struct RawUpdate {
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Update {
-    /// A new message (`updateNewMessage`, `updateNewChannelMessage`).
+    /// A new message (`updateNewMessage`, `updateNewChannelMessage`,
+    /// `updateNewScheduledMessage`).
     NewMessage(Message),
     /// An edited message (`updateEditMessage`, `updateEditChannelMessage`).
     EditedMessage(Message),
@@ -63,6 +64,11 @@ impl Update {
             }
             U::UpdateNewChannelMessage(u) => {
                 Update::NewMessage(Message::from_raw(&u.message, users, chats))
+            }
+            U::UpdateNewScheduledMessage(u) => {
+                let mut message = Message::from_raw(&u.message, users, chats);
+                message.scheduled = true;
+                Update::NewMessage(message)
             }
             U::UpdateEditMessage(u) => {
                 Update::EditedMessage(Message::from_raw(&u.message, users, chats))

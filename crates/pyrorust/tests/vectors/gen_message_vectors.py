@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Golden vectors for Message parsing, made by pyrofork's types.Message._parse.
+
+Run from the pyrorust repo with pyrofork installed:
+    .venv/bin/python crates/pyrorust/tests/vectors/gen_message_vectors.py \\
+        | gzip -9n > crates/pyrorust/tests/vectors/pyrofork_messages.jsonl.gz
+
+Every MessageMedia and MessageAction constructor (both golden modes of
+crates/pyrorust-tl/tests/vectors), documents with each kind of attribute,
+and the golden message constructors themselves are parsed offline
+(replies=0, as tests/test_layer_roundtrip.py does). One JSON object per
+line: the raw message (hex) and the parsed fields; "error" when pyrofork
+itself fails on the input.
+"""
+
+import asyncio
+import gzip
+import json
+import logging
+import pathlib
+from io import BytesIO
+
+import pyrogram
+from pyrogram import raw, types
+from pyrogram.raw.core import TLObject
+
+logging.disable(logging.CRITICAL)
+
+GOLDEN = pathlib.Path(__file__).resolve().parents[3] / "pyrorust-tl/tests/vectors/pyrofork_combinators.txt.gz"
+golden = {}
+for line in gzip.open(GOLDEN, "rt"):
+    name, mode, data = line.split()
+    golden[(name, mode)] = bytes.fromhex(data)
+
+
+def read(data):
+    return TLObject.read(BytesIO(data))
+
+
+RAW_USER = raw.types.User(id=7, access_hash=2, first_name="A", username="a7")
+PEER = raw.types.PeerUser(user_id=7)
+
+
+def name_of(value):
+    return getattr(value, "name", None) if value is not None else None
+
+
+def parse(message):
+    data = message.write()
+    out = {"raw": data.hex()}
+    client = pyrogram.Client("vectors", api_id=1, api_hash="x", in_memory=True)
+    client.me = None
+    try:
+        parsed = asyncio.run(types.Message._parse(client, read(data), {7: read(RAW_USER.write())}, {}, replies=0))
+    except Exception as e:  # pyrofork fails on this input
+        out["error"] = type(e).__name__
+        return out
+    out.update(
+        id=parsed.id,
+        empty=bool(parsed.empty),
+        media=name_of(parsed.media),
+        service=name_of(parsed.service),
+        text=None if parsed.text is None else str(parsed.text),
+        caption=None if parsed.caption is None else str(parsed.caption),
+        outgoing=bool(parsed.outgoing),
+        mentioned=bool(parsed.mentioned),
+        from_user=getattr(parsed.from_user, "id", None),
+        chat=getattr(parsed.chat, "id", None),
+        reply_to_message_id=parsed.reply_to_message_id,
+        has_media_spoiler=parsed.has_media_spoiler,
+        media_group_id=parsed.media_group_id,
+        via_bot=getattr(parsed.via_bot, "id", None),
+        views=parsed.views,
+        forwards=parsed.forwards,
+        author_signature=parsed.author_signature,
+        has_protected_content=parsed.has_protected_content,
+        scheduled=parsed.scheduled,
+        from_scheduled=parsed.from_scheduled,
+        edit_date=None if parsed.edit_date is None else int(parsed.edit_date.timestamp()),
+        forwarded=parsed.forward_origin is not None if hasattr(parsed, "forward_origin") else None,
+    )
+    return out
+
+
+def emit(case, message):
+    row = {"case": case}
+    row.update(parse(message))
+    print(json.dumps(row, sort_keys=True))
+
+
+def plain(**kwargs):
+    return raw.types.Message(id=1, peer_id=PEER, from_id=PEER, date=1, message="body", **kwargs)
+
+
+# Every media constructor
+for (name, mode), data in sorted(golden.items()):
+    if name.startswith("types.messageMedia") and mode in ("set", "unset"):
+        emit(f"{name} {mode}", plain(media=read(data)))
+
+# Every service action
+for (name, mode), data in sorted(golden.items()):
+    if name.startswith("types.messageAction") and mode in ("set", "unset"):
+        emit(f"{name} {mode}", raw.types.MessageService(id=1, peer_id=PEER, from_id=PEER, date=1, action=read(data)))
+
+
+def document(*attributes):
+    return raw.types.MessageMediaDocument(document=raw.types.Document(
+        id=1, access_hash=2, file_reference=b"r", date=1, mime_type="application/octet-stream", size=10,
+        dc_id=2, attributes=list(attributes),
+    ))
+
+
+VIDEO = dict(duration=1.0, w=2, h=3)
+for case, media in [
+    ("document plain", document()),
+    ("document filename", document(raw.types.DocumentAttributeFilename(file_name="a.bin"))),
+    ("document animated", document(raw.types.DocumentAttributeAnimated(), raw.types.DocumentAttributeVideo(**VIDEO))),
+    ("document sticker", document(raw.types.DocumentAttributeSticker(alt="x", stickerset=raw.types.InputStickerSetEmpty()))),
+    ("document video", document(raw.types.DocumentAttributeVideo(**VIDEO))),
+    ("document video note", document(raw.types.DocumentAttributeVideo(round_message=True, **VIDEO))),
+    ("document audio", document(raw.types.DocumentAttributeAudio(duration=3))),
+    ("document voice", document(raw.types.DocumentAttributeAudio(duration=3, voice=True))),
+    ("document empty", raw.types.MessageMediaDocument(document=raw.types.DocumentEmpty(id=1))),
+    ("document none", raw.types.MessageMediaDocument()),
+    ("photo spoiler", raw.types.MessageMediaPhoto(photo=raw.types.PhotoEmpty(id=1), spoiler=True)),
+]:
+    emit(case, plain(media=media))
+
+# Messages without media, in several shapes
+emit("text", plain())
+emit("empty text", raw.types.Message(id=2, peer_id=PEER, from_id=PEER, date=1, message=""))
+emit("outgoing mentioned silent", raw.types.Message(
+    id=3, peer_id=PEER, date=5, message="hi", out=True, mentioned=True, silent=True, edit_date=9,
+    reply_to=raw.types.MessageReplyHeader(reply_to_msg_id=2),
+))
+emit("no from_id", raw.types.Message(id=4, peer_id=PEER, date=1, message="hi"))
+emit("rich", raw.types.Message(
+    id=10, peer_id=PEER, from_id=PEER, date=1, message="rich", views=5, forwards=6, post_author="sig",
+    grouped_id=777, via_bot_id=7, noforwards=True, from_scheduled=True, edit_hide=True, edit_date=4,
+    fwd_from=raw.types.MessageFwdHeader(date=3, from_name="someone"),
+    reply_markup=raw.types.ReplyInlineMarkup(rows=[]),
+))
+emit("rich media", raw.types.Message(
+    id=11, peer_id=PEER, from_id=PEER, date=1, message="album", grouped_id=12,
+    media=raw.types.MessageMediaPhoto(photo=raw.types.PhotoEmpty(id=1), spoiler=True),
+))
+emit("game score reply", raw.types.MessageService(
+    id=12, peer_id=PEER, from_id=PEER, date=1, action=raw.types.MessageActionGameScore(game_id=1, score=2),
+    reply_to=raw.types.MessageReplyHeader(reply_to_msg_id=9),
+))
+emit("topic hidden", raw.types.MessageService(
+    id=13, peer_id=PEER, from_id=PEER, date=1, action=raw.types.MessageActionTopicEdit(hidden=True),
+))
+emit("topic unhidden", raw.types.MessageService(
+    id=14, peer_id=PEER, from_id=PEER, date=1, action=raw.types.MessageActionTopicEdit(hidden=False),
+))
+emit("topic closed", raw.types.MessageService(
+    id=15, peer_id=PEER, from_id=PEER, date=1, action=raw.types.MessageActionTopicEdit(closed=True),
+))
+emit("topic empty title", raw.types.MessageService(
+    id=16, peer_id=PEER, from_id=PEER, date=1, action=raw.types.MessageActionTopicEdit(title="", closed=True),
+))
+emit("no forwards request", raw.types.MessageService(
+    id=17, peer_id=PEER, from_id=PEER, date=1,
+    action=raw.types.MessageActionNoForwardsRequest(prev_value=True, new_value=False),
+))
+emit("group call ended", raw.types.MessageService(
+    id=18, peer_id=PEER, from_id=PEER, date=1,
+    action=raw.types.MessageActionGroupCall(call=raw.types.InputGroupCall(id=1, access_hash=2), duration=0),
+))
+emit("web page", plain(media=raw.types.MessageMediaWebPage(webpage=raw.types.WebPageEmpty(id=1))))
+emit("web page pending", plain(media=raw.types.MessageMediaWebPage(webpage=raw.types.WebPagePending(id=1, date=1))))
+for name in ("types.message", "types.messageService", "types.messageEmpty"):
+    for mode in ("set", "unset"):
+        emit(f"{name} {mode}", read(golden[(name, mode)]))

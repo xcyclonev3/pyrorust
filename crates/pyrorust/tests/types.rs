@@ -30,7 +30,7 @@ fn empty_text_is_none_as_in_pyrofork() {
     let m = parse(&raw_message(1, peer_user(42), "", false));
     assert_eq!(m.text, None);
     assert_eq!(m.content(), None);
-    assert!(!m.empty && !m.service);
+    assert!(!m.empty && m.service.is_none());
 }
 
 #[test]
@@ -42,11 +42,23 @@ fn media_messages_have_captions_and_web_pages_text() {
     let m = parse(&with_media("", photo));
     assert_eq!((m.text, m.caption), (None, None));
 
-    let page = enums::MessageMedia::from_bytes(&golden("types.messageMediaWebPage unset")).unwrap();
+    let page: enums::MessageMedia = types::MessageMediaWebPage {
+        force_large_media: false,
+        force_small_media: false,
+        manual: false,
+        safe: false,
+        webpage: types::WebPageEmpty { id: 1, url: None }.into(),
+    }
+    .into();
     let m = parse(&with_media("see https://example.com", page));
-    assert_eq!(m.media, Some(MessageMediaType::WebPage));
+    assert_eq!(m.media, Some(MessageMediaType::WebPagePreview));
     assert_eq!(m.text.as_deref(), Some("see https://example.com"));
     assert_eq!(m.caption, None);
+    // A pending preview is no media at all (pyrofork drops it).
+    let pending =
+        enums::MessageMedia::from_bytes(&golden("types.messageMediaWebPage unset")).unwrap();
+    let m = parse(&with_media("later", pending));
+    assert_eq!((m.media, m.text.as_deref()), (None, Some("later")));
 }
 
 #[test]
@@ -70,9 +82,10 @@ fn empty_and_service_messages() {
     assert!(m.empty);
     assert_eq!((m.id, m.chat.map(|c| c.id)), (5, Some(42)));
 
+    // An action pyrofork does not type (messageActionEmpty): no service type, not empty.
     let service = enums::Message::from_bytes(&golden("types.messageService unset")).unwrap();
     let m = parse(&service);
-    assert!(m.service && !m.empty);
+    assert!(m.service.is_none() && !m.empty);
     assert_eq!(m.text, None);
 }
 
