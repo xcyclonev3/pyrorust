@@ -305,28 +305,51 @@ impl Client {
         if let Some(session) = sessions.get(&dc_id) {
             return Ok(session.clone());
         }
+        let session = self.start_dc_session(dc_id, true).await?;
+        sessions.insert(dc_id, session.clone());
+        Ok(session)
+    }
+
+    /// The session for requests that must run on `dc_id` (pyrofork
+    /// `get_session`): `None` on the account's own data center, where the
+    /// client's session is used; elsewhere started once (with the exported
+    /// authorization) and kept.
+    pub(crate) async fn dc_session(&self, dc_id: i32) -> Result<Option<Session>, ClientError> {
+        let home = self.with_storage(|s| s.dc_id())??;
+        if dc_id == home {
+            return Ok(None);
+        }
+        let mut sessions = self.inner.dc_sessions.lock().await;
+        if let Some(session) = sessions.get(&dc_id) {
+            return Ok(Some(session.clone()));
+        }
+        let session = self.start_dc_session(dc_id, false).await?;
+        sessions.insert(dc_id, session.clone());
+        Ok(Some(session))
+    }
+
+    /// Starts a session on `dc_id`: with the account's key at home, with a
+    /// new key and the exported authorization elsewhere.
+    async fn start_dc_session(&self, dc_id: i32, media: bool) -> Result<Session, ClientError> {
         let (home, test_mode, home_key) = self.with_storage(|s| -> Result<_, ClientError> {
             Ok((s.dc_id()?, s.test_mode()?, s.auth_key()?))
         })??;
         let config = pyrorust_session::SessionConfig {
-            media: true,
+            media,
             ..self.session_config(dc_id, test_mode)
         };
-        let session = if dc_id == home {
+        if dc_id == home {
             let key = home_key.ok_or(ClientError::NotConnected)?;
             let (session, _updates) = Session::new(config, AuthKey::from_bytes(key));
-            StopOnDrop::new(session).start(|_| async { Ok(()) }).await?
-        } else {
-            let generated = self.generate_key(dc_id, test_mode).await?;
-            let (session, _updates) = Session::new(config, generated.auth_key);
-            session.set_salt(generated.first_salt);
-            let client = self.clone();
-            StopOnDrop::new(session)
-                .start(move |session| async move { client.import_authorization(&session, dc_id).await })
-                .await?
-        };
-        sessions.insert(dc_id, session.clone());
-        Ok(session)
+            return StopOnDrop::new(session).start(|_| async { Ok(()) }).await;
+        }
+        let generated = self.generate_key(dc_id, test_mode).await?;
+        let (session, _updates) = Session::new(config, generated.auth_key);
+        session.set_salt(generated.first_salt);
+        let client = self.clone();
+        StopOnDrop::new(session)
+            .start(move |session| async move { client.import_authorization(&session, dc_id).await })
+            .await
     }
 
     /// pyrofork `get_session`: exports the authorization to `dc_id` (3 tries

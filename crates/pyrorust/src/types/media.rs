@@ -23,7 +23,7 @@ pub struct Thumbnail {
 }
 
 /// A photo (pyrofork `types.Photo`): its biggest size, the others as thumbnails.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Photo {
     /// File id of the biggest size.
     pub file_id: String,
@@ -41,6 +41,8 @@ pub struct Photo {
     pub ttl_seconds: Option<i32>,
     /// Smaller sizes.
     pub thumbs: Vec<Thumbnail>,
+    /// The video of a live photo.
+    pub live_video: Option<Video>,
 }
 
 /// What every document-based media has.
@@ -472,7 +474,33 @@ impl Photo {
                 &p.file_reference,
                 true,
             ),
+            live_video: None,
         })
+    }
+}
+
+impl Video {
+    /// pyrofork `Photo._parse_live_video`: the video of a live photo, a
+    /// video even without its video attribute (as TDLib takes it).
+    pub fn live_from_raw(doc: &types::Document, ttl_seconds: Option<i32>) -> Video {
+        use enums::DocumentAttribute as D;
+        let video = doc.attributes.iter().rev().find_map(|a| match a {
+            D::DocumentAttributeVideo(v) => Some(v.as_ref()),
+            _ => None,
+        });
+        let file_name = doc.attributes.iter().rev().find_map(|a| match a {
+            D::DocumentAttributeFilename(f) => Some(f.file_name.clone()),
+            _ => None,
+        });
+        Video {
+            info: DocumentInfo::new(doc, FileType::Video, true),
+            width: video.map_or(0, |v| v.w),
+            height: video.map_or(0, |v| v.h),
+            duration: video.map_or(0.0, |v| v.duration),
+            file_name,
+            supports_streaming: video.is_some_and(|v| v.supports_streaming),
+            ttl_seconds,
+        }
     }
 }
 

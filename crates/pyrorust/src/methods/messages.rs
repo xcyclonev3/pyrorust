@@ -188,7 +188,7 @@ impl Client {
     }
 
     /// pyrofork `utils.read_messages`.
-    async fn read_messages(
+    pub(crate) async fn read_messages(
         &self,
         peer: &enums::InputPeer,
         ids: Vec<enums::InputMessage>,

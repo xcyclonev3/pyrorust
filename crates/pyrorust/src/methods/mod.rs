@@ -2,7 +2,13 @@
 
 pub mod auth;
 pub mod bots;
+pub mod copy;
 pub mod files;
+pub mod forward;
+pub mod inline_edit;
+pub mod input_media;
 pub mod media;
+pub mod media_group;
+pub mod media_misc;
 pub mod messages;
 mod utilities;

@@ -8,11 +8,12 @@ use std::path::PathBuf;
 use pyrorust_errors::RpcErrorKind;
 use pyrorust_tl::{enums, functions, types};
 
-use crate::client::{random_id, reply_to_message};
+use crate::client::random_id;
 use crate::file_id::{FileId, FileLocation, FileType};
 use crate::methods::files::{Progress, UploadSource, UPLOAD_PART};
 use crate::mime::guess_mime_type;
 use crate::parser::ParseMode;
+use crate::reply::ReplyParams;
 use crate::types::{Message, MessageEntity, ReplyMarkup};
 use crate::{Client, ClientError, PeerRef, SendOptions};
 
@@ -20,7 +21,7 @@ use crate::{Client, ClientError, PeerRef, SendOptions};
 pub const VIEW_ONCE_TTL: i32 = i32::MAX;
 
 /// A media to send (pyrofork accepts a path, a URL, a file id or a file object).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum InputFile {
     /// A file on disk, uploaded.
     Path(PathBuf),
@@ -38,7 +39,7 @@ pub enum InputFile {
 }
 
 impl InputFile {
-    fn upload(&self) -> Option<UploadSource> {
+    pub(crate) fn upload(&self) -> Option<UploadSource> {
         match self {
             InputFile::Path(p) => Some(UploadSource::Path(p.clone())),
             InputFile::Bytes { data, name } => Some(UploadSource::Bytes {
@@ -49,7 +50,7 @@ impl InputFile {
         }
     }
 
-    fn file_name(&self) -> Option<String> {
+    pub(crate) fn file_name(&self) -> Option<String> {
         match self {
             InputFile::Path(p) => p.file_name().map(|n| n.to_string_lossy().into_owned()),
             InputFile::Bytes { name, .. } => Some(name.clone()),
@@ -71,6 +72,22 @@ pub struct SendMediaOptions {
     pub disable_notification: bool,
     /// Reply to this message.
     pub reply_to_message_id: Option<i32>,
+    /// Reply in this forum topic / thread (pyrofork `message_thread_id`);
+    /// alone, it replies to the thread's first message.
+    pub message_thread_id: Option<i32>,
+    /// Reply to this story of the chat.
+    pub reply_to_story_id: Option<i32>,
+    /// The chat of the replied message, when it is another chat.
+    pub reply_to_chat_id: Option<PeerRef>,
+    /// Reply in the direct messages of a channel, to this user (channel
+    /// administrators).
+    pub reply_to_monoforum_id: Option<PeerRef>,
+    /// Quote this part of the replied message.
+    pub quote_text: Option<String>,
+    /// Entities of the quote instead of parsing.
+    pub quote_entities: Option<Vec<MessageEntity>>,
+    /// Parse mode of the quote (`parse_mode` when `None`).
+    pub quote_parse_mode: Option<ParseMode>,
     /// Schedule for this unix time.
     pub schedule_date: Option<i32>,
     /// Protect from forwarding and saving.
@@ -89,8 +106,12 @@ pub struct SendMediaOptions {
     pub ttl_seconds: Option<i32>,
     /// Viewable once (photos, videos): `ttl_seconds` becomes [`VIEW_ONCE_TTL`].
     pub view_once: bool,
-    /// Where a video starts playing, in seconds (videos).
+    /// Where a video starts playing, in seconds (videos sent from a file or
+    /// a URL, as pyrofork).
     pub start_timestamp: Option<i32>,
+    /// A cover of a video sent from a file or a URL (a path, bytes, a URL or
+    /// a photo file id), uploaded first as pyrofork does.
+    pub cover: Option<InputFile>,
     /// File name of uploads (the path's or the bytes' name by default).
     pub file_name: Option<String>,
     /// MIME type of uploads (guessed from the file name by default).
@@ -100,6 +121,9 @@ pub struct SendMediaOptions {
     pub thumb: Option<InputFile>,
     /// Upload progress.
     pub progress: Option<Progress>,
+    /// A short video sent with a photo, which makes it a live photo
+    /// (photos and cached photos; a path, bytes, a URL or a video file id).
+    pub live_video: Option<InputFile>,
 }
 
 impl std::fmt::Debug for SendMediaOptions {
@@ -518,7 +542,15 @@ impl Client {
         options: SendMediaOptions,
     ) -> Result<Message, ClientError> {
         let peer = self.resolve_peer(chat).await?;
-        let media = input_media_from_file_id(file_id, None, options.has_spoiler, None)?;
+        let mut media = input_media_from_file_id(file_id, None, options.has_spoiler, None)?;
+        if let Some(video) = &options.live_video {
+            if !matches!(media, enums::InputMedia::InputMediaPhoto(_)) {
+                return Err(ClientError::InvalidArgument(
+                    "only photos can be sent with a live video",
+                ));
+            }
+            media = self.add_live_photo_video(&peer, media, video).await?;
+        }
         self.send_media_request(peer, media, None, &options).await
     }
 
@@ -536,6 +568,13 @@ impl Client {
         let peer = self.resolve_peer(chat).await?;
         let spoiler = kind.spoiler(&options);
         let ttl_seconds = kind.ttl(&options);
+        // pyrofork uploads the cover of a file id video too, then leaves it
+        // out; it is not uploaded here (D55).
+        let cover = match (&kind, &options.cover, &file) {
+            (MediaKind::Video(_), Some(_), InputFile::FileId(_)) => None,
+            (MediaKind::Video(_), Some(cover), _) => Some(self.video_cover(&peer, cover).await?),
+            _ => None,
+        };
         let (media, uploaded) = match (&file, file.upload()) {
             (InputFile::FileId(id), _) => (
                 input_media_from_file_id(id, Some(kind.file_type()), spoiler, ttl_seconds)?,
@@ -554,7 +593,7 @@ impl Client {
                         spoiler,
                         url: url.clone(),
                         ttl_seconds,
-                        video_cover: None,
+                        video_cover: cover,
                         video_timestamp: kind.video_timestamp(&options),
                     }
                     .into()
@@ -566,11 +605,17 @@ impl Client {
                     .save_file(source.clone(), options.progress.clone())
                     .await?;
                 let media = self
-                    .uploaded_media(&file, &kind, saved.clone(), &options)
+                    .uploaded_media(&file, &kind, saved.clone(), cover, &options)
                     .await?;
                 (media, Some((source, saved)))
             }
             _ => return Err(ClientError::InvalidArgument("nothing to send")),
+        };
+        let media = match (&kind, &options.live_video) {
+            (MediaKind::Photo, Some(video)) => {
+                self.add_live_photo_video(&peer, media, video).await?
+            }
+            _ => media,
         };
         self.send_media_request(peer, media, uploaded, &options)
             .await
@@ -582,6 +627,7 @@ impl Client {
         file: &InputFile,
         kind: &MediaKind,
         saved: enums::InputFile,
+        cover: Option<enums::InputPhoto>,
         options: &SendMediaOptions,
     ) -> Result<enums::InputMedia, ClientError> {
         if *kind == MediaKind::Photo {
@@ -628,7 +674,7 @@ impl Client {
                 .unwrap_or_else(|| kind.default_mime().into()),
             attributes: attributes(kind, &name),
             stickers: None,
-            video_cover: None,
+            video_cover: cover,
             video_timestamp: kind.video_timestamp(options),
             ttl_seconds: kind.ttl(options),
         }
@@ -637,7 +683,7 @@ impl Client {
 
     /// messages.sendMedia, uploading missing parts again (at most once per
     /// part, so a server repeating FILE_PART_X_MISSING can't loop forever).
-    async fn send_media_request(
+    pub(crate) async fn send_media_request(
         &self,
         peer: enums::InputPeer,
         media: enums::InputMedia,
@@ -651,6 +697,7 @@ impl Client {
         };
         let (message, entities) =
             self.parse_text(options.caption.as_deref().unwrap_or(""), &text_options)?;
+        let reply_to = self.reply_to(&peer, options.into()).await?;
         let request = functions::messages::SendMedia {
             silent: options.disable_notification,
             background: false,
@@ -660,7 +707,7 @@ impl Client {
             invert_media: options.invert_media,
             allow_paid_floodskip: options.allow_paid_broadcast,
             peer,
-            reply_to: options.reply_to_message_id.map(reply_to_message),
+            reply_to,
             media,
             message,
             random_id: random_id(),
@@ -762,5 +809,21 @@ impl Client {
                 .await?;
         }
         Ok(())
+    }
+}
+
+impl<'a> From<&'a SendMediaOptions> for ReplyParams<'a> {
+    fn from(o: &'a SendMediaOptions) -> Self {
+        ReplyParams {
+            reply_to_message_id: o.reply_to_message_id,
+            message_thread_id: o.message_thread_id,
+            reply_to_story_id: o.reply_to_story_id,
+            reply_to_chat_id: o.reply_to_chat_id.as_ref(),
+            reply_to_monoforum_id: o.reply_to_monoforum_id.as_ref(),
+            quote_text: o.quote_text.as_deref(),
+            quote_entities: o.quote_entities.as_deref(),
+            parse_mode: o.quote_parse_mode.or(o.parse_mode),
+            ..ReplyParams::default()
+        }
     }
 }
