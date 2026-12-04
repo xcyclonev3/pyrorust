@@ -1,0 +1,135 @@
+//! Chats (pyrofork `types.Chat` and `enums.ChatType`, the fields the client core uses).
+
+use std::collections::HashMap;
+
+use pyrorust_tl::enums;
+
+use crate::types::User;
+use crate::utils::get_channel_id;
+
+/// The kind of a chat.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ChatType {
+    /// A private chat with a user.
+    Private,
+    /// A private chat with a bot.
+    Bot,
+    /// A basic group.
+    Group,
+    /// A supergroup.
+    Supergroup,
+    /// A broadcast channel.
+    Channel,
+}
+
+/// A chat: a private chat, a group, a supergroup or a channel.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Chat {
+    /// Bot API style id (users > 0, groups < 0, channels < -10^12).
+    pub id: i64,
+    /// Kind.
+    pub kind: ChatType,
+    /// Title, for groups and channels.
+    pub title: Option<String>,
+    /// Username, for users, supergroups and channels.
+    pub username: Option<String>,
+    /// First name, for private chats.
+    pub first_name: Option<String>,
+    /// Last name, for private chats.
+    pub last_name: Option<String>,
+    /// Verified by Telegram.
+    pub is_verified: bool,
+    /// Flagged as scam.
+    pub is_scam: bool,
+}
+
+impl Chat {
+    /// The private chat with a user.
+    pub fn from_user(user: &User) -> Chat {
+        Chat {
+            id: user.id,
+            kind: if user.is_bot {
+                ChatType::Bot
+            } else {
+                ChatType::Private
+            },
+            title: None,
+            username: user.username.clone(),
+            first_name: user.first_name.clone(),
+            last_name: user.last_name.clone(),
+            is_verified: user.is_verified,
+            is_scam: user.is_scam,
+        }
+    }
+
+    /// Parses a raw chat or channel.
+    pub fn from_raw(chat: &enums::Chat) -> Option<Chat> {
+        Some(match chat {
+            enums::Chat::Chat(c) => Chat {
+                id: -c.id,
+                kind: ChatType::Group,
+                title: Some(c.title.clone()),
+                username: None,
+                first_name: None,
+                last_name: None,
+                is_verified: false,
+                is_scam: false,
+            },
+            enums::Chat::ChatForbidden(c) => Chat {
+                id: -c.id,
+                kind: ChatType::Group,
+                title: Some(c.title.clone()),
+                username: None,
+                first_name: None,
+                last_name: None,
+                is_verified: false,
+                is_scam: false,
+            },
+            enums::Chat::Channel(c) => Chat {
+                id: get_channel_id(c.id),
+                kind: if c.broadcast {
+                    ChatType::Channel
+                } else {
+                    ChatType::Supergroup
+                },
+                title: Some(c.title.clone()),
+                username: c.username.clone(),
+                first_name: None,
+                last_name: None,
+                is_verified: c.verified,
+                is_scam: c.scam,
+            },
+            enums::Chat::ChannelForbidden(c) => Chat {
+                id: get_channel_id(c.id),
+                kind: if c.broadcast {
+                    ChatType::Channel
+                } else {
+                    ChatType::Supergroup
+                },
+                title: Some(c.title.clone()),
+                username: None,
+                first_name: None,
+                last_name: None,
+                is_verified: false,
+                is_scam: false,
+            },
+            _ => return None,
+        })
+    }
+
+    /// The chat of a peer, from the users and chats that came with it.
+    pub fn from_peer(
+        peer: &enums::Peer,
+        users: &HashMap<i64, enums::User>,
+        chats: &HashMap<i64, enums::Chat>,
+    ) -> Option<Chat> {
+        match peer {
+            enums::Peer::PeerUser(p) => users
+                .get(&p.user_id)
+                .and_then(User::from_raw)
+                .map(|u| Chat::from_user(&u)),
+            enums::Peer::PeerChat(p) => chats.get(&p.chat_id).and_then(Chat::from_raw),
+            enums::Peer::PeerChannel(p) => chats.get(&p.channel_id).and_then(Chat::from_raw),
+        }
+    }
+}

@@ -738,9 +738,16 @@ version = "0.0.0"
 dependencies = [
  "flate2",
  "hex",
+ "pyrorust-crypto",
+ "pyrorust-errors",
+ "pyrorust-mtproto",
+ "pyrorust-session",
+ "pyrorust-storage",
  "pyrorust-tl",
  "serde_json",
  "thiserror 2.0.21",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]

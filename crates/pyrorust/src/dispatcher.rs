@@ -1,0 +1,241 @@
+//! Handlers and the dispatcher (port of the core of pyrogram/dispatcher.py
+//! and pyrogram/handlers).
+//!
+//! Every raw update is parsed (when the client knows how) and offered once to
+//! the handler groups, in ascending group order: typed handlers see the parsed
+//! update, raw handlers the raw one. In a group, the first handler that
+//! matches handles the update and the next group is tried; returning
+//! [`HandlerError::ContinuePropagation`] lets the next handler of the same
+//! group try too, and [`HandlerError::StopPropagation`] skips every later
+//! group (pyrofork's `ContinuePropagation` / `StopPropagation` exceptions).
+//! A handler that fails with [`HandlerError::Other`] is logged and counts as
+//! having handled the update, as in pyrofork.
+
+use std::collections::{BTreeMap, HashMap};
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::Arc;
+
+use pyrorust_tl::enums;
+
+use crate::filters::Filter;
+use crate::types::Message;
+use crate::utils::get_channel_id;
+use crate::Client;
+
+/// A raw update with the users and chats that came with it (what pyrofork's
+/// `RawUpdateHandler` callbacks get).
+#[derive(Debug, Clone, PartialEq)]
+pub struct RawUpdate {
+    /// The update.
+    pub update: enums::Update,
+    /// Users by id.
+    pub users: HashMap<i64, enums::User>,
+    /// Chats by (raw) id.
+    pub chats: HashMap<i64, enums::Chat>,
+}
+
+/// A parsed update, as typed handlers see it (pyrofork's update parsers).
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Update {
+    /// A new message (`updateNewMessage`, `updateNewChannelMessage`).
+    NewMessage(Message),
+    /// An edited message (`updateEditMessage`, `updateEditChannelMessage`).
+    EditedMessage(Message),
+    /// Deleted messages.
+    DeletedMessages {
+        /// Message ids.
+        ids: Vec<i32>,
+        /// The channel's peer id, for channel messages.
+        channel_id: Option<i64>,
+    },
+}
+
+impl Update {
+    /// Parses a raw update; `None` when only raw handlers can see it.
+    pub fn parse(raw: &RawUpdate) -> Option<Update> {
+        use enums::Update as U;
+        let (users, chats) = (&raw.users, &raw.chats);
+        Some(match &raw.update {
+            U::UpdateNewMessage(u) => {
+                Update::NewMessage(Message::from_raw(&u.message, users, chats))
+            }
+            U::UpdateNewChannelMessage(u) => {
+                Update::NewMessage(Message::from_raw(&u.message, users, chats))
+            }
+            U::UpdateEditMessage(u) => {
+                Update::EditedMessage(Message::from_raw(&u.message, users, chats))
+            }
+            U::UpdateEditChannelMessage(u) => {
+                Update::EditedMessage(Message::from_raw(&u.message, users, chats))
+            }
+            U::UpdateDeleteMessages(u) => Update::DeletedMessages {
+                ids: u.messages.clone(),
+                channel_id: None,
+            },
+            U::UpdateDeleteChannelMessages(u) => Update::DeletedMessages {
+                ids: u.messages.clone(),
+                channel_id: Some(get_channel_id(u.channel_id)),
+            },
+            _ => return None,
+        })
+    }
+}
+
+/// How a handler ends (`Ok(())` handles the update for its group).
+#[derive(Debug, thiserror::Error)]
+pub enum HandlerError {
+    /// Stop: no later group sees the update.
+    #[error("stop propagation")]
+    StopPropagation,
+    /// Let the next handler of the same group try too.
+    #[error("continue propagation")]
+    ContinuePropagation,
+    /// The handler failed (logged, like pyrofork's unhandled exceptions).
+    #[error(transparent)]
+    Other(Box<dyn std::error::Error + Send + Sync>),
+}
+
+impl HandlerError {
+    /// Wraps any error as [`HandlerError::Other`].
+    pub fn other(error: impl std::error::Error + Send + Sync + 'static) -> HandlerError {
+        HandlerError::Other(Box::new(error))
+    }
+}
+
+impl From<crate::ClientError> for HandlerError {
+    fn from(error: crate::ClientError) -> Self {
+        HandlerError::other(error)
+    }
+}
+
+type BoxFuture = Pin<Box<dyn Future<Output = Result<(), HandlerError>> + Send>>;
+type Callback<T> = Arc<dyn Fn(Client, T) -> BoxFuture + Send + Sync>;
+
+/// A handler (pyrofork's handler classes).
+#[derive(Clone)]
+pub enum Handler {
+    /// New messages (pyrofork `MessageHandler`).
+    Message(Callback<Message>, Option<Filter>),
+    /// Edited messages (`EditedMessageHandler`).
+    EditedMessage(Callback<Message>, Option<Filter>),
+    /// Deleted messages: their ids, and the channel for channel messages
+    /// (`DeletedMessagesHandler`).
+    DeletedMessages(Callback<(Vec<i32>, Option<i64>)>),
+    /// Every update, raw (`RawUpdateHandler`).
+    RawUpdate(Callback<RawUpdate>),
+}
+
+impl std::fmt::Debug for Handler {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Handler::Message(..) => "Handler::Message",
+            Handler::EditedMessage(..) => "Handler::EditedMessage",
+            Handler::DeletedMessages(..) => "Handler::DeletedMessages",
+            Handler::RawUpdate(..) => "Handler::RawUpdate",
+        })
+    }
+}
+
+impl Handler {
+    /// A new-message handler.
+    pub fn message<F, Fut>(callback: F, filter: Option<Filter>) -> Handler
+    where
+        F: Fn(Client, Message) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::Message(Arc::new(move |c, m| Box::pin(callback(c, m))), filter)
+    }
+
+    /// An edited-message handler.
+    pub fn edited_message<F, Fut>(callback: F, filter: Option<Filter>) -> Handler
+    where
+        F: Fn(Client, Message) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::EditedMessage(Arc::new(move |c, m| Box::pin(callback(c, m))), filter)
+    }
+
+    /// A deleted-messages handler.
+    pub fn deleted_messages<F, Fut>(callback: F) -> Handler
+    where
+        F: Fn(Client, (Vec<i32>, Option<i64>)) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::DeletedMessages(Arc::new(move |c, m| Box::pin(callback(c, m))))
+    }
+
+    /// A raw update handler.
+    pub fn raw_update<F, Fut>(callback: F) -> Handler
+    where
+        F: Fn(Client, RawUpdate) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::RawUpdate(Arc::new(move |c, u| Box::pin(callback(c, u))))
+    }
+
+    /// The handler's future for this update, if it matches (pyrofork `_match_handler`).
+    fn run(&self, client: &Client, raw: &RawUpdate, parsed: Option<&Update>) -> Option<BoxFuture> {
+        match (self, parsed) {
+            (Handler::Message(cb, filter), Some(Update::NewMessage(m)))
+            | (Handler::EditedMessage(cb, filter), Some(Update::EditedMessage(m))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(m))
+                .then(|| cb(client.clone(), m.clone())),
+            (Handler::DeletedMessages(cb), Some(Update::DeletedMessages { ids, channel_id })) => {
+                Some(cb(client.clone(), (ids.clone(), *channel_id)))
+            }
+            (Handler::RawUpdate(cb), _) => Some(cb(client.clone(), raw.clone())),
+            _ => None,
+        }
+    }
+}
+
+/// Handlers by group.
+#[derive(Debug, Default, Clone)]
+pub struct Dispatcher {
+    groups: BTreeMap<i32, Vec<Handler>>,
+}
+
+impl Dispatcher {
+    /// Adds a handler to a group (pyrofork `add_handler(handler, group)`).
+    pub fn add_handler(&mut self, handler: Handler, group: i32) {
+        self.groups.entry(group).or_default().push(handler);
+    }
+
+    /// Removes every handler of a group.
+    pub fn remove_group(&mut self, group: i32) {
+        self.groups.remove(&group);
+    }
+
+    /// Number of handlers.
+    pub fn len(&self) -> usize {
+        self.groups.values().map(Vec::len).sum()
+    }
+
+    /// Whether there is no handler.
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// Offers one update to the handlers (pyrofork `_dispatch_to_handlers`).
+    pub async fn dispatch(&self, client: &Client, raw: &RawUpdate, parsed: Option<&Update>) {
+        'groups: for handlers in self.groups.values() {
+            for handler in handlers {
+                let Some(future) = handler.run(client, raw, parsed) else {
+                    continue;
+                };
+                match future.await {
+                    Ok(()) => continue 'groups,
+                    Err(HandlerError::ContinuePropagation) => continue,
+                    Err(HandlerError::StopPropagation) => break 'groups,
+                    Err(HandlerError::Other(e)) => {
+                        tracing::error!(error = %e, "unhandled error in a handler");
+                        continue 'groups;
+                    }
+                }
+            }
+        }
+    }
+}

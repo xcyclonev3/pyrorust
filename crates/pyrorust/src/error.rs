@@ -1,0 +1,47 @@
+//! Client errors.
+
+use pyrorust_errors::RpcError;
+use pyrorust_session::InvocationError;
+use pyrorust_storage::StorageError;
+
+use crate::parser::ParseError;
+
+/// Why a client operation failed.
+#[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
+pub enum ClientError {
+    /// A request failed (RPC error, timeout, lost connection, ...).
+    #[error(transparent)]
+    Invocation(#[from] InvocationError),
+    /// The session storage failed.
+    #[error(transparent)]
+    Storage(#[from] StorageError),
+    /// The text could not be parsed.
+    #[error(transparent)]
+    Parse(#[from] ParseError),
+    /// The auth key could not be created.
+    #[error("auth key creation failed: {0}")]
+    Auth(String),
+    /// The client is not connected (call `start` or `connect` first).
+    #[error("client is not connected")]
+    NotConnected,
+    /// The client is already connected.
+    #[error("client is already connected")]
+    AlreadyConnected,
+    /// The peer is not in the cache and could not be resolved.
+    #[error("peer not found: {0}")]
+    PeerNotFound(String),
+    /// Telegram answered with something this version does not handle.
+    #[error("unexpected answer: {0}")]
+    UnexpectedAnswer(&'static str),
+}
+
+impl ClientError {
+    /// The RPC error, if this is one.
+    pub fn rpc(&self) -> Option<&RpcError> {
+        match self {
+            ClientError::Invocation(InvocationError::Rpc(e)) => Some(e),
+            _ => None,
+        }
+    }
+}

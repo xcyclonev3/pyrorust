@@ -1,8 +1,32 @@
 //! High-level async Telegram MTProto client, a Rust port of pyrofork.
+//!
+//! ```no_run
+//! use pyrorust::{Client, ClientConfig, SendOptions};
+//!
+//! # async fn run() -> Result<(), pyrorust::ClientError> {
+//! let mut config = ClientConfig::new("my_bot", 12345, "0123456789abcdef0123456789abcdef");
+//! config.bot_token = Some("123:ABC".into());
+//! let client = Client::new(config);
+//! let me = client.start().await?;
+//! client.send_message("me", "**Hello** from pyrorust", SendOptions::default()).await?;
+//! client.stop().await;
+//! # let _ = me;
+//! # Ok(())
+//! # }
+//! ```
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+mod client;
+pub mod dispatcher;
+mod error;
 pub mod file_id;
+pub mod filters;
 pub mod parser;
 pub mod types;
+pub mod utils;
+
+pub use client::{rpc_error, Client, ClientConfig, PeerRef, SendOptions};
+pub use dispatcher::{Dispatcher, Handler, HandlerError, RawUpdate, Update};
+pub use error::ClientError;
