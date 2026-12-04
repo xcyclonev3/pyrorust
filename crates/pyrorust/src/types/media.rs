@@ -222,6 +222,125 @@ pub struct Dice {
     pub value: i32,
 }
 
+/// A file to download and what pyrofork's `download_media` reads from its
+/// media object: the name, size, MIME type and date.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MediaFile {
+    /// File id.
+    pub file_id: String,
+    /// Original file name, if the media has one.
+    pub file_name: Option<String>,
+    /// Size in bytes (0 if unknown).
+    pub file_size: u64,
+    /// MIME type, if the media has one.
+    pub mime_type: Option<String>,
+    /// Unix time the media was sent, if known.
+    pub date: Option<i32>,
+}
+
+/// Something with a file to download: a file id, a media object or a
+/// message (what pyrofork's `download_media` accepts).
+pub trait Downloadable {
+    /// The file, or `None` when there is nothing to download.
+    fn media_file(&self) -> Option<MediaFile>;
+}
+
+impl Downloadable for MediaFile {
+    fn media_file(&self) -> Option<MediaFile> {
+        Some(self.clone())
+    }
+}
+
+impl Downloadable for str {
+    fn media_file(&self) -> Option<MediaFile> {
+        Some(MediaFile {
+            file_id: self.to_string(),
+            ..MediaFile::default()
+        })
+    }
+}
+
+impl Downloadable for String {
+    fn media_file(&self) -> Option<MediaFile> {
+        self.as_str().media_file()
+    }
+}
+
+impl Downloadable for Thumbnail {
+    fn media_file(&self) -> Option<MediaFile> {
+        Some(MediaFile {
+            file_id: self.file_id.clone(),
+            file_size: u64::try_from(self.file_size).unwrap_or(0),
+            ..MediaFile::default()
+        })
+    }
+}
+
+impl Downloadable for Photo {
+    fn media_file(&self) -> Option<MediaFile> {
+        Some(MediaFile {
+            file_id: self.file_id.clone(),
+            file_size: u64::try_from(self.file_size).unwrap_or(0),
+            date: Some(self.date),
+            ..MediaFile::default()
+        })
+    }
+}
+
+impl DocumentInfo {
+    fn media_file(&self, file_name: Option<&String>) -> MediaFile {
+        MediaFile {
+            file_id: self.file_id.clone(),
+            file_name: file_name.cloned(),
+            file_size: u64::try_from(self.file_size).unwrap_or(0),
+            mime_type: Some(self.mime_type.clone()),
+            date: Some(self.date),
+        }
+    }
+}
+
+impl Downloadable for Document {
+    fn media_file(&self) -> Option<MediaFile> {
+        Some(self.info.media_file(self.file_name.as_ref()))
+    }
+}
+
+impl Downloadable for Video {
+    fn media_file(&self) -> Option<MediaFile> {
+        Some(self.info.media_file(self.file_name.as_ref()))
+    }
+}
+
+impl Downloadable for Audio {
+    fn media_file(&self) -> Option<MediaFile> {
+        Some(self.info.media_file(self.file_name.as_ref()))
+    }
+}
+
+impl Downloadable for Animation {
+    fn media_file(&self) -> Option<MediaFile> {
+        Some(self.info.media_file(self.file_name.as_ref()))
+    }
+}
+
+impl Downloadable for Sticker {
+    fn media_file(&self) -> Option<MediaFile> {
+        Some(self.info.media_file(self.file_name.as_ref()))
+    }
+}
+
+impl Downloadable for Voice {
+    fn media_file(&self) -> Option<MediaFile> {
+        Some(self.info.media_file(None))
+    }
+}
+
+impl Downloadable for VideoNote {
+    fn media_file(&self) -> Option<MediaFile> {
+        Some(self.info.media_file(None))
+    }
+}
+
 fn document_file_id(doc: &types::Document, file_type: FileType) -> String {
     FileId {
         major: MAJOR,

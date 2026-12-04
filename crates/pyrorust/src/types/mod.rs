@@ -19,8 +19,8 @@ pub use keyboards::{
     RequestedFields,
 };
 pub use media::{
-    Animation, Audio, Contact, Dice, Document, DocumentInfo, DocumentMedia, Location, Photo,
-    Sticker, Thumbnail, Venue, Video, VideoNote, Voice,
+    Animation, Audio, Contact, Dice, Document, DocumentInfo, DocumentMedia, Downloadable, Location,
+    MediaFile, Photo, Sticker, Thumbnail, Venue, Video, VideoNote, Voice,
 };
 pub use message::{Message, MessageMediaType, MessageOrigin, MessageServiceType};
 pub use message_entity::{MessageEntity, MessageEntityType};

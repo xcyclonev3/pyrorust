@@ -1,0 +1,4160 @@
+[
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "",
+"path": "downloads/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "/",
+"path": "/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "audio/ogg",
+"file_name": "",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "audio/ogg",
+"file_name": "",
+"date": 1700000123,
+"target": "",
+"path": "downloads/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "audio/ogg",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "video/x-matroska",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "video/x-matroska",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "video/x-matroska",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/report.pdf"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "application/pdf",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/passwd"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "application/pdf",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "",
+"path": "downloads/passwd"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "application/pdf",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/passwd"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "image/webp",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "image/webp",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "image/webp",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/ab.txt"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "audio/mpeg",
+"file_name": ".",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "audio/mpeg",
+"file_name": ".",
+"date": 1700000123,
+"target": "",
+"path": "downloads/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "audio/mpeg",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "unknown/type",
+"file_name": "..",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "unknown/type",
+"file_name": "..",
+"date": 1700000123,
+"target": "",
+"path": "downloads/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "unknown/type",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/photo_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "IMAGE/PNG",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "IMAGE/PNG",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "AgACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "photo",
+"mime_type": "IMAGE/PNG",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/x.mp4"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/voice_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "",
+"path": "downloads/voice_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/voice_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/voice_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/voice_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/voice_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/voice_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "/",
+"path": "/voice_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "audio/ogg",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "audio/ogg",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "audio/ogg",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/report.pdf"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "video/x-matroska",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/passwd"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "video/x-matroska",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "",
+"path": "downloads/passwd"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "video/x-matroska",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/passwd"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "application/pdf",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "application/pdf",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "application/pdf",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/ab.txt"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "image/webp",
+"file_name": ".",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/voice_2023-11-14_22-15-23_1234567890.webp"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "image/webp",
+"file_name": ".",
+"date": 1700000123,
+"target": "",
+"path": "downloads/voice_2023-11-14_22-15-23_1234567890.webp"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "image/webp",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/voice_2023-11-14_22-15-23_1234567890.webp"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "audio/mpeg",
+"file_name": "..",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/voice_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "audio/mpeg",
+"file_name": "..",
+"date": 1700000123,
+"target": "",
+"path": "downloads/voice_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "audio/mpeg",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/voice_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "unknown/type",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "unknown/type",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "unknown/type",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/x.mp4"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "IMAGE/PNG",
+"file_name": null,
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/voice_2023-11-14_22-15-23_1234567890.png"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "IMAGE/PNG",
+"file_name": null,
+"date": 1700000123,
+"target": "",
+"path": "downloads/voice_2023-11-14_22-15-23_1234567890.png"
+},
+{
+"file_id": "AwACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "voice",
+"mime_type": "IMAGE/PNG",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/voice_2023-11-14_22-15-23_1234567890.png"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/report.pdf"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/report.pdf"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/video_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/video_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/report.pdf"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "/",
+"path": "/report.pdf"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "audio/ogg",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/passwd"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "audio/ogg",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "",
+"path": "downloads/passwd"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "audio/ogg",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/passwd"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "video/x-matroska",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "video/x-matroska",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "video/x-matroska",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/ab.txt"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "application/pdf",
+"file_name": ".",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/video_2023-11-14_22-15-23_1234567890.pdf"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "application/pdf",
+"file_name": ".",
+"date": 1700000123,
+"target": "",
+"path": "downloads/video_2023-11-14_22-15-23_1234567890.pdf"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "application/pdf",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/video_2023-11-14_22-15-23_1234567890.pdf"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "image/webp",
+"file_name": "..",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/video_2023-11-14_22-15-23_1234567890.webp"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "image/webp",
+"file_name": "..",
+"date": 1700000123,
+"target": "",
+"path": "downloads/video_2023-11-14_22-15-23_1234567890.webp"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "image/webp",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/video_2023-11-14_22-15-23_1234567890.webp"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "audio/mpeg",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "audio/mpeg",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "audio/mpeg",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/x.mp4"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "unknown/type",
+"file_name": null,
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/video_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "unknown/type",
+"file_name": null,
+"date": 1700000123,
+"target": "",
+"path": "downloads/video_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "unknown/type",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/video_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "IMAGE/PNG",
+"file_name": "",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/video_2023-11-14_22-15-23_1234567890.png"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "IMAGE/PNG",
+"file_name": "",
+"date": 1700000123,
+"target": "",
+"path": "downloads/video_2023-11-14_22-15-23_1234567890.png"
+},
+{
+"file_id": "BAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video",
+"mime_type": "IMAGE/PNG",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/video_2023-11-14_22-15-23_1234567890.png"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/passwd"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "",
+"path": "downloads/passwd"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/passwd"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/passwd"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/passwd"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "/",
+"path": "/passwd"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "audio/ogg",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "audio/ogg",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "audio/ogg",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/ab.txt"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "video/x-matroska",
+"file_name": ".",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.mkv"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "video/x-matroska",
+"file_name": ".",
+"date": 1700000123,
+"target": "",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.mkv"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "video/x-matroska",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.mkv"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/pdf",
+"file_name": "..",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.pdf"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/pdf",
+"file_name": "..",
+"date": 1700000123,
+"target": "",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.pdf"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/pdf",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.pdf"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "image/webp",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "image/webp",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "image/webp",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/x.mp4"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "audio/mpeg",
+"file_name": null,
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "audio/mpeg",
+"file_name": null,
+"date": 1700000123,
+"target": "",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "audio/mpeg",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "unknown/type",
+"file_name": "",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "unknown/type",
+"file_name": "",
+"date": 1700000123,
+"target": "",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "unknown/type",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "IMAGE/PNG",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "IMAGE/PNG",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "IMAGE/PNG",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/report.pdf"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/ab.txt"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/ab.txt"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/sticker_2023-11-14_22-15-23_1234567890.webp"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/sticker_2023-11-14_22-15-23_1234567890.webp"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/ab.txt"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "/",
+"path": "/ab.txt"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "audio/ogg",
+"file_name": ".",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/sticker_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "audio/ogg",
+"file_name": ".",
+"date": 1700000123,
+"target": "",
+"path": "downloads/sticker_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "audio/ogg",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/sticker_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "video/x-matroska",
+"file_name": "..",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/sticker_2023-11-14_22-15-23_1234567890.mkv"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "video/x-matroska",
+"file_name": "..",
+"date": 1700000123,
+"target": "",
+"path": "downloads/sticker_2023-11-14_22-15-23_1234567890.mkv"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "video/x-matroska",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/sticker_2023-11-14_22-15-23_1234567890.mkv"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "application/pdf",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "application/pdf",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "application/pdf",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/x.mp4"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "image/webp",
+"file_name": null,
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/sticker_2023-11-14_22-15-23_1234567890.webp"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "image/webp",
+"file_name": null,
+"date": 1700000123,
+"target": "",
+"path": "downloads/sticker_2023-11-14_22-15-23_1234567890.webp"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "image/webp",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/sticker_2023-11-14_22-15-23_1234567890.webp"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "audio/mpeg",
+"file_name": "",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/sticker_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "audio/mpeg",
+"file_name": "",
+"date": 1700000123,
+"target": "",
+"path": "downloads/sticker_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "audio/mpeg",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/sticker_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "unknown/type",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "unknown/type",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "unknown/type",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/report.pdf"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "IMAGE/PNG",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/passwd"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "IMAGE/PNG",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "",
+"path": "downloads/passwd"
+},
+{
+"file_id": "CAACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "sticker",
+"mime_type": "IMAGE/PNG",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/passwd"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "",
+"file_name": ".",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/audio_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "",
+"file_name": ".",
+"date": 1700000123,
+"target": "",
+"path": "downloads/audio_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "",
+"file_name": ".",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/audio_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "",
+"file_name": ".",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "",
+"file_name": ".",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/audio_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "",
+"file_name": ".",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/audio_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/audio_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "",
+"file_name": ".",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "",
+"file_name": ".",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "",
+"file_name": ".",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/audio_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "",
+"file_name": ".",
+"date": 1700000123,
+"target": "/",
+"path": "/audio_2023-11-14_22-15-23_1234567890.mp3"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "audio/ogg",
+"file_name": "..",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/audio_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "audio/ogg",
+"file_name": "..",
+"date": 1700000123,
+"target": "",
+"path": "downloads/audio_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "audio/ogg",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/audio_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "video/x-matroska",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "video/x-matroska",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "video/x-matroska",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/x.mp4"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "application/pdf",
+"file_name": null,
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/audio_2023-11-14_22-15-23_1234567890.pdf"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "application/pdf",
+"file_name": null,
+"date": 1700000123,
+"target": "",
+"path": "downloads/audio_2023-11-14_22-15-23_1234567890.pdf"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "application/pdf",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/audio_2023-11-14_22-15-23_1234567890.pdf"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "image/webp",
+"file_name": "",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/audio_2023-11-14_22-15-23_1234567890.webp"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "image/webp",
+"file_name": "",
+"date": 1700000123,
+"target": "",
+"path": "downloads/audio_2023-11-14_22-15-23_1234567890.webp"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "image/webp",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/audio_2023-11-14_22-15-23_1234567890.webp"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "audio/mpeg",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "audio/mpeg",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "audio/mpeg",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/report.pdf"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "unknown/type",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/passwd"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "unknown/type",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "",
+"path": "downloads/passwd"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "unknown/type",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/passwd"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "IMAGE/PNG",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "IMAGE/PNG",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "CQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "audio",
+"mime_type": "IMAGE/PNG",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/ab.txt"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "",
+"file_name": "..",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/animation_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "",
+"file_name": "..",
+"date": 1700000123,
+"target": "",
+"path": "downloads/animation_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "",
+"file_name": "..",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/animation_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "",
+"file_name": "..",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "",
+"file_name": "..",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/animation_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "",
+"file_name": "..",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/animation_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/animation_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "",
+"file_name": "..",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "",
+"file_name": "..",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "",
+"file_name": "..",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/animation_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "",
+"file_name": "..",
+"date": 1700000123,
+"target": "/",
+"path": "/animation_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "audio/ogg",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "audio/ogg",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "audio/ogg",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/x.mp4"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "video/x-matroska",
+"file_name": null,
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/animation_2023-11-14_22-15-23_1234567890.mkv"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "video/x-matroska",
+"file_name": null,
+"date": 1700000123,
+"target": "",
+"path": "downloads/animation_2023-11-14_22-15-23_1234567890.mkv"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "video/x-matroska",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/animation_2023-11-14_22-15-23_1234567890.mkv"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "application/pdf",
+"file_name": "",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/animation_2023-11-14_22-15-23_1234567890.pdf"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "application/pdf",
+"file_name": "",
+"date": 1700000123,
+"target": "",
+"path": "downloads/animation_2023-11-14_22-15-23_1234567890.pdf"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "application/pdf",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/animation_2023-11-14_22-15-23_1234567890.pdf"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "image/webp",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "image/webp",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "image/webp",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/report.pdf"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "audio/mpeg",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/passwd"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "audio/mpeg",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "",
+"path": "downloads/passwd"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "audio/mpeg",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/passwd"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "unknown/type",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "unknown/type",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "unknown/type",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/ab.txt"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "IMAGE/PNG",
+"file_name": ".",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/animation_2023-11-14_22-15-23_1234567890.png"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "IMAGE/PNG",
+"file_name": ".",
+"date": 1700000123,
+"target": "",
+"path": "downloads/animation_2023-11-14_22-15-23_1234567890.png"
+},
+{
+"file_id": "CgACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "animation",
+"mime_type": "IMAGE/PNG",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/animation_2023-11-14_22-15-23_1234567890.png"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/x.mp4"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/x.mp4"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/video_note_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/video_note_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/x.mp4"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "/",
+"path": "/x.mp4"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "audio/ogg",
+"file_name": null,
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/video_note_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "audio/ogg",
+"file_name": null,
+"date": 1700000123,
+"target": "",
+"path": "downloads/video_note_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "audio/ogg",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/video_note_2023-11-14_22-15-23_1234567890.ogg"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "video/x-matroska",
+"file_name": "",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/video_note_2023-11-14_22-15-23_1234567890.mkv"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "video/x-matroska",
+"file_name": "",
+"date": 1700000123,
+"target": "",
+"path": "downloads/video_note_2023-11-14_22-15-23_1234567890.mkv"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "video/x-matroska",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/video_note_2023-11-14_22-15-23_1234567890.mkv"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "application/pdf",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "application/pdf",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "application/pdf",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/report.pdf"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "image/webp",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/passwd"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "image/webp",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "",
+"path": "downloads/passwd"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "image/webp",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/passwd"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "audio/mpeg",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "audio/mpeg",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "audio/mpeg",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/ab.txt"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "unknown/type",
+"file_name": ".",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/video_note_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "unknown/type",
+"file_name": ".",
+"date": 1700000123,
+"target": "",
+"path": "downloads/video_note_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "unknown/type",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/video_note_2023-11-14_22-15-23_1234567890.mp4"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "IMAGE/PNG",
+"file_name": "..",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/video_note_2023-11-14_22-15-23_1234567890.png"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "IMAGE/PNG",
+"file_name": "..",
+"date": 1700000123,
+"target": "",
+"path": "downloads/video_note_2023-11-14_22-15-23_1234567890.png"
+},
+{
+"file_id": "DQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "video_note",
+"mime_type": "IMAGE/PNG",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/video_note_2023-11-14_22-15-23_1234567890.png"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "",
+"path": "downloads/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "",
+"file_name": null,
+"date": 1700000123,
+"target": "/",
+"path": "/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "audio/ogg",
+"file_name": "",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "audio/ogg",
+"file_name": "",
+"date": 1700000123,
+"target": "",
+"path": "downloads/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "audio/ogg",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "video/x-matroska",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "video/x-matroska",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "video/x-matroska",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/report.pdf"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "application/pdf",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/passwd"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "application/pdf",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "",
+"path": "downloads/passwd"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "application/pdf",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/passwd"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "image/webp",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "image/webp",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "image/webp",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/ab.txt"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "audio/mpeg",
+"file_name": ".",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "audio/mpeg",
+"file_name": ".",
+"date": 1700000123,
+"target": "",
+"path": "downloads/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "audio/mpeg",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "unknown/type",
+"file_name": "..",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "unknown/type",
+"file_name": "..",
+"date": 1700000123,
+"target": "",
+"path": "downloads/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "unknown/type",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/wallpaper_2023-11-14_22-15-23_1234567890.jpg"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "IMAGE/PNG",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "IMAGE/PNG",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "DAACAgIAAwFyAAIBAAcCAA8BAAMCAAN5AAceBA",
+"file_type": "wallpaper",
+"mime_type": "IMAGE/PNG",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/x.mp4"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "",
+"path": "downloads/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "",
+"file_name": "",
+"date": 1700000123,
+"target": "/",
+"path": "/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "audio/ogg",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "audio/ogg",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "audio/ogg",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/report.pdf"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "video/x-matroska",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/passwd"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "video/x-matroska",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "",
+"path": "downloads/passwd"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "video/x-matroska",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/passwd"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "application/pdf",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "application/pdf",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "application/pdf",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/ab.txt"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "image/webp",
+"file_name": ".",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "image/webp",
+"file_name": ".",
+"date": 1700000123,
+"target": "",
+"path": "downloads/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "image/webp",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "audio/mpeg",
+"file_name": "..",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "audio/mpeg",
+"file_name": "..",
+"date": 1700000123,
+"target": "",
+"path": "downloads/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "audio/mpeg",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "unknown/type",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "unknown/type",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "unknown/type",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/x.mp4"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "IMAGE/PNG",
+"file_name": null,
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "IMAGE/PNG",
+"file_name": null,
+"date": 1700000123,
+"target": "",
+"path": "downloads/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "EQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document_as_file",
+"mime_type": "IMAGE/PNG",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/document_as_file_2023-11-14_22-15-23_1234567890.unknown"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": null,
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": null,
+"date": 1700000123,
+"target": "",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": null,
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": null,
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": null,
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": null,
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": null,
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": null,
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": null,
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": null,
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": null,
+"date": 1700000123,
+"target": "/",
+"path": "/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "",
+"date": 1700000123,
+"target": "",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "",
+"date": 1700000123,
+"target": "/",
+"path": "/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "",
+"path": "downloads/report.pdf"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/report.pdf"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/report.pdf"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/report.pdf"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "report.pdf",
+"date": 1700000123,
+"target": "/",
+"path": "/report.pdf"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/passwd"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "",
+"path": "downloads/passwd"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/passwd"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/passwd"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/passwd"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "../../etc/passwd",
+"date": 1700000123,
+"target": "/",
+"path": "/passwd"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "",
+"path": "downloads/ab.txt"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/ab.txt"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/ab.txt"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/ab.txt"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "a\u0000b.txt",
+"date": 1700000123,
+"target": "/",
+"path": "/ab.txt"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": ".",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": ".",
+"date": 1700000123,
+"target": "",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": ".",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": ".",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": ".",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": ".",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": ".",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": ".",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": ".",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": ".",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": ".",
+"date": 1700000123,
+"target": "/",
+"path": "/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "..",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "..",
+"date": 1700000123,
+"target": "",
+"path": "downloads/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "..",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "..",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "..",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "..",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "..",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "..",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "..",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "..",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "..",
+"date": 1700000123,
+"target": "/",
+"path": "/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "downloads/",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "",
+"path": "downloads/x.mp4"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "x.bin",
+"path": "downloads/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/x.bin",
+"path": "dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/",
+"path": "dir/x.mp4"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "/abs/dir/x.bin",
+"path": "/abs/dir/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "/abs/dir/",
+"path": "/abs/dir/x.mp4"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "./x",
+"path": "x"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/.",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "dir/..",
+"path": "dir/document_2023-11-14_22-15-23_1234567890.zip"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "a//b",
+"path": "a/b"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "../up/x.bin",
+"path": "../up/x.bin"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "nested/dir/",
+"path": "nested/dir/x.mp4"
+},
+{
+"file_id": "BQACAgIAAwFyAAIBAAcCAAceBA",
+"file_type": "document",
+"mime_type": "application/zip",
+"file_name": "dir/x.mp4",
+"date": 1700000123,
+"target": "/",
+"path": "/x.mp4"
+}
+]
