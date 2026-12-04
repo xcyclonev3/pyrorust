@@ -584,3 +584,101 @@ async fn uploads_read_files_from_disk() {
     );
     client.stop().await;
 }
+
+// ---- download_media: port of tests/test_download_failures.py (main data center;
+// CDN downloads are not ported yet)
+
+fn files_in(dir: &std::path::Path) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names
+}
+
+#[tokio::test]
+async fn download_media_writes_the_file() {
+    let full = data(7 * CHUNK + 123);
+    let store = Shared::default();
+    store.lock().unwrap().files.insert(1, full.clone());
+    let (client, _server, dir) = client(&store).await;
+    let out = dir.0.join("out");
+    let reported = Arc::new(Mutex::new(Vec::new()));
+    let log = reported.clone();
+    let path = client
+        .download_media(
+            &document(1, 2).encode(),
+            out.join("file.bin"),
+            DownloadOptions {
+                file_size: full.len() as u64,
+                progress: Some(Arc::new(move |done, total| {
+                    log.lock().unwrap().push((done, total));
+                    true
+                })),
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(path, out.join("file.bin"));
+    assert!(std::fs::read(&path).unwrap() == full);
+    assert_eq!(files_in(&out), ["file.bin"]);
+    let parts = full.len() / CHUNK + 1;
+    let expected: Vec<(u64, u64)> = (0..parts)
+        .map(|i| (((i + 1) * CHUNK).min(full.len()) as u64, full.len() as u64))
+        .collect();
+    assert_eq!(*reported.lock().unwrap(), expected);
+    client.stop().await;
+}
+
+/// test_download_failing_on_a_part_returns_none / test_download_flood_wait_on_a_part_is_raised /
+/// test_stop_transmission_in_the_progress_callback_returns_none: no file is left.
+#[tokio::test]
+async fn failed_or_stopped_downloads_leave_no_file() {
+    let full = data(7 * CHUNK + 123);
+    type Failure = Option<(i64, i32, &'static str)>;
+    let cases: Vec<(Failure, bool)> = vec![
+        (Some((0, 400, "FILE_REFERENCE_EXPIRED")), false),
+        (
+            Some((2 * CHUNK as i64, 400, "FILE_REFERENCE_EXPIRED")),
+            false,
+        ),
+        (Some((2 * CHUNK as i64, 420, "FLOOD_WAIT_60")), false),
+        (None, true),
+    ];
+    for (failure, stop) in cases {
+        let store = Shared::default();
+        {
+            let mut s = store.lock().unwrap();
+            s.files.insert(1, full.clone());
+            if let Some((offset, code, message)) = failure {
+                s.failures.insert((1, offset), (code, message));
+            }
+        }
+        let (client, _server, dir) = client(&store).await;
+        let out = dir.0.join("out");
+        let result = client
+            .download_media(
+                &document(1, 2).encode(),
+                out.join("file.bin"),
+                DownloadOptions {
+                    file_size: full.len() as u64,
+                    progress: stop.then(|| -> pyrorust::Progress {
+                        Arc::new(|done, _| done < 2 * CHUNK as u64)
+                    }),
+                    ..Default::default()
+                },
+            )
+            .await;
+        match (failure, result) {
+            (Some((_, _, message)), Err(e)) => {
+                assert!(e.rpc().is_some_and(|r| r.message == message), "{e:?}")
+            }
+            (None, Err(ClientError::TransmissionStopped)) => {}
+            (f, other) => panic!("{f:?}: {other:?}"),
+        }
+        assert!(files_in(&out).is_empty(), "neither the file nor its .temp");
+        client.stop().await;
+    }
+}

@@ -279,6 +279,58 @@ impl Client {
         Ok(out)
     }
 
+    /// Downloads a file to `path` (pyrofork `download_media` with a file
+    /// name): written to `<path>.temp`, renamed once complete; a failed or
+    /// stopped download leaves neither (pyrofork returns `None`, D48: here
+    /// the error). Missing directories are created.
+    pub async fn download_media(
+        &self,
+        file_id: &str,
+        path: impl Into<PathBuf>,
+        options: DownloadOptions,
+    ) -> Result<PathBuf, ClientError> {
+        use tokio::io::AsyncWriteExt;
+        let path = path.into();
+        let file_id =
+            FileId::decode(file_id).map_err(|_| ClientError::InvalidArgument("invalid file id"))?;
+        if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
+            tokio::fs::create_dir_all(dir)
+                .await
+                .map_err(|e| ClientError::Io(e.to_string()))?;
+        }
+        let mut temp = path.clone().into_os_string();
+        temp.push(".temp");
+        let temp = PathBuf::from(temp);
+        let written = async {
+            let mut download = self.get_file(&file_id, options).await?;
+            let mut file = tokio::fs::File::create(&temp)
+                .await
+                .map_err(|e| ClientError::Io(e.to_string()))?;
+            while let Some(chunk) = download.next_chunk().await? {
+                file.write_all(&chunk)
+                    .await
+                    .map_err(|e| ClientError::Io(e.to_string()))?;
+            }
+            file.flush()
+                .await
+                .map_err(|e| ClientError::Io(e.to_string()))?;
+            Ok::<(), ClientError>(())
+        }
+        .await;
+        match written {
+            Ok(()) => {
+                tokio::fs::rename(&temp, &path)
+                    .await
+                    .map_err(|e| ClientError::Io(e.to_string()))?;
+                Ok(path)
+            }
+            Err(e) => {
+                let _ = tokio::fs::remove_file(&temp).await;
+                Err(e)
+            }
+        }
+    }
+
     /// Uploads a file (pyrofork `save_file`): parts of 512 KiB, up to
     /// [`UPLOAD_PARTS_IN_FLIGHT`] at a time; files above 10 MiB as big files.
     /// The progress is reported as parts are read, in order, as pyrofork.
