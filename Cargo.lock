@@ -703,6 +703,7 @@ version = "0.0.0"
 name = "pyrorust-tl"
 version = "0.0.0"
 dependencies = [
+ "criterion",
  "flate2",
  "hex",
  "pyrorust-tl-gen",
