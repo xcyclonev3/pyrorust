@@ -20,8 +20,8 @@ pub use business::{BotBusinessConnection, BusinessBotRights};
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};
 pub use chat::{Chat, ChatType};
 pub use chat_member::{
-    ChatInviteLink, ChatJoinRequest, ChatMember, ChatMemberStatus, ChatMemberUpdated,
-    ChatMembersFilter, ChatPermissions,
+    ChatAdminWithInviteLinks, ChatInviteLink, ChatJoinRequest, ChatJoiner, ChatMember,
+    ChatMemberStatus, ChatMemberUpdated, ChatMembersFilter, ChatPermissions,
 };
 pub use inline_query::{ChosenInlineResult, InlineQuery};
 pub use inline_query_result::{

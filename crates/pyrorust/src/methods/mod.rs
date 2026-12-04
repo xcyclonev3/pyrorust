@@ -9,6 +9,7 @@ pub mod files;
 pub mod forward;
 pub mod inline_edit;
 pub mod input_media;
+pub mod invite_links;
 pub mod media;
 pub mod media_group;
 pub mod media_misc;
