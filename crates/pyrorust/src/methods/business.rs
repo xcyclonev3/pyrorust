@@ -7,7 +7,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use pyrorust_session::{InvocationError, Session};
-use pyrorust_tl::{enums, functions, RemoteCall};
+use pyrorust_tl::{enums, functions, types, RemoteCall};
 
 use crate::client::lock;
 use crate::types::BotBusinessConnection;
@@ -136,13 +136,113 @@ impl Client {
         business_connection_id: &str,
         request: &R,
     ) -> Result<R::Return, ClientError> {
-        let session = self
-            .business_connection_session(business_connection_id)
-            .await?;
+        self.invoke_through(Some(business_connection_id), request, None)
+            .await
+    }
+
+    /// `request` through the business connection when there is one (what
+    /// pyrofork's methods do with `business_connection_id`), else as it is.
+    pub(crate) async fn invoke_through<R: RemoteCall>(
+        &self,
+        business_connection_id: Option<&str>,
+        request: &R,
+        sleep_threshold: Option<i64>,
+    ) -> Result<R::Return, ClientError> {
+        let Some(id) = business_connection_id else {
+            let session = self.session().await?;
+            return self.invoke_on(&session, request, sleep_threshold).await;
+        };
+        let session = self.business_connection_session(id).await?;
         let wrapped = functions::InvokeWithBusinessConnection {
-            connection_id: business_connection_id.to_string(),
+            connection_id: id.to_string(),
             query: request,
         };
-        self.invoke_on(&session, &wrapped, None).await
+        self.invoke_on(&session, &wrapped, sleep_threshold).await
+    }
+
+    /// pyrofork `utils.get_business_media`: a file to upload (or a URL) is
+    /// made a photo or a document first with messages.uploadMedia, on the
+    /// client's data center where its parts are, and sent by id to the
+    /// connection's data center, which doesn't have them. Other media are
+    /// sent as they are.
+    pub(crate) async fn business_media(
+        &self,
+        peer: &enums::InputPeer,
+        media: enums::InputMedia,
+        business_connection_id: &str,
+    ) -> Result<enums::InputMedia, ClientError> {
+        use enums::InputMedia as M;
+        let (spoiler, ttl_seconds, live_photo, video, video_cover, video_timestamp) = match &media {
+            M::InputMediaUploadedPhoto(m) => (
+                m.spoiler,
+                m.ttl_seconds,
+                m.live_photo,
+                m.video.clone(),
+                None,
+                None,
+            ),
+            M::InputMediaPhotoExternal(m) => (m.spoiler, m.ttl_seconds, false, None, None, None),
+            M::InputMediaUploadedDocument(m) => (
+                m.spoiler,
+                m.ttl_seconds,
+                false,
+                None,
+                m.video_cover.clone(),
+                m.video_timestamp,
+            ),
+            M::InputMediaDocumentExternal(m) => (
+                m.spoiler,
+                m.ttl_seconds,
+                false,
+                None,
+                m.video_cover.clone(),
+                m.video_timestamp,
+            ),
+            _ => return Ok(media),
+        };
+        let answer = self
+            .invoke(&functions::messages::UploadMedia {
+                business_connection_id: Some(business_connection_id.to_string()),
+                peer: peer.clone(),
+                media,
+            })
+            .await?;
+        let (photo, document) = match answer {
+            enums::MessageMedia::MessageMediaPhoto(m) => (m.photo, None),
+            enums::MessageMedia::MessageMediaDocument(m) => (None, m.document),
+            _ => (None, None),
+        };
+        match (photo, document) {
+            (Some(enums::Photo::Photo(p)), _) => Ok(types::InputMediaPhoto {
+                spoiler,
+                live_photo,
+                id: types::InputPhoto {
+                    id: p.id,
+                    access_hash: p.access_hash,
+                    file_reference: p.file_reference,
+                }
+                .into(),
+                ttl_seconds,
+                video,
+            }
+            .into()),
+            (_, Some(enums::Document::Document(d))) => Ok(types::InputMediaDocument {
+                spoiler,
+                id: types::InputDocument {
+                    id: d.id,
+                    access_hash: d.access_hash,
+                    file_reference: d.file_reference,
+                }
+                .into(),
+                video_cover,
+                video_timestamp,
+                ttl_seconds,
+                query: None,
+            }
+            .into()),
+            _ => Err(ClientError::UnexpectedAnswer(
+                "Telegram didn't make a file of the media to send",
+            )),
+        }
     }
 }

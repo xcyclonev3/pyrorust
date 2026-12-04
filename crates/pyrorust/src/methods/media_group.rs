@@ -169,7 +169,9 @@ impl Client {
             let mut media = input_media_from_file_id(file_id, None, spoiler, None)?;
             if let Some(live) = message.photo.as_ref().and_then(|p| p.live_video.as_ref()) {
                 let video = InputFile::FileId(live.info.file_id.clone());
-                media = self.add_live_photo_video(&peer, media, &video).await?;
+                media = self
+                    .add_live_photo_video(&peer, media, &video, None)
+                    .await?;
             }
             let caption = match &options.captions {
                 Some(GroupCaptions::First(first)) => Some(if i == 0 { first.as_str() } else { "" }),
@@ -232,7 +234,7 @@ impl Client {
             effect: options.message_effect_id,
             allow_paid_stars: None,
         };
-        self.send_multi_media(&request).await
+        self.send_multi_media(&request, None).await
     }
 
     /// Forwards the media group `message_id` belongs to (pyrofork
