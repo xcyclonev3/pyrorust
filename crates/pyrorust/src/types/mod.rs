@@ -5,6 +5,7 @@ mod business;
 mod callback_query;
 mod chat;
 mod inline_query;
+mod inline_query_result;
 mod input_media;
 mod keyboards;
 mod media;
@@ -17,6 +18,14 @@ pub use business::{BotBusinessConnection, BusinessBotRights};
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};
 pub use chat::{Chat, ChatType};
 pub use inline_query::{ChosenInlineResult, InlineQuery};
+pub use inline_query_result::{
+    InlineQueryResult, InlineQueryResultAnimation, InlineQueryResultArticle,
+    InlineQueryResultAudio, InlineQueryResultCachedFile, InlineQueryResultCachedPhoto,
+    InlineQueryResultContact, InlineQueryResultDocument, InlineQueryResultLocation,
+    InlineQueryResultPhoto, InlineQueryResultVenue, InlineQueryResultVideo, InlineQueryResultVoice,
+    InputContactMessageContent, InputLocationMessageContent, InputMessageContent,
+    InputTextMessageContent, InputVenueMessageContent,
+};
 pub use input_media::{
     InputMedia, InputMediaAnimation, InputMediaAudio, InputMediaDocument, InputMediaPhoto,
     InputMediaVideo,
