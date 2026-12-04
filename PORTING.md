@@ -5,14 +5,12 @@ Every session starts by reading this file and ends by updating it.
 
 ## Next session starts here
 
-**State (end of session 2, 2026-12-04):** phases 0–5 are verified locally; phase 6 (client core) is
-**in progress** on branch `port/client` (PR #6). The branches are stacked and each has a PR:
-#2 `port/tl` → main, #3 `port/mtproto` → port/tl, #4 `port/session` → port/mtproto,
-#5 `port/storage` → port/session, #6 `port/client` → port/storage. Merge in that order (#1, phase 1, is merged).
-CI is still inactive (D9).
+**State (end of session 2, 2026-12-04):** phases 0–5 are verified locally and merged into `main` (PRs #1–#5;
+the user also merged the first phase-6 commits as #6). Phase 6 (client core) is **in progress** on branch
+`port/client`, open as PR #10 against `main`. CI is still inactive (D9).
 
-1. Ask whether the PRs were merged / reviewed; handle review comments (receiving-code-review). If #2–#5 are merged,
-   rebase `port/client` on main and retarget PR #6 to main.
+1. Check PR #10: handle review comments (receiving-code-review); after it is merged, start the next work item
+   on a new branch from `main` (do not reuse merged branches; never force-push).
 2. Remind the user: move `ci/github-actions/ci.yml` to `.github/workflows/ci.yml` (needs the `workflow` scope, D9),
    and revoke the session token used for pushes.
 3. Finish phase 6 (remaining exit items, in this order):
