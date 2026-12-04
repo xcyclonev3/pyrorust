@@ -373,11 +373,8 @@ async fn the_download_matches_the_part_by_part_download() {
             }
         }
     }
-    assert!(
-        server.max_outstanding() <= DOWNLOAD_PARTS_IN_FLIGHT,
-        "{}",
-        server.max_outstanding()
-    );
+    let in_flight = server.max_outstanding_of(functions::upload::GetFile::CONSTRUCTOR_ID);
+    assert!(in_flight <= DOWNLOAD_PARTS_IN_FLIGHT, "{in_flight}");
     client.stop().await;
 }
 
@@ -407,7 +404,10 @@ async fn parts_are_handed_out_in_order() {
     .await
     .unwrap();
     assert!(got.concat() == full);
-    assert_eq!(server.max_outstanding(), DOWNLOAD_PARTS_IN_FLIGHT);
+    assert_eq!(
+        server.max_outstanding_of(functions::upload::GetFile::CONSTRUCTOR_ID),
+        DOWNLOAD_PARTS_IN_FLIGHT
+    );
     client.stop().await;
 }
 
@@ -530,11 +530,20 @@ async fn uploads_send_parts_at_the_same_time() {
                 functions::upload::SaveFilePart::CONSTRUCTOR_ID
             };
             assert!(s.parts.values().all(|(id, _)| *id == request));
+            // Only the upload requests: start-up requests can share a read
+            // with each other on some systems (seen on macOS CI).
             assert_eq!(
-                server.max_outstanding(),
+                server.max_outstanding_of(request),
                 parts.min(UPLOAD_PARTS_IN_FLIGHT),
                 "size {size}"
             );
+            // Each part once.
+            let sent = server
+                .requests()
+                .iter()
+                .filter(|r| r.constructor_id() == request)
+                .count();
+            assert_eq!(sent, parts, "size {size}");
             match uploaded {
                 enums::InputFile::InputFileBig(f) => assert!(big && f.parts == parts as i32),
                 enums::InputFile::InputFile(f) => {

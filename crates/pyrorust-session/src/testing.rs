@@ -10,6 +10,7 @@
 //! the new key, so DC migrations and first logins can be tested end to end.
 //! Packets with an unknown auth key get the transport error -404, like Telegram.
 
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -90,6 +91,10 @@ struct State {
     /// Requests answered later than now, and the most at a time.
     outstanding: usize,
     max_outstanding: usize,
+    /// The same by constructor id, and the constructor of each waiting msg_id.
+    outstanding_of: HashMap<u32, usize>,
+    max_outstanding_of: HashMap<u32, usize>,
+    waiting: HashMap<i64, u32>,
 }
 
 /// A running fake server.
@@ -205,6 +210,16 @@ impl FakeServer {
     /// (answered later with [`Reply::After`], or not yet sent).
     pub fn max_outstanding(&self) -> usize {
         lock(&self.state).max_outstanding
+    }
+
+    /// [`FakeServer::max_outstanding`] counting only the requests with this
+    /// constructor id.
+    pub fn max_outstanding_of(&self, constructor_id: u32) -> usize {
+        lock(&self.state)
+            .max_outstanding_of
+            .get(&constructor_id)
+            .copied()
+            .unwrap_or(0)
     }
 
     /// Number of auth key exchanges completed so far.
@@ -347,17 +362,30 @@ async fn serve(
                     body: m.body,
                 };
                 lock(&state).requests.push(request.clone());
-                replies.extend(answer(&request, salt, &responder));
+                let constructor = request.constructor_id();
+                replies.extend(
+                    answer(&request, salt, &responder)
+                        .into_iter()
+                        .map(|(id, reply)| (id, constructor, reply)),
+                );
             }
         }
-        for (msg_id, reply) in &replies {
+        for (msg_id, constructor, reply) in &replies {
             if *msg_id != 0 && reply.answers() {
                 let mut s = lock(&state);
                 s.outstanding += 1;
                 s.max_outstanding = s.max_outstanding.max(s.outstanding);
+                let now = {
+                    let n = s.outstanding_of.entry(*constructor).or_default();
+                    *n += 1;
+                    *n
+                };
+                let max = s.max_outstanding_of.entry(*constructor).or_default();
+                *max = (*max).max(now);
+                s.waiting.insert(*msg_id, *constructor);
             }
         }
-        for (msg_id, reply) in replies {
+        for (msg_id, _, reply) in replies {
             if let Reply::After(delay, inner) = reply {
                 let tx = delayed_tx.clone();
                 tokio::spawn(async move {
@@ -446,6 +474,11 @@ async fn send_reply(
     if req_msg_id != 0 && reply.answers() {
         let mut s = lock(state);
         s.outstanding = s.outstanding.saturating_sub(1);
+        if let Some(constructor) = s.waiting.remove(&req_msg_id) {
+            if let Some(n) = s.outstanding_of.get_mut(&constructor) {
+                *n = n.saturating_sub(1);
+            }
+        }
     }
     let body = match reply {
         Reply::Result(result) => {
