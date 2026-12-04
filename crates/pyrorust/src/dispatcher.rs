@@ -20,7 +20,7 @@ use std::sync::Arc;
 use pyrorust_tl::enums;
 
 use crate::filters::Filter;
-use crate::types::{CallbackQuery, Message, User};
+use crate::types::{BotBusinessConnection, CallbackQuery, Message, User};
 use crate::utils::get_channel_id;
 use crate::Client;
 
@@ -52,6 +52,9 @@ pub enum Update {
     /// A user's online status changed (`updateUserStatus`): a user with only
     /// its id and status fields.
     UserStatus(User),
+    /// A business account connected the bot, or changed or ended its
+    /// connection (`updateBotBusinessConnect`).
+    BotBusinessConnection(BotBusinessConnection),
     /// Deleted messages.
     DeletedMessages {
         /// Message ids.
@@ -93,6 +96,9 @@ impl Update {
                 channel_id: Some(get_channel_id(u.channel_id)),
             },
             U::UpdateUserStatus(u) => Update::UserStatus(User::from_status_update(u)),
+            U::UpdateBotBusinessConnect(u) => {
+                Update::BotBusinessConnection(BotBusinessConnection::from_raw(&u.connection, users))
+            }
             // The message of a bot's query is read by the client (Client::parse_update).
             U::UpdateBotCallbackQuery(q) => Update::CallbackQuery(CallbackQuery {
                 id: q.query_id,
@@ -187,6 +193,11 @@ pub enum Handler {
     CallbackQuery(Callback<CallbackQuery>, Option<Filter<CallbackQuery>>),
     /// Online status changes (`UserStatusHandler`).
     UserStatus(Callback<User>, Option<Filter<User>>),
+    /// Business connections of the bot (`BotBusinessConnectHandler`).
+    BotBusinessConnect(
+        Callback<BotBusinessConnection>,
+        Option<Filter<BotBusinessConnection>>,
+    ),
     /// Every update, raw (`RawUpdateHandler`).
     RawUpdate(Callback<RawUpdate>),
     /// Errors of the other handlers (`ErrorHandler`): returns whether it handled the error.
@@ -203,6 +214,7 @@ impl std::fmt::Debug for Handler {
             Handler::DeletedMessages(..) => "Handler::DeletedMessages",
             Handler::CallbackQuery(..) => "Handler::CallbackQuery",
             Handler::UserStatus(..) => "Handler::UserStatus",
+            Handler::BotBusinessConnect(..) => "Handler::BotBusinessConnect",
             Handler::RawUpdate(..) => "Handler::RawUpdate",
             Handler::Error(..) => "Handler::Error",
             Handler::Disconnect(..) => "Handler::Disconnect",
@@ -256,6 +268,18 @@ impl Handler {
         Handler::UserStatus(Arc::new(move |c, u| Box::pin(callback(c, u))), filter)
     }
 
+    /// A business connection handler.
+    pub fn bot_business_connect<F, Fut>(
+        callback: F,
+        filter: Option<Filter<BotBusinessConnection>>,
+    ) -> Handler
+    where
+        F: Fn(Client, BotBusinessConnection) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::BotBusinessConnect(Arc::new(move |c, b| Box::pin(callback(c, b))), filter)
+    }
+
     /// A raw update handler.
     pub fn raw_update<F, Fut>(callback: F) -> Handler
     where
@@ -304,6 +328,12 @@ impl Handler {
                 .as_ref()
                 .is_none_or(|f| f.check(u))
                 .then(|| cb(client.clone(), u.clone())),
+            (Handler::BotBusinessConnect(cb, filter), Some(Update::BotBusinessConnection(b))) => {
+                filter
+                    .as_ref()
+                    .is_none_or(|f| f.check(b))
+                    .then(|| cb(client.clone(), b.clone()))
+            }
             (Handler::DeletedMessages(cb), Some(Update::DeletedMessages { ids, channel_id })) => {
                 Some(cb(client.clone(), (ids.clone(), *channel_id)))
             }

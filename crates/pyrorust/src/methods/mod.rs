@@ -2,6 +2,7 @@
 
 pub mod auth;
 pub mod bots;
+pub mod business;
 pub mod copy;
 pub mod files;
 pub mod forward;

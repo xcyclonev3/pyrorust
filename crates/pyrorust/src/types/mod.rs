@@ -1,6 +1,7 @@
 //! High-level types (port of pyrofork `pyrogram/types`, the core subset).
 
 mod auth;
+mod business;
 mod callback_query;
 mod chat;
 mod input_media;
@@ -11,6 +12,7 @@ mod message_entity;
 mod user;
 
 pub use auth::{NextCodeType, SentCode, SentCodeType};
+pub use business::{BotBusinessConnection, BusinessBotRights};
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};
 pub use chat::{Chat, ChatType};
 pub use input_media::{
