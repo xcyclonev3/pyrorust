@@ -9,5 +9,16 @@ repository.workspace = true
 authors.workspace = true
 publish.workspace = true
 
+[dependencies]
+getrandom = "0.3"
+pyrorust-crypto = { path = "../pyrorust-crypto" }
+pyrorust-tl = { path = "../pyrorust-tl" }
+subtle = "2.6"
+thiserror = "2"
+
+[dev-dependencies]
+flate2 = "1"
+hex = "0.4"
+
 [lints]
 workspace = true
