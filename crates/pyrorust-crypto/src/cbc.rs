@@ -36,8 +36,10 @@ impl BlockCipherEncClosure for CbcEnc<'_> {
         let mut prev = *self.iv;
         for (chunk, out) in self
             .data
-            .chunks_exact(BLOCK_SIZE)
-            .zip(self.out.chunks_exact_mut(BLOCK_SIZE))
+            .as_chunks::<BLOCK_SIZE>()
+            .0
+            .iter()
+            .zip(self.out.as_chunks_mut::<BLOCK_SIZE>().0.iter_mut())
         {
             let mut block = Block::from(xor_block(chunk, &prev));
             backend.encrypt_block_inplace(&mut block);
@@ -85,14 +87,17 @@ pub fn cbc256_decrypt(
 
     for (input, output) in data.chunks(batch_bytes).zip(out.chunks_mut(batch_bytes)) {
         let blocks = input.len() / BLOCK_SIZE;
-        for (block, chunk) in batch.iter_mut().zip(input.chunks_exact(BLOCK_SIZE)) {
+        for (block, chunk) in batch
+            .iter_mut()
+            .zip(input.as_chunks::<BLOCK_SIZE>().0.iter())
+        {
             block.copy_from_slice(chunk);
         }
         cipher.decrypt_blocks(&mut batch[..blocks]);
         for ((block, chunk), out) in batch
             .iter()
-            .zip(input.chunks_exact(BLOCK_SIZE))
-            .zip(output.chunks_exact_mut(BLOCK_SIZE))
+            .zip(input.as_chunks::<BLOCK_SIZE>().0.iter())
+            .zip(output.as_chunks_mut::<BLOCK_SIZE>().0.iter_mut())
         {
             out.copy_from_slice(&xor_block(block, &prev));
             prev.copy_from_slice(chunk);
