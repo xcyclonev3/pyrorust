@@ -318,3 +318,38 @@ fn reset_keeps_only_the_disconnect_handler() {
         "{shown}"
     );
 }
+
+#[tokio::test]
+async fn user_status_updates_reach_user_status_handlers() {
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let sink = seen.clone();
+    let mut d = Dispatcher::default();
+    d.add_handler(
+        Handler::user_status(
+            move |_client, user| {
+                let sink = sink.clone();
+                async move {
+                    sink.lock().unwrap().push(user.id);
+                    Ok(())
+                }
+            },
+            Some(pyrorust::filters::Filter::new(
+                |u: &pyrorust::types::User| u.id != 13,
+            )),
+        ),
+        0,
+    );
+    for id in [12, 13] {
+        let raw = RawUpdate {
+            update: types::UpdateUserStatus {
+                user_id: id,
+                status: types::UserStatusRecently { by_me: false }.into(),
+            }
+            .into(),
+            users: HashMap::new(),
+            chats: HashMap::new(),
+        };
+        run(&d, &raw).await;
+    }
+    assert_eq!(*seen.lock().unwrap(), [12]);
+}

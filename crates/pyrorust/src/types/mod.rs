@@ -19,4 +19,4 @@ pub use keyboards::{
 };
 pub use message::{Message, MessageMediaType, MessageOrigin, MessageServiceType};
 pub use message_entity::{MessageEntity, MessageEntityType};
-pub use user::User;
+pub use user::{User, UserStatus};

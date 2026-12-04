@@ -2,6 +2,47 @@
 
 use pyrorust_tl::enums;
 
+/// When a user was last online (pyrofork `enums.UserStatus`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum UserStatus {
+    /// Online now.
+    Online,
+    /// Offline (with the time last seen).
+    Offline,
+    /// Recently (hidden time).
+    Recently,
+    /// Within a week.
+    LastWeek,
+    /// Within a month.
+    LastMonth,
+    /// Long ago (or unknown).
+    LongAgo,
+}
+
+/// pyrofork `User._parse_status`: (status, last online, next offline).
+fn parse_status(
+    status: Option<&enums::UserStatus>,
+    is_bot: bool,
+) -> (Option<UserStatus>, Option<i32>, Option<i32>) {
+    use enums::UserStatus as S;
+    let (status, date) = match status {
+        Some(S::UserStatusOnline(s)) => (UserStatus::Online, Some(s.expires)),
+        Some(S::UserStatusOffline(s)) => (UserStatus::Offline, Some(s.was_online)),
+        Some(S::UserStatusRecently(_)) => (UserStatus::Recently, None),
+        Some(S::UserStatusLastWeek(_)) => (UserStatus::LastWeek, None),
+        Some(S::UserStatusLastMonth(_)) => (UserStatus::LastMonth, None),
+        _ => (UserStatus::LongAgo, None),
+    };
+    if is_bot {
+        return (None, None, None);
+    }
+    match status {
+        UserStatus::Online => (Some(status), None, date),
+        UserStatus::Offline => (Some(status), date, None),
+        _ => (Some(status), None, None),
+    }
+}
+
 /// A Telegram user or bot.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct User {
@@ -43,6 +84,12 @@ pub struct User {
     pub phone_number: Option<String>,
     /// Data center of the profile photo.
     pub dc_id: Option<i32>,
+    /// When last online (none for bots).
+    pub status: Option<UserStatus>,
+    /// Unix time last seen, for offline users.
+    pub last_online_date: Option<i32>,
+    /// Unix time the online status expires, for online users.
+    pub next_offline_date: Option<i32>,
 }
 
 impl User {
@@ -61,6 +108,7 @@ impl User {
             Some(enums::UserProfilePhoto::UserProfilePhoto(p)) => Some(p.dc_id),
             _ => None,
         };
+        let (status, last_online_date, next_offline_date) = parse_status(u.status.as_ref(), u.bot);
         Some(User {
             id: u.id,
             is_self: u.is_self,
@@ -81,7 +129,23 @@ impl User {
             language_code: u.lang_code.clone(),
             phone_number: u.phone.clone(),
             dc_id,
+            status,
+            last_online_date,
+            next_offline_date,
         })
+    }
+
+    /// pyrofork `User._parse_user_status`: a user with only an id and status.
+    pub fn from_status_update(update: &pyrorust_tl::types::UpdateUserStatus) -> User {
+        let (status, last_online_date, next_offline_date) =
+            parse_status(Some(&update.status), false);
+        User {
+            id: update.user_id,
+            status,
+            last_online_date,
+            next_offline_date,
+            ..User::default()
+        }
     }
 
     /// First and last name.

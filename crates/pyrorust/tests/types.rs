@@ -168,3 +168,61 @@ fn entities_of_layer_230_and_mentions_without_users() {
         assert_eq!(e.to_raw(|_| None), Some(raw));
     }
 }
+
+/// pyrofork User._parse_status: online / offline dates, hidden statuses, bots.
+#[test]
+fn user_statuses() {
+    use pyrorust::types::{User, UserStatus};
+    let with = |status: Option<enums::UserStatus>, bot: bool| {
+        let enums::User::User(mut u) = raw_user(42, "A", None, bot) else {
+            unreachable!()
+        };
+        u.status = status;
+        User::from_raw(&enums::User::User(u)).unwrap()
+    };
+    let online = with(Some(types::UserStatusOnline { expires: 100 }.into()), false);
+    assert_eq!(
+        (
+            online.status,
+            online.next_offline_date,
+            online.last_online_date
+        ),
+        (Some(UserStatus::Online), Some(100), None)
+    );
+    let offline = with(
+        Some(types::UserStatusOffline { was_online: 50 }.into()),
+        false,
+    );
+    assert_eq!(
+        (
+            offline.status,
+            offline.last_online_date,
+            offline.next_offline_date
+        ),
+        (Some(UserStatus::Offline), Some(50), None)
+    );
+    let recently = with(
+        Some(types::UserStatusRecently { by_me: false }.into()),
+        false,
+    );
+    assert_eq!(recently.status, Some(UserStatus::Recently));
+    assert_eq!(
+        with(None, false).status,
+        Some(UserStatus::LongAgo),
+        "no status: long ago"
+    );
+    assert_eq!(
+        with(Some(types::UserStatusOnline { expires: 1 }.into()), true).status,
+        None,
+        "bots have none"
+    );
+    let update = types::UpdateUserStatus {
+        user_id: 9,
+        status: types::UserStatusOffline { was_online: 7 }.into(),
+    };
+    let u = User::from_status_update(&update);
+    assert_eq!(
+        (u.id, u.status, u.last_online_date),
+        (9, Some(UserStatus::Offline), Some(7))
+    );
+}

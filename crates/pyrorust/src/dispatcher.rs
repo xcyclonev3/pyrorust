@@ -49,6 +49,9 @@ pub enum Update {
     /// `updateInlineBotCallbackQuery`, `updateBusinessBotCallbackQuery`,
     /// `updateEphemeralBotCallbackQuery`).
     CallbackQuery(CallbackQuery),
+    /// A user's online status changed (`updateUserStatus`): a user with only
+    /// its id and status fields.
+    UserStatus(User),
     /// Deleted messages.
     DeletedMessages {
         /// Message ids.
@@ -89,6 +92,7 @@ impl Update {
                 ids: u.messages.clone(),
                 channel_id: Some(get_channel_id(u.channel_id)),
             },
+            U::UpdateUserStatus(u) => Update::UserStatus(User::from_status_update(u)),
             // The message of a bot's query is read by the client (Client::parse_update).
             U::UpdateBotCallbackQuery(q) => Update::CallbackQuery(CallbackQuery {
                 id: q.query_id,
@@ -181,6 +185,8 @@ pub enum Handler {
     DeletedMessages(Callback<(Vec<i32>, Option<i64>)>),
     /// Callback queries (`CallbackQueryHandler`).
     CallbackQuery(Callback<CallbackQuery>, Option<Filter<CallbackQuery>>),
+    /// Online status changes (`UserStatusHandler`).
+    UserStatus(Callback<User>, Option<Filter<User>>),
     /// Every update, raw (`RawUpdateHandler`).
     RawUpdate(Callback<RawUpdate>),
     /// Errors of the other handlers (`ErrorHandler`): returns whether it handled the error.
@@ -196,6 +202,7 @@ impl std::fmt::Debug for Handler {
             Handler::EditedMessage(..) => "Handler::EditedMessage",
             Handler::DeletedMessages(..) => "Handler::DeletedMessages",
             Handler::CallbackQuery(..) => "Handler::CallbackQuery",
+            Handler::UserStatus(..) => "Handler::UserStatus",
             Handler::RawUpdate(..) => "Handler::RawUpdate",
             Handler::Error(..) => "Handler::Error",
             Handler::Disconnect(..) => "Handler::Disconnect",
@@ -238,6 +245,15 @@ impl Handler {
         Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
     {
         Handler::CallbackQuery(Arc::new(move |c, q| Box::pin(callback(c, q))), filter)
+    }
+
+    /// A user status handler.
+    pub fn user_status<F, Fut>(callback: F, filter: Option<Filter<User>>) -> Handler
+    where
+        F: Fn(Client, User) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::UserStatus(Arc::new(move |c, u| Box::pin(callback(c, u))), filter)
     }
 
     /// A raw update handler.
@@ -284,6 +300,10 @@ impl Handler {
                 .as_ref()
                 .is_none_or(|f| f.check(q))
                 .then(|| cb(client.clone(), q.clone())),
+            (Handler::UserStatus(cb, filter), Some(Update::UserStatus(u))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(u))
+                .then(|| cb(client.clone(), u.clone())),
             (Handler::DeletedMessages(cb), Some(Update::DeletedMessages { ids, channel_id })) => {
                 Some(cb(client.clone(), (ids.clone(), *channel_id)))
             }
