@@ -15,4 +15,11 @@ pub enum CryptoError {
         /// Length of the rejected input.
         len: usize,
     },
+    /// The CTR keystream offset is outside `0..=15`
+    /// (tgcrypto: "State value must be in the range [0, 15]").
+    #[error("CTR state must be in the range [0, 15], got {state}")]
+    InvalidCtrState {
+        /// The rejected state value.
+        state: u8,
+    },
 }
