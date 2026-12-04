@@ -1,0 +1,1496 @@
+[
+ {
+  "case": "group joined by link",
+  "update": "3a6687d0060000002c0100000000000000f1536508000000000000000700000000000000de9fe738000000000700000000000000080000000000000005f1536596bd2ca2ff0700001268747470733a2f2f742e6d652f2b66756c6c00080000000000000000f1536501f1536502f153650a00000004000000020000000100000007467269656e6473586d4105008d2700190000000000000001000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "56f2cb41000000002c010000000000000547726f757000001c01c1370300000000f1536501000000"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -300,
+   "type": "GROUP",
+   "title": "Group",
+   "username": null,
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": null,
+  "new_chat_member": {
+   "status": "MEMBER",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": 1700000005,
+   "invited_by": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": {
+   "invite_link": "https://t.me/+full",
+   "date": 1700000000,
+   "is_primary": true,
+   "is_revoked": true,
+   "creator": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "name": "Friends",
+   "creates_join_request": true,
+   "start_date": 1700000001,
+   "expire_date": 1700000002,
+   "member_limit": 10,
+   "member_count": 4,
+   "pending_join_request_count": 2,
+   "subscription_expired": 1,
+   "subscription_period": 2592000,
+   "subscription_price": 25
+  },
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "group promoted",
+  "update": "3a6687d0030000002c0100000000000000f1536508000000000000000700000000000000de9fe738000000000700000000000000080000000000000005f15365d2d56003010000000700000000000000080000000000000006f15365036d6f6401000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "56f2cb41000000002c010000000000000547726f757000001c01c1370300000000f1536501000000"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -300,
+   "type": "GROUP",
+   "title": "Group",
+   "username": null,
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": {
+   "status": "MEMBER",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": 1700000005,
+   "invited_by": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "new_chat_member": {
+   "status": "ADMINISTRATOR",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": "mod",
+   "until_date": null,
+   "joined_date": 1700000006,
+   "invited_by": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "group creator by join request",
+  "update": "3a6687d0060000002c0100000000000000f1536508000000000000000700000000000000b867f8e101000000070000000000000004626f7373000000b77a10ed01000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "56f2cb41000000002c010000000000000547726f757000001c01c1370300000000f1536501000000"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -300,
+   "type": "GROUP",
+   "title": "Group",
+   "username": null,
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": null,
+  "new_chat_member": {
+   "status": "OWNER",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": "boss",
+   "until_date": null,
+   "joined_date": null,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": true,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "group left",
+  "update": "3a6687d0010000002c0100000000000000f1536508000000000000000700000000000000de9fe738000000000700000000000000630000000000000000f1536501000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "56f2cb41000000002c010000000000000547726f757000001c01c1370300000000f1536501000000"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -300,
+   "type": "GROUP",
+   "title": "Group",
+   "username": null,
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": {
+   "status": "MEMBER",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": 1700000000,
+   "invited_by": {
+    "id": 99,
+    "first_name": null,
+    "username": null
+   },
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "new_chat_member": null,
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "unknown actor",
+  "update": "3a6687d0020000002c0100000000000000f15365d2040000000000000700000000000000de9fe738000000000700000000000000080000000000000000f1536501000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "56f2cb41000000002c010000000000000547726f757000001c01c1370300000000f1536501000000"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -300,
+   "type": "GROUP",
+   "title": "Group",
+   "username": null,
+   "first_name": null
+  },
+  "from_user": {
+   "id": 1234,
+   "first_name": null,
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": null,
+  "new_chat_member": {
+   "status": "MEMBER",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": 1700000000,
+   "invited_by": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "channel member by chatlist",
+  "update": "bb3a5d980e000000900100000000000000f15365080000000000000007000000000000005644d51b05000000070000000000000003f1536509f153650366616e96bd2ca2100000001368747470733a2f2f742e6d652f2b706c61696e070000000000000000f153650000000001000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "4052d17a402100000000000090010000000000000400000000000000055375706572000005737570657200001c01c13700f15365"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": "super",
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": null,
+  "new_chat_member": {
+   "status": "MEMBER",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": "fan",
+   "until_date": null,
+   "joined_date": 1700000003,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": 1700000009
+  },
+  "invite_link": {
+   "invite_link": "https://t.me/+plain",
+   "date": 1700000000,
+   "is_primary": false,
+   "is_revoked": false,
+   "creator": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "name": null,
+   "creates_join_request": false,
+   "start_date": null,
+   "expire_date": null,
+   "member_limit": null,
+   "member_count": null,
+   "pending_join_request_count": null,
+   "subscription_expired": null,
+   "subscription_period": null,
+   "subscription_price": null
+  },
+  "via_join_request": null,
+  "via_chat_folder_invite_link": true
+ },
+ {
+  "case": "channel member zero dates",
+  "update": "bb3a5d9802000000900100000000000000f15365080000000000000007000000000000005644d51b0000000007000000000000000000000001000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "4052d17a402100000000000090010000000000000400000000000000055375706572000005737570657200001c01c13700f15365"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": "super",
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": null,
+  "new_chat_member": {
+   "status": "MEMBER",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": null,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "channel self",
+  "update": "bb3a5d9802000000900100000000000000f15365080000000000000007000000000000001a8a47a9010000000700000000000000080000000000000003f1536501000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "4052d17a402100000000000090010000000000000400000000000000055375706572000005737570657200001c01c13700f15365"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": "super",
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": null,
+  "new_chat_member": {
+   "status": "MEMBER",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": 1700000003,
+   "invited_by": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "channel admin invited",
+  "update": "bb3a5d9802000000f40100000000000000f153650800000000000000070000000000000053bbc3340700000007000000000000000800000000000000080000000000000004f15365d524b25f09181c0006656469746f720001000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "4052d17a2020000000000000f4010000000000000500000000000000044e6577730000001c01c13700f15365"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -1000000000500,
+   "type": "CHANNEL",
+   "title": "News",
+   "username": null,
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": null,
+  "new_chat_member": {
+   "status": "ADMINISTRATOR",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": "editor",
+   "until_date": null,
+   "joined_date": 1700000004,
+   "invited_by": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "promoted_by": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": true,
+   "permissions": null,
+   "privileges": {
+    "can_manage_chat": true,
+    "can_delete_messages": true,
+    "can_manage_video_chats": true,
+    "can_restrict_members": false,
+    "can_promote_members": false,
+    "can_change_info": true,
+    "can_post_messages": false,
+    "can_edit_messages": false,
+    "can_invite_users": false,
+    "can_pin_messages": false,
+    "can_manage_topics": false,
+    "can_post_stories": false,
+    "can_edit_stories": false,
+    "can_delete_stories": false,
+    "is_anonymous": false,
+    "can_manage_direct_messages": false,
+    "can_manage_tags": true,
+    "can_send_welcome_messages": true,
+    "can_edit_chat_list": true
+   },
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "channel admin not invited",
+  "update": "bb3a5d9802000000900100000000000000f153650800000000000000070000000000000053bbc334000000000700000000000000080000000000000004f15365d524b25fb6e6030001000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "4052d17a402100000000000090010000000000000400000000000000055375706572000005737570657200001c01c13700f15365"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": "super",
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": null,
+  "new_chat_member": {
+   "status": "ADMINISTRATOR",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": 1700000004,
+   "invited_by": null,
+   "promoted_by": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": false,
+   "permissions": null,
+   "privileges": {
+    "can_manage_chat": false,
+    "can_delete_messages": false,
+    "can_manage_video_chats": false,
+    "can_restrict_members": true,
+    "can_promote_members": true,
+    "can_change_info": false,
+    "can_post_messages": true,
+    "can_edit_messages": true,
+    "can_invite_users": true,
+    "can_pin_messages": true,
+    "can_manage_topics": true,
+    "can_post_stories": true,
+    "can_edit_stories": true,
+    "can_delete_stories": true,
+    "is_anonymous": true,
+    "can_manage_direct_messages": true,
+    "can_manage_tags": false,
+    "can_send_welcome_messages": false,
+    "can_edit_chat_list": false
+   },
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "channel creator",
+  "update": "bb3a5d9802000000900100000000000000f1536508000000000000000700000000000000d301e62f010000000700000000000000d524b25fbffe1f00056f776e6572000001000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "4052d17a402100000000000090010000000000000400000000000000055375706572000005737570657200001c01c13700f15365"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": "super",
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": null,
+  "new_chat_member": {
+   "status": "OWNER",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": "owner",
+   "until_date": null,
+   "joined_date": null,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": {
+    "can_manage_chat": true,
+    "can_delete_messages": true,
+    "can_manage_video_chats": true,
+    "can_restrict_members": true,
+    "can_promote_members": true,
+    "can_change_info": true,
+    "can_post_messages": true,
+    "can_edit_messages": true,
+    "can_invite_users": true,
+    "can_pin_messages": true,
+    "can_manage_topics": true,
+    "can_post_stories": true,
+    "can_edit_stories": true,
+    "can_delete_stories": true,
+    "is_anonymous": true,
+    "can_manage_direct_messages": true,
+    "can_manage_tags": true,
+    "can_send_welcome_messages": true,
+    "can_edit_chat_list": true
+   },
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "banned everything",
+  "update": "bb3a5d9802000000900100000000000000f153650800000000000000070000000000000091adf0d505000000221751590700000000000000080000000000000007f153651804129fff85fe1f64f1536504676f6e6500000001000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "4052d17a402100000000000090010000000000000400000000000000055375706572000005737570657200001c01c13700f15365"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": "super",
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": null,
+  "new_chat_member": {
+   "status": "BANNED",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": "gone",
+   "until_date": 1700000100,
+   "joined_date": 1700000007,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "is_member": false,
+   "can_be_edited": null,
+   "permissions": {
+    "all_perms": false,
+    "can_send_messages": false,
+    "can_send_media_messages": false,
+    "can_add_web_page_previews": false,
+    "can_send_polls": false,
+    "can_change_info": false,
+    "can_invite_users": false,
+    "can_pin_messages": false,
+    "can_manage_topics": false,
+    "can_send_audios": false,
+    "can_send_docs": false,
+    "can_send_games": false,
+    "can_send_gifs": false,
+    "can_send_inline": false,
+    "can_send_photos": false,
+    "can_send_plain": false,
+    "can_send_roundvideos": false,
+    "can_send_stickers": false,
+    "can_send_videos": false,
+    "can_send_voices": false,
+    "can_react_to_messages": false,
+    "can_edit_tag": false,
+    "can_edit_chat_list": false
+   },
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "restricted some",
+  "update": "bb3a5d9803000000900100000000000000f15365080000000000000007000000000000005644d51b00000000070000000000000000f1536591adf0d500000000221751590700000000000000080000000000000007f153651804129f040104040000000001000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "4052d17a402100000000000090010000000000000400000000000000055375706572000005737570657200001c01c13700f15365"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": "super",
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": {
+   "status": "MEMBER",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": 1700000000,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "new_chat_member": {
+   "status": "RESTRICTED",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": 1700000007,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "is_member": true,
+   "can_be_edited": null,
+   "permissions": {
+    "all_perms": null,
+    "can_send_messages": true,
+    "can_send_media_messages": false,
+    "can_add_web_page_previews": true,
+    "can_send_polls": false,
+    "can_change_info": true,
+    "can_invite_users": true,
+    "can_pin_messages": true,
+    "can_manage_topics": false,
+    "can_send_audios": true,
+    "can_send_docs": true,
+    "can_send_games": true,
+    "can_send_gifs": true,
+    "can_send_inline": true,
+    "can_send_photos": true,
+    "can_send_plain": true,
+    "can_send_roundvideos": true,
+    "can_send_stickers": true,
+    "can_send_videos": true,
+    "can_send_voices": true,
+    "can_react_to_messages": true,
+    "can_edit_tag": false,
+    "can_edit_chat_list": true
+   },
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "restricted nothing",
+  "update": "bb3a5d9802000000900100000000000000f153650800000000000000070000000000000091adf0d500000000221751590700000000000000080000000000000007f153651804129f000004100000000001000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "4052d17a402100000000000090010000000000000400000000000000055375706572000005737570657200001c01c13700f15365"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": "super",
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": null,
+  "new_chat_member": {
+   "status": "RESTRICTED",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": 1700000007,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "is_member": true,
+   "can_be_edited": null,
+   "permissions": {
+    "all_perms": true,
+    "can_send_messages": true,
+    "can_send_media_messages": true,
+    "can_add_web_page_previews": true,
+    "can_send_polls": true,
+    "can_change_info": true,
+    "can_invite_users": true,
+    "can_pin_messages": true,
+    "can_manage_topics": false,
+    "can_send_audios": true,
+    "can_send_docs": true,
+    "can_send_games": true,
+    "can_send_gifs": true,
+    "can_send_inline": true,
+    "can_send_photos": true,
+    "can_send_plain": true,
+    "can_send_roundvideos": true,
+    "can_send_stickers": true,
+    "can_send_videos": true,
+    "can_send_voices": true,
+    "can_react_to_messages": true,
+    "can_edit_tag": true,
+    "can_edit_chat_list": false
+   },
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "restricted counted",
+  "update": "bb3a5d9802000000900100000000000000f153650800000000000000070000000000000091adf0d500000000221751590700000000000000080000000000000007f153651804129ffe85fa0f0000000001000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "4052d17a402100000000000090010000000000000400000000000000055375706572000005737570657200001c01c13700f15365"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": "super",
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": null,
+  "new_chat_member": {
+   "status": "RESTRICTED",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": 1700000007,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "is_member": true,
+   "can_be_edited": null,
+   "permissions": {
+    "all_perms": false,
+    "can_send_messages": false,
+    "can_send_media_messages": false,
+    "can_add_web_page_previews": false,
+    "can_send_polls": false,
+    "can_change_info": false,
+    "can_invite_users": false,
+    "can_pin_messages": false,
+    "can_manage_topics": true,
+    "can_send_audios": false,
+    "can_send_docs": false,
+    "can_send_games": false,
+    "can_send_gifs": false,
+    "can_send_inline": false,
+    "can_send_photos": false,
+    "can_send_plain": false,
+    "can_send_roundvideos": false,
+    "can_send_stickers": false,
+    "can_send_videos": false,
+    "can_send_voices": false,
+    "can_react_to_messages": false,
+    "can_edit_tag": false,
+    "can_edit_chat_list": true
+   },
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "banned channel",
+  "update": "bb3a5d9802000000900100000000000000f153650800000000000000070000000000000091adf0d5000000001e37a5a2f401000000000000080000000000000007f153651804129f010000000000000001000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "4052d17a402100000000000090010000000000000400000000000000055375706572000005737570657200001c01c13700f15365",
+   "4052d17a2020000000000000f4010000000000000500000000000000044e6577730000001c01c13700f15365"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": "super",
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": null,
+  "new_chat_member": {
+   "status": "BANNED",
+   "user": null,
+   "chat": {
+    "id": -1000000000500,
+    "type": "CHANNEL",
+    "title": "News",
+    "username": null,
+    "first_name": null
+   },
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": 1700000007,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "is_member": true,
+   "can_be_edited": null,
+   "permissions": {
+    "all_perms": true,
+    "can_send_messages": true,
+    "can_send_media_messages": true,
+    "can_add_web_page_previews": true,
+    "can_send_polls": true,
+    "can_change_info": true,
+    "can_invite_users": true,
+    "can_pin_messages": true,
+    "can_manage_topics": true,
+    "can_send_audios": true,
+    "can_send_docs": true,
+    "can_send_games": true,
+    "can_send_gifs": true,
+    "can_send_inline": true,
+    "can_send_photos": true,
+    "can_send_plain": true,
+    "can_send_roundvideos": true,
+    "can_send_stickers": true,
+    "can_send_videos": true,
+    "can_send_voices": true,
+    "can_react_to_messages": true,
+    "can_edit_tag": true,
+    "can_edit_chat_list": true
+   },
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "left user",
+  "update": "bb3a5d9803000000900100000000000000f15365080000000000000007000000000000005644d51b00000000070000000000000000f1536506f0031b22175159070000000000000001000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "4052d17a402100000000000090010000000000000400000000000000055375706572000005737570657200001c01c13700f15365"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": "super",
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": {
+   "status": "MEMBER",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": 1700000000,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "new_chat_member": {
+   "status": "LEFT",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": null,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "left group",
+  "update": "bb3a5d9802000000900100000000000000f153650800000000000000070000000000000006f0031b9a01c6362c0100000000000001000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "4052d17a402100000000000090010000000000000400000000000000055375706572000005737570657200001c01c13700f15365",
+   "56f2cb41000000002c010000000000000547726f757000001c01c1370300000000f1536501000000"
+  ],
+  "kind": "member_updated",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": "super",
+   "first_name": null
+  },
+  "from_user": {
+   "id": 8,
+   "first_name": "Bob",
+   "username": null
+  },
+  "date": 1700000000,
+  "old_chat_member": null,
+  "new_chat_member": {
+   "status": "LEFT",
+   "user": null,
+   "chat": {
+    "id": -300,
+    "type": "GROUP",
+    "title": "Group",
+    "username": null,
+    "first_name": null
+   },
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": null,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "bot stopped",
+  "update": "490a87c4070000000000000000f15365b575729901000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [],
+  "kind": "member_updated",
+  "chat": {
+   "id": 7,
+   "type": "PRIVATE",
+   "title": null,
+   "username": "alice",
+   "first_name": "Alice"
+  },
+  "from_user": {
+   "id": 7,
+   "first_name": "Alice",
+   "username": "alice"
+  },
+  "date": 1700000000,
+  "old_chat_member": {
+   "status": "MEMBER",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": null,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "new_chat_member": {
+   "status": "BANNED",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": null,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "bot restarted",
+  "update": "490a87c4070000000000000000f15365379779bc01000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [],
+  "kind": "member_updated",
+  "chat": {
+   "id": 7,
+   "type": "PRIVATE",
+   "title": null,
+   "username": "alice",
+   "first_name": "Alice"
+  },
+  "from_user": {
+   "id": 7,
+   "first_name": "Alice",
+   "username": "alice"
+  },
+  "date": 1700000000,
+  "old_chat_member": {
+   "status": "BANNED",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": null,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "new_chat_member": {
+   "status": "MEMBER",
+   "user": {
+    "id": 7,
+    "first_name": "Alice",
+    "username": "alice"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": null,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "bot stopped by bot",
+  "update": "490a87c4090000000000000000f15365b575729901000000",
+  "users": [
+   "83ccb8b10b4000000000000009000000000000003f0000000000000005526f626f74000009726f626f745f626f74000001000000"
+  ],
+  "chats": [],
+  "kind": "member_updated",
+  "chat": {
+   "id": 9,
+   "type": "BOT",
+   "title": null,
+   "username": "robot_bot",
+   "first_name": "Robot"
+  },
+  "from_user": {
+   "id": 9,
+   "first_name": "Robot",
+   "username": "robot_bot"
+  },
+  "date": 1700000000,
+  "old_chat_member": {
+   "status": "MEMBER",
+   "user": {
+    "id": 9,
+    "first_name": "Robot",
+    "username": "robot_bot"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": null,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "new_chat_member": {
+   "status": "BANNED",
+   "user": {
+    "id": 9,
+    "first_name": "Robot",
+    "username": "robot_bot"
+   },
+   "chat": null,
+   "custom_title": null,
+   "until_date": null,
+   "joined_date": null,
+   "invited_by": null,
+   "promoted_by": null,
+   "restricted_by": null,
+   "is_member": null,
+   "can_be_edited": null,
+   "permissions": null,
+   "privileges": null,
+   "subscription_until_date": null
+  },
+  "invite_link": null,
+  "via_join_request": null,
+  "via_chat_folder_invite_link": false
+ },
+ {
+  "case": "join request",
+  "update": "794db37c010000001e37a5a2900100000000000000f15365070000000000000008686920746865726500000096bd2ca2ff0700001268747470733a2f2f742e6d652f2b66756c6c00080000000000000000f1536501f1536502f153650a00000004000000020000000100000007467269656e6473586d4105008d2700190000000000000001000000b3ffffffffffffff",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "4052d17a402100000000000090010000000000000400000000000000055375706572000005737570657200001c01c13700f15365"
+  ],
+  "kind": "join_request",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": "super",
+   "first_name": null
+  },
+  "from_user": {
+   "id": 7,
+   "first_name": "Alice",
+   "username": "alice"
+  },
+  "date": 1700000000,
+  "bio": "hi there",
+  "invite_link": {
+   "invite_link": "https://t.me/+full",
+   "date": 1700000000,
+   "is_primary": true,
+   "is_revoked": true,
+   "creator": {
+    "id": 8,
+    "first_name": "Bob",
+    "username": null
+   },
+   "name": "Friends",
+   "creates_join_request": true,
+   "start_date": 1700000001,
+   "expire_date": 1700000002,
+   "member_limit": 10,
+   "member_count": 4,
+   "pending_join_request_count": 2,
+   "subscription_expired": 1,
+   "subscription_period": 2592000,
+   "subscription_price": 25
+  },
+  "query_id": -77
+ },
+ {
+  "case": "join request to group",
+  "update": "794db37c000000009a01c6362c0100000000000000f15365d20400000000000000000000b77a10ed01000000",
+  "users": [
+   "83ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+  ],
+  "chats": [
+   "56f2cb41000000002c010000000000000547726f757000001c01c1370300000000f1536501000000"
+  ],
+  "kind": "join_request",
+  "chat": {
+   "id": -300,
+   "type": "GROUP",
+   "title": "Group",
+   "username": null,
+   "first_name": null
+  },
+  "from_user": {
+   "id": 1234,
+   "first_name": null,
+   "username": null
+  },
+  "date": 1700000000,
+  "bio": "",
+  "invite_link": null,
+  "query_id": null
+ }
+]
