@@ -505,7 +505,11 @@ impl Video {
 }
 
 impl DocumentInfo {
-    fn new(doc: &types::Document, file_type: FileType, with_thumbs: bool) -> DocumentInfo {
+    pub(crate) fn new(
+        doc: &types::Document,
+        file_type: FileType,
+        with_thumbs: bool,
+    ) -> DocumentInfo {
         DocumentInfo {
             file_id: document_file_id(doc, file_type),
             file_unique_id: unique_id(doc.id),

@@ -8,8 +8,8 @@ use pyrorust_tl::enums;
 use crate::parser;
 use crate::types::{
     Animation, Audio, Chat, ChatType, Contact, Dice, Document, DocumentMedia, Downloadable,
-    Location, MediaFile, MessageEntity, Photo, ReplyMarkup, Sticker, User, Venue, Video, VideoNote,
-    Voice,
+    Location, MediaFile, MessageEntity, Photo, Poll, ReplyMarkup, Sticker, User, Venue, Video,
+    VideoNote, Voice,
 };
 use crate::utils::{get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -422,6 +422,8 @@ pub struct Message {
     pub venue: Option<Venue>,
     /// The dice.
     pub dice: Option<Dice>,
+    /// The poll.
+    pub poll: Option<Poll>,
 }
 
 /// The media kind of a raw media, and whether the message keeps it as media
@@ -596,6 +598,15 @@ impl Message {
                 Self::set_reply(&mut out, &m.reply_to);
                 if let Some(media) = &m.media {
                     out.set_media_objects(media);
+                }
+                if let Some(enums::MessageMedia::MessageMediaPoll(p)) = &m.media {
+                    out.poll = Some(Poll::from_raw(
+                        &p.poll,
+                        &p.results,
+                        p.attached_media.as_ref(),
+                        users,
+                        chats,
+                    ));
                 }
                 out
             }

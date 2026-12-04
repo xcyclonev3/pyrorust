@@ -12,6 +12,7 @@ mod keyboards;
 mod media;
 mod message;
 mod message_entity;
+mod poll;
 mod user;
 
 pub use auth::{NextCodeType, SentCode, SentCodeType};
@@ -47,4 +48,5 @@ pub use media::{
 };
 pub use message::{Message, MessageMediaType, MessageOrigin, MessageServiceType};
 pub use message_entity::{MessageEntity, MessageEntityType};
+pub use poll::{Poll, PollMedia, PollOption};
 pub use user::{User, UserStatus};
