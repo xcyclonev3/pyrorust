@@ -396,3 +396,90 @@ impl Poll {
         }
     }
 }
+
+/// An option of a poll to send or to add (pyrofork's `PollOption` as
+/// send_poll and add_poll_option take it, D69).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct InputPollOption {
+    /// Its text.
+    pub text: String,
+    /// Parse mode of the text (the client's when `None`).
+    pub parse_mode: Option<crate::parser::ParseMode>,
+    /// Entities of the text instead of parsing.
+    pub entities: Option<Vec<MessageEntity>>,
+    /// Its media.
+    pub media: Option<crate::types::InputMedia>,
+}
+
+impl InputPollOption {
+    /// An option with this text.
+    pub fn new(text: impl Into<String>) -> InputPollOption {
+        InputPollOption {
+            text: text.into(),
+            ..InputPollOption::default()
+        }
+    }
+}
+
+impl From<&str> for InputPollOption {
+    fn from(text: &str) -> Self {
+        InputPollOption::new(text)
+    }
+}
+
+impl From<String> for InputPollOption {
+    fn from(text: String) -> Self {
+        InputPollOption::new(text)
+    }
+}
+
+/// A statistics graph (pyrofork `StatisticalGraphData`,
+/// `StatisticalGraphAsync` and `StatisticalGraphError`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StatisticalGraph {
+    /// The graph's data.
+    Data {
+        /// The graph as JSON.
+        json_data: String,
+        /// The token to zoom in.
+        zoom_token: Option<String>,
+    },
+    /// A graph to load with this token.
+    Async {
+        /// The token.
+        token: String,
+    },
+    /// The graph could not be made.
+    Error {
+        /// Why.
+        error_message: String,
+    },
+}
+
+impl StatisticalGraph {
+    /// pyrofork `StatisticalGraph._parse`.
+    pub fn from_raw(graph: &enums::StatsGraph) -> StatisticalGraph {
+        match graph {
+            enums::StatsGraph::StatsGraph(g) => {
+                let enums::DataJSON::DataJSON(json) = &g.json;
+                StatisticalGraph::Data {
+                    json_data: json.data.clone(),
+                    zoom_token: g.zoom_token.clone(),
+                }
+            }
+            enums::StatsGraph::StatsGraphAsync(g) => StatisticalGraph::Async {
+                token: g.token.clone(),
+            },
+            enums::StatsGraph::StatsGraphError(g) => StatisticalGraph::Error {
+                error_message: g.error.clone(),
+            },
+        }
+    }
+}
+
+/// The votes of a poll (pyrofork `PollVoteStatistics`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PollVoteStatistics {
+    /// How the votes are spread.
+    pub vote_graph: StatisticalGraph,
+}

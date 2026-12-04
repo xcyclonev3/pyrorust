@@ -48,5 +48,7 @@ pub use media::{
 };
 pub use message::{Message, MessageMediaType, MessageOrigin, MessageServiceType};
 pub use message_entity::{MessageEntity, MessageEntityType};
-pub use poll::{Poll, PollMedia, PollOption};
+pub use poll::{
+    InputPollOption, Poll, PollMedia, PollOption, PollVoteStatistics, StatisticalGraph,
+};
 pub use user::{User, UserStatus};

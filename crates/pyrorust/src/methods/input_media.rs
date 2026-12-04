@@ -789,3 +789,144 @@ impl Client {
         }
     }
 }
+
+impl Client {
+    /// pyrofork `utils.get_input_poll_media`: the media of a poll, of one of
+    /// its options or of a quiz explanation. File ids and URLs are sent as
+    /// they are; files are uploaded to the chat with messages.uploadMedia
+    /// first. Photos keep their live video.
+    pub(crate) async fn poll_input_media(
+        &self,
+        peer: &enums::InputPeer,
+        media: Option<&InputMedia>,
+    ) -> Result<Option<enums::InputMedia>, ClientError> {
+        let Some(item) = media else { return Ok(None) };
+        let file_type = match item {
+            InputMedia::Photo(_) => FileType::Photo,
+            InputMedia::Video(_) => FileType::Video,
+            InputMedia::Animation(_) => FileType::Animation,
+            InputMedia::Audio(_) => FileType::Audio,
+            InputMedia::Document(_) => FileType::Document,
+        };
+        let is_photo = file_type == FileType::Photo;
+        let file = item.media();
+        let input = match file {
+            InputFile::Url(url) if is_photo => types::InputMediaPhotoExternal {
+                spoiler: false,
+                url: url.clone(),
+                ttl_seconds: None,
+            }
+            .into(),
+            InputFile::Url(url) => document_external(url, false),
+            InputFile::FileId(id) => input_media_from_file_id(id, Some(file_type), false, None)?,
+            InputFile::Path(_) | InputFile::Bytes { .. } => {
+                let source = file
+                    .upload()
+                    .ok_or(ClientError::InvalidArgument("nothing to send"))?;
+                let saved = self.save_file(source, None).await?;
+                let uploaded: enums::InputMedia = if is_photo {
+                    types::InputMediaUploadedPhoto {
+                        spoiler: false,
+                        live_photo: false,
+                        file: saved,
+                        stickers: None,
+                        ttl_seconds: None,
+                        video: None,
+                    }
+                    .into()
+                } else {
+                    self.poll_uploaded_document(item, saved).await?
+                };
+                match self.upload_media(peer, uploaded, None).await? {
+                    photo @ enums::MessageMedia::MessageMediaPhoto(_) => {
+                        photo_media(input_photo(photo)?, false)
+                    }
+                    other => document_media(input_document(other)?, false),
+                }
+            }
+        };
+        match item {
+            InputMedia::Photo(InputMediaPhoto {
+                live_video: Some(video),
+                ..
+            }) => Ok(Some(
+                self.add_live_photo_video(peer, input, video, None).await?,
+            )),
+            _ => Ok(Some(input)),
+        }
+    }
+
+    /// The uploaded document of a poll media (pyrofork's attributes, name
+    /// and MIME type).
+    async fn poll_uploaded_document(
+        &self,
+        item: &InputMedia,
+        saved: enums::InputFile,
+    ) -> Result<enums::InputMedia, ClientError> {
+        let (custom_name, thumb) = match item {
+            InputMedia::Photo(_) => (None, &None),
+            InputMedia::Video(v) => (v.file_name.clone(), &v.thumb),
+            InputMedia::Animation(a) => (None, &a.thumb),
+            InputMedia::Audio(a) => (a.file_name.clone(), &a.thumb),
+            InputMedia::Document(d) => (d.file_name.clone(), &d.thumb),
+        };
+        let file_name = custom_name
+            .filter(|n| !n.is_empty())
+            .or_else(|| item.media().file_name())
+            .unwrap_or_else(|| "file".into());
+        let mut mime_type = guess_mime_type(&file_name).map(String::from);
+        let mut attributes: Vec<enums::DocumentAttribute> =
+            vec![types::DocumentAttributeFilename {
+                file_name: file_name.clone(),
+            }
+            .into()];
+        match item {
+            InputMedia::Video(v) => {
+                attributes.push(video_attribute(
+                    v.duration,
+                    v.width,
+                    v.height,
+                    v.supports_streaming,
+                ));
+                mime_type = mime_type.or_else(|| Some("video/mp4".into()));
+            }
+            InputMedia::Animation(a) => {
+                attributes.push(video_attribute(a.duration, a.width, a.height, false));
+                attributes.push(enums::DocumentAttribute::DocumentAttributeAnimated);
+                mime_type = mime_type.or_else(|| Some("video/mp4".into()));
+            }
+            InputMedia::Audio(a) => {
+                attributes.push(
+                    types::DocumentAttributeAudio {
+                        voice: false,
+                        duration: a.duration,
+                        title: Some(a.title.clone()),
+                        performer: Some(a.performer.clone()),
+                        waveform: None,
+                    }
+                    .into(),
+                );
+                mime_type = mime_type.or_else(|| Some("audio/mpeg".into()));
+            }
+            _ => {}
+        }
+        let thumb = match thumb.as_ref().and_then(InputFile::upload) {
+            Some(t) => Some(self.save_file(t, None).await?),
+            None => None,
+        };
+        Ok(types::InputMediaUploadedDocument {
+            nosound_video: false,
+            force_file: false,
+            spoiler: false,
+            file: saved,
+            thumb,
+            mime_type: mime_type.unwrap_or_else(|| "application/zip".into()),
+            attributes,
+            stickers: None,
+            video_cover: None,
+            video_timestamp: None,
+            ttl_seconds: None,
+        }
+        .into())
+    }
+}
