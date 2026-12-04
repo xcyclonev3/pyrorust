@@ -22,7 +22,7 @@ use pyrorust_tl::enums;
 use crate::filters::Filter;
 use crate::types::{
     BotBusinessConnection, CallbackQuery, ChatJoinRequest, ChatMemberUpdated, ChosenInlineResult,
-    InlineQuery, Message, User,
+    InlineQuery, Message, Poll, User,
 };
 use crate::utils::get_channel_id;
 use crate::Client;
@@ -63,6 +63,9 @@ pub enum Update {
     /// A request to join a chat the bot manages
     /// (`updateBotChatInviteRequester`).
     ChatJoinRequest(Box<ChatJoinRequest>),
+    /// A poll's results changed, or the poll was closed
+    /// (`updateMessagePoll`).
+    Poll(Box<Poll>),
     /// A user's online status changed (`updateUserStatus`): a user with only
     /// its id and status fields.
     UserStatus(User),
@@ -158,6 +161,7 @@ impl Update {
             U::UpdateBotStopped(u) => {
                 Update::ChatMemberUpdated(Box::new(ChatMemberUpdated::from_bot_stopped(u, users)))
             }
+            U::UpdateMessagePoll(u) => Update::Poll(Box::new(Poll::from_update(u, users))),
             U::UpdateBotChatInviteRequester(u) => {
                 Update::ChatJoinRequest(Box::new(ChatJoinRequest::from_raw(u, users, chats)))
             }
@@ -286,6 +290,8 @@ pub enum Handler {
     ),
     /// Join requests (`ChatJoinRequestHandler`).
     ChatJoinRequest(Callback<ChatJoinRequest>, Option<Filter<ChatJoinRequest>>),
+    /// Poll updates (`PollHandler`).
+    Poll(Callback<Poll>, Option<Filter<Poll>>),
     /// Online status changes (`UserStatusHandler`).
     UserStatus(Callback<User>, Option<Filter<User>>),
     /// New messages of business accounts (`BotBusinessMessageHandler`).
@@ -320,6 +326,7 @@ impl std::fmt::Debug for Handler {
             Handler::ChosenInlineResult(..) => "Handler::ChosenInlineResult",
             Handler::ChatMemberUpdated(..) => "Handler::ChatMemberUpdated",
             Handler::ChatJoinRequest(..) => "Handler::ChatJoinRequest",
+            Handler::Poll(..) => "Handler::Poll",
             Handler::UserStatus(..) => "Handler::UserStatus",
             Handler::BotBusinessMessage(..) => "Handler::BotBusinessMessage",
             Handler::EditedBotBusinessMessage(..) => "Handler::EditedBotBusinessMessage",
@@ -400,6 +407,15 @@ impl Handler {
         Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
     {
         Handler::ChatMemberUpdated(Arc::new(move |c, u| Box::pin(callback(c, u))), filter)
+    }
+
+    /// A poll handler.
+    pub fn poll<F, Fut>(callback: F, filter: Option<Filter<Poll>>) -> Handler
+    where
+        F: Fn(Client, Poll) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::Poll(Arc::new(move |c, p| Box::pin(callback(c, p))), filter)
     }
 
     /// A chat join request handler.
@@ -529,6 +545,10 @@ impl Handler {
                 .as_ref()
                 .is_none_or(|f| f.check(r))
                 .then(|| cb(client.clone(), (**r).clone())),
+            (Handler::Poll(cb, filter), Some(Update::Poll(p))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(p))
+                .then(|| cb(client.clone(), (**p).clone())),
             (Handler::UserStatus(cb, filter), Some(Update::UserStatus(u))) => filter
                 .as_ref()
                 .is_none_or(|f| f.check(u))
