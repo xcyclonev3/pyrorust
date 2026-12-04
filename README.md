@@ -34,7 +34,7 @@ A pure Rust, async (tokio) Telegram MTProto client library: a port of
 
 ## Building
 
-Requires Rust 1.85 or newer (the MSRV is pinned in `Cargo.toml`).
+Requires Rust 1.89 or newer (the MSRV is pinned in `Cargo.toml`).
 
 ```sh
 cargo fmt --all --check

@@ -1,0 +1,18 @@
+//! Error type shared by every primitive of this crate.
+
+/// Errors returned by the functions of this crate.
+///
+/// The messages never contain key material.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum CryptoError {
+    /// The input data is empty (tgcrypto: "Data must not be empty").
+    #[error("data must not be empty")]
+    EmptyData,
+    /// The input length is not a multiple of the AES block size (16 bytes).
+    #[error("data size must be a multiple of 16 bytes, got {len}")]
+    NotBlockAligned {
+        /// Length of the rejected input.
+        len: usize,
+    },
+}
