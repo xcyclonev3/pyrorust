@@ -489,6 +489,13 @@ impl Client {
             U::UpdateEditChannelMessage(u) => Some(&u.message),
             _ => None,
         };
+        if let (U::UpdateBotCallbackQuery(q), Update::CallbackQuery(query)) =
+            (&raw.update, &mut parsed)
+        {
+            query.message = Some(Box::new(
+                self.callback_message(q, &raw.users, &raw.chats).await,
+            ));
+        }
         if let (Some(raw_message), Update::NewMessage(m) | Update::EditedMessage(m)) =
             (raw_message, &mut parsed)
         {

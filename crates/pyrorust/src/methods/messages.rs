@@ -445,6 +445,37 @@ impl Client {
         message
     }
 
+    /// The message of a bot's callback query (pyrofork `CallbackQuery._parse`):
+    /// from the cache, else read; when it cannot be read or is gone, an empty
+    /// message with its id and chat (the Bot API's InaccessibleMessage).
+    pub(crate) async fn callback_message(
+        &self,
+        query: &types::UpdateBotCallbackQuery,
+        users: &HashMap<i64, enums::User>,
+        chats: &HashMap<i64, enums::Chat>,
+    ) -> Message {
+        let chat_id = peer_id(&query.peer);
+        let message = match self.cached_message(chat_id, query.msg_id) {
+            Some(cached) => Some(cached),
+            None => {
+                self.read_related_message(chat_id, MessageIds::Ids(vec![query.msg_id]), 1)
+                    .await
+            }
+        };
+        match message {
+            Some(m) if !m.empty => m,
+            read => Message {
+                id: query.msg_id,
+                chat: Some(
+                    Chat::from_peer(&query.peer, users, chats)
+                        .unwrap_or_else(|| Chat::minimal(&query.peer)),
+                ),
+                empty: read.is_some(),
+                ..Message::default()
+            },
+        }
+    }
+
     /// Caches a parsed message (pyrofork caches every parsed message but polls).
     pub(crate) fn cache_message(&self, message: &Message) {
         if message.empty || message.media == Some(MessageMediaType::Poll) {

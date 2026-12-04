@@ -11,74 +11,120 @@ use crate::types::{
     ChatType, Message, MessageMediaType, MessageOrigin, MessageServiceType, ReplyMarkup,
 };
 
-type Check = dyn Fn(&Message) -> bool + Send + Sync;
+type Check<T> = dyn Fn(&T) -> bool + Send + Sync;
 
-/// A message filter.
-#[derive(Clone)]
-pub struct Filter(Arc<Check>);
+/// A filter of messages (or, with another `T`, of other updates, e.g.
+/// `Filter<CallbackQuery>` from [`callback`]).
+pub struct Filter<T = Message>(Arc<Check<T>>);
 
-impl std::fmt::Debug for Filter {
+impl<T> Clone for Filter<T> {
+    fn clone(&self) -> Self {
+        Filter(self.0.clone())
+    }
+}
+
+impl<T> std::fmt::Debug for Filter<T> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("Filter")
     }
 }
 
-impl Filter {
+impl<T> Filter<T> {
     /// A filter from a function.
-    pub fn new(check: impl Fn(&Message) -> bool + Send + Sync + 'static) -> Filter {
+    pub fn new(check: impl Fn(&T) -> bool + Send + Sync + 'static) -> Filter<T> {
         Filter(Arc::new(check))
     }
 
-    /// Whether the message passes.
-    pub fn check(&self, message: &Message) -> bool {
-        (self.0)(message)
+    /// Whether the update passes.
+    pub fn check(&self, update: &T) -> bool {
+        (self.0)(update)
     }
 }
 
-impl std::ops::BitAnd for Filter {
-    type Output = Filter;
-    fn bitand(self, other: Filter) -> Filter {
-        Filter::new(move |m| self.check(m) && other.check(m))
+impl<T: 'static> std::ops::BitAnd for Filter<T> {
+    type Output = Filter<T>;
+    fn bitand(self, other: Filter<T>) -> Filter<T> {
+        Filter::new(move |m: &T| self.check(m) && other.check(m))
     }
 }
 
-impl std::ops::BitOr for Filter {
-    type Output = Filter;
-    fn bitor(self, other: Filter) -> Filter {
-        Filter::new(move |m| self.check(m) || other.check(m))
+impl<T: 'static> std::ops::BitOr for Filter<T> {
+    type Output = Filter<T>;
+    fn bitor(self, other: Filter<T>) -> Filter<T> {
+        Filter::new(move |m: &T| self.check(m) || other.check(m))
     }
 }
 
-impl std::ops::Not for Filter {
-    type Output = Filter;
-    fn not(self) -> Filter {
-        Filter::new(move |m| !self.check(m))
+impl<T: 'static> std::ops::Not for Filter<T> {
+    type Output = Filter<T>;
+    fn not(self) -> Filter<T> {
+        Filter::new(move |m: &T| !self.check(m))
+    }
+}
+
+/// Filters of callback queries (pyrofork's `regex`, `user` and `chat`
+/// filters, which also take callback queries).
+pub mod callback {
+    use super::Filter;
+    use crate::types::CallbackQuery;
+
+    /// Queries whose data (as text) matches `pattern` (pyrofork `regex`).
+    pub fn regex(pattern: &str) -> Result<Filter<CallbackQuery>, regex::Error> {
+        let re = regex::Regex::new(pattern)?;
+        Ok(Filter::new(move |q: &CallbackQuery| {
+            q.data_str().is_some_and(|d| re.is_match(d))
+        }))
+    }
+
+    /// Queries with exactly this data.
+    pub fn data(data: impl Into<Vec<u8>>) -> Filter<CallbackQuery> {
+        let data = data.into();
+        Filter::new(move |q: &CallbackQuery| q.data.as_deref() == Some(&data[..]))
+    }
+
+    /// Queries of these users (ids).
+    pub fn user(ids: impl IntoIterator<Item = i64>) -> Filter<CallbackQuery> {
+        let ids: Vec<i64> = ids.into_iter().collect();
+        Filter::new(move |q: &CallbackQuery| {
+            q.from_user.as_ref().is_some_and(|u| ids.contains(&u.id))
+        })
+    }
+
+    /// Queries of buttons in these chats (ids).
+    pub fn chat(ids: impl IntoIterator<Item = i64>) -> Filter<CallbackQuery> {
+        let ids: Vec<i64> = ids.into_iter().collect();
+        Filter::new(move |q: &CallbackQuery| {
+            q.message
+                .as_ref()
+                .and_then(|m| m.chat.as_ref())
+                .is_some_and(|c| ids.contains(&c.id))
+        })
     }
 }
 
 /// Every message.
 pub fn all() -> Filter {
-    Filter::new(|_| true)
+    Filter::new(|_: &Message| true)
 }
 
 /// Messages with text (not captions).
 pub fn text() -> Filter {
-    Filter::new(|m| m.text.is_some())
+    Filter::new(|m: &Message| m.text.is_some())
 }
 
 /// Messages sent by the account.
 pub fn outgoing() -> Filter {
-    Filter::new(|m| m.outgoing)
+    Filter::new(|m: &Message| m.outgoing)
 }
 
 /// Messages not sent by the account.
 pub fn incoming() -> Filter {
-    Filter::new(|m| !m.outgoing)
+    Filter::new(|m: &Message| !m.outgoing)
 }
 
 /// Messages in private chats (with users or bots).
 pub fn private() -> Filter {
-    Filter::new(|m| {
+    Filter::new(|m: &Message| {
         m.chat
             .as_ref()
             .is_some_and(|c| matches!(c.kind, ChatType::Private | ChatType::Bot))
@@ -87,7 +133,7 @@ pub fn private() -> Filter {
 
 /// Messages in groups and supergroups.
 pub fn group() -> Filter {
-    Filter::new(|m| {
+    Filter::new(|m: &Message| {
         m.chat
             .as_ref()
             .is_some_and(|c| matches!(c.kind, ChatType::Group | ChatType::Supergroup))
@@ -96,55 +142,55 @@ pub fn group() -> Filter {
 
 /// Messages in channels.
 pub fn channel() -> Filter {
-    Filter::new(|m| m.chat.as_ref().is_some_and(|c| c.kind == ChatType::Channel))
+    Filter::new(|m: &Message| m.chat.as_ref().is_some_and(|c| c.kind == ChatType::Channel))
 }
 
 /// Replies.
 pub fn reply() -> Filter {
-    Filter::new(|m| m.reply_to_message_id.is_some())
+    Filter::new(|m: &Message| m.reply_to_message_id.is_some())
 }
 
 /// Media messages.
 pub fn media() -> Filter {
-    Filter::new(|m| m.media.is_some())
+    Filter::new(|m: &Message| m.media.is_some())
 }
 
 /// Service messages.
 pub fn service() -> Filter {
-    Filter::new(|m| m.service.is_some())
+    Filter::new(|m: &Message| m.service.is_some())
 }
 
 fn media_is(kind: MessageMediaType) -> Filter {
-    Filter::new(move |m| m.media == Some(kind))
+    Filter::new(move |m: &Message| m.media == Some(kind))
 }
 
 fn service_is(kind: MessageServiceType) -> Filter {
-    Filter::new(move |m| m.service == Some(kind))
+    Filter::new(move |m: &Message| m.service == Some(kind))
 }
 
 /// Messages sent by the account (pyrofork `me`).
 pub fn me() -> Filter {
-    Filter::new(|m| m.from_user.as_ref().is_some_and(|u| u.is_self) || m.outgoing)
+    Filter::new(|m: &Message| m.from_user.as_ref().is_some_and(|u| u.is_self) || m.outgoing)
 }
 
 /// Messages sent by bots.
 pub fn bot() -> Filter {
-    Filter::new(|m| m.from_user.as_ref().is_some_and(|u| u.is_bot))
+    Filter::new(|m: &Message| m.from_user.as_ref().is_some_and(|u| u.is_bot))
 }
 
 /// Messages edited silently, e.g. by a reaction (pyrofork `react`: `edit_hide`).
 pub fn react() -> Filter {
-    Filter::new(|m| m.edit_hide)
+    Filter::new(|m: &Message| m.edit_hide)
 }
 
 /// Forwarded messages.
 pub fn forwarded() -> Filter {
-    Filter::new(|m| m.forward_origin.is_some())
+    Filter::new(|m: &Message| m.forward_origin.is_some())
 }
 
 /// Messages with a caption.
 pub fn caption() -> Filter {
-    Filter::new(|m| m.caption.is_some())
+    Filter::new(|m: &Message| m.caption.is_some())
 }
 
 /// Audio files.
@@ -204,7 +250,7 @@ pub fn video() -> Filter {
 
 /// Messages of an album.
 pub fn media_group() -> Filter {
-    Filter::new(|m| m.media_group_id.is_some_and(|id| id != 0))
+    Filter::new(|m: &Message| m.media_group_id.is_some_and(|id| id != 0))
 }
 
 /// Voice notes.
@@ -250,7 +296,7 @@ pub fn dice() -> Filter {
 
 /// Media under a spoiler.
 pub fn media_spoiler() -> Filter {
-    Filter::new(|m| m.has_media_spoiler)
+    Filter::new(|m: &Message| m.has_media_spoiler)
 }
 
 /// Members joined.
@@ -286,7 +332,7 @@ pub fn group_chat_created() -> Filter {
 /// A supergroup was created (pyrofork never sets this one, see D42).
 pub fn supergroup_chat_created() -> Filter {
     service_is(MessageServiceType::ChannelChatCreated)
-        & Filter::new(|m| {
+        & Filter::new(|m: &Message| {
             m.chat
                 .as_ref()
                 .is_some_and(|c| c.kind == ChatType::Supergroup)
@@ -320,22 +366,22 @@ pub fn game_high_score() -> Filter {
 
 /// Messages with a reply keyboard.
 pub fn reply_keyboard() -> Filter {
-    Filter::new(|m| matches!(m.reply_markup, Some(ReplyMarkup::ReplyKeyboard(_))))
+    Filter::new(|m: &Message| matches!(m.reply_markup, Some(ReplyMarkup::ReplyKeyboard(_))))
 }
 
 /// Messages with an inline keyboard.
 pub fn inline_keyboard() -> Filter {
-    Filter::new(|m| matches!(m.reply_markup, Some(ReplyMarkup::InlineKeyboard(_))))
+    Filter::new(|m: &Message| matches!(m.reply_markup, Some(ReplyMarkup::InlineKeyboard(_))))
 }
 
 /// Messages mentioning the account.
 pub fn mentioned() -> Filter {
-    Filter::new(|m| m.mentioned)
+    Filter::new(|m: &Message| m.mentioned)
 }
 
 /// Messages sent through an inline bot.
 pub fn via_bot() -> Filter {
-    Filter::new(|m| m.via_bot.is_some())
+    Filter::new(|m: &Message| m.via_bot.is_some())
 }
 
 /// A video chat started.
@@ -360,17 +406,17 @@ pub fn successful_payment() -> Filter {
 
 /// Scheduled messages.
 pub fn scheduled() -> Filter {
-    Filter::new(|m| m.scheduled)
+    Filter::new(|m: &Message| m.scheduled)
 }
 
 /// Messages sent by the scheduler.
 pub fn from_scheduled() -> Filter {
-    Filter::new(|m| m.from_scheduled)
+    Filter::new(|m: &Message| m.from_scheduled)
 }
 
 /// Posts of the linked channel, forwarded automatically to its discussion group.
 pub fn linked_channel() -> Filter {
-    Filter::new(|m| {
+    Filter::new(|m: &Message| {
         m.from_user.is_none()
             && matches!(
                 &m.forward_origin,
@@ -417,7 +463,7 @@ pub fn general_forum_topic_unhidden() -> Filter {
 /// the handler to get them.
 pub fn regex(pattern: &str) -> Result<Filter, regex::Error> {
     let re = regex::Regex::new(pattern)?;
-    Ok(Filter::new(move |m| {
+    Ok(Filter::new(move |m: &Message| {
         m.content().is_some_and(|t| re.is_match(t))
     }))
 }
@@ -425,13 +471,13 @@ pub fn regex(pattern: &str) -> Result<Filter, regex::Error> {
 /// Messages from these users (ids).
 pub fn user(ids: impl IntoIterator<Item = i64>) -> Filter {
     let ids: Vec<i64> = ids.into_iter().collect();
-    Filter::new(move |m| m.from_user.as_ref().is_some_and(|u| ids.contains(&u.id)))
+    Filter::new(move |m: &Message| m.from_user.as_ref().is_some_and(|u| ids.contains(&u.id)))
 }
 
 /// Messages in these chats (ids).
 pub fn chat(ids: impl IntoIterator<Item = i64>) -> Filter {
     let ids: Vec<i64> = ids.into_iter().collect();
-    Filter::new(move |m| m.chat.as_ref().is_some_and(|c| ids.contains(&c.id)))
+    Filter::new(move |m: &Message| m.chat.as_ref().is_some_and(|c| ids.contains(&c.id)))
 }
 
 /// Options of [`command`].
@@ -537,7 +583,7 @@ pub fn parse_command(text: &str, commands: &[&str], options: &CommandOptions) ->
 /// Messages starting with one of the commands (`/start`, `/help@bot args`, ...).
 pub fn command(commands: &[&str], options: CommandOptions) -> Filter {
     let commands: Vec<String> = commands.iter().map(|c| c.to_string()).collect();
-    Filter::new(move |m| {
+    Filter::new(move |m: &Message| {
         let names: Vec<&str> = commands.iter().map(String::as_str).collect();
         m.content()
             .is_some_and(|t| parse_command(t, &names, &options).is_some())
