@@ -732,6 +732,16 @@ dependencies = [
 [[package]]
 name = "pyrorust-session"
 version = "0.0.0"
+dependencies = [
+ "hex",
+ "pyrorust-errors",
+ "pyrorust-mtproto",
+ "pyrorust-session",
+ "pyrorust-tl",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+]
 
 [[package]]
 name = "pyrorust-storage"
