@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use pyrorust_tl::enums;
 
 use crate::parser;
-use crate::types::{Chat, MessageEntity, User};
+use crate::types::{Chat, ChatType, MessageEntity, User};
 use crate::utils::{get_peer_type, peer_id, raw_peer_id, PeerType};
 
 /// The kind of media a message carries (pyrofork `enums.MessageMediaType`).
@@ -347,8 +347,18 @@ pub struct Message {
     pub mentioned: bool,
     /// Sent silently.
     pub silent: bool,
-    /// The message it replies to.
+    /// The id of the message it replies to.
     pub reply_to_message_id: Option<i32>,
+    /// The first message of the thread it replies in (not in forums).
+    pub reply_to_top_message_id: Option<i32>,
+    /// The forum topic (thread) it belongs to; 1 for the general topic.
+    pub message_thread_id: Option<i32>,
+    /// A message of a forum topic.
+    pub is_topic_message: bool,
+    /// The message it replies to, when read (`Client::get_messages`, updates).
+    pub reply_to_message: Option<Box<Message>>,
+    /// The pinned message of a pin service message, when read.
+    pub pinned_message: Option<Box<Message>>,
     /// Media kind, if any.
     pub media: Option<MessageMediaType>,
     /// Service kind, for the service messages pyrofork types (others have none).
@@ -521,7 +531,6 @@ impl Message {
                     outgoing: m.out,
                     mentioned: m.mentioned,
                     silent: m.silent,
-                    reply_to_message_id: reply_id(&m.reply_to),
                     media,
                     has_media_spoiler: m.media.as_ref().is_some_and(|x| media_spoiler(x, media)),
                     media_group_id: m.grouped_id,
@@ -541,8 +550,40 @@ impl Message {
                     ..Message::default()
                 };
                 Self::set_sender(&mut out, m.from_id.as_ref(), &m.peer_id, users, chats);
+                Self::set_reply(&mut out, &m.reply_to);
                 out
             }
+        }
+    }
+
+    /// pyrofork's reply / topic fields of a message.
+    fn set_reply(out: &mut Message, reply: &Option<enums::MessageReplyHeader>) {
+        if let Some(enums::MessageReplyHeader::MessageReplyHeader(h)) = reply {
+            if h.forum_topic {
+                // Right in a topic, the "reply" is the topic's first message: not a reply.
+                let thread = match h.reply_to_top_id {
+                    Some(top) => {
+                        out.reply_to_message_id = h.reply_to_msg_id;
+                        Some(top)
+                    }
+                    None => h.reply_to_msg_id,
+                };
+                out.message_thread_id = thread;
+                out.is_topic_message = true;
+            } else {
+                out.reply_to_message_id = h.reply_to_msg_id;
+                out.reply_to_top_message_id = h.reply_to_top_id;
+            }
+            if h.reply_to_ephemeral {
+                // The replied message is an ephemeral one, not a message of the chat.
+                out.reply_to_message_id = None;
+            }
+        }
+        if out.message_thread_id.is_none()
+            && out.chat.as_ref().is_some_and(|c| c.kind == ChatType::Forum)
+        {
+            out.message_thread_id = Some(1);
+            out.is_topic_message = true;
         }
     }
 
@@ -559,6 +600,11 @@ impl Message {
             enums::Peer::PeerUser(p) => {
                 out.from_user = users.get(&p.user_id).and_then(User::from_raw)
             }
+            // pyrofork: channel posts have no sender chat (the chat is the sender).
+            _ if out
+                .chat
+                .as_ref()
+                .is_some_and(|c| c.kind == ChatType::Channel) => {}
             other => out.sender_chat = Chat::from_peer(other, users, chats),
         }
     }
