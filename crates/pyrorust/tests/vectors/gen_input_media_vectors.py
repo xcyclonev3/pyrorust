@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Golden requests of pyrofork's send_media_group, edit_message_media,
-edit_message_caption, of send_photo / send_cached_media with a live video and of
-send_video with a cover:
+edit_message_caption, of send_photo / send_cached_media with a live video, of
+send_video with a cover and of the edit_inline_* methods (on an inline message
+of data center 2, the session's own: no other session is started):
 every messages.uploadMedia they make, in order, then the
 messages.sendMultiMedia / messages.editMessage / messages.sendMedia request.
 
@@ -25,7 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
-from pyrogram import Client, enums, raw, types
+from pyrogram import Client, enums, raw, types, utils
 from pyrogram.file_id import FileId, FileType, ThumbnailSource
 from pyrogram.methods.messages import send_media_group
 
@@ -68,6 +69,8 @@ async def main():
         return b
 
     client = Client("golden", api_id=1, api_hash="x", in_memory=True, no_updates=True)
+    await client.storage.open()
+    await client.storage.dc_id(2)
     captured = []
 
     async def resolve_peer(peer_id):
@@ -99,6 +102,8 @@ async def main():
         elif isinstance(query, raw.functions.messages.SendMedia):
             update = [raw.types.UpdateNewMessage(message=raw.types.MessageEmpty(id=1),
                                                  pts=0, pts_count=0)]
+        elif isinstance(query, raw.functions.messages.EditInlineBotMessage):
+            return True
         else:
             update = [raw.types.UpdateEditMessage(message=raw.types.MessageEmpty(id=1),
                                                   pts=0, pts_count=0)]
@@ -115,6 +120,9 @@ async def main():
         [[types.InlineKeyboardButton("b", callback_data="d")]])
     group = client.send_media_group
     edit = client.edit_message_media
+    inline = client.edit_inline_media
+    inline_id = utils.pack_inline_message_id(raw.types.InputBotInlineMessageID64(
+        dc_id=2, owner_id=5000000001, id=77, access_hash=-5))
     cases = [
         ("group_photos", group("me", [
             types.InputMediaPhoto(p("photo.jpg"), caption="**a** <i>b</i>", has_spoiler=True),
@@ -216,6 +224,39 @@ async def main():
             has_spoiler=True, start_timestamp=1)),
         ("video_cover_file_id", client.send_video("me", p("clip2.mp4"), cover=PHOTO_ID)),
         ("video_cover_bytes", client.send_video("me", mem("mem.mp4"), cover=mem("c.jpg"))),
+        ("inline_photo_upload", inline(inline_id, types.InputMediaPhoto(
+            p("photo.jpg"), caption="new **c**", has_spoiler=True), reply_markup=keyboard)),
+        ("inline_photo_bytes_live", inline(inline_id, types.InputMediaPhoto(
+            mem("mem.jpg"), live_video=p("live.mp4")))),
+        ("inline_photo_url", inline(inline_id, types.InputMediaPhoto(
+            "https://example.com/a.jpg", has_spoiler=True, caption="<b>u</b>",
+            parse_mode=enums.ParseMode.HTML))),
+        ("inline_photo_file_id", inline(inline_id, types.InputMediaPhoto(PHOTO_ID))),
+        ("inline_video_upload", inline(inline_id, types.InputMediaVideo(
+            p("clip.mkv"), thumb=p("thumb.jpg"), width=640, height=360, duration=12,
+            supports_streaming=False, has_spoiler=True))),
+        ("inline_video_bytes", inline(inline_id, types.InputMediaVideo(mem("mem.mov")))),
+        ("inline_video_url", inline(inline_id, types.InputMediaVideo(
+            "https://example.com/v.mp4", has_spoiler=True))),
+        ("inline_audio_upload", inline(inline_id, types.InputMediaAudio(
+            p("song.mp3"), thumb=p("thumb.jpg"), duration=200, performer="P", title="T"))),
+        ("inline_audio_url", inline(inline_id, types.InputMediaAudio("https://example.com/a.mp3"))),
+        ("inline_animation_upload", inline(inline_id, types.InputMediaAnimation(
+            p("anim.gif"), thumb=p("thumb.jpg"), width=10, height=20, duration=3,
+            has_spoiler=True, caption="g"))),
+        ("inline_animation_file_id", inline(inline_id, types.InputMediaAnimation(ANIMATION_ID))),
+        ("inline_document_upload", inline(inline_id, types.InputMediaDocument(
+            p("report.pdf"), thumb=p("thumb.jpg")))),
+        ("inline_document_bytes", inline(inline_id, types.InputMediaDocument(mem("mem.pdf")))),
+        ("inline_document_url", inline(inline_id, types.InputMediaDocument("https://example.com/a.pdf"))),
+        ("inline_text", client.edit_inline_text(
+            inline_id, "**t** x", disable_web_page_preview=True, invert_media=True,
+            reply_markup=keyboard)),
+        ("inline_text_html", client.edit_inline_text(
+            inline_id, "<b>t</b>", parse_mode=enums.ParseMode.HTML)),
+        ("inline_caption", client.edit_inline_caption(inline_id, "**c**", invert_media=True)),
+        ("inline_reply_markup", client.edit_inline_reply_markup(inline_id, keyboard)),
+        ("inline_reply_markup_removed", client.edit_inline_reply_markup(inline_id)),
     ]
     vectors = []
     for name, call in cases:
@@ -229,7 +270,8 @@ async def main():
         elif isinstance(final, raw.functions.messages.SendMedia):
             final.random_id = 0
         else:
-            assert isinstance(final, raw.functions.messages.EditMessage), final
+            assert isinstance(final, (raw.functions.messages.EditMessage,
+                                      raw.functions.messages.EditInlineBotMessage)), final
         vectors.append({
             "name": name,
             "uploads": [q.write().hex() for q in uploads],
@@ -238,6 +280,7 @@ async def main():
     data = {
         "file_ids": {"photo": PHOTO_ID, "video": VIDEO_ID, "document": DOCUMENT_ID,
                      "audio": AUDIO_ID, "animation": ANIMATION_ID},
+        "inline_message_id": inline_id,
         "cases": vectors,
     }
     OUT.write_text(json.dumps(data, indent=1) + "\n")

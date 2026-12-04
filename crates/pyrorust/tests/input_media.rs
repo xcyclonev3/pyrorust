@@ -121,6 +121,9 @@ fn serve(uploads: Arc<AtomicI64>) -> pyrorust_session::testing::Responder {
                 updates(vec![update], vec![]).to_bytes(),
             )])
         }
+        functions::messages::EditInlineBotMessage::CONSTRUCTOR_ID => {
+            Some(vec![Reply::Result(true.to_bytes())])
+        }
         functions::messages::EditMessage::CONSTRUCTOR_ID => {
             let update: enums::Update = types::UpdateEditMessage {
                 message: raw_message(5, peer_user(USER_ID), "", true),
@@ -208,11 +211,12 @@ fn keyboard() -> InlineKeyboardMarkup {
     }
 }
 
-/// What a case returns: the message ids.
+/// What a case returns: the message ids, or an inline edit's answer.
 enum Outcome {
     Group(Vec<i32>),
     Edit(i32),
     Send(i32),
+    Inline(bool),
 }
 
 #[tokio::test]
@@ -250,6 +254,8 @@ async fn requests_match_pyrofork() {
     let animation = InputMediaAnimation::new;
     let group = |media: Vec<InputMedia>| client.send_media_group("me", media, Default::default());
     let edit = |media: InputMedia| client.edit_message_media("me", 5, media, Default::default());
+    let inline_id = v["inline_message_id"].as_str().unwrap().to_string();
+    let inline = |media: InputMedia| client.edit_inline_media(&inline_id, media, None);
     let mut checked = 0;
     for case in v["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
@@ -258,6 +264,8 @@ async fn requests_match_pyrofork() {
         let groups_before = sent::<functions::messages::SendMultiMedia>(&server).len();
         let edits_before = sent::<functions::messages::EditMessage>(&server).len();
         let sends_before = sent::<functions::messages::SendMedia>(&server).len();
+        let inline_before = sent::<functions::messages::EditInlineBotMessage>(&server).len();
+        let inline_done = |r: Result<bool, ClientError>| Outcome::Inline(r.unwrap());
         let group_ids = |r: Result<Vec<pyrorust::types::Message>, ClientError>| {
             Outcome::Group(r.unwrap().iter().map(|m| m.id).collect())
         };
@@ -634,6 +642,159 @@ async fn requests_match_pyrofork() {
                     .await;
                 Outcome::Send(r.unwrap().id)
             }
+            "inline_photo_upload" => inline_done(
+                client
+                    .edit_inline_media(
+                        &inline_id,
+                        InputMediaPhoto {
+                            caption: Some("new **c**".into()),
+                            has_spoiler: true,
+                            ..photo(p("photo.jpg"))
+                        },
+                        Some(keyboard()),
+                    )
+                    .await,
+            ),
+            "inline_photo_bytes_live" => inline_done(
+                inline(
+                    InputMediaPhoto {
+                        live_video: Some(p("live.mp4")),
+                        ..photo(mem("mem.jpg"))
+                    }
+                    .into(),
+                )
+                .await,
+            ),
+            "inline_photo_url" => inline_done(
+                inline(
+                    InputMediaPhoto {
+                        has_spoiler: true,
+                        caption: Some("<b>u</b>".into()),
+                        parse_mode: Some(ParseMode::Html),
+                        ..photo(url("https://example.com/a.jpg"))
+                    }
+                    .into(),
+                )
+                .await,
+            ),
+            "inline_photo_file_id" => inline_done(inline(photo(id("photo")).into()).await),
+            "inline_video_upload" => inline_done(
+                inline(
+                    InputMediaVideo {
+                        thumb: thumb(),
+                        width: 640,
+                        height: 360,
+                        duration: 12.0,
+                        supports_streaming: false,
+                        has_spoiler: true,
+                        ..video(p("clip.mkv"))
+                    }
+                    .into(),
+                )
+                .await,
+            ),
+            "inline_video_bytes" => inline_done(inline(video(mem("mem.mov")).into()).await),
+            "inline_video_url" => inline_done(
+                inline(
+                    InputMediaVideo {
+                        has_spoiler: true,
+                        ..video(url("https://example.com/v.mp4"))
+                    }
+                    .into(),
+                )
+                .await,
+            ),
+            "inline_audio_upload" => inline_done(
+                inline(
+                    InputMediaAudio {
+                        thumb: thumb(),
+                        duration: 200,
+                        performer: "P".into(),
+                        title: "T".into(),
+                        ..audio(p("song.mp3"))
+                    }
+                    .into(),
+                )
+                .await,
+            ),
+            "inline_audio_url" => {
+                inline_done(inline(audio(url("https://example.com/a.mp3")).into()).await)
+            }
+            "inline_animation_upload" => inline_done(
+                inline(
+                    InputMediaAnimation {
+                        thumb: thumb(),
+                        width: 10,
+                        height: 20,
+                        duration: 3.0,
+                        has_spoiler: true,
+                        caption: Some("g".into()),
+                        ..animation(p("anim.gif"))
+                    }
+                    .into(),
+                )
+                .await,
+            ),
+            "inline_animation_file_id" => {
+                inline_done(inline(animation(id("animation")).into()).await)
+            }
+            "inline_document_upload" => inline_done(
+                inline(
+                    InputMediaDocument {
+                        thumb: thumb(),
+                        ..document(p("report.pdf"))
+                    }
+                    .into(),
+                )
+                .await,
+            ),
+            "inline_document_bytes" => inline_done(inline(document(mem("mem.pdf")).into()).await),
+            "inline_document_url" => {
+                inline_done(inline(document(url("https://example.com/a.pdf")).into()).await)
+            }
+            "inline_text" => {
+                let options = SendOptions {
+                    disable_web_page_preview: true,
+                    invert_media: true,
+                    reply_markup: Some(ReplyMarkup::InlineKeyboard(keyboard())),
+                    ..SendOptions::default()
+                };
+                inline_done(
+                    client
+                        .edit_inline_text(&inline_id, "**t** x", options)
+                        .await,
+                )
+            }
+            "inline_text_html" => {
+                let options = SendOptions {
+                    parse_mode: Some(ParseMode::Html),
+                    ..SendOptions::default()
+                };
+                inline_done(
+                    client
+                        .edit_inline_text(&inline_id, "<b>t</b>", options)
+                        .await,
+                )
+            }
+            "inline_caption" => {
+                let options = SendOptions {
+                    invert_media: true,
+                    ..SendOptions::default()
+                };
+                inline_done(
+                    client
+                        .edit_inline_caption(&inline_id, "**c**", options)
+                        .await,
+                )
+            }
+            "inline_reply_markup" => inline_done(
+                client
+                    .edit_inline_reply_markup(&inline_id, Some(keyboard()))
+                    .await,
+            ),
+            "inline_reply_markup_removed" => {
+                inline_done(client.edit_inline_reply_markup(&inline_id, None).await)
+            }
             other => panic!("no Rust call for {other}"),
         };
 
@@ -716,6 +877,18 @@ async fn requests_match_pyrofork() {
                     "{name}:\n got  {got:?}\n want {want:?}"
                 );
             }
+            Outcome::Inline(done) => {
+                assert!(done, "{name}");
+                let requests = sent::<functions::messages::EditInlineBotMessage>(&server);
+                assert_eq!(requests.len(), inline_before + 1, "{name}");
+                let got = requests.last().unwrap().clone();
+                let want = functions::messages::EditInlineBotMessage::from_bytes(&want).unwrap();
+                assert_eq!(
+                    got.to_bytes(),
+                    want.to_bytes(),
+                    "{name}:\n got  {got:?}\n want {want:?}"
+                );
+            }
             Outcome::Edit(id) => {
                 assert_eq!(id, 5, "{name}");
                 let requests = sent::<functions::messages::EditMessage>(&server);
@@ -732,7 +905,7 @@ async fn requests_match_pyrofork() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 37);
+    assert_eq!(checked, 56);
     client.stop().await;
 }
 

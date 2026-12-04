@@ -6,7 +6,7 @@ use pyrorust_tl::{enums, functions, types};
 
 use crate::client::random_id;
 use crate::file_id::{FileId, FileType};
-use crate::methods::files::Progress;
+use crate::methods::files::{Progress, UploadSource};
 use crate::methods::media::{input_media_from_file_id, InputFile};
 use crate::methods::messages::RawMessages;
 use crate::mime::guess_mime_type;
@@ -98,11 +98,14 @@ pub struct EditMessageMediaOptions {
 }
 
 /// Where the media goes: albums upload everything first, edits send URLs as
-/// they are.
+/// they are. Inline edits (pyrofork `edit_inline_media`) upload for the
+/// account itself, send animations without sound, documents as files, and
+/// don't guess the MIME type of bytes.
 #[derive(Clone, Copy, PartialEq)]
-enum Target {
+pub(crate) enum Target {
     Album,
     Edit,
+    Inline,
 }
 
 /// What an uploaded document is sent as.
@@ -377,7 +380,7 @@ impl Client {
     }
 
     /// The raw media of an album item or an edit, as pyrofork builds it.
-    async fn raw_input_media(
+    pub(crate) async fn raw_input_media(
         &self,
         peer: &enums::InputPeer,
         item: &InputMedia,
@@ -387,6 +390,13 @@ impl Client {
     ) -> Result<enums::InputMedia, ClientError> {
         let (kind, thumb, spoiler, item_name, file_type) = match item {
             InputMedia::Photo(photo) => {
+                if target == Target::Inline {
+                    if let Some(source) = photo.media.upload() {
+                        return self
+                            .inline_uploaded_photo(peer, photo, source, progress)
+                            .await;
+                    }
+                }
                 let media = self.raw_photo(peer, photo, target, progress).await?;
                 return match &photo.live_video {
                     Some(video) => self.add_live_photo_video(peer, media, video).await,
@@ -450,7 +460,7 @@ impl Client {
                 };
                 return input_media_from_file_id(id, Some(expected), spoiler, None);
             }
-            InputFile::Url(url) if target == Target::Edit => {
+            InputFile::Url(url) if target != Target::Album => {
                 return Ok(document_external(url, spoiler))
             }
             InputFile::Url(url) => {
@@ -472,11 +482,12 @@ impl Client {
         let basename = file.file_name().unwrap_or_default();
         let name = match target {
             Target::Album => item_name.clone(),
-            Target::Edit => file_name.or_else(|| item_name.clone()),
+            Target::Edit | Target::Inline => file_name.or_else(|| item_name.clone()),
         }
         .unwrap_or_else(|| basename.clone());
         let filename: enums::DocumentAttribute =
             types::DocumentAttributeFilename { file_name: name }.into();
+        let force_file = target == Target::Inline && matches!(kind, DocumentKind::Document);
         let (default_mime, attributes, nosound_video) = match kind {
             DocumentKind::Video {
                 duration,
@@ -485,19 +496,22 @@ impl Client {
                 supports_streaming,
                 animation,
             } => {
-                let mut attributes = vec![
-                    video_attribute(duration, width, height, supports_streaming),
-                    filename,
-                ];
-                if animation {
-                    attributes.push(enums::DocumentAttribute::DocumentAttributeAnimated);
+                // pyrofork's inline edits name the file after the animated
+                // attribute, the other methods before it.
+                let animated =
+                    animation.then_some(enums::DocumentAttribute::DocumentAttributeAnimated);
+                let mut attributes =
+                    vec![video_attribute(duration, width, height, supports_streaming)];
+                if target == Target::Inline {
+                    attributes.extend(animated);
+                    attributes.push(filename);
+                } else {
+                    attributes.push(filename);
+                    attributes.extend(animated);
                 }
-                // Albums send animations as videos without sound.
-                (
-                    "video/mp4",
-                    attributes,
-                    animation && target == Target::Album,
-                )
+                // Albums and inline edits send animations as videos without
+                // sound.
+                ("video/mp4", attributes, animation && target != Target::Edit)
             }
             DocumentKind::Audio(a) => (
                 "audio/mpeg",
@@ -516,15 +530,17 @@ impl Client {
             ),
             DocumentKind::Document => ("application/zip", vec![filename], false),
         };
+        let mime = match file {
+            InputFile::Bytes { .. } if target == Target::Inline => default_mime,
+            _ => guess_mime_type(&basename).unwrap_or(default_mime),
+        };
         let uploaded = types::InputMediaUploadedDocument {
             nosound_video,
-            force_file: false,
+            force_file,
             spoiler,
             file: saved,
             thumb,
-            mime_type: guess_mime_type(&basename)
-                .unwrap_or(default_mime)
-                .to_string(),
+            mime_type: mime.to_string(),
             attributes,
             stickers: None,
             video_cover: None,
@@ -533,6 +549,44 @@ impl Client {
         };
         let answer = self.upload_media(peer, uploaded.into()).await?;
         Ok(document_media(input_document(answer)?, spoiler))
+    }
+
+    /// An uploaded photo of an inline edit (pyrofork `edit_inline_media`):
+    /// its live video is attached before the photo goes through
+    /// messages.uploadMedia, and kept in the media sent.
+    async fn inline_uploaded_photo(
+        &self,
+        peer: &enums::InputPeer,
+        photo: &InputMediaPhoto,
+        source: UploadSource,
+        progress: Option<Progress>,
+    ) -> Result<enums::InputMedia, ClientError> {
+        let spoiler = photo.has_spoiler;
+        let mut media: enums::InputMedia = types::InputMediaUploadedPhoto {
+            spoiler,
+            live_photo: false,
+            file: self.save_file(source, progress).await?,
+            stickers: None,
+            ttl_seconds: None,
+            video: None,
+        }
+        .into();
+        if let Some(video) = &photo.live_video {
+            media = self.add_live_photo_video(peer, media, video).await?;
+        }
+        let (live_photo, video) = match &media {
+            enums::InputMedia::InputMediaUploadedPhoto(u) => (u.live_photo, u.video.clone()),
+            _ => (false, None),
+        };
+        let uploaded = self.upload_media(peer, media).await?;
+        Ok(types::InputMediaPhoto {
+            spoiler,
+            live_photo,
+            id: input_photo(uploaded)?.into(),
+            ttl_seconds: None,
+            video,
+        }
+        .into())
     }
 
     /// The raw media of a photo: uploads go through messages.uploadMedia;
@@ -555,7 +609,7 @@ impl Client {
                     url: url.clone(),
                     ttl_seconds: None,
                 };
-                if target == Target::Edit {
+                if target != Target::Album {
                     return Ok(external.into());
                 }
                 external.into()

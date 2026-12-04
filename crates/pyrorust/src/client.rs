@@ -241,6 +241,9 @@ pub(crate) struct Inner {
     /// Sessions for file transfers by data center, kept for the next ones
     /// (pyrofork `media_sessions`).
     pub(crate) media_sessions: tokio::sync::Mutex<HashMap<i32, Session>>,
+    /// Sessions on the other data centers, for the requests that must run
+    /// there (inline message edits; pyrofork `dc_sessions`).
+    pub(crate) dc_sessions: tokio::sync::Mutex<HashMap<i32, Session>>,
 }
 
 /// A Telegram client (cheap to clone; clones share everything).
@@ -288,6 +291,7 @@ impl Client {
                 message_cache: Mutex::new(crate::cache::Cache::new(cache_size)),
                 reads_flood_until: Mutex::new(None),
                 media_sessions: tokio::sync::Mutex::new(HashMap::new()),
+                dc_sessions: tokio::sync::Mutex::new(HashMap::new()),
             }),
         }
     }
@@ -674,7 +678,7 @@ impl Client {
                 task.abort();
             }
         }
-        let media: Vec<Session> = self
+        let mut media: Vec<Session> = self
             .inner
             .media_sessions
             .lock()
@@ -682,6 +686,7 @@ impl Client {
             .drain()
             .map(|(_, s)| s)
             .collect();
+        media.extend(self.inner.dc_sessions.lock().await.drain().map(|(_, s)| s));
         for session in media {
             session.stop().await;
         }
