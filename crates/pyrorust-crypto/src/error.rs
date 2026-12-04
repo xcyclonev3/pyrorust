@@ -29,4 +29,13 @@ pub enum CryptoError {
         /// The rejected value (public, sent in clear by the server).
         pq: u64,
     },
+    /// No known server RSA key has this fingerprint.
+    #[error("no known server RSA key with fingerprint {fingerprint}")]
+    UnknownFingerprint {
+        /// The fingerprint that was looked up.
+        fingerprint: i64,
+    },
+    /// The data to encrypt is not smaller than the RSA modulus.
+    #[error("RSA input must be smaller than the modulus")]
+    RsaInputTooLarge,
 }
