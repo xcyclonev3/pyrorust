@@ -332,7 +332,8 @@ impl Client {
             rich_message: None,
         };
         let result = self.invoke(&request).await?;
-        self.message_from_updates(&result, true)?
+        self.message_from_updates(&result, true)
+            .await?
             .ok_or(ClientError::UnexpectedAnswer(
                 "no edited message in the answer",
             ))

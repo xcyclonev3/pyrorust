@@ -728,7 +728,8 @@ impl Client {
             let error = match self.invoke(&request).await {
                 Ok(updates) => {
                     return self
-                        .message_from_updates(&updates, false)?
+                        .message_from_updates(&updates, false)
+                        .await?
                         .ok_or(ClientError::UnexpectedAnswer("no message in the answer"))
                 }
                 Err(e) => e,

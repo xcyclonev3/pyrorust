@@ -332,3 +332,108 @@ async fn replies_match_pyrofork() {
     assert_eq!(checked, 19);
     client.stop().await;
 }
+
+/// pyrofork parses what send_message returns with `replies=1`: the replied
+/// message is read (messages.getMessages with inputMessageReplyTo), and a
+/// scheduled message is marked so.
+#[tokio::test]
+async fn sent_messages_come_with_the_replied_message() {
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(|r: &ReceivedRequest| match r.constructor_id() {
+            functions::messages::SendMessage::CONSTRUCTOR_ID => {
+                let q = functions::messages::SendMessage::from_bytes(&r.body).unwrap();
+                let enums::Message::Message(mut sent) =
+                    raw_message(100, peer_user(USER_ID), "t", true)
+                else {
+                    unreachable!()
+                };
+                let update: enums::Update = if q.schedule_date.is_some() {
+                    types::UpdateNewScheduledMessage {
+                        message: enums::Message::Message(sent),
+                    }
+                    .into()
+                } else {
+                    sent.reply_to = Some(
+                        types::MessageReplyHeader {
+                            reply_to_scheduled: false,
+                            forum_topic: false,
+                            quote: false,
+                            reply_to_ephemeral: false,
+                            reply_to_msg_id: Some(42),
+                            reply_to_peer_id: None,
+                            reply_from: None,
+                            reply_media: None,
+                            reply_to_top_id: None,
+                            quote_text: None,
+                            quote_entities: None,
+                            quote_offset: None,
+                            todo_item_id: None,
+                            poll_option: None,
+                            quote_rich: None,
+                        }
+                        .into(),
+                    );
+                    types::UpdateNewMessage {
+                        message: enums::Message::Message(sent),
+                        pts: 2,
+                        pts_count: 1,
+                    }
+                    .into()
+                };
+                let user = common::raw_user(USER_ID, "U", None, false);
+                Some(vec![Reply::Result(
+                    updates(vec![update], vec![user]).to_bytes(),
+                )])
+            }
+            functions::messages::GetMessages::CONSTRUCTOR_ID => {
+                let q = functions::messages::GetMessages::from_bytes(&r.body).unwrap();
+                assert!(matches!(
+                    q.id.as_slice(),
+                    [enums::InputMessage::InputMessageReplyTo(m)] if m.id == 100
+                ));
+                let messages: enums::messages::Messages = types::messages::Messages {
+                    messages: vec![raw_message(42, peer_user(USER_ID), "replied", false)],
+                    topics: vec![],
+                    chats: vec![],
+                    users: vec![common::raw_user(USER_ID, "U", None, false)],
+                }
+                .into();
+                Some(vec![Reply::Result(messages.to_bytes())])
+            }
+            _ => None,
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("sent-replies");
+    let client = started(&server, &dir).await;
+    client
+        .with_storage(|s| {
+            s.update_peers(&[PeerRecord {
+                id: USER_ID,
+                access_hash: 1,
+                kind: PeerKind::User,
+                username: None,
+                phone_number: None,
+            }])
+        })
+        .unwrap()
+        .unwrap();
+    let options = SendOptions {
+        reply_to_message_id: Some(42),
+        ..SendOptions::default()
+    };
+    let sent = client.send_message(USER_ID, "t", options).await.unwrap();
+    let replied = sent.reply_to_message.expect("the replied message");
+    assert_eq!((replied.id, replied.text.as_deref()), (42, Some("replied")));
+    assert!(!sent.scheduled);
+
+    let options = SendOptions {
+        schedule_date: Some(common::DATE + 60),
+        ..SendOptions::default()
+    };
+    let scheduled = client.send_message(USER_ID, "t", options).await.unwrap();
+    assert!(scheduled.scheduled);
+    client.stop().await;
+}
