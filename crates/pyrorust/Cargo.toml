@@ -14,7 +14,9 @@ pyrorust-tl = { path = "../pyrorust-tl" }
 thiserror = "2"
 
 [dev-dependencies]
+flate2 = "1"
 hex = "0.4"
+serde_json = "1"
 
 [lints]
 workspace = true

@@ -736,8 +736,10 @@ dependencies = [
 name = "pyrorust"
 version = "0.0.0"
 dependencies = [
+ "flate2",
  "hex",
  "pyrorust-tl",
+ "serde_json",
  "thiserror 2.0.21",
 ]
 
