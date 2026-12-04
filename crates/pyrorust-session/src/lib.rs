@@ -7,6 +7,10 @@
 
 mod error;
 pub mod retry;
+mod session;
+#[cfg(feature = "testing")]
+pub mod testing;
 
 pub use error::{bad_msg_description, InvocationError};
 pub use retry::RetryPolicy;
+pub use session::{InitParams, Session, SessionConfig};

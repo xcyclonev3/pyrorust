@@ -24,7 +24,7 @@ tracing = "0.1"
 [dev-dependencies]
 hex = "0.4"
 pyrorust-session = { path = ".", features = ["testing"] }
-tokio = { version = "1", features = ["net", "io-util", "time", "rt", "sync", "macros", "test-util"] }
+tokio = { version = "1", features = ["net", "io-util", "time", "rt", "rt-multi-thread", "sync", "macros", "test-util"] }
 
 [lints]
 workspace = true
