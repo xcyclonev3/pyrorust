@@ -1766,16 +1766,7 @@ fn minimal_chat(id: i64) -> Chat {
         Some(PeerType::Channel) => ChatType::Supergroup,
         _ => ChatType::Private,
     };
-    Chat {
-        id,
-        kind,
-        title: None,
-        username: None,
-        first_name: None,
-        last_name: None,
-        is_verified: false,
-        is_scam: false,
-    }
+    Chat::new(id, kind)
 }
 
 /// The error of an RPC, if any (helper for matching in user code).

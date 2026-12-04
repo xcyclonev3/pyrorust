@@ -332,7 +332,7 @@ pub struct Message {
     /// The sender, for messages sent by users.
     pub from_user: Option<User>,
     /// The sender chat, for messages sent on behalf of a chat.
-    pub sender_chat: Option<Chat>,
+    pub sender_chat: Option<Box<Chat>>,
     /// Unix time it was sent.
     pub date: i32,
     /// Unix time of its last edit.
@@ -395,7 +395,7 @@ pub struct Message {
     /// Sent by the scheduler.
     pub from_scheduled: bool,
     /// Where it was forwarded from.
-    pub forward_origin: Option<MessageOrigin>,
+    pub forward_origin: Option<Box<MessageOrigin>>,
     /// Its keyboard.
     pub reply_markup: Option<ReplyMarkup>,
     /// The photo, for photo messages.
@@ -591,7 +591,8 @@ impl Message {
                     forward_origin: m
                         .fwd_from
                         .as_ref()
-                        .and_then(|h| MessageOrigin::from_raw(h, users, chats)),
+                        .and_then(|h| MessageOrigin::from_raw(h, users, chats))
+                        .map(Box::new),
                     ..Message::default()
                 };
                 Self::set_sender(&mut out, m.from_id.as_ref(), &m.peer_id, users, chats);
@@ -704,7 +705,7 @@ impl Message {
                 .chat
                 .as_ref()
                 .is_some_and(|c| c.kind == ChatType::Channel) => {}
-            other => out.sender_chat = Chat::from_peer(other, users, chats),
+            other => out.sender_chat = Chat::from_peer(other, users, chats).map(Box::new),
         }
     }
 

@@ -200,14 +200,8 @@ fn service_filters() {
 
 fn chat(kind: ChatType) -> Option<Chat> {
     Some(Chat {
-        id: -100,
-        kind,
         title: Some("t".into()),
-        username: None,
-        first_name: None,
-        last_name: None,
-        is_verified: false,
-        is_scam: false,
+        ..Chat::new(-100, kind)
     })
 }
 
@@ -295,10 +289,10 @@ fn sender_and_flag_filters() {
     flag(
         filters::forwarded(),
         Message {
-            forward_origin: Some(MessageOrigin::HiddenUser {
+            forward_origin: Some(Box::new(MessageOrigin::HiddenUser {
                 date: 1,
                 sender_user_name: "x".into(),
-            }),
+            })),
             ..Message::default()
         },
     );
@@ -307,12 +301,12 @@ fn sender_and_flag_filters() {
 #[test]
 fn linked_channel_and_created_chats() {
     let post = Message {
-        forward_origin: Some(MessageOrigin::Channel {
+        forward_origin: Some(Box::new(MessageOrigin::Channel {
             date: 1,
             chat: chat(ChatType::Channel),
             message_id: 3,
             author_signature: None,
-        }),
+        })),
         ..Message::default()
     };
     assert!(filters::linked_channel().check(&post));

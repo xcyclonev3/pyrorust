@@ -1,0 +1,697 @@
+[
+ {
+  "case": "user",
+  "user": "83ccb8b12f008605000320000700000000000000310000000000000005416c69636500000141000005616c696365000006f7d182070000005c11000000000000030102030400000015c4b51c02000000b4ac72d003696f7304706f726e000000034e6f2eb4ac72d003616c6c047370616d000000055370616d2e0000cf5a4bb503000000030000003700000000000000cf5a4bb5030000000000000042000000000000004d00000000000000",
+  "chat": {
+   "id": 7,
+   "type": "PRIVATE",
+   "flags": [
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "title": null,
+   "username": "alice",
+   "usernames": [],
+   "first_name": "Alice",
+   "last_name": "A",
+   "photo": [
+    "AQADBAADXBEAFgIAAwcABzEACx4E",
+    "AgADXBEABg",
+    "AQADBAADXBEAFgMAAwcABzEACx4E",
+    "AgADXBEABg",
+    true,
+    true,
+    "010203"
+   ],
+   "dc_id": 4,
+   "members_count": null,
+   "join_requests_count": null,
+   "restrictions": [
+    [
+     "ios",
+     "porn",
+     "No."
+    ],
+    [
+     "all",
+     "spam",
+     "Spam."
+    ]
+   ],
+   "permissions": null,
+   "reply_color": [
+    3,
+    55
+   ],
+   "profile_color": [
+    null,
+    66
+   ],
+   "subscription_until_date": null,
+   "community_id": -1000000000077
+  }
+ },
+ {
+  "case": "bot",
+  "user": "83ccb8b123400000000300000800000000000000380000000000000003426f74e1ba114f010000009a63c0b9000000000100000000000000020000000000000003000000000000000400000015c4b51c0100000005000000cf5a4bb5010000000c000000",
+  "chat": {
+   "id": 8,
+   "type": "BOT",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "title": null,
+   "username": null,
+   "usernames": [],
+   "first_name": "Bot",
+   "last_name": null,
+   "photo": null,
+   "dc_id": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "restrictions": [],
+   "permissions": null,
+   "reply_color": [
+    null,
+    3
+   ],
+   "profile_color": [
+    12,
+    null
+   ],
+   "subscription_until_date": null,
+   "community_id": null
+  }
+ },
+ {
+  "case": "user bare",
+  "user": "83ccb8b100000000000000000900000000000000",
+  "chat": {
+   "id": 9,
+   "type": "PRIVATE",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "title": null,
+   "username": null,
+   "usernames": [],
+   "first_name": null,
+   "last_name": null,
+   "photo": null,
+   "dc_id": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "restrictions": [],
+   "permissions": null,
+   "reply_color": null,
+   "profile_color": null,
+   "subscription_until_date": null,
+   "community_id": null
+  }
+ },
+ {
+  "case": "user unknown color",
+  "user": "83ccb8b101000000000100000a000000000000004600000000000000cf5a4bb50100000028000000",
+  "chat": "ValueError"
+ },
+ {
+  "case": "user empty",
+  "user": "7a4bbcd30b00000000000000",
+  "chat": null
+ },
+ {
+  "case": "group",
+  "raw": "56f2cb41010004022c010000000000000547726f75700000111c6e1c02000000b31500000000000001090000020000000300000000f15365010000001804129f0200020000000000",
+  "chat": {
+   "id": -300,
+   "type": "GROUP",
+   "flags": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "title": "Group",
+   "username": null,
+   "usernames": [],
+   "first_name": null,
+   "last_name": null,
+   "photo": [
+    "AQADAgADsxUAFgIAA9T-________AAweBA",
+    "AgADsxUABg",
+    "AQADAgADsxUAFgMAA9T-________AAweBA",
+    "AgADsxUABg",
+    false,
+    false,
+    "09"
+   ],
+   "dc_id": 2,
+   "members_count": 3,
+   "join_requests_count": null,
+   "restrictions": [],
+   "permissions": [
+    false,
+    false,
+    true
+   ],
+   "reply_color": null,
+   "profile_color": null,
+   "subscription_until_date": null,
+   "community_id": null
+  }
+ },
+ {
+  "case": "group bare",
+  "raw": "56f2cb41000000002d0100000000000004426172650000001c01c1370000000000f1536501000000",
+  "chat": {
+   "id": -301,
+   "type": "GROUP",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "title": "Bare",
+   "username": null,
+   "usernames": [],
+   "first_name": null,
+   "last_name": null,
+   "photo": null,
+   "dc_id": null,
+   "members_count": 0,
+   "join_requests_count": null,
+   "restrictions": [],
+   "permissions": null,
+   "reply_color": null,
+   "profile_color": null,
+   "subscription_until_date": null,
+   "community_id": null
+  }
+ },
+ {
+  "case": "group forbidden",
+  "raw": "a7a192652e0100000000000004476f6e65000000",
+  "chat": {
+   "id": -302,
+   "type": "GROUP",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "title": "Gone",
+   "username": null,
+   "usernames": [],
+   "first_name": null,
+   "last_name": null,
+   "photo": null,
+   "dc_id": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "restrictions": [],
+   "permissions": null,
+   "reply_color": null,
+   "profile_color": null,
+   "subscription_until_date": null,
+   "community_id": null
+  }
+ },
+ {
+  "case": "group empty",
+  "raw": "652856292f01000000000000",
+  "chat": null
+ },
+ {
+  "case": "supergroup",
+  "raw": "4052d17ac1234e3a81081000900100000000000004000000000000000553757065720000036f6c64111c6e1c01000000b3150000000000000200000000f1536515c4b51c02000000b4ac72d003696f7304706f726e000000034e6f2eb4ac72d003616c6c047370616d000000055370616d2e00001804129f02000200000000002a00000015c4b51c03000000473607b4060000000565787472610000473607b403000000046d61696e000000473607b40800000004676f6e65000000cf5a4bb5010000001500000009f153654e00000000000000",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "flags": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    false,
+    true
+   ],
+   "title": "Super",
+   "username": "main",
+   "usernames": [
+    [
+     "extra",
+     false,
+     true,
+     true,
+     false
+    ],
+    [
+     "gone",
+     false,
+     false,
+     false,
+     true
+    ]
+   ],
+   "first_name": null,
+   "last_name": null,
+   "photo": [
+    "AQADAgADsxUAFgIAA3DuWisX____BAALHgQ",
+    "AgADsxUABg",
+    "AQADAgADsxUAFgMAA3DuWisX____BAALHgQ",
+    "AgADsxUABg",
+    true,
+    false,
+    null
+   ],
+   "dc_id": 2,
+   "members_count": 42,
+   "join_requests_count": null,
+   "restrictions": [
+    [
+     "ios",
+     "porn",
+     "No."
+    ],
+    [
+     "all",
+     "spam",
+     "Spam."
+    ]
+   ],
+   "permissions": [
+    false,
+    false,
+    true
+   ],
+   "reply_color": [
+    21,
+    null
+   ],
+   "profile_color": null,
+   "subscription_until_date": 1700000009,
+   "community_id": -1000000000078
+  }
+ },
+ {
+  "case": "channel usernames",
+  "raw": "4052d17a202000000100000091010000000000000500000000000000044e6577730000001c01c13700f1536515c4b51c02000000473607b4020000000566697273740000473607b400000000067365636f6e6400",
+  "chat": {
+   "id": -1000000000401,
+   "type": "CHANNEL",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "title": "News",
+   "username": "first",
+   "usernames": [
+    [
+     "second",
+     false,
+     false,
+     false,
+     false
+    ]
+   ],
+   "first_name": null,
+   "last_name": null,
+   "photo": null,
+   "dc_id": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "restrictions": [],
+   "permissions": null,
+   "reply_color": null,
+   "profile_color": null,
+   "subscription_until_date": null,
+   "community_id": null
+  }
+ },
+ {
+  "case": "forum",
+  "raw": "4052d17a00210040000000009201000000000000060000000000000005466f72756d00001c01c13700f15365",
+  "chat": {
+   "id": -1000000000402,
+   "type": "FORUM",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "title": "Forum",
+   "username": null,
+   "usernames": [],
+   "first_name": null,
+   "last_name": null,
+   "photo": null,
+   "dc_id": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "restrictions": [],
+   "permissions": null,
+   "reply_color": null,
+   "profile_color": null,
+   "subscription_until_date": null,
+   "community_id": null
+  }
+ },
+ {
+  "case": "monoforum",
+  "raw": "4052d17a20200000000002009301000000000000070000000000000003444d731c01c13700f15365",
+  "chat": {
+   "id": -1000000000403,
+   "type": "MONOFORUM",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "title": "DMs",
+   "username": null,
+   "usernames": [],
+   "first_name": null,
+   "last_name": null,
+   "photo": null,
+   "dc_id": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "restrictions": [],
+   "permissions": null,
+   "reply_color": null,
+   "profile_color": null,
+   "subscription_until_date": null,
+   "community_id": null
+  }
+ },
+ {
+  "case": "channel min",
+  "raw": "4052d17a00110000000000009401000000000000034d696e1c01c13700f15365",
+  "chat": {
+   "id": -1000000000404,
+   "type": "SUPERGROUP",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "title": "Min",
+   "username": null,
+   "usernames": [],
+   "first_name": null,
+   "last_name": null,
+   "photo": null,
+   "dc_id": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "restrictions": [],
+   "permissions": null,
+   "reply_color": null,
+   "profile_color": null,
+   "subscription_until_date": null,
+   "community_id": null
+  }
+ },
+ {
+  "case": "channel group",
+  "raw": "4052d17a002000000000000095010000000000000800000000000000074e6569746865721c01c13700f15365",
+  "chat": {
+   "id": -1000000000405,
+   "type": "GROUP",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "title": "Neither",
+   "username": null,
+   "usernames": [],
+   "first_name": null,
+   "last_name": null,
+   "photo": null,
+   "dc_id": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "restrictions": [],
+   "permissions": null,
+   "reply_color": null,
+   "profile_color": null,
+   "subscription_until_date": null,
+   "community_id": null
+  }
+ },
+ {
+  "case": "channel forbidden",
+  "raw": "d593d41720000000960100000000000009000000000000000642616e6e656400",
+  "chat": {
+   "id": -1000000000406,
+   "type": "CHANNEL",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "title": "Banned",
+   "username": null,
+   "usernames": [],
+   "first_name": null,
+   "last_name": null,
+   "photo": null,
+   "dc_id": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "restrictions": [],
+   "permissions": null,
+   "reply_color": null,
+   "profile_color": null,
+   "subscription_until_date": null,
+   "community_id": null
+  }
+ },
+ {
+  "case": "channel forbidden monoforum",
+  "raw": "d593d41700050000970100000000000009000000000000000a42616e6e656420444d7300",
+  "chat": {
+   "id": -1000000000407,
+   "type": "MONOFORUM",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "title": "Banned DMs",
+   "username": null,
+   "usernames": [],
+   "first_name": null,
+   "last_name": null,
+   "photo": null,
+   "dc_id": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "restrictions": [],
+   "permissions": null,
+   "reply_color": null,
+   "profile_color": null,
+   "subscription_until_date": null,
+   "community_id": null
+  }
+ },
+ {
+  "case": "community",
+  "raw": "54e9ef650120040000001000f4010000000000000a0000000000000004436c7562000000111c6e1c00000000b3150000000000000200000000f153651804129f0200020000000000",
+  "chat": {
+   "id": -1000000000500,
+   "type": "COMMUNITY",
+   "flags": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false
+   ],
+   "title": "Club",
+   "username": null,
+   "usernames": [],
+   "first_name": null,
+   "last_name": null,
+   "photo": [
+    "AQADAgADsxUAFgIAAwzuWisX____CgALHgQ",
+    "AgADsxUABg",
+    "AQADAgADsxUAFgMAAwzuWisX____CgALHgQ",
+    "AgADsxUABg",
+    false,
+    false,
+    null
+   ],
+   "dc_id": 2,
+   "members_count": null,
+   "join_requests_count": null,
+   "restrictions": [],
+   "permissions": [
+    false,
+    false,
+    true
+   ],
+   "reply_color": null,
+   "profile_color": null,
+   "subscription_until_date": null,
+   "community_id": null
+  }
+ },
+ {
+  "case": "community forbidden",
+  "raw": "b8da3cfd00000000f50100000000000006436c6f73656400",
+  "chat": {
+   "id": -1000000000501,
+   "type": "COMMUNITY",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "title": "Closed",
+   "username": null,
+   "usernames": [],
+   "first_name": null,
+   "last_name": null,
+   "photo": null,
+   "dc_id": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "restrictions": [],
+   "permissions": null,
+   "reply_color": null,
+   "profile_color": null,
+   "subscription_until_date": null,
+   "community_id": null
+  }
+ }
+]

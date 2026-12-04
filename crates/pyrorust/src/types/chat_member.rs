@@ -43,16 +43,7 @@ fn chat_of(chats: &HashMap<i64, enums::Chat>, raw_id: i64, channel: bool) -> Cha
 
 /// A chat with only its id and kind.
 fn bare_chat(id: i64, kind: ChatType) -> Chat {
-    Chat {
-        id,
-        kind,
-        title: None,
-        username: None,
-        first_name: None,
-        last_name: None,
-        is_verified: false,
-        is_scam: false,
-    }
+    Chat::new(id, kind)
 }
 
 /// A member's status (pyrofork `enums.ChatMemberStatus`).
@@ -493,8 +484,7 @@ impl ChatMemberUpdated {
         };
         let chat = users
             .get(&u.user_id)
-            .and_then(User::from_raw)
-            .map(|user| Chat::from_user(&user))
+            .and_then(Chat::from_raw_user)
             .unwrap_or_else(|| bare_chat(u.user_id, ChatType::Private));
         ChatMemberUpdated {
             chat,
