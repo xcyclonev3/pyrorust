@@ -1,7 +1,14 @@
-//! Bot methods (port of pyrogram/methods/bots): answering callback queries.
+//! Bot methods (port of pyrogram/methods/bots): answering callback and
+//! inline queries.
 
-use pyrorust_tl::functions;
+use pyrorust_tl::{enums, functions, types};
 
+use crate::file_id::{FileId, FileLocation};
+use crate::methods::media_misc::accuracy_radius;
+use crate::parser::ParseMode;
+use crate::types::{
+    InlineKeyboardMarkup, InlineQueryResult, InputMessageContent, MessageEntity, ReplyMarkup,
+};
 use crate::{Client, ClientError};
 
 /// Options of [`Client::answer_callback_query`].
@@ -34,4 +41,614 @@ impl Client {
         })
         .await
     }
+}
+
+/// Options of [`Client::answer_inline_query`] (pyrofork's defaults).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AnswerInlineQueryOptions {
+    /// Seconds Telegram may cache the results (pyrofork default 300).
+    pub cache_time: i32,
+    /// Show the results as a gallery (media results).
+    pub is_gallery: bool,
+    /// Cache the results for this user only.
+    pub is_personal: bool,
+    /// The offset the next query for more results will carry; empty when
+    /// there are no more.
+    pub next_offset: String,
+    /// A button above the results that opens a private chat with the bot.
+    pub switch_pm_text: String,
+    /// The /start parameter of that chat.
+    pub switch_pm_parameter: String,
+}
+
+impl Default for AnswerInlineQueryOptions {
+    fn default() -> Self {
+        AnswerInlineQueryOptions {
+            cache_time: 300,
+            is_gallery: false,
+            is_personal: false,
+            next_offset: String::new(),
+            switch_pm_text: String::new(),
+            switch_pm_parameter: String::new(),
+        }
+    }
+}
+
+/// A random UUID (pyrofork's `str(uuid4())`, the id of results without one).
+fn uuid4() -> String {
+    let mut b = [0u8; 16];
+    let _ = pyrorust_mtproto::encryption::random_bytes(&mut b);
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    let hex: String = b.iter().map(|x| format!("{x:02x}")).collect();
+    format!(
+        "{}-{}-{}-{}-{}",
+        &hex[..8],
+        &hex[8..12],
+        &hex[12..16],
+        &hex[16..20],
+        &hex[20..]
+    )
+}
+
+/// pyrofork's `InputWebDocument` of a URL (size 0).
+fn web_document(
+    url: &str,
+    mime_type: &str,
+    attributes: Vec<enums::DocumentAttribute>,
+) -> enums::InputWebDocument {
+    types::InputWebDocument {
+        url: url.to_string(),
+        size: 0,
+        mime_type: mime_type.to_string(),
+        attributes,
+    }
+    .into()
+}
+
+fn image_size(w: i32, h: i32) -> enums::DocumentAttribute {
+    types::DocumentAttributeImageSize { w, h }.into()
+}
+
+/// The thumbnail of a URL with its size, when there is one.
+fn sized_thumb(
+    url: Option<&str>,
+    mime_type: &str,
+    w: i32,
+    h: i32,
+) -> Option<enums::InputWebDocument> {
+    url.map(|u| web_document(u, mime_type, vec![image_size(w, h)]))
+}
+
+/// What a result sends by itself (pyrofork's `send_message` default).
+enum OwnMessage<'a> {
+    /// `inputBotInlineMessageMediaAuto` with a caption.
+    Caption(&'a str, Option<ParseMode>, Option<&'a [MessageEntity]>),
+    /// `inputBotInlineMessageMediaAuto` with no caption (stickers).
+    Empty,
+    /// The message of a contact, location or venue result.
+    Content(InputMessageContent),
+}
+
+/// The raw document of a file id (pyrofork: `FileId.decode(...)`'s media id,
+/// access hash and file reference).
+fn file_id_parts(file_id: &str) -> Result<(i64, i64, Vec<u8>), ClientError> {
+    let decoded =
+        FileId::decode(file_id).map_err(|_| ClientError::InvalidArgument("invalid file id"))?;
+    match decoded.location {
+        FileLocation::Document {
+            media_id,
+            access_hash,
+        }
+        | FileLocation::Photo {
+            media_id,
+            access_hash,
+            ..
+        } => Ok((media_id, access_hash, decoded.file_reference)),
+        FileLocation::Web { .. } => {
+            Err(ClientError::InvalidArgument("a web file id can't be sent"))
+        }
+    }
+}
+
+impl Client {
+    /// Answers an inline query (pyrofork `answer_inline_query`).
+    pub async fn answer_inline_query(
+        &self,
+        inline_query_id: i64,
+        results: Vec<InlineQueryResult>,
+        options: AnswerInlineQueryOptions,
+    ) -> Result<bool, ClientError> {
+        let mut raw_results = Vec::with_capacity(results.len());
+        for result in &results {
+            raw_results.push(self.inline_result_to_raw(result).await?);
+        }
+        let switch_pm = (!options.switch_pm_text.is_empty()).then(|| {
+            types::InlineBotSwitchPM {
+                text: options.switch_pm_text.clone(),
+                start_param: options.switch_pm_parameter.clone(),
+            }
+            .into()
+        });
+        self.invoke(&functions::messages::SetInlineBotResults {
+            gallery: options.is_gallery,
+            private: options.is_personal,
+            query_id: inline_query_id,
+            results: raw_results,
+            cache_time: options.cache_time,
+            next_offset: Some(options.next_offset).filter(|o| !o.is_empty()),
+            switch_pm,
+            switch_webview: None,
+        })
+        .await
+    }
+
+    async fn inline_markup(
+        &self,
+        markup: Option<&InlineKeyboardMarkup>,
+    ) -> Result<Option<enums::ReplyMarkup>, ClientError> {
+        let markup = markup.cloned().map(ReplyMarkup::InlineKeyboard);
+        self.reply_markup_to_raw(markup.as_ref()).await
+    }
+
+    /// pyrofork `InputMessageContent.write(client, reply_markup)`.
+    async fn message_content_to_raw(
+        &self,
+        content: &InputMessageContent,
+        markup: Option<&InlineKeyboardMarkup>,
+    ) -> Result<enums::InputBotInlineMessage, ClientError> {
+        let reply_markup = self.inline_markup(markup).await?;
+        Ok(match content {
+            InputMessageContent::Text(t) => {
+                let (message, entities) =
+                    self.parse_caption(&t.message_text, t.parse_mode, t.entities.as_deref())?;
+                types::InputBotInlineMessageText {
+                    no_webpage: t.disable_web_page_preview,
+                    invert_media: false,
+                    message,
+                    entities,
+                    reply_markup,
+                }
+                .into()
+            }
+            InputMessageContent::Location(l) => types::InputBotInlineMessageMediaGeo {
+                geo_point: types::InputGeoPoint {
+                    lat: l.latitude,
+                    long: l.longitude,
+                    accuracy_radius: accuracy_radius(l.horizontal_accuracy),
+                }
+                .into(),
+                heading: l.heading,
+                period: l.live_period,
+                proximity_notification_radius: l.proximity_alert_radius,
+                reply_markup,
+            }
+            .into(),
+            InputMessageContent::Venue(v) => types::InputBotInlineMessageMediaVenue {
+                geo_point: types::InputGeoPoint {
+                    lat: v.latitude,
+                    long: v.longitude,
+                    accuracy_radius: None,
+                }
+                .into(),
+                title: v.title.clone(),
+                address: v.address.clone(),
+                provider: String::new(),
+                venue_id: v.foursquare_id.clone().unwrap_or_default(),
+                venue_type: v.foursquare_type.clone().unwrap_or_default(),
+                reply_markup,
+            }
+            .into(),
+            InputMessageContent::Contact(c) => types::InputBotInlineMessageMediaContact {
+                phone_number: c.phone_number.clone(),
+                first_name: c.first_name.clone(),
+                last_name: c.last_name.clone().unwrap_or_default(),
+                vcard: c.vcard.clone().unwrap_or_default(),
+                reply_markup,
+            }
+            .into(),
+        })
+    }
+
+    /// The message a result sends: its `input_message_content`, else its own.
+    async fn result_message(
+        &self,
+        content: Option<&InputMessageContent>,
+        markup: Option<&InlineKeyboardMarkup>,
+        own: OwnMessage<'_>,
+    ) -> Result<enums::InputBotInlineMessage, ClientError> {
+        if let Some(content) = content {
+            return self.message_content_to_raw(content, markup).await;
+        }
+        match own {
+            OwnMessage::Content(content) => self.message_content_to_raw(&content, markup).await,
+            OwnMessage::Caption(caption, parse_mode, entities) => {
+                let (message, entities) = self.parse_caption(caption, parse_mode, entities)?;
+                Ok(types::InputBotInlineMessageMediaAuto {
+                    invert_media: false,
+                    message,
+                    entities,
+                    reply_markup: self.inline_markup(markup).await?,
+                }
+                .into())
+            }
+            OwnMessage::Empty => Ok(types::InputBotInlineMessageMediaAuto {
+                invert_media: false,
+                message: String::new(),
+                entities: None,
+                reply_markup: self.inline_markup(markup).await?,
+            }
+            .into()),
+        }
+    }
+
+    /// pyrofork `InlineQueryResult*.write(client)`.
+    async fn inline_result_to_raw(
+        &self,
+        result: &InlineQueryResult,
+    ) -> Result<enums::InputBotInlineResult, ClientError> {
+        use InlineQueryResult as R;
+        let kind = result.kind().to_string();
+        let new_id = |id: &Option<String>| id.clone().unwrap_or_else(uuid4);
+        macro_rules! caption {
+            ($r:expr) => {
+                OwnMessage::Caption(&$r.caption, $r.parse_mode, $r.caption_entities.as_deref())
+            };
+        }
+        macro_rules! message {
+            ($r:expr, $own:expr) => {
+                self.result_message(
+                    $r.input_message_content.as_ref(),
+                    $r.reply_markup.as_ref(),
+                    $own,
+                )
+                .await?
+            };
+        }
+        let plain = |id: String,
+                     title: Option<String>,
+                     description: Option<String>,
+                     url: Option<String>,
+                     thumb: Option<enums::InputWebDocument>,
+                     content: Option<enums::InputWebDocument>,
+                     send_message: enums::InputBotInlineMessage| {
+            enums::InputBotInlineResult::from(types::InputBotInlineResult {
+                id,
+                r#type: kind.clone(),
+                title,
+                description,
+                url,
+                thumb,
+                content,
+                send_message,
+            })
+        };
+        Ok(match result {
+            R::Article(r) => {
+                let send_message = match &r.input_message_content {
+                    Some(c) => {
+                        self.message_content_to_raw(c, r.reply_markup.as_ref())
+                            .await?
+                    }
+                    // pyrofork writes None's (missing) content.
+                    None => {
+                        return Err(ClientError::InvalidArgument(
+                            "an article needs input_message_content",
+                        ))
+                    }
+                };
+                let thumb = sized_thumb(
+                    r.thumb_url.as_deref(),
+                    "image/jpeg",
+                    r.thumb_width,
+                    r.thumb_height,
+                );
+                plain(
+                    new_id(&r.id),
+                    Some(r.title.clone()),
+                    r.description.clone(),
+                    r.url.clone(),
+                    thumb,
+                    None,
+                    send_message,
+                )
+            }
+            R::Photo(r) => {
+                let photo = web_document(
+                    &r.photo_url,
+                    "image/jpeg",
+                    vec![image_size(r.photo_width, r.photo_height)],
+                );
+                let thumb = match &r.thumb_url {
+                    None => photo.clone(),
+                    Some(u) => web_document(u, "image/jpeg", vec![]),
+                };
+                plain(
+                    new_id(&r.id),
+                    r.title.clone(),
+                    r.description.clone(),
+                    None,
+                    Some(thumb),
+                    Some(photo),
+                    message!(r, caption!(r)),
+                )
+            }
+            R::Animation(r) => {
+                let animation = web_document(
+                    &r.animation_url,
+                    "image/gif",
+                    vec![video_attribute(
+                        r.animation_duration,
+                        r.animation_width,
+                        r.animation_height,
+                    )],
+                );
+                let thumb = match &r.thumb_url {
+                    None => animation.clone(),
+                    Some(u) => web_document(u, &r.thumb_mime_type, vec![]),
+                };
+                plain(
+                    new_id(&r.id),
+                    r.title.clone(),
+                    None,
+                    None,
+                    Some(thumb),
+                    Some(animation),
+                    message!(r, caption!(r)),
+                )
+            }
+            R::Audio(r) => {
+                let audio = web_document(
+                    &r.audio_url,
+                    "audio/mpeg",
+                    vec![audio_attribute(
+                        r.audio_duration,
+                        Some(&r.title),
+                        Some(&r.performer),
+                    )],
+                );
+                let thumb = r
+                    .thumb_url
+                    .as_deref()
+                    .map(|u| web_document(u, "image/jpeg", vec![]));
+                plain(
+                    new_id(&r.id),
+                    Some(r.title.clone()),
+                    r.description.clone(),
+                    None,
+                    thumb,
+                    Some(audio),
+                    message!(r, caption!(r)),
+                )
+            }
+            R::Document(r) => {
+                let document = web_document(&r.document_url, &r.mime_type, vec![]);
+                let thumb = sized_thumb(
+                    r.thumb_url.as_deref(),
+                    "image/jpeg",
+                    r.thumb_width,
+                    r.thumb_height,
+                );
+                plain(
+                    new_id(&r.id),
+                    Some(r.title.clone()),
+                    Some(r.description.clone()),
+                    None,
+                    thumb,
+                    Some(document),
+                    message!(r, caption!(r)),
+                )
+            }
+            R::Video(r) => {
+                let video = web_document(
+                    &r.video_url,
+                    &r.mime_type,
+                    vec![video_attribute(
+                        r.video_duration,
+                        r.video_width,
+                        r.video_height,
+                    )],
+                );
+                let thumb = web_document(&r.thumb_url, "image/jpeg", vec![]);
+                plain(
+                    new_id(&r.id),
+                    Some(r.title.clone()),
+                    r.description.clone(),
+                    None,
+                    Some(thumb),
+                    Some(video),
+                    message!(r, caption!(r)),
+                )
+            }
+            R::Voice(r) => {
+                let voice = web_document(
+                    &r.voice_url,
+                    "audio/mpeg",
+                    vec![audio_attribute(r.voice_duration, Some(&r.title), None)],
+                );
+                plain(
+                    new_id(&r.id),
+                    Some(r.title.clone()),
+                    None,
+                    None,
+                    None,
+                    Some(voice),
+                    message!(r, caption!(r)),
+                )
+            }
+            R::Contact(r) => {
+                let own = OwnMessage::Content(InputMessageContent::Contact(
+                    crate::types::InputContactMessageContent {
+                        phone_number: r.phone_number.clone(),
+                        first_name: r.first_name.clone(),
+                        last_name: Some(r.last_name.clone()),
+                        vcard: Some(r.vcard.clone()),
+                    },
+                ));
+                let thumb = sized_thumb(
+                    r.thumb_url.as_deref(),
+                    "image/jpg",
+                    r.thumb_width,
+                    r.thumb_height,
+                );
+                plain(
+                    new_id(&r.id),
+                    Some(r.first_name.clone()),
+                    None,
+                    None,
+                    thumb,
+                    None,
+                    message!(r, own),
+                )
+            }
+            R::Location(r) => {
+                let own = OwnMessage::Content(InputMessageContent::Location(
+                    crate::types::InputLocationMessageContent {
+                        latitude: r.latitude,
+                        longitude: r.longitude,
+                        horizontal_accuracy: r.horizontal_accuracy,
+                        live_period: r.live_period,
+                        heading: r.heading,
+                        proximity_alert_radius: r.proximity_alert_radius,
+                    },
+                ));
+                plain(
+                    new_id(&r.id),
+                    Some(r.title.clone()),
+                    None,
+                    None,
+                    None,
+                    None,
+                    message!(r, own),
+                )
+            }
+            R::Venue(r) => {
+                let send_message = match &r.input_message_content {
+                    Some(c) => {
+                        self.message_content_to_raw(c, r.reply_markup.as_ref())
+                            .await?
+                    }
+                    None => {
+                        // The venue result names its provider, its content doesn't (pyrofork).
+                        let foursquare = r.foursquare_id.is_some() || r.foursquare_type.is_some();
+                        let google = r.google_place_id.is_some() || r.google_place_type.is_some();
+                        let provider = if foursquare {
+                            "foursquare"
+                        } else if google {
+                            "google"
+                        } else {
+                            ""
+                        };
+                        let pick = |a: &Option<String>, b: &Option<String>| {
+                            a.clone()
+                                .filter(|s| !s.is_empty())
+                                .or_else(|| b.clone().filter(|s| !s.is_empty()))
+                                .unwrap_or_default()
+                        };
+                        types::InputBotInlineMessageMediaVenue {
+                            geo_point: types::InputGeoPoint {
+                                lat: r.latitude,
+                                long: r.longitude,
+                                accuracy_radius: None,
+                            }
+                            .into(),
+                            title: r.title.clone(),
+                            address: r.address.clone(),
+                            provider: provider.to_string(),
+                            venue_id: pick(&r.foursquare_id, &r.google_place_id),
+                            venue_type: pick(&r.foursquare_type, &r.google_place_type),
+                            reply_markup: self.inline_markup(r.reply_markup.as_ref()).await?,
+                        }
+                        .into()
+                    }
+                };
+                plain(
+                    new_id(&r.id),
+                    Some(r.title.clone()),
+                    None,
+                    None,
+                    None,
+                    None,
+                    send_message,
+                )
+            }
+            R::CachedPhoto(r) => {
+                let (id, access_hash, file_reference) = file_id_parts(&r.photo_file_id)?;
+                types::InputBotInlineResultPhoto {
+                    id: new_id(&r.id),
+                    r#type: kind,
+                    photo: types::InputPhoto {
+                        id,
+                        access_hash,
+                        file_reference,
+                    }
+                    .into(),
+                    send_message: message!(r, caption!(r)),
+                }
+                .into()
+            }
+            R::CachedAnimation(r)
+            | R::CachedAudio(r)
+            | R::CachedDocument(r)
+            | R::CachedSticker(r)
+            | R::CachedVideo(r)
+            | R::CachedVoice(r) => {
+                let (id, access_hash, file_reference) = file_id_parts(&r.file_id)?;
+                let (title, description, own) = match result {
+                    R::CachedAudio(_) => (None, None, caption!(r)),
+                    R::CachedSticker(_) => (None, None, OwnMessage::Empty),
+                    R::CachedDocument(_) | R::CachedVideo(_) => {
+                        (r.title.clone(), r.description.clone(), caption!(r))
+                    }
+                    _ => (r.title.clone(), None, caption!(r)),
+                };
+                types::InputBotInlineResultDocument {
+                    id: new_id(&r.id),
+                    r#type: kind,
+                    title,
+                    description,
+                    document: types::InputDocument {
+                        id,
+                        access_hash,
+                        file_reference,
+                    }
+                    .into(),
+                    send_message: message!(r, own),
+                }
+                .into()
+            }
+        })
+    }
+}
+
+/// pyrofork's `DocumentAttributeVideo(duration, w, h)` of web videos.
+fn video_attribute(duration: i32, w: i32, h: i32) -> enums::DocumentAttribute {
+    types::DocumentAttributeVideo {
+        round_message: false,
+        supports_streaming: false,
+        nosound: false,
+        duration: f64::from(duration),
+        w,
+        h,
+        preload_prefix_size: None,
+        video_start_ts: None,
+        video_codec: None,
+    }
+    .into()
+}
+
+/// pyrofork's `DocumentAttributeAudio(duration, title, performer)`.
+fn audio_attribute(
+    duration: i32,
+    title: Option<&str>,
+    performer: Option<&str>,
+) -> enums::DocumentAttribute {
+    types::DocumentAttributeAudio {
+        voice: false,
+        duration,
+        title: title.map(str::to_string),
+        performer: performer.map(str::to_string),
+        waveform: None,
+    }
+    .into()
 }
