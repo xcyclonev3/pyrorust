@@ -89,8 +89,12 @@ pub struct SendMediaOptions {
     pub ttl_seconds: Option<i32>,
     /// Viewable once (photos, videos): `ttl_seconds` becomes [`VIEW_ONCE_TTL`].
     pub view_once: bool,
-    /// Where a video starts playing, in seconds (videos).
+    /// Where a video starts playing, in seconds (videos sent from a file or
+    /// a URL, as pyrofork).
     pub start_timestamp: Option<i32>,
+    /// A cover of a video sent from a file or a URL (a path, bytes, a URL or
+    /// a photo file id), uploaded first as pyrofork does.
+    pub cover: Option<InputFile>,
     /// File name of uploads (the path's or the bytes' name by default).
     pub file_name: Option<String>,
     /// MIME type of uploads (guessed from the file name by default).
@@ -547,6 +551,13 @@ impl Client {
         let peer = self.resolve_peer(chat).await?;
         let spoiler = kind.spoiler(&options);
         let ttl_seconds = kind.ttl(&options);
+        // pyrofork uploads the cover of a file id video too, then leaves it
+        // out; it is not uploaded here (D55).
+        let cover = match (&kind, &options.cover, &file) {
+            (MediaKind::Video(_), Some(_), InputFile::FileId(_)) => None,
+            (MediaKind::Video(_), Some(cover), _) => Some(self.video_cover(&peer, cover).await?),
+            _ => None,
+        };
         let (media, uploaded) = match (&file, file.upload()) {
             (InputFile::FileId(id), _) => (
                 input_media_from_file_id(id, Some(kind.file_type()), spoiler, ttl_seconds)?,
@@ -565,7 +576,7 @@ impl Client {
                         spoiler,
                         url: url.clone(),
                         ttl_seconds,
-                        video_cover: None,
+                        video_cover: cover,
                         video_timestamp: kind.video_timestamp(&options),
                     }
                     .into()
@@ -577,7 +588,7 @@ impl Client {
                     .save_file(source.clone(), options.progress.clone())
                     .await?;
                 let media = self
-                    .uploaded_media(&file, &kind, saved.clone(), &options)
+                    .uploaded_media(&file, &kind, saved.clone(), cover, &options)
                     .await?;
                 (media, Some((source, saved)))
             }
@@ -599,6 +610,7 @@ impl Client {
         file: &InputFile,
         kind: &MediaKind,
         saved: enums::InputFile,
+        cover: Option<enums::InputPhoto>,
         options: &SendMediaOptions,
     ) -> Result<enums::InputMedia, ClientError> {
         if *kind == MediaKind::Photo {
@@ -645,7 +657,7 @@ impl Client {
                 .unwrap_or_else(|| kind.default_mime().into()),
             attributes: attributes(kind, &name),
             stickers: None,
-            video_cover: None,
+            video_cover: cover,
             video_timestamp: kind.video_timestamp(options),
             ttl_seconds: kind.ttl(options),
         }

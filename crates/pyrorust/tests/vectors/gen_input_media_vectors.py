@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Golden requests of pyrofork's send_media_group, edit_message_media,
-edit_message_caption, and of send_photo / send_cached_media with a live video:
+edit_message_caption, of send_photo / send_cached_media with a live video and of
+send_video with a cover:
 every messages.uploadMedia they make, in order, then the
 messages.sendMultiMedia / messages.editMessage / messages.sendMedia request.
 
 pyrofork's Client runs offline: resolve_peer answers inputPeerSelf, save_file
-answers a fixed inputFile (id 2 for "thumb.jpg", 3 for "live.mp4", 1 otherwise;
+answers a fixed inputFile (id 2 for "thumb.jpg", 3 for "live.mp4", 4 for
+"cover.jpg" and "c.jpg", 1 otherwise;
 name "f", no md5), and invoke records the request. The n-th uploadMedia of a
 case (from 1) answers a photo or document with id 9000 + n, access hash 10 * n
 and file reference b"ref<n>". random_id is set to 0. MediaInfo reports an
@@ -47,13 +49,13 @@ ANIMATION_ID = FileId(
     file_type=FileType.ANIMATION, dc_id=2, file_reference=b"g", media_id=999, access_hash=1000,
 ).encode()
 
-FILE_IDS = {"thumb.jpg": 2, "live.mp4": 3}
+FILE_IDS = {"thumb.jpg": 2, "live.mp4": 3, "cover.jpg": 4, "c.jpg": 4}
 
 
 async def main():
     workdir = Path(tempfile.mkdtemp())
     names = ["photo.jpg", "photo2.png", "thumb.jpg", "live.mp4", "clip.mkv", "clip2.mp4",
-             "song.mp3", "report.pdf", "data.unknownext", "noext", "anim.gif"]
+             "song.mp3", "report.pdf", "data.unknownext", "noext", "anim.gif", "cover.jpg"]
     for name in names:
         (workdir / name).write_bytes(b"x")
 
@@ -206,6 +208,14 @@ async def main():
             "me", mem("mem.jpg"), view_once=True, live_video=mem("mem.mov"))),
         ("cached_live", client.send_cached_media(
             "me", PHOTO_ID, has_spoiler=True, live_video=VIDEO_ID)),
+        ("video_cover_path", client.send_video(
+            "me", p("clip.mkv"), cover=p("cover.jpg"), start_timestamp=5, thumb=p("thumb.jpg"),
+            duration=4)),
+        ("video_cover_url", client.send_video(
+            "me", "https://example.com/v.mp4", cover="https://example.com/c.jpg",
+            has_spoiler=True, start_timestamp=1)),
+        ("video_cover_file_id", client.send_video("me", p("clip2.mp4"), cover=PHOTO_ID)),
+        ("video_cover_bytes", client.send_video("me", mem("mem.mp4"), cover=mem("c.jpg"))),
     ]
     vectors = []
     for name, call in cases:

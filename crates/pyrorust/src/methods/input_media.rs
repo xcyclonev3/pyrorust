@@ -535,6 +535,44 @@ impl Client {
         Ok(photo_media(input_photo(uploaded)?, spoiler))
     }
 
+    /// The cover of a video (pyrofork `send_video`'s `cover`): an upload or
+    /// a URL goes through messages.uploadMedia, a photo file id is used as is.
+    pub(crate) async fn video_cover(
+        &self,
+        peer: &enums::InputPeer,
+        cover: &InputFile,
+    ) -> Result<enums::InputPhoto, ClientError> {
+        let media: enums::InputMedia = match cover {
+            InputFile::FileId(id) => {
+                return match input_media_from_file_id(id, Some(FileType::Photo), false, None)? {
+                    enums::InputMedia::InputMediaPhoto(p) => Ok(p.id),
+                    _ => Err(ClientError::InvalidArgument("not a photo file id")),
+                }
+            }
+            InputFile::Url(url) => types::InputMediaPhotoExternal {
+                spoiler: false,
+                url: url.clone(),
+                ttl_seconds: None,
+            }
+            .into(),
+            file => {
+                let source = file
+                    .upload()
+                    .ok_or(ClientError::InvalidArgument("no cover"))?;
+                types::InputMediaUploadedPhoto {
+                    spoiler: false,
+                    live_photo: false,
+                    file: self.save_file(source, None).await?,
+                    stickers: None,
+                    ttl_seconds: None,
+                    video: None,
+                }
+                .into()
+            }
+        };
+        Ok(input_photo(self.upload_media(peer, media).await?)?.into())
+    }
+
     /// pyrofork `utils.add_live_photo_video`: makes a photo a live photo.
     /// The video is uploaded on its own first (a file id is used as is); a
     /// photo given by URL is uploaded too, since an external photo cannot

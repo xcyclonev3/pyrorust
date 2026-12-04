@@ -1,6 +1,7 @@
 //! Albums, media edits and live photos against the fake server: pyrofork's
 //! send_media_group, edit_message_media, edit_message_caption, and send_photo /
-//! send_cached_media with a live video, uploads included, compared byte for byte
+//! send_cached_media with a live video and send_video with a cover, uploads
+//! included, compared byte for byte
 //! (tests/vectors/gen_input_media_vectors.py), plus the deviations of D54.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -18,7 +19,7 @@ use pyrorust::types::{
 };
 use pyrorust::{
     Client, ClientError, EditMessageMediaOptions, InputFile, SendMediaGroupOptions,
-    SendMediaOptions, SendOptions,
+    SendMediaOptions, SendOptions, VideoAttributes,
 };
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
@@ -150,6 +151,7 @@ fn fixed_file(name: &str) -> enums::InputFile {
     let id = match name {
         "thumb.jpg" => 2,
         "live.mp4" => 3,
+        "cover.jpg" | "c.jpg" => 4,
         _ => 1,
     };
     types::InputFile {
@@ -230,6 +232,7 @@ async fn requests_match_pyrofork() {
         "data.unknownext",
         "noext",
         "anim.gif",
+        "cover.jpg",
     ] {
         std::fs::write(dir.0.join(name), b"x").unwrap();
     }
@@ -582,6 +585,55 @@ async fn requests_match_pyrofork() {
                 let r = client.send_cached_media("me", file_id, options).await;
                 Outcome::Send(r.unwrap().id)
             }
+            "video_cover_path" => {
+                let options = SendMediaOptions {
+                    cover: Some(p("cover.jpg")),
+                    start_timestamp: Some(5),
+                    thumb: thumb(),
+                    ..SendMediaOptions::default()
+                };
+                let attributes = VideoAttributes {
+                    duration: 4.0,
+                    ..VideoAttributes::default()
+                };
+                let r = client
+                    .send_video("me", p("clip.mkv"), attributes, options)
+                    .await;
+                Outcome::Send(r.unwrap().id)
+            }
+            "video_cover_url" => {
+                let options = SendMediaOptions {
+                    cover: Some(url("https://example.com/c.jpg")),
+                    has_spoiler: true,
+                    start_timestamp: Some(1),
+                    ..SendMediaOptions::default()
+                };
+                let video = url("https://example.com/v.mp4");
+                let r = client
+                    .send_video("me", video, VideoAttributes::default(), options)
+                    .await;
+                Outcome::Send(r.unwrap().id)
+            }
+            "video_cover_file_id" => {
+                let options = SendMediaOptions {
+                    cover: Some(id("photo")),
+                    ..SendMediaOptions::default()
+                };
+                let r = client
+                    .send_video("me", p("clip2.mp4"), VideoAttributes::default(), options)
+                    .await;
+                Outcome::Send(r.unwrap().id)
+            }
+            "video_cover_bytes" => {
+                let options = SendMediaOptions {
+                    cover: Some(mem("c.jpg")),
+                    ..SendMediaOptions::default()
+                };
+                let r = client
+                    .send_video("me", mem("mem.mp4"), VideoAttributes::default(), options)
+                    .await;
+                Outcome::Send(r.unwrap().id)
+            }
             other => panic!("no Rust call for {other}"),
         };
 
@@ -646,8 +698,15 @@ async fn requests_match_pyrofork() {
                 let mut got = requests.last().unwrap().clone();
                 got.peer = enums::InputPeer::InputPeerSelf;
                 got.random_id = 0;
-                if let enums::InputMedia::InputMediaUploadedPhoto(m) = &mut got.media {
-                    fixed(&mut m.file);
+                match &mut got.media {
+                    enums::InputMedia::InputMediaUploadedPhoto(m) => fixed(&mut m.file),
+                    enums::InputMedia::InputMediaUploadedDocument(m) => {
+                        fixed(&mut m.file);
+                        if let Some(t) = &mut m.thumb {
+                            fixed(t);
+                        }
+                    }
+                    _ => {}
                 }
                 let mut want = functions::messages::SendMedia::from_bytes(&want).unwrap();
                 without_empty_quote(&mut want.reply_to);
@@ -673,7 +732,7 @@ async fn requests_match_pyrofork() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 33);
+    assert_eq!(checked, 37);
     client.stop().await;
 }
 
@@ -898,5 +957,32 @@ async fn live_videos_must_be_videos_of_photos() {
     assert!(sent::<functions::messages::SendMedia>(&server).is_empty());
     assert!(sent::<functions::messages::SendMultiMedia>(&server).is_empty());
     assert!(sent::<functions::messages::UploadMedia>(&server).is_empty());
+    client.stop().await;
+}
+
+/// D55: pyrofork uploads the cover of a video sent by file id, then leaves it
+/// out of the request; nothing is uploaded here, and the request is the same.
+#[tokio::test]
+async fn covers_of_file_id_videos_are_not_uploaded() {
+    let (client, server, dir, _) = setup("input-media-cover-file-id").await;
+    std::fs::write(dir.0.join("cover.jpg"), b"x").unwrap();
+    let v = vectors();
+    let video = InputFile::FileId(v["file_ids"]["video"].as_str().unwrap().to_string());
+    let options = SendMediaOptions {
+        cover: Some(InputFile::Path(dir.0.join("cover.jpg"))),
+        ..SendMediaOptions::default()
+    };
+    client
+        .send_video("me", video, VideoAttributes::default(), options)
+        .await
+        .unwrap();
+    assert!(sent::<functions::messages::UploadMedia>(&server).is_empty());
+    let request = sent::<functions::messages::SendMedia>(&server)
+        .pop()
+        .unwrap();
+    assert!(matches!(
+        request.media,
+        enums::InputMedia::InputMediaDocument(d) if d.video_cover.is_none()
+    ));
     client.stop().await;
 }
