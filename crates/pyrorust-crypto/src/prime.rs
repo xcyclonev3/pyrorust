@@ -94,6 +94,8 @@ fn brent(n: u64, mut y: u64, c: u64, m: u64) -> Option<u64> {
                 q = mul_mod(q, x.abs_diff(y), n);
             }
             g = gcd(q, n);
+            // No overflow: k is 0 on the first add, and a second add only
+            // happens when m < r <= 2 * MAX_CYCLE.
             k += m;
         }
         r *= 2;
@@ -178,5 +180,19 @@ impl SplitMix64 {
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
         z ^ (z >> 31)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// pyrofork draws `m` from `[1, pq - 1]`, so it can be close to
+    /// `u64::MAX`; advancing Brent's inner counter by it must not overflow.
+    #[test]
+    fn brent_survives_a_huge_step_size() {
+        let n = 0x17ED_4894_1A08_F981; // 0x494C553B * 0x53911073
+        let g = brent(n, 2, 1, u64::MAX - 1).expect("a factor");
+        assert!(g == 0x494C_553B || g == 0x5391_1073, "got {g:#x}");
     }
 }
