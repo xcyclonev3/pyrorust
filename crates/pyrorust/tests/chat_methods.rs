@@ -1,0 +1,343 @@
+//! get_chat, get_chat_preview, restrict_chat_member and set_chat_permissions,
+//! compared byte for byte with every request pyrofork makes and with what it
+//! returns (tests/vectors/gen_chat_method_vectors.py). The fake server gives
+//! pyrofork's answers, in order.
+
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+
+mod common;
+
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex};
+
+use pyrorust::types::{Chat, ChatPreview, ChatType};
+use pyrorust::{ClientError, InputChatPermissions, PeerRef};
+use pyrorust_mtproto::transport::TransportKind;
+use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
+use pyrorust_tl::{enums, functions, Deserializable, Identifiable};
+use serde_json::{json, Value};
+
+use common::{raw_user, responder, started, WorkDir};
+
+const GROUP: i64 = -300;
+const SUPERGROUP: i64 = -1_000_000_000_400;
+const COMMUNITY: i64 = -1_000_000_000_500;
+const LINK: &str = "https://t.me/+AbCd_123";
+const DATE: i32 = 1_700_000_000;
+
+/// The requests of these methods, answered from the vectors.
+const REQUESTS: [u32; 9] = [
+    functions::messages::CheckChatInvite::CONSTRUCTOR_ID,
+    functions::channels::GetFullChannel::CONSTRUCTOR_ID,
+    functions::users::GetFullUser::CONSTRUCTOR_ID,
+    functions::messages::GetFullChat::CONSTRUCTOR_ID,
+    functions::channels::GetChannels::CONSTRUCTOR_ID,
+    functions::channels::GetMessages::CONSTRUCTOR_ID,
+    functions::messages::GetMessages::CONSTRUCTOR_ID,
+    functions::channels::EditBanned::CONSTRUCTOR_ID,
+    functions::messages::EditChatDefaultBannedRights::CONSTRUCTOR_ID,
+];
+
+/// pyrofork sends `resolve_peer`'s InputPeer* where the schema wants an
+/// InputChannel / InputUser; pyrorust sends those. Same fields, other
+/// constructor ids.
+fn normalise(body: &[u8]) -> Vec<u8> {
+    const SWAPS: [(u32, u32); 3] = [
+        (0x27bc_bbfc, 0xf35a_ec28), // inputPeerChannel → inputChannel
+        (0xdde8_a54c, 0xf211_58c6), // inputPeerUser → inputUser
+        (0x7da0_7ec9, 0xf7c1_b13f), // inputPeerSelf → inputUserSelf
+    ];
+    let mut out = body.to_vec();
+    let at = match u32::from_le_bytes(body[..4].try_into().unwrap()) {
+        functions::channels::GetFullChannel::CONSTRUCTOR_ID
+        | functions::channels::GetMessages::CONSTRUCTOR_ID
+        | functions::channels::EditBanned::CONSTRUCTOR_ID
+        | functions::users::GetFullUser::CONSTRUCTOR_ID => 4,
+        // A vector of one channel.
+        functions::channels::GetChannels::CONSTRUCTOR_ID => 12,
+        _ => return out,
+    };
+    for (from, to) in SWAPS {
+        if out[at..at + 4] == from.to_le_bytes() {
+            out[at..at + 4].copy_from_slice(&to.to_le_bytes());
+        }
+    }
+    out
+}
+
+fn kind(k: ChatType) -> &'static str {
+    match k {
+        ChatType::Private => "PRIVATE",
+        ChatType::Bot => "BOT",
+        ChatType::Group => "GROUP",
+        ChatType::Supergroup => "SUPERGROUP",
+        ChatType::Channel => "CHANNEL",
+        ChatType::Forum => "FORUM",
+        ChatType::Monoforum => "MONOFORUM",
+        ChatType::Community => "COMMUNITY",
+        _ => panic!("a new chat type"),
+    }
+}
+
+fn described(chat: &Chat) -> Value {
+    let id = |c: &Option<Box<Chat>>| c.as_ref().map(|c| c.id);
+    json!({"chat": {
+        "id": chat.id,
+        "type": kind(chat.kind),
+        "title": chat.title,
+        "username": chat.username,
+        "first_name": chat.first_name,
+        "flags": [
+            chat.has_protected_content, chat.is_participants_hidden, chat.is_antispam,
+            chat.is_paid_reactions_available, chat.is_gifts_available,
+            chat.is_auto_translation_enabled, chat.can_set_sticker_set,
+            chat.has_welcome_messages, chat.uses_unofficial_app
+        ],
+        "bio": chat.bio,
+        "description": chat.description,
+        "folder_id": chat.folder_id,
+        "invite_link": chat.invite_link,
+        "pinned_message": chat.pinned_message.as_ref().map(|m| json!([m.id, m.text])),
+        "sticker_set_name": chat.sticker_set_name,
+        "slow_mode_delay": chat.slow_mode_delay,
+        "linked_chat": id(&chat.linked_chat),
+        "linked_forum": id(&chat.linked_forum),
+        "send_as_chat": id(&chat.send_as_chat),
+        "personal_chat": id(&chat.personal_chat),
+        "birthday": chat.birthday.map(|b| json!([b.day, b.month, b.year])),
+        "max_reaction_count": chat.max_reaction_count,
+        "gifts_count": chat.gifts_count,
+        "members_count": chat.members_count,
+        "join_requests_count": chat.join_requests_count,
+        "administrators_count": chat.administrators_count,
+        "banned_members_count": chat.banned_members_count,
+        "chat_requests_count": chat.chat_requests_count,
+        "guard_bot": chat.guard_bot.as_ref().map(|u| u.id),
+        "manager_bot": chat.manager_bot.as_ref().map(|u| u.id),
+        "permissions": chat.permissions.as_ref().map(|p| json!([
+            p.can_send_messages, p.can_send_photos, p.can_pin_messages, p.can_change_info
+        ])),
+    }})
+}
+
+fn preview(p: &ChatPreview) -> Value {
+    let kind = match p.kind {
+        ChatType::Group => "group",
+        ChatType::Channel => "channel",
+        ChatType::Supergroup => "supergroup",
+        other => panic!("{other:?}"),
+    };
+    json!({"preview": [
+        p.title, kind, p.members_count, p.photo.is_some(),
+        p.members.iter().map(|u| u.id).collect::<Vec<_>>()
+    ]})
+}
+
+fn answer_chats(case: &Value) -> Vec<enums::Chat> {
+    let raw = hex::decode(case["answers"][0].as_str().unwrap()).unwrap();
+    let enums::messages::ChatFull::ChatFull(r) =
+        enums::messages::ChatFull::from_bytes(&raw).unwrap();
+    r.chats
+}
+
+#[tokio::test]
+async fn requests_match_pyrofork() {
+    let queue: Arc<Mutex<VecDeque<Vec<u8>>>> = Arc::default();
+    let answers = queue.clone();
+    let serve = responder(move |r: &ReceivedRequest| {
+        let id = r.constructor_id();
+        if !REQUESTS.contains(&id) {
+            return None;
+        }
+        Some(vec![match answers.lock().unwrap().pop_front() {
+            Some(answer) => Reply::Result(answer),
+            // A request pyrofork doesn't make fails instead of waiting.
+            None => Reply::Error(400, format!("UNEXPECTED_{id:08x}")),
+        }])
+    });
+    let server = FakeServer::start(TransportKind::Abridged, serve)
+        .await
+        .unwrap();
+    let dir = WorkDir::new("chat-methods-golden");
+    let client = started(&server, &dir).await;
+    let cases: Vec<Value> =
+        serde_json::from_str(include_str!("vectors/pyrofork_chat_methods.json")).unwrap();
+    let case = |name: &str| cases.iter().find(|c| c["case"] == name).unwrap();
+    // resolve_peer's peers in the generator: users (access hash 7 * id), the
+    // supergroup, as its full chat brings it.
+    let chats = answer_chats(case("supergroup"));
+    client
+        .fetch_peers(
+            &[
+                raw_user(7, "Alice", None, false),
+                raw_user(8, "Bob", None, true),
+            ],
+            &chats,
+        )
+        .unwrap();
+    let chat = |r: Result<Chat, ClientError>| described(&r.unwrap());
+    let perms = InputChatPermissions::default;
+    for case in &cases {
+        let name = case["case"].as_str().unwrap();
+        *queue.lock().unwrap() = case["answers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|a| hex::decode(a.as_str().unwrap()).unwrap())
+            .collect();
+        let before = server.requests().len();
+        let got = match name {
+            "supergroup" | "supergroup bare" => chat(client.get_chat(SUPERGROUP).await),
+            "group" => chat(client.get_chat(GROUP).await),
+            "user" => chat(client.get_chat(7).await),
+            "me" => chat(client.get_chat(PeerRef::Me).await),
+            "user pinned zero" => chat(client.get_chat(8).await),
+            "community" => {
+                // pyrofork's fetch_peers (and pyrorust's) caches no
+                // communities, so neither resolves one by id; the generator's
+                // resolve_peer does. The full community is parsed alone.
+                let raw = hex::decode(case["answers"][0].as_str().unwrap()).unwrap();
+                queue.lock().unwrap().clear();
+                let got = described(&Chat::from_chat_full(
+                    &enums::messages::ChatFull::from_bytes(&raw).unwrap(),
+                ));
+                assert_eq!(got["chat"], case["chat"], "{name}");
+                assert_eq!(got["chat"]["id"], COMMUNITY);
+                continue;
+            }
+            "link member" => chat(client.get_chat(LINK).await),
+            "link preview" => preview(&client.get_chat_preview(LINK).await.unwrap()),
+            "restrict all" | "restrict none" => chat(
+                client
+                    .restrict_chat_member(
+                        SUPERGROUP,
+                        7,
+                        InputChatPermissions {
+                            all_perms: Some(name == "restrict all"),
+                            ..perms()
+                        },
+                        0,
+                    )
+                    .await,
+            ),
+            "restrict messages" => chat(
+                client
+                    .restrict_chat_member(
+                        SUPERGROUP,
+                        7,
+                        InputChatPermissions {
+                            can_send_messages: Some(true),
+                            ..perms()
+                        },
+                        0,
+                    )
+                    .await,
+            ),
+            "restrict media" => chat(
+                client
+                    .restrict_chat_member(
+                        SUPERGROUP,
+                        7,
+                        InputChatPermissions {
+                            can_send_media_messages: Some(false),
+                            can_pin_messages: Some(true),
+                            can_edit_tag: Some(false),
+                            ..perms()
+                        },
+                        DATE + 3600,
+                    )
+                    .await,
+            ),
+            "restrict open chat" => chat(
+                client
+                    .restrict_chat_member(
+                        SUPERGROUP,
+                        7,
+                        InputChatPermissions {
+                            can_invite_users: Some(false),
+                            ..perms()
+                        },
+                        0,
+                    )
+                    .await,
+            ),
+            "permissions all" => chat(
+                client
+                    .set_chat_permissions(
+                        SUPERGROUP,
+                        InputChatPermissions {
+                            all_perms: Some(false),
+                            can_edit_chat_list: Some(false),
+                            ..perms()
+                        },
+                    )
+                    .await,
+            ),
+            "permissions all chat list" => chat(
+                client
+                    .set_chat_permissions(
+                        SUPERGROUP,
+                        InputChatPermissions {
+                            all_perms: Some(true),
+                            ..perms()
+                        },
+                    )
+                    .await,
+            ),
+            "permissions keep" => chat(
+                client
+                    .set_chat_permissions(
+                        SUPERGROUP,
+                        InputChatPermissions {
+                            can_change_info: Some(false),
+                            ..perms()
+                        },
+                    )
+                    .await,
+            ),
+            "permissions group" => chat(
+                client
+                    .set_chat_permissions(
+                        GROUP,
+                        InputChatPermissions {
+                            can_send_messages: Some(false),
+                            can_send_media_messages: Some(true),
+                            can_edit_chat_list: Some(true),
+                            ..perms()
+                        },
+                    )
+                    .await,
+            ),
+            other => panic!("no Rust call for {other}"),
+        };
+        let mut want = case.clone();
+        for key in ["case", "requests", "answers"] {
+            want.as_object_mut().unwrap().remove(key);
+        }
+        assert_eq!(got, want, "{name}");
+        let sent: Vec<String> = server.requests()[before..]
+            .iter()
+            .filter(|r| REQUESTS.contains(&r.constructor_id()))
+            .map(|r| hex::encode(&r.body))
+            .collect();
+        let expected: Vec<String> = case["requests"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| hex::encode(normalise(&hex::decode(r.as_str().unwrap()).unwrap())))
+            .collect();
+        assert_eq!(sent, expected, "{name}");
+        assert!(queue.lock().unwrap().is_empty(), "{name}: answers left");
+    }
+    assert_eq!(cases.len(), 18);
+
+    // get_chat with a link to a chat the account isn't in points to
+    // get_chat_preview (pyrofork returns the preview, D73).
+    let preview = case("link preview");
+    *queue.lock().unwrap() = [hex::decode(preview["answers"][0].as_str().unwrap()).unwrap()].into();
+    assert!(matches!(
+        client.get_chat(LINK).await,
+        Err(ClientError::InvalidArgument(_))
+    ));
+    client.stop().await;
+}

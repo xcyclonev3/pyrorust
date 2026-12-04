@@ -108,7 +108,7 @@ fn raw_id(message: &enums::Message) -> i32 {
 }
 
 /// pyrofork `keep_chat`: an empty related message is one of `chat`.
-pub(crate) fn keep_chat(mut message: Message, chat: Option<Chat>) -> Message {
+pub(crate) fn keep_chat(mut message: Message, chat: Option<Box<Chat>>) -> Message {
     if message.empty && message.chat.is_none() {
         message.chat = chat;
     }
@@ -121,12 +121,12 @@ pub(crate) fn reply_chat(
     raw: &enums::Message,
     users: &HashMap<i64, enums::User>,
     chats: &HashMap<i64, enums::Chat>,
-) -> Option<Chat> {
+) -> Option<Box<Chat>> {
     if let Some(peer) = reply_header(raw).and_then(|h| h.reply_to_peer_id.as_ref()) {
         if Some(peer_id(peer)) != message.chat.as_ref().map(|c| c.id) {
-            return Some(
+            return Some(Box::new(
                 Chat::from_peer(peer, users, chats).unwrap_or_else(|| Chat::minimal(peer)),
-            );
+            ));
         }
     }
     message.chat.clone()
@@ -466,10 +466,10 @@ impl Client {
             Some(m) if !m.empty => m,
             read => Message {
                 id: query.msg_id,
-                chat: Some(
+                chat: Some(Box::new(
                     Chat::from_peer(&query.peer, users, chats)
                         .unwrap_or_else(|| Chat::minimal(&query.peer)),
-                ),
+                )),
                 empty: read.is_some(),
                 ..Message::default()
             },

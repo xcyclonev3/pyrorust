@@ -1157,7 +1157,7 @@ impl Client {
             let entities = u.entities.clone().or(entities).unwrap_or_default();
             return Ok(Message {
                 id: u.id,
-                chat: chat_id.map(minimal_chat),
+                chat: chat_id.map(minimal_chat).map(Box::new),
                 from_user: self.me(),
                 date: u.date,
                 text: Some(message).filter(|t| !t.is_empty()),
