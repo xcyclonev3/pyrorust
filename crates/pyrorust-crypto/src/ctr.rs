@@ -87,7 +87,7 @@ fn ctr256(
         }
         cipher.encrypt_blocks(&mut batch[..blocks]);
         let (head, tail) = rest.split_at_mut(blocks * BLOCK_SIZE);
-        for (chunk, ks) in head.chunks_exact_mut(BLOCK_SIZE).zip(&batch) {
+        for (chunk, ks) in head.as_chunks_mut::<BLOCK_SIZE>().0.iter_mut().zip(&batch) {
             xor_in_place(chunk, ks);
         }
         rest = tail;

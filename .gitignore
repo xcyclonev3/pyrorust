@@ -17,3 +17,6 @@ __pycache__/
 
 # Local agent scratch space
 /.superpowers/
+
+# Test vector: a pyrofork session file with fake values (auth key bytes 0..255)
+!crates/pyrorust-storage/tests/vectors/pyrofork.session
