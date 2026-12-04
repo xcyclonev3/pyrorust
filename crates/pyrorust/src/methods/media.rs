@@ -823,7 +823,7 @@ impl<'a> From<&'a SendMediaOptions> for ReplyParams<'a> {
             quote_text: o.quote_text.as_deref(),
             quote_entities: o.quote_entities.as_deref(),
             parse_mode: o.quote_parse_mode.or(o.parse_mode),
-            poll_option: None,
+            ..ReplyParams::default()
         }
     }
 }

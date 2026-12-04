@@ -17,6 +17,8 @@ pub(crate) struct ReplyParams<'a> {
     pub(crate) reply_to_monoforum_id: Option<&'a PeerRef>,
     pub(crate) quote_text: Option<&'a str>,
     pub(crate) quote_entities: Option<&'a [MessageEntity]>,
+    /// Where the quote starts in the replied message (UTF-16 units).
+    pub(crate) quote_offset: Option<i32>,
     /// Parse mode of the quote (the client's when `None`).
     pub(crate) parse_mode: Option<ParseMode>,
     pub(crate) poll_option: Option<&'a [u8]>,
@@ -34,6 +36,7 @@ impl<'a> From<&'a SendOptions> for ReplyParams<'a> {
             quote_entities: o.quote_entities.as_deref(),
             parse_mode: o.quote_parse_mode.or(o.parse_mode),
             poll_option: o.reply_to_poll_option.as_deref(),
+            ..ReplyParams::default()
         }
     }
 }
@@ -81,7 +84,7 @@ impl Client {
                     reply_to_peer_id,
                     quote_text: Some(text).filter(|t| !t.is_empty()),
                     quote_entities: entities,
-                    quote_offset: None,
+                    quote_offset: r.quote_offset,
                     monoforum_peer_id: None,
                     todo_item_id: None,
                     poll_option: r.poll_option.map(<[u8]>::to_vec),

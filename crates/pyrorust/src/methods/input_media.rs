@@ -80,7 +80,7 @@ impl<'a> From<&'a SendMediaGroupOptions> for ReplyParams<'a> {
             quote_text: o.quote_text.as_deref(),
             quote_entities: o.quote_entities.as_deref(),
             parse_mode: o.parse_mode,
-            poll_option: None,
+            ..ReplyParams::default()
         }
     }
 }
@@ -255,8 +255,17 @@ impl Client {
             effect: options.message_effect_id,
             allow_paid_stars: None,
         };
+        self.send_multi_media(&request).await
+    }
+
+    /// Sends an album and parses its new messages (pyrofork's
+    /// `utils.parse_messages(..., replies=0)` of the answer).
+    pub(crate) async fn send_multi_media(
+        &self,
+        request: &functions::messages::SendMultiMedia,
+    ) -> Result<Vec<Message>, ClientError> {
         let answer = self
-            .invoke_with_sleep_threshold(&request, GROUP_SLEEP_THRESHOLD)
+            .invoke_with_sleep_threshold(request, GROUP_SLEEP_THRESHOLD)
             .await?;
         let (updates, users, chats) = match answer {
             enums::Updates::Updates(u) => (u.updates, u.users, u.chats),
@@ -340,7 +349,7 @@ impl Client {
             .await
     }
 
-    fn parse_caption(
+    pub(crate) fn parse_caption(
         &self,
         caption: &str,
         parse_mode: Option<ParseMode>,

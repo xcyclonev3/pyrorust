@@ -79,36 +79,10 @@ fn without_empty_quote(reply_to: &mut Option<enums::InputReplyTo>) {
     }
 }
 
-/// pyrofork puts `resolve_peer`'s inputPeerUser in the InputUser of text
-/// mentions and profile buttons; pyrorust sends the inputUser the schema
-/// wants (D47, D57). Both have the same fields, so only the constructor id
-/// changes.
-fn input_users(body: &[u8]) -> Vec<u8> {
-    const INPUT_PEER_USER: [u8; 4] = 0xdde8_a54c_u32.to_le_bytes();
-    const INPUT_USER: [u8; 4] = 0xf211_58c6_u32.to_le_bytes();
-    const MENTION_NAME: [u8; 4] = 0x208e_68c9_u32.to_le_bytes();
-    const USER_PROFILE: [u8; 4] = 0x53f3_ce5a_u32.to_le_bytes();
-    let mut out = body.to_vec();
-    for i in 0..body.len().saturating_sub(4) {
-        // The user follows the constructor, or offset and length.
-        let at = if body[i..].starts_with(&USER_PROFILE) {
-            i + 4
-        } else if body[i..].starts_with(&MENTION_NAME) {
-            i + 12
-        } else {
-            continue;
-        };
-        if body.get(at..at + 4) == Some(&INPUT_PEER_USER[..]) {
-            out[at..at + 4].copy_from_slice(&INPUT_USER);
-        }
-    }
-    out
-}
-
 /// The request with random_id 0, and D47 / D50 applied to pyrofork's.
 fn normalized(body: &[u8], pyrofork: bool) -> Vec<u8> {
     let body = &if pyrofork {
-        input_users(body)
+        common::input_users(body)
     } else {
         body.to_vec()
     };

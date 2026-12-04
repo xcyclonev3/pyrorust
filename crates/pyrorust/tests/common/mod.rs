@@ -218,3 +218,42 @@ pub async fn next<T>(rx: &mut tokio::sync::mpsc::UnboundedReceiver<T>) -> T {
         .expect("timed out")
         .expect("channel closed")
 }
+
+/// pyrofork puts `resolve_peer`'s inputPeerUser in the InputUser of text
+/// mentions and profile buttons; pyrorust sends the inputUser the schema
+/// wants (D47, D57). Both have the same fields, so only the constructor id
+/// changes.
+pub fn input_users(body: &[u8]) -> Vec<u8> {
+    const INPUT_PEER_USER: [u8; 4] = 0xdde8_a54c_u32.to_le_bytes();
+    const INPUT_USER: [u8; 4] = 0xf211_58c6_u32.to_le_bytes();
+    const MENTION_NAME: [u8; 4] = 0x208e_68c9_u32.to_le_bytes();
+    const USER_PROFILE: [u8; 4] = 0x53f3_ce5a_u32.to_le_bytes();
+    let mut out = body.to_vec();
+    for i in 0..body.len().saturating_sub(4) {
+        // The user follows the constructor, or offset and length.
+        let at = if body[i..].starts_with(&USER_PROFILE) {
+            i + 4
+        } else if body[i..].starts_with(&MENTION_NAME) {
+            i + 12
+        } else {
+            continue;
+        };
+        if body.get(at..at + 4) == Some(&INPUT_PEER_USER[..]) {
+            out[at..at + 4].copy_from_slice(&INPUT_USER);
+        }
+    }
+    out
+}
+
+/// pyrofork puts `resolve_peer`'s inputPeerChannel in the InputChannel of
+/// channels.* requests whose first field is the channel; pyrorust sends the
+/// inputChannel the schema wants (D57). Same fields, other constructor id.
+pub fn input_channel(body: &[u8]) -> Vec<u8> {
+    const INPUT_PEER_CHANNEL: [u8; 4] = 0x27bc_bbfc_u32.to_le_bytes();
+    const INPUT_CHANNEL: [u8; 4] = 0xf35a_ec28_u32.to_le_bytes();
+    let mut out = body.to_vec();
+    if body.get(4..8) == Some(&INPUT_PEER_CHANNEL[..]) {
+        out[4..8].copy_from_slice(&INPUT_CHANNEL);
+    }
+    out
+}
