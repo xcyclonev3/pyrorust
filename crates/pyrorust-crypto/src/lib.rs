@@ -12,11 +12,13 @@ mod blocks;
 mod cbc;
 mod ctr;
 mod error;
+mod hash;
 mod ige;
 
 pub use cbc::{cbc256_decrypt, cbc256_encrypt};
 pub use ctr::{ctr256_decrypt, ctr256_encrypt};
 pub use error::CryptoError;
+pub use hash::{sha1, sha256};
 pub use ige::{ige256_decrypt, ige256_encrypt};
 
 /// AES block size in bytes.
