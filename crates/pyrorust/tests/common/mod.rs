@@ -220,7 +220,7 @@ pub async fn next<T>(rx: &mut tokio::sync::mpsc::UnboundedReceiver<T>) -> T {
 }
 
 /// pyrofork puts `resolve_peer`'s inputPeerUser in the InputUser of text
-/// mentions and profile buttons; pyrorust sends the inputUser the schema
+/// mentions, profile buttons and business Stars transfers; pyrorust sends the inputUser the schema
 /// wants (D47, D57). Both have the same fields, so only the constructor id
 /// changes.
 pub fn input_users(body: &[u8]) -> Vec<u8> {
@@ -228,10 +228,11 @@ pub fn input_users(body: &[u8]) -> Vec<u8> {
     const INPUT_USER: [u8; 4] = 0xf211_58c6_u32.to_le_bytes();
     const MENTION_NAME: [u8; 4] = 0x208e_68c9_u32.to_le_bytes();
     const USER_PROFILE: [u8; 4] = 0x53f3_ce5a_u32.to_le_bytes();
+    const TRANSFER_STARS: [u8; 4] = 0xf499_7e42_u32.to_le_bytes();
     let mut out = body.to_vec();
     for i in 0..body.len().saturating_sub(4) {
         // The user follows the constructor, or offset and length.
-        let at = if body[i..].starts_with(&USER_PROFILE) {
+        let at = if body[i..].starts_with(&USER_PROFILE) || body[i..].starts_with(&TRANSFER_STARS) {
             i + 4
         } else if body[i..].starts_with(&MENTION_NAME) {
             i + 12

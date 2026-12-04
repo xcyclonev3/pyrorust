@@ -11,7 +11,7 @@ use pyrorust_tl::{enums, functions, types, RemoteCall};
 
 use crate::client::lock;
 use crate::types::BotBusinessConnection;
-use crate::{Client, ClientError};
+use crate::{Client, ClientError, PeerRef};
 
 /// A connection that can't be read is not asked for again before this
 /// (pyrofork `UNREADABLE_CONNECTION_SECONDS`).
@@ -56,6 +56,220 @@ impl Client {
         lock(&self.inner.business_connections)
             .insert(connection.bot_connection_id.clone(), connection.clone());
         Ok(connection)
+    }
+
+    /// Deletes messages of the business account (pyrofork
+    /// `delete_business_messages`; for everyone); returns how many were
+    /// deleted.
+    pub async fn delete_business_messages(
+        &self,
+        business_connection_id: &str,
+        message_ids: Vec<i32>,
+    ) -> Result<i32, ClientError> {
+        let request = functions::messages::DeleteMessages {
+            revoke: true,
+            id: message_ids,
+        };
+        let enums::messages::AffectedMessages::AffectedMessages(a) = self
+            .invoke_with_business_connection(business_connection_id, &request)
+            .await?;
+        Ok(a.pts_count)
+    }
+
+    /// Marks a private chat of the business account read up to a message
+    /// (pyrofork `read_business_message`).
+    pub async fn read_business_message(
+        &self,
+        business_connection_id: &str,
+        chat: impl Into<PeerRef>,
+        message_id: i32,
+    ) -> Result<bool, ClientError> {
+        // A max_id of 0 would mark the whole chat as read.
+        if message_id < 1 {
+            return Err(ClientError::InvalidArgument(
+                "message_id must be a positive message identifier",
+            ));
+        }
+        let peer = self.resolve_peer(chat).await?;
+        // Business connections manage private chats only (TDLib's check).
+        if !matches!(peer, enums::InputPeer::InputPeerUser(_)) {
+            return Err(ClientError::InvalidArgument("chat must be a private chat"));
+        }
+        let request = functions::messages::ReadHistory {
+            peer,
+            max_id: message_id,
+        };
+        self.invoke_with_business_connection(business_connection_id, &request)
+            .await?;
+        Ok(true)
+    }
+
+    /// Changes the name of the business account (pyrofork
+    /// `set_business_account_name`): both names are sent, so the name
+    /// becomes exactly the one given.
+    pub async fn set_business_account_name(
+        &self,
+        business_connection_id: &str,
+        first_name: &str,
+        last_name: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        if first_name.trim().is_empty() {
+            return Err(ClientError::InvalidArgument("first_name must not be empty"));
+        }
+        let request = functions::account::UpdateProfile {
+            first_name: Some(first_name.to_string()),
+            last_name: Some(last_name.unwrap_or_default().to_string()),
+            about: None,
+        };
+        self.invoke_with_business_connection(business_connection_id, &request)
+            .await?;
+        Ok(true)
+    }
+
+    /// Changes (or with `None`, removes) the bio of the business account
+    /// (pyrofork `set_business_account_bio`).
+    pub async fn set_business_account_bio(
+        &self,
+        business_connection_id: &str,
+        bio: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        let request = functions::account::UpdateProfile {
+            first_name: None,
+            last_name: None,
+            about: Some(bio.unwrap_or_default().to_string()),
+        };
+        self.invoke_with_business_connection(business_connection_id, &request)
+            .await?;
+        Ok(true)
+    }
+
+    /// Changes (or with `None`, removes) the username of the business
+    /// account (pyrofork `set_business_account_username`).
+    pub async fn set_business_account_username(
+        &self,
+        business_connection_id: &str,
+        username: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        let request = functions::account::UpdateUsername {
+            username: username.unwrap_or_default().to_string(),
+        };
+        self.invoke_with_business_connection(business_connection_id, &request)
+            .await?;
+        Ok(true)
+    }
+
+    /// Removes the profile photo of the business account, or its public
+    /// photo (pyrofork `remove_business_account_profile_photo`).
+    pub async fn remove_business_account_profile_photo(
+        &self,
+        business_connection_id: &str,
+        is_public: bool,
+    ) -> Result<bool, ClientError> {
+        let request = functions::photos::UpdateProfilePhoto {
+            fallback: is_public,
+            bot: None,
+            id: enums::InputPhoto::InputPhotoEmpty,
+        };
+        self.invoke_with_business_connection(business_connection_id, &request)
+            .await?;
+        Ok(true)
+    }
+
+    /// The Telegram Stars of the business account (pyrofork
+    /// `get_business_account_star_balance`; the connection is read first).
+    pub async fn get_business_account_star_balance(
+        &self,
+        business_connection_id: &str,
+    ) -> Result<i64, ClientError> {
+        let connection = self.get_business_connection(business_connection_id).await?;
+        let request = functions::payments::GetStarsStatus {
+            ton: false,
+            peer: self.resolve_peer(connection.user.id).await?,
+        };
+        let enums::payments::StarsStatus::StarsStatus(status) = self
+            .invoke_with_business_connection(business_connection_id, &request)
+            .await?;
+        Ok(match status.balance {
+            enums::StarsAmount::StarsAmount(a) => a.amount,
+            enums::StarsAmount::StarsTonAmount(a) => a.amount,
+        })
+    }
+
+    /// Transfers Telegram Stars of the business account to the bot (pyrofork
+    /// `transfer_business_account_stars`): paid only if Telegram's price is
+    /// the given amount, as TDLib.
+    pub async fn transfer_business_account_stars(
+        &self,
+        business_connection_id: &str,
+        star_count: i64,
+    ) -> Result<bool, ClientError> {
+        let bot_id = match self.me() {
+            Some(me) => me.id,
+            None => {
+                let users = self
+                    .invoke(&functions::users::GetUsers {
+                        id: vec![enums::InputUser::InputUserSelf],
+                    })
+                    .await?;
+                match users.first() {
+                    Some(enums::User::User(u)) => u.id,
+                    Some(enums::User::UserEmpty(u)) => u.id,
+                    None => return Err(ClientError::UnexpectedAnswer("no bot account")),
+                }
+            }
+        };
+        let bot = match self.resolve_peer(bot_id).await? {
+            enums::InputPeer::InputPeerUser(u) => types::InputUser {
+                user_id: u.user_id,
+                access_hash: u.access_hash,
+            }
+            .into(),
+            _ => enums::InputUser::InputUserSelf,
+        };
+        let invoice: enums::InputInvoice = types::InputInvoiceBusinessBotTransferStars {
+            bot,
+            stars: star_count,
+        }
+        .into();
+        let form = self
+            .invoke_with_business_connection(
+                business_connection_id,
+                &functions::payments::GetPaymentForm {
+                    invoice: invoice.clone(),
+                    theme_params: None,
+                },
+            )
+            .await?;
+        let (form_id, prices) = match form {
+            enums::payments::PaymentForm::PaymentFormStars(f) => {
+                let enums::Invoice::Invoice(i) = f.invoice;
+                (f.form_id, i.prices)
+            }
+            enums::payments::PaymentForm::PaymentFormStarGift(f) => {
+                let enums::Invoice::Invoice(i) = f.invoice;
+                (f.form_id, i.prices)
+            }
+            _ => {
+                return Err(ClientError::InvalidArgument(
+                    "the transfer can't be paid in Telegram Stars",
+                ))
+            }
+        };
+        let amounts: Vec<i64> = prices
+            .iter()
+            .map(|enums::LabeledPrice::LabeledPrice(p)| p.amount)
+            .collect();
+        if amounts != [star_count] {
+            return Err(ClientError::InvalidArgument(
+                "Telegram's price of the transfer is not the given star count",
+            ));
+        }
+        self.invoke_with_business_connection(
+            business_connection_id,
+            &functions::payments::SendStarsForm { form_id, invoice },
+        )
+        .await?;
+        Ok(true)
     }
 
     /// pyrofork `read_business_connection`: the connection, read once for

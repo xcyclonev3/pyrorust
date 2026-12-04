@@ -1,0 +1,99 @@
+{
+ "connection_id": "bc1",
+ "owner": 4242,
+ "cases": [
+  {
+   "case": "delete",
+   "result": 2,
+   "requests": [
+    "8e9f28dd03626331d2958ee50100000015c4b51c020000000500000006000000"
+   ]
+  },
+  {
+   "case": "delete_one",
+   "result": 2,
+   "requests": [
+    "8e9f28dd03626331d2958ee50100000015c4b51c0100000007000000"
+   ]
+  },
+  {
+   "case": "read",
+   "result": true,
+   "requests": [
+    "8e9f28dd036263313a6d300e4ca5e8dd9210000000000000fe7300000000000009000000"
+   ]
+  },
+  {
+   "case": "name",
+   "result": true,
+   "requests": [
+    "8e9f28dd03626331755751780300000003416e6e034c6565"
+   ]
+  },
+  {
+   "case": "name_first_only",
+   "result": true,
+   "requests": [
+    "8e9f28dd03626331755751780300000003416e6e00000000"
+   ]
+  },
+  {
+   "case": "bio",
+   "result": true,
+   "requests": [
+    "8e9f28dd0362633175575178040000000861626f7574206d65000000"
+   ]
+  },
+  {
+   "case": "bio_remove",
+   "result": true,
+   "requests": [
+    "8e9f28dd03626331755751780400000000000000"
+   ]
+  },
+  {
+   "case": "username",
+   "result": true,
+   "requests": [
+    "8e9f28dd036263317cdd0b3e06616e6e6c656500"
+   ]
+  },
+  {
+   "case": "username_remove",
+   "result": true,
+   "requests": [
+    "8e9f28dd036263317cdd0b3e00000000"
+   ]
+  },
+  {
+   "case": "photo_remove",
+   "result": true,
+   "requests": [
+    "8e9f28dd036263313920e809000000000dbfd71c"
+   ]
+  },
+  {
+   "case": "photo_remove_public",
+   "result": true,
+   "requests": [
+    "8e9f28dd036263313920e809010000000dbfd71c"
+   ]
+  },
+  {
+   "case": "star_balance",
+   "result": 50,
+   "requests": [
+    "7062a87603626331",
+    "8e9f28dd03626331bfb3a94e000000004ca5e8dd9210000000000000fe73000000000000"
+   ]
+  },
+  {
+   "case": "transfer",
+   "result": true,
+   "requests": [
+    "8e9f28dd03626331bb8d143700000000427e99f44ca5e8dd01f2052a01000000079e2926080000003200000000000000",
+    "8e9f28dd0362633114c998790900000000000000427e99f44ca5e8dd01f2052a01000000079e2926080000003200000000000000"
+   ]
+  }
+ ]
+}
