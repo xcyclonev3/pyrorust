@@ -105,6 +105,20 @@ fn media_object(m: &Message) -> Value {
         put("file_size", json!(p.file_size));
         put("date", json!(p.date));
         put("thumbs", thumbs(&p.thumbs).unwrap_or(Value::Null));
+        if let Some(v) = &p.live_video {
+            put(
+                "live_video",
+                json!([
+                    v.info.file_id,
+                    v.info.file_unique_id,
+                    v.width,
+                    v.height,
+                    v.duration,
+                    v.file_name,
+                    v.supports_streaming
+                ]),
+            );
+        }
     } else if let Some(d) = &m.document {
         put("kind", json!("document"));
         doc(&mut put, &d.info);
@@ -213,7 +227,7 @@ fn expected_difference(case: &str) -> Option<(&'static str, Value)> {
 fn messages_parse_like_pyrofork() {
     let users = HashMap::from([(7, raw_user(7, "A", Some("a7"), false))]);
     let rows = vectors();
-    assert_eq!(rows.len(), 250);
+    assert_eq!(rows.len(), 253);
     let mut compared = 0;
     for row in &rows {
         let case = row["case"].as_str().unwrap();
@@ -251,6 +265,7 @@ fn messages_parse_like_pyrofork() {
             "chat": m.chat.as_ref().map(|c| c.id),
             "reply_to_message_id": m.reply_to_message_id,
             "has_media_spoiler": m.has_media_spoiler,
+            "invert_media": m.invert_media,
             "media_group_id": m.media_group_id,
             "via_bot": m.via_bot.as_ref().map(|u| u.id),
             "views": m.views,
@@ -278,6 +293,7 @@ fn messages_parse_like_pyrofork() {
             if matches!(
                 key.as_str(),
                 "has_media_spoiler"
+                    | "invert_media"
                     | "has_protected_content"
                     | "from_scheduled"
                     | "is_topic_message"
@@ -297,5 +313,5 @@ fn messages_parse_like_pyrofork() {
             );
         }
     }
-    assert_eq!(compared, 236, "cases pyrofork parses");
+    assert_eq!(compared, 239, "cases pyrofork parses");
 }

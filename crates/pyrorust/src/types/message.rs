@@ -371,6 +371,8 @@ pub struct Message {
     pub empty: bool,
     /// The media is hidden under a spoiler.
     pub has_media_spoiler: bool,
+    /// The caption or link preview is shown above the media.
+    pub invert_media: bool,
     /// The album it belongs to.
     pub media_group_id: Option<i64>,
     /// The bot it was sent through (inline mode).
@@ -563,6 +565,7 @@ impl Message {
                     silent: m.silent,
                     media,
                     has_media_spoiler: m.media.as_ref().is_some_and(|x| media_spoiler(x, media)),
+                    invert_media: m.invert_media,
                     media_group_id: m.grouped_id,
                     via_bot: m
                         .via_bot_id
@@ -598,7 +601,12 @@ impl Message {
                 self.photo = p
                     .photo
                     .as_ref()
-                    .and_then(|ph| Photo::from_raw(ph, p.ttl_seconds))
+                    .and_then(|ph| Photo::from_raw(ph, p.ttl_seconds));
+                if let (Some(photo), Some(enums::Document::Document(video))) =
+                    (&mut self.photo, &p.video)
+                {
+                    photo.live_video = Some(Video::live_from_raw(video, p.ttl_seconds));
+                }
             }
             M::MessageMediaGeo(g) => self.location = Location::from_raw(&g.geo, None),
             M::MessageMediaGeoLive(g) => self.location = Location::from_raw(&g.geo, Some(g)),

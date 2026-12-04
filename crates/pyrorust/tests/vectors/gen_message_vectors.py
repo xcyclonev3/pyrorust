@@ -70,6 +70,7 @@ def parse(message, chats=()):
         chat=getattr(parsed.chat, "id", None),
         reply_to_message_id=parsed.reply_to_message_id,
         has_media_spoiler=parsed.has_media_spoiler,
+        invert_media=parsed.invert_media,
         media_group_id=parsed.media_group_id,
         via_bot=getattr(parsed.via_bot, "id", None),
         views=parsed.views,
@@ -114,6 +115,12 @@ def media_object(parsed):
             out["location"] = [obj.location.longitude, obj.location.latitude] if obj.location else None
         if name == "dice":
             out["emoji"] = obj.emoji
+        live = getattr(obj, "live_video", None) if name == "photo" else None
+        if live is not None:
+            # Video.duration is a float and supports_streaming a bool in pyrorust
+            # (None is False, as for the other flags).
+            out["live_video"] = [live.file_id, live.file_unique_id, live.width, live.height,
+                                 float(live.duration), live.file_name, bool(live.supports_streaming)]
         thumbs = getattr(obj, "thumbs", None)
         if thumbs:
             out["thumbs"] = [[t.file_id, t.file_unique_id, t.width, t.height, t.file_size] for t in thumbs]
@@ -268,6 +275,15 @@ SIZES = [
 ]
 PHOTO = raw.types.Photo(id=555, access_hash=-77, file_reference=b"ref", date=1700000000, sizes=SIZES, dc_id=4)
 emit("photo object", plain(media=raw.types.MessageMediaPhoto(photo=PHOTO, ttl_seconds=10)))
+LIVE = raw.types.Document(
+    id=901, access_hash=55, file_reference=b"lv", date=1700000002, mime_type="video/mp4", size=4000, dc_id=4,
+    attributes=[raw.types.DocumentAttributeVideo(duration=2.5, w=10, h=20, supports_streaming=True),
+                raw.types.DocumentAttributeFilename(file_name="l.mp4")])
+emit("live photo", plain(media=raw.types.MessageMediaPhoto(photo=PHOTO, live_photo=True, video=LIVE)))
+emit("live photo without video attribute", plain(media=raw.types.MessageMediaPhoto(
+    photo=PHOTO, live_photo=True, video=raw.types.Document(
+        id=902, access_hash=56, file_reference=b"", date=1, mime_type="video/mp4", size=1, dc_id=2, attributes=[]))))
+emit("caption above media", plain(media=raw.types.MessageMediaPhoto(photo=PHOTO), invert_media=True))
 emit("photo only previews", plain(media=raw.types.MessageMediaPhoto(
     photo=raw.types.Photo(id=556, access_hash=1, file_reference=b"", date=1, sizes=[SIZES[0]], dc_id=2))))
 

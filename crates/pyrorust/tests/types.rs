@@ -248,6 +248,7 @@ fn media_files_follow_pyrofork_order() {
         date: 4,
         ttl_seconds: None,
         thumbs: vec![],
+        live_video: None,
     };
     let audio = Audio {
         info: info("audio"),
