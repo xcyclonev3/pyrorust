@@ -172,16 +172,17 @@ async fn download(
     }
 }
 
-fn get_file_offsets(server: &FakeServer) -> Vec<i64> {
+/// The offsets of the upload.getFile requests for one file.
+fn get_file_offsets(server: &FakeServer, file: i64) -> Vec<i64> {
     server
         .requests()
         .iter()
         .filter(|r| r.constructor_id() == functions::upload::GetFile::CONSTRUCTOR_ID)
-        .map(|r| {
-            functions::upload::GetFile::from_bytes(&r.body)
-                .unwrap()
-                .offset
+        .map(|r| functions::upload::GetFile::from_bytes(&r.body).unwrap())
+        .filter(|q| {
+            matches!(&q.location, enums::InputFileLocation::InputDocumentFileLocation(l) if l.id == file)
         })
+        .map(|q| q.offset)
         .collect()
 }
 
@@ -335,7 +336,6 @@ async fn the_download_matches_the_part_by_part_download() {
                     sequential(&full[..size], file_size, limit, offset);
                 let seen = Arc::new(Mutex::new(Vec::new()));
                 let log = seen.clone();
-                let before = get_file_offsets(&server).len();
                 let got = download(
                     &client,
                     &document(file_id, 2),
@@ -357,7 +357,7 @@ async fn the_download_matches_the_part_by_part_download() {
                 assert_eq!(*seen.lock().unwrap(), progress, "{case}: progress");
                 // Parts requested ahead may still be on their way: wait for them to be counted.
                 tokio::time::sleep(Duration::from_millis(20)).await;
-                let requested: Vec<i64> = get_file_offsets(&server)[before..].to_vec();
+                let requested = get_file_offsets(&server, file_id);
                 assert_eq!(requested[..requests.len()], requests[..], "{case}: offsets");
                 if hint == "exact" {
                     assert_eq!(
