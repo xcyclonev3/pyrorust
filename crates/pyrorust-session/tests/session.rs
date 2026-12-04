@@ -420,3 +420,22 @@ async fn pings_keep_flowing() {
     assert!(pings >= 3, "{pings} pings");
     session.stop().await;
 }
+
+/// test_session_restart.py (disconnect handler part): every disconnection of
+/// a started session is counted; stopping a stopped session is not one.
+#[tokio::test]
+async fn disconnections_are_counted() {
+    let server = FakeServer::start(TransportKind::Abridged, standard(|_| None))
+        .await
+        .unwrap();
+    let (session, _updates) = started(&server, config(&server)).await;
+    let disconnects = session.watch_disconnects();
+    assert_eq!(*disconnects.borrow(), 0);
+    session.restart().await;
+    assert!(session.is_started());
+    assert_eq!(*disconnects.borrow(), 1, "a restart disconnects once");
+    session.stop().await;
+    assert_eq!(*disconnects.borrow(), 2);
+    session.stop().await;
+    assert_eq!(*disconnects.borrow(), 2, "already stopped");
+}

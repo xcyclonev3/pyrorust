@@ -23,10 +23,12 @@ pub mod dispatcher;
 mod error;
 pub mod file_id;
 pub mod filters;
+pub mod methods;
 pub mod parser;
 pub mod types;
 pub mod utils;
 
 pub use client::{rpc_error, Client, ClientConfig, PeerRef, SendOptions};
-pub use dispatcher::{Dispatcher, Handler, HandlerError, RawUpdate, Update};
+pub use dispatcher::{Dispatcher, Handler, HandlerError, RawUpdate, SharedError, Update};
 pub use error::ClientError;
+pub use methods::auth::{LoginFuture, LoginInput, StaticLogin};

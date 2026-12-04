@@ -248,3 +248,84 @@ fn html_examples_from_pyroforks_tests() {
         [(0, 4), (9, 6), (19, 1)]
     );
 }
+
+/// test_layer_roundtrip.py test_formatted_date_html_and_markdown.
+#[test]
+fn formatted_dates_in_html_and_markdown() {
+    let parsed =
+        html::parse(r#"<tg-time unix="1647531900" format="wDT">tomorrow</tg-time>"#).unwrap();
+    let [e] = parsed.entities.as_slice() else {
+        panic!("{parsed:?}")
+    };
+    assert_eq!(
+        (e.kind, e.date),
+        (MessageEntityType::FormattedDate, Some(1647531900))
+    );
+    assert_eq!(
+        (e.day_of_week, e.long_date, e.long_time),
+        (Some(true), Some(true), Some(true))
+    );
+    assert_ne!(e.relative, Some(true));
+
+    // The syntax of the Bot API and TDLib: like custom emoji.
+    let parsed = markdown::parse("![soon](tg://time?unix=1647531900&format=r)", false).unwrap();
+    assert_eq!(parsed.entities[0].relative, Some(true));
+
+    let parsed = markdown::parse("at ![22:45](tg://time?unix=1647531900&format=t)", true).unwrap();
+    assert_eq!(parsed.text, "at 22:45");
+    let e = &parsed.entities[0];
+    assert_eq!(
+        (e.offset, e.length, e.date, e.short_time),
+        (3, 5, Some(1647531900), Some(true))
+    );
+
+    let date = MessageEntity {
+        date: Some(1647531900),
+        day_of_week: Some(true),
+        long_date: Some(true),
+        long_time: Some(true),
+        ..MessageEntity::new(MessageEntityType::FormattedDate, 0, 8)
+    };
+    assert_eq!(
+        html::unparse("tomorrow", std::slice::from_ref(&date)),
+        r#"<tg-time unix="1647531900" format="wDT">tomorrow</tg-time>"#
+    );
+    let md = markdown::unparse("tomorrow", std::slice::from_ref(&date));
+    assert_eq!(md, "![tomorrow](tg://time?unix=1647531900&format=wDT)");
+    let back = markdown::parse(&md, false).unwrap();
+    assert_eq!(back.entities[0].date, Some(1647531900));
+
+    // Like in TDLib, a plain link to tg://time is just a link.
+    let parsed = markdown::parse("[soon](tg://time?unix=1647531900)", false).unwrap();
+    assert_eq!(parsed.entities[0].kind, MessageEntityType::TextLink);
+    assert_eq!(
+        parsed.entities[0].url.as_deref(),
+        Some("tg://time?unix=1647531900")
+    );
+}
+
+/// test_formatted_date_without_valid_unix_time_is_dropped / test_invalid_formatted_dates.
+#[test]
+fn invalid_formatted_dates() {
+    for text in [
+        r#"<tg-time unix="0">x</tg-time>"#,
+        r#"<tg-time unix="abc" format="t">x</tg-time>"#,
+        r#"<tg-time format="r">x</tg-time>"#,
+        r#"<tg-time unix="4294967296">x</tg-time>"#,
+    ] {
+        let parsed = html::parse(text).unwrap();
+        assert_eq!(
+            (parsed.text.as_str(), parsed.entities.len()),
+            ("x", 0),
+            "{text}"
+        );
+    }
+    assert!(html::parse(r#"<tg-time unix="1647531900" format="x">bad</tg-time>"#).is_err());
+    for text in [
+        "![bad](tg://time?unix=1647531900&format=x)",
+        "![bad](tg://time?unix=0&format=t)",
+        "![bad](tg://time?format=t)",
+    ] {
+        assert!(markdown::parse(text, false).is_err(), "{text}");
+    }
+}

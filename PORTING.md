@@ -5,23 +5,23 @@ Every session starts by reading this file and ends by updating it.
 
 ## Next session starts here
 
-**State:** phase 1 (crypto) is done on branch `port/crypto` (PR open against `main`, not merged). Phase 0 is
-waiting only on CI activation (D9).
+**State (end of session 2, 2026-12-04):** phases 0–5 are merged into `main` (PRs #1–#6). Phase 6 (client core)
+is **verified locally** on branch `port/client`, open as PR #10 against `main`; the handler kinds that need the
+types of other categories moved to phase 7 (D44). CI is still inactive (D9).
 
-1. Check whether `.github/workflows/ci.yml` exists on `main` (D9). If it still lives in
-   `ci/github-actions/ci.yml`, remind the user to move it with a token that has the `workflow` scope; once it
-   runs, check macOS (ARMv8 AES backend) and the MSRV job, then mark phase 0 and phase 1 **verified in CI**.
-2. Check the `port/crypto` PR: answer review comments (receiving-code-review skill), merge only when the user
-   (or an explicit standing instruction) approves.
-3. Start **phase 2 (TL)** on branch `port/tl` from `main` (or from `port/crypto` if it is not merged yet):
-   - Write `docs/superpowers/plans/<date>-phase2-tl.md`.
-   - Read `compiler/api/compiler.py` (677 lines) and grep `compiler/api/source/main_api.tl` (layer 234); the
-     TL primitives are in `pyrogram/raw/core/` (851 lines, hand-written, not generated).
-   - First item: `pyrorust-tl-parser` — parse every line of main_api.tl, sys_msgs.tl, auth_key.tl; test that the
-     constructor count and every `#id` matches the crc32 of the normalised line (as compiler.py does).
-   - Golden vectors: install pyrofork in the venv (`.venv/bin/pip install -e /workspace/pyrofork`; the build
-     generates `pyrogram/raw`) and write a fixed-seed script that serialises sample objects for byte-exact
-     roundtrip tests (start from `benchmarks/tl_samples.py` and `tests/test_tl_*.py`).
+1. Check PR #10: handle review comments (receiving-code-review). Do not start phase 7 work on `port/client`: use a
+   new branch (`port/messages`) from `main` once #10 is merged, or stacked on `port/client` if it is not.
+2. Remind the user: move `ci/github-actions/ci.yml` to `.github/workflows/ci.yml` (needs the `workflow` scope, D9),
+   and revoke the session token used for pushes.
+3. Phase 7, first category `messages` (write `docs/superpowers/plans/<date>-phase7-messages.md` first):
+   - `get_messages` + pyrofork's message cache (`Cache` in client.py: ports `tests/test_cache.py`), then
+     `utils.read_related_message` / replies, which `tests/test_empty_messages.py` and `tests/test_update_reads.py` need.
+   - Then the handler kinds that need those: CallbackQuery (`types/bots_and_keyboards` + answer_callback_query),
+     InlineQuery, ChatMemberUpdated, ChatJoinRequest, UserStatus, Poll, Story, reactions (D44), and the keyboard
+     types (reply_keyboard / inline_keyboard filters, `reply_markup` of send_message).
+   - Then the rest of `pyrogram/methods/messages` (112 methods) by sub-area: send_* media (needs uploads: media DC
+     sessions, `save_file`, D30), forward/copy, history/search, reactions, polls, scheduled.
+4. Keep the differential approach: extend `crates/pyrorust/tests/vectors/gen_message_vectors.py` when Message grows.
 
 ## Reference versions
 
@@ -43,7 +43,7 @@ rows against the tables below.
 | 3 | MTProto + transports | offline fake-server tests (fake_network.py, test_mtproto.py, test_tcp.py, test_tl_*.py) | **verified locally**: encryption vs pyrofork vectors, all 5 transports byte-exact vs pyrofork's classes, TCP/proxy tests, key exchange vs a fake server. fake_network.py (a client-level fake) moves to phase 4. Branch `port/mtproto`. |
 | 4 | Session | invoke, ack, resend, bad_msg / bad_server_salt, reconnect, migration; test_session_*.py | **verified locally** (except DC migration, which pyrofork does in the client: phase 6). Branch `port/session`. |
 | 5 | Storage + file_id + session strings | test_storage_*.py, test_file_id.py | **verified locally**: pyrofork ↔ pyrorust session files and strings both ways; all pyrofork file ids + 120 random ones. MongoStorage not ported (D7). Branch `port/storage`. |
-| 6 | Client core | auth, get_me, send/edit/delete, updates, dispatcher, handlers, filters, parser | todo |
+| 6 | Client core | auth, get_me, send/edit/delete, updates, dispatcher, handlers, filters, parser | **verified locally** (branch `port/client`, PR #10; scope D44): parser verified vs pyrofork (6100+ cases); client start/stop, bot + user login (2FA SRP vs pyrofork vectors), DC migration, get_me, peers, send/edit/delete, updates (state, getDifference, min peers, gap recovery, watchdog), dispatcher with workers, message/edited/deleted/raw/error/disconnect handlers, every message filter but the keyboard ones, Message media/service classification identical to pyrofork on 206 parsed messages (D42); 93 tests. Handler kinds needing other categories' types → phase 7 (D44). |
 | 7 | Remaining methods/types | category by category, each with ported tests | todo |
 | 8 | Hardening for 1.0 | cargo-fuzz (TL, framing), no panics on malformed input, docs everywhere, examples, CHANGELOG, semver policy | todo |
 
@@ -56,15 +56,15 @@ differential tests green).
 
 | Crate | Status | Contents |
 |---|---|---|
-| `pyrorust-crypto` | **verified locally** | IGE/CTR/CBC, sha1/sha256, pq factorisation + DH prime, server RSA keys + raw RSA, DH checks; 49 tests |
+| `pyrorust-crypto` | **verified locally** | IGE/CTR/CBC, sha1/sha256, pq factorisation + DH prime, server RSA keys + raw RSA, DH checks, SRP 2FA check; 55 tests |
 | `pyrorust-tl-parser` | **verified locally** | schema parser, crc32 id check; 10 tests |
-| `pyrorust-tl-gen` | **verified locally** | code generator; 4 tests (+ the whole schema compiled by pyrorust-tl) |
-| `pyrorust-tl` | **verified locally** | generated layer 234 + runtime + core objects; 18 tests, 8043 golden vectors |
+| `pyrorust-tl-gen` | **verified locally** | code generator (+ `Peers` impls); 5 tests (+ the whole schema compiled by pyrorust-tl) |
+| `pyrorust-tl` | **verified locally** | generated layer 234 + runtime + core objects + `Peers`; 21 tests, 8043 golden vectors |
 | `pyrorust-errors` | **verified locally** | 720 error kinds with pyrofork class names; 8 tests |
-| `pyrorust-mtproto` | **verified locally** | encryption, msg_id/seq_no, 5 transports, tokio connection + proxies, DC table, auth key exchange, fake auth server (feature `testing`); 37 tests |
-| `pyrorust-session` | **verified locally** | Session (writer/reader/ping tasks), retry loop, auth key creation with retries, fake server (feature `testing`); 21 tests |
+| `pyrorust-mtproto` | **verified locally** | encryption, msg_id/seq_no, 5 transports, tokio connection + proxies, DC table, auth key exchange, fake auth server (feature `testing`); 31 tests (the earlier "37" was a miscount) |
+| `pyrorust-session` | **verified locally** | Session (writer/reader/ping tasks), retry loop, auth key creation with retries, disconnection counter, fake server with key exchange (feature `testing`); 22 tests |
 | `pyrorust-storage` | **verified locally** | Storage trait, SqliteStorage (file + memory, pyrofork schema), session strings; 14 tests |
-| `pyrorust` | in-progress | `file_id` (14 tests) + `tests/workspace_policy.rs` (4 tests) |
+| `pyrorust` | in-progress | file_id, parser, types (User, Chat, Message subset, MessageEntity, SentCode), filters (subset), dispatcher, Client (core + auth + utilities); 93 tests |
 
 ## Module status
 
@@ -103,13 +103,13 @@ Generated by `tools/porting_inventory.py` at the reference commits above, then m
 | `pyrogram/storage/mongo_storage.py` | 259 | `pyrorust-storage::mongo (optional)` | 5 | todo | optional backend, decision pending |
 | `pyrogram/storage/dummy_client.py` | 62 | `-` | 5 | todo | helper for mongo storage |
 | `pyrogram/file_id.py` | 482 | `pyrorust::file_id` | 5 | verified | byte-compatible incl. pyrofork's quirks |
-| `pyrogram/client.py` | 1476 | `pyrorust::Client` | 6 | todo |  |
-| `pyrogram/dispatcher.py` | 612 | `pyrorust::dispatcher` | 6 | todo |  |
-| `pyrogram/handlers/` | 2605 | `pyrorust::handlers` | 6 | todo |  |
-| `pyrogram/filters.py` | 1152 | `pyrorust::filters` | 6 | todo |  |
-| `pyrogram/parser/` | 950 | `pyrorust::parser` | 6 | todo | HTML + Markdown |
-| `pyrogram/utils.py` | 1147 | `pyrorust::utils` | 6 | todo | peer ids, helpers |
-| `pyrogram/enums/` | 2128 | `pyrorust::enums` | 6 | todo |  |
+| `pyrogram/client.py` | 1476 | `pyrorust::Client` | 6 | in-progress | connect/start/stop/invoke/fetch_peers/resolve_peer/handle_updates/recover_gaps/watchdog/authorize ported; takeout, qrcode login, media sessions, plugins not yet (see gaps) |
+| `pyrogram/dispatcher.py` | 612 | `pyrorust::dispatcher` | 6 | verified | groups, one pass for typed + raw handlers, propagation, workers, error handlers, reset on stop; update parsers for messages (incl. scheduled), edits, deletions; the other parsers come with their types (phase 7, D44); conversation handler → pyromod (phase 7) |
+| `pyrogram/handlers/` | 2605 | `pyrorust::dispatcher::Handler` | 6 | in-progress | Message, EditedMessage, DeletedMessages, RawUpdate, Error, Disconnect; the rest with their types (phase 7, D44) |
+| `pyrogram/filters.py` | 1152 | `pyrorust::filters` | 6 | ported | sync filters (D37): every message filter (media/service types, senders, flags, forum topics, linked_channel, command, regex (D43)) but reply_keyboard / inline_keyboard (keyboard types, phase 7); callback/inline-query variants of regex/user/chat come with those updates |
+| `pyrogram/parser/` | 950 | `pyrorust::parser` | 6 | verified | HTML + Markdown, parse + unparse identical to pyrofork on 6100+ cases except D32 |
+| `pyrogram/utils.py` | 1147 | `pyrorust::utils` | 6 | in-progress | peer ids done; SRP → pyrorust-crypto::srp (verified); the rest goes with its users in phase 7 |
+| `pyrogram/enums/` | 2128 | `pyrorust::types` / `parser` | 6 | in-progress | ChatType, MessageMediaType (subset), MessageEntityType, ParseMode, SentCodeType, NextCodeType; Rust enums live next to their types |
 | `pyrogram/types/object.py` | 133 | `pyrorust::types` | 6 | todo | base object |
 | `pyrogram/types/update.py` | 30 | `pyrorust::types` | 6 | todo |  |
 | `pyrogram/types/list.py` | 31 | `pyrorust::types` | 6 | todo |  |
@@ -138,24 +138,24 @@ Generated by `tools/porting_inventory.py` at the reference commits above, then m
 
 | category | methods | lines | target | phase | status |
 | --- | --- | --- | --- | --- | --- |
-| advanced | 3 | 546 | `pyrorust::methods::advanced` | 6 | todo |
-| auth | 25 | 1684 | `pyrorust::methods::auth` | 6 | todo |
+| advanced | 3 | 546 | `pyrorust::Client` | 6 | in-progress (invoke, resolve_peer; save_file → phase 7 uploads) |
+| auth | 25 | 1684 | `pyrorust::methods::auth` | 6 | in-progress (connect, initialize/terminate (inside start/stop), sign_in_bot, send_code, resend_code, sign_in, check_password, get_password_hint, send_recovery_code, recover_password, log_out; qrcode, oauth, firebase, sessions, web tokens, external links → todo) |
 | bots | 45 | 3610 | `pyrorust::methods::bots` | 7 | todo |
 | business | 16 | 1320 | `pyrorust::methods::business` | 7 | todo |
 | chats | 55 | 4819 | `pyrorust::methods::chats` | 7 | todo |
 | communities | 13 | 836 | `pyrorust::methods::communities` | 7 | todo |
 | contacts | 5 | 331 | `pyrorust::methods::contacts` | 7 | todo |
-| decorators | 39 | 2703 | `pyrorust::methods::decorators` | 6 | todo |
+| decorators | 39 | 2703 | `Client::add_handler` | 6 | N/A in Rust (D41): `add_handler(Handler::…)` replaces `@app.on_*` |
 | forums | 13 | 907 | `pyrorust::methods::forums` | 7 | todo |
 | invite_links | 17 | 1261 | `pyrorust::methods::invite_links` | 7 | todo |
-| messages | 112 | 14424 | `pyrorust::methods::messages` | 7 | todo |
+| messages | 112 | 14424 | `pyrorust::methods::messages` | 7 | todo (send_message, edit_message_text, delete_messages ported in phase 6) |
 | password | 3 | 267 | `pyrorust::methods::password` | 7 | todo |
 | payments | 32 | 3227 | `pyrorust::methods::payments` | 7 | todo |
 | phone | 1 | 128 | `pyrorust::methods::phone` | 7 | todo |
 | pyromod | 12 | 908 | `pyrorust::methods::pyromod` | 7 | todo |
 | stickers | 18 | 1463 | `pyrorust::methods::stickers` | 7 | todo |
-| users | 30 | 2547 | `pyrorust::methods::users` | 7 | todo |
-| utilities | 13 | 877 | `pyrorust::methods::utilities` | 7 | todo |
+| users | 30 | 2547 | `pyrorust::methods::users` | 7 | todo (get_me ported in phase 6) |
+| utilities | 13 | 877 | `pyrorust::methods::utilities` | 6 | in-progress (start, stop, restart, add_handler, export_session_string, ping; run/idle/compose/run_sync/stop_transmission/remove_handler → todo) |
 | wallet | 38 | 2527 | `pyrorust::methods::wallet` | 7 | todo |
 | widgets | 6 | 697 | `pyrorust::methods::widgets` | 7 | todo |
 
@@ -163,23 +163,23 @@ Generated by `tools/porting_inventory.py` at the reference commits above, then m
 
 | category | types | lines | target | phase | status |
 | --- | --- | --- | --- | --- | --- |
-| authorization | 7 | 597 | `pyrorust::types::authorization` | 6 | todo |
+| authorization | 7 | 597 | `pyrorust::types` | 6 | in-progress (SentCode; TermsOfService, LoginToken, ActiveSession(s), ... → todo) |
 | bots_and_keyboards | 50 | 4318 | `pyrorust::types::bots_and_keyboards` | 7 | todo |
 | business | 6 | 619 | `pyrorust::types::business` | 7 | todo |
 | inline_mode | 20 | 2464 | `pyrorust::types::inline_mode` | 7 | todo |
 | input_media | 9 | 651 | `pyrorust::types::input_media` | 7 | todo |
 | input_message_content | 11 | 851 | `pyrorust::types::input_message_content` | 7 | todo |
-| messages_and_media | 87 | 16520 | `pyrorust::types::messages_and_media` | 7 | todo |
+| messages_and_media | 87 | 16520 | `pyrorust::types::messages_and_media` | 7 | todo (phase 6: Message without media objects/keyboards, MessageEntity, MessageOrigin, media/service types) |
 | payments | 20 | 2262 | `pyrorust::types::payments` | 7 | todo |
 | pyromod | 2 | 158 | `pyrorust::types::pyromod` | 7 | todo |
 | rich_messages | 13 | 4583 | `pyrorust::types::rich_messages` | 7 | todo |
-| user_and_chats | 62 | 8157 | `pyrorust::types::user_and_chats` | 7 | todo |
+| user_and_chats | 62 | 8157 | `pyrorust::types::user_and_chats` | 7 | todo (User, Chat core fields in phase 6) |
 | wallet | 28 | 2241 | `pyrorust::types::wallet` | 7 | todo |
 | widgets | 2 | 407 | `pyrorust::types::widgets` | 7 | todo |
 
 ### Handlers (`pyrogram/handlers`)
 
-41 files, ported in phase 6 (core) / 7 (feature-specific); status: todo.
+41 files, ported in phase 6 (core) / 7 (feature-specific, D44). Ported: `message_handler`, `edited_message_handler`, `deleted_messages_handler`, `raw_update_handler`, `error_handler`, `disconnect_handler` (as `Handler` variants). The rest: phase 7.
 
 `bot_business_connect_handler`, `bot_business_message_handler`, `business_connected_bot_handler`, `callback_query_handler`, `chat_join_request_handler`, `chat_join_result_handler`, `chat_member_updated_handler`, `chosen_inline_result_handler`, `conversation_handler`, `deleted_bot_business_messages_handler`, `deleted_ephemeral_messages_handler`, `deleted_messages_handler`, `disconnect_handler`, `edited_bot_business_message_handler`, `edited_ephemeral_message_handler`, `edited_message_handler`, `ephemeral_message_handler`, `error_handler`, `guest_query_handler`, `handler`, `inline_query_handler`, `managed_bot_updated_handler`, `message_draft_stopped_handler`, `message_handler`, `message_reaction_count_updated_handler`, `message_reaction_updated_handler`, `pending_message_handler`, `poll_handler`, `pre_checkout_query_handler`, `purchased_paid_media_handler`, `raw_update_handler`, `shared_widget_query_handler`, `shipping_query_handler`, `story_handler`, `ton_connect_pending_disconnect_handler`, `ton_connect_session_handler`, `ton_wallet_gasless_transfers_info_handler`, `ton_wallet_state_handler`, `user_status_handler`, `user_subscription_updated_handler`, `widget_query_handler`
 
@@ -187,16 +187,16 @@ Generated by `tools/porting_inventory.py` at the reference commits above, then m
 
 | pyrofork test | lines | phase | status |
 | --- | --- | --- | --- |
-| `tests/filters/test_command.py` | 148 | 6 | todo |
-| `tests/parser/test_html.py` | 482 | 6 | todo |
-| `tests/parser/test_markdown.py` | 178 | 6 | todo |
-| `tests/parser/test_parser_utils.py` | 172 | 6 | todo |
-| `tests/test_cache.py` | 57 | 6 | todo |
-| `tests/test_client_start.py` | 98 | 6 | todo |
-| `tests/test_decorators.py` | 245 | 6 | todo |
-| `tests/test_dispatcher_lifecycle.py` | 230 | 6 | todo |
+| `tests/filters/test_command.py` | 148 | 6 | verified (`tests/filters.rs`) |
+| `tests/parser/test_html.py` | 482 | 6 | verified (differential, `tests/parser.rs`; D32) |
+| `tests/parser/test_markdown.py` | 178 | 6 | verified (differential, `tests/parser.rs`) |
+| `tests/parser/test_parser_utils.py` | 172 | 6 | verified (`tests/parser.rs`) |
+| `tests/test_cache.py` | 57 | 7 | todo (the message cache comes with get_messages) |
+| `tests/test_client_start.py` | 98 | 6 | verified (`tests/client.rs`: getState + get_me together, failures disconnect) |
+| `tests/test_decorators.py` | 245 | 6 | N/A (no decorators/plugins in Rust, D41) |
+| `tests/test_dispatcher_lifecycle.py` | 230 | 6 | ported (stop drops handlers, raw handler errors); conversation handler → phase 7 (pyromod); worker-lock cases N/A (sync handler registry) |
 | `tests/test_download_failures.py` | 275 | 7 | todo |
-| `tests/test_empty_messages.py` | 205 | 6 | todo |
+| `tests/test_empty_messages.py` | 205 | 7 | todo (needs get_messages) |
 | `tests/test_errors.py` | 63 | 2 | verified |
 | `tests/test_feature_ai.py` | 442 | 7 | todo |
 | `tests/test_feature_bot_api_10_5.py` | 286 | 7 | todo |
@@ -219,16 +219,16 @@ Generated by `tools/porting_inventory.py` at the reference commits above, then m
 | `tests/test_feature_wallet.py` | 1069 | 7 | todo |
 | `tests/test_feature_widgets.py` | 349 | 7 | todo |
 | `tests/test_file_id.py` | 226 | 5 | ported (ChatPhoto._parse cases → phase 7 with types) |
-| `tests/test_get_me.py` | 51 | 6 | todo |
-| `tests/test_handler_callbacks.py` | 189 | 6 | todo |
-| `tests/test_layer_roundtrip.py` | 874 | 6 | todo (client-level helpers: offline_client, parse_message) |
+| `tests/test_get_me.py` | 51 | 6 | verified (`tests/client.rs`) |
+| `tests/test_handler_callbacks.py` | 189 | 6 | ported (propagation, `tests/dispatcher.rs`); sync-vs-async callback cases N/A in Rust; listener case → phase 7 (pyromod) |
+| `tests/test_layer_roundtrip.py` | 874 | 6/7 | ported: entity and formatted-date cases (`tests/parser.rs`, `tests/types.rs`); keyboards, polls, gifts, chats, topics, scheduled → phase 7 with their categories |
 | `tests/test_lists.py` | 517 | 7 | todo |
 | `tests/test_mtproto.py` | 263 | 3 | ported (pack/unpack/factory vs pyrofork vectors; the Session-level part is phase 4) |
 | `tests/test_pyromod.py` | 221 | 7 | todo |
-| `tests/test_sent_code.py` | 86 | 6 | todo |
+| `tests/test_sent_code.py` | 86 | 6 | verified (`tests/auth.rs`; unknown code types cannot exist: exhaustive match) |
 | `tests/test_session_invoke.py` | 107 | 4 | verified |
 | `tests/test_session_order.py` | 199 | 4 | verified (obfuscated keystream order holds by construction: one writer task) |
-| `tests/test_session_restart.py` | 154 | 4 | ported (disconnect-handler part → phase 6 client) |
+| `tests/test_session_restart.py` | 154 | 4/6 | verified (disconnect handler: `Session::watch_disconnects` + `Handler::disconnect`) |
 | `tests/test_session_start.py` | 101 | 4 | verified |
 | `tests/test_storage_accessors.py` | 100 | 5 | verified (Mongo case N/A, D7) |
 | `tests/test_storage_commits.py` | 180 | 5 | verified |
@@ -237,8 +237,8 @@ Generated by `tools/porting_inventory.py` at the reference commits above, then m
 | `tests/test_tl_primitives.py` | 139 | 2 | verified (short data is an error, see D24) |
 | `tests/test_tl_serialization.py` | 125 | 2 | verified (as golden vectors) |
 | `tests/test_transfers.py` | 416 | 7 | todo |
-| `tests/test_update_errors.py` | 126 | 6 | todo |
-| `tests/test_update_reads.py` | 597 | 6 | todo |
+| `tests/test_update_errors.py` | 126 | 6 | verified (`tests/client.rs`) |
+| `tests/test_update_reads.py` | 597 | 7 | todo (topics and replied messages: needs get_messages/forums) |
 | `tests/test_vector_results.py` | 152 | 2 | ported (TL parts; typed `RemoteCall::Return` replaces RESULT_VECTOR; session parts N/A) |
 
 ### Benchmarks (`benchmarks/`)
@@ -290,22 +290,40 @@ Generated by `tools/porting_inventory.py` at the reference commits above, then m
 | D29 | 2026-12-04 | Session differences from pyrofork: one writer task (msg_id order and no half-written packets on cancellation); bad_msg_notification 16/17 sets a server time offset from the notification's msg_id; bad_server_salt resends bounded to 5; a lost connection fails pending requests at once with `ConnectionLost` (retried by invoke) instead of letting them time out; transport error -404 → `AuthKeyNotFound`, no restart; new_session_created updates the salt; session start retries 1 s apart (pyrofork: immediately, forever) and `start_attempts` can bound it; updates leave as raw `Updates` bodies on a channel. | Same protocol behaviour, fewer stuck states. | Low. |
 | D30 | 2026-12-04 | DC migration (PHONE_MIGRATE/USER_MIGRATE/NETWORK_MIGRATE) and media/other-DC sessions (export/import authorization) are client logic in pyrofork (send_code, sign_in_bot, inline_session.get_session) and are ported with the client in phase 6. | Follows pyrofork's layering. | None. |
 | D31 | 2026-12-04 | `Storage` is a synchronous, object-safe trait (`&mut self` setters); `SqliteStorage` uses rusqlite with bundled SQLite and pyrofork's exact schema; peer/state changes are batched in a transaction committed by save(), any setter, drop, or `flush_due()` after the commit delay (the client calls it periodically instead of an event-loop timer). The usernames table is created on open if missing. MongoStorage stays unported (D7). New dep: `rusqlite 0.43` (bundled). | SQLite calls are microseconds; pyrofork also runs them on the event loop. Same files, same strings. | An async backend (Mongo, remote) would need an async trait later. |
+| D32 | 2026-12-04 | HTML unparse writes `<blockquote expandable>` only for expandable quotes; pyrofork writes it for every blockquote (its parse then turns plain quotes expandable). Every other parse/unparse output is identical to pyrofork (differential test). | Round-trips keep the entity type. | A user relying on pyrofork's output string sees a difference. |
+| D33 | 2026-12-04 | The fake session server also runs auth key exchanges (test RSA key, D28) and accepts the exchanged keys; unknown keys get -404 as from Telegram. `ClientConfig::server_keys` sets the server's RSA keys (empty = Telegram's) and `server_address` overrides every DC's address. `ClientConfig`'s Debug hides api_hash, bot token and session string. | First logins and DC migrations are tested end to end; private/test servers have their own keys. | None for Telegram users (defaults unchanged). |
+| D34 | 2026-12-04 | pyrofork's invoke caches the users/chats of every result: the generator emits a `Peers` impl per boxed type (users/chats/updates fields) and `RemoteCall::Return: Peers`. A cache failure after a request is logged, not returned. `no_updates` wraps requests in invokeWithoutUpdates. | Parity for raw invoke users; a request that ran must not look failed (no duplicate sends on retry). | A storage error goes unnoticed except in logs. |
+| D35 | 2026-12-04 | 2FA: SRP in pyrorust-crypto (byte-exact vs pyrofork), stricter than pyrofork: p must be Telegram's DH prime, 1 < g < p−1, 0 < B < p. New dep `pbkdf2 0.13` (RustCrypto, MSRV 1.85). The crypto crates build with opt-level 3 in dev/test profiles (100000 PBKDF2 rounds took ~3 s unoptimised). | Same hostile-server stance as D16/D26. | A new server prime would need a release (as for the key exchange). |
+| D36 | 2026-12-04 | No terminal prompts in the library: `Client::authorize` / `start_with_login` ask through a `LoginInput` trait (`StaticLogin` = pyrofork's phone_number/phone_code/password params); a 400 answer goes to `rejected()` and the question is asked again. Password recovery and QR login are separate methods / todo. `auth.sentCodeSuccess` / `sentCodePaymentRequired` are errors (pyrofork crashes on them). | Libraries should not own stdin; examples will provide a console `LoginInput`. | Users wanting pyrofork's exact console flow write ~20 lines. |
+| D37 | 2026-12-04 | Filters are synchronous predicates on the parsed Message (pyrofork's are async and get the client); `command` takes the bot username in its options instead of reading client.me. Handlers are closures returning futures; `HandlerError::{StopPropagation, ContinuePropagation}` replace the exceptions. Typed and raw handlers share one pass over the groups, as in pyrofork. Workers: min(32, CPUs + 4) tasks, like pyrofork. | No filter in the core set needs I/O; sync filters compose without boxing futures. | Filters needing requests (e.g. pyromod listeners) need an async variant later. |
+| D38 | 2026-12-04 | `stop()` drops the handlers, as pyrofork's Dispatcher.stop() (handlers are added again before a restart). `recover_gaps` errors at start are logged, not returned (pyrofork raises after connecting, leaving a half-started client). | Parity on the first; the second avoids a connected client whose start() failed. | Users who expect handlers to survive restart() must re-add them (documented). |
+| D39 | 2026-12-04 | `tools/check.sh` builds with `CARGO_INCREMENTAL=0` unless set: incremental artifacts of the generated TL crate on two toolchains filled the sandbox disk (29 GB target dir). | Keeps the gate runnable; CI builds non-incrementally anyway. | Slower local rebuilds. |
+| D40 | 2026-12-04 | Message (phase 6) is a subset of pyrofork's: ids, chat, sender, dates, text/caption, entities, flags, reply id, media kind, service/empty; the rest of `Message._parse` comes with the phase 7 categories. | The client core needs these fields; the 6000-line parser is ported with the types it uses. | Adding pub fields later breaks struct literals; make the struct `#[non_exhaustive]` before 1.0. |
+| D41 | 2026-12-04 | Decorators (`@app.on_message`, plugins with `@Client.on_message` / load_plugins) have no Rust equivalent; `Client::add_handler(Handler::…, group)` is the API. Not a dropped feature: the same handlers are reachable. | Rust has no decorators or runtime module loading. | None functionally. |
+| D42 | 2026-12-04 | Message parsing is pyrofork's (differential test on 220 raw messages) except where pyrofork is visibly wrong: invoices report `INVOICE` (pyrofork assigns it to the wrong variable and reports no media); a game score replying to a message is `GAME_HIGH_SCORE` without reading the reply (pyrofork only after a network read); the `web_page` filter tests the link preview (pyrofork reads a field that no longer exists); `supergroup_chat_created` is a channel-created service in a supergroup (pyrofork never sets it). | Fixing a bug is cheaper than porting it; each case is in the test as an explicit exception. | Code relying on pyrofork's wrong values sees the right ones. |
+| D43 | 2026-12-04 | New dependency `regex 1` for `filters::regex` (Rust syntax: no look-around/backreferences; inline flags instead of `re.*` flags); the filter returns `regex::Error` for bad patterns. pyrofork's `message.matches` is not set (filters are pure). | The standard, maintained regex crate. | Python patterns using look-around must be rewritten. |
+| D44 | 2026-12-04 | Phase 6 ends with the client core: message/edited/deleted/raw/error/disconnect handlers. CallbackQuery, InlineQuery, ChatMemberUpdated, ChatJoinRequest, UserStatus, Poll, Story, reactions and the other handler kinds move to phase 7 with the types and methods they need (callback queries read their message with get_messages, keyboards are bots_and_keyboards types). | The spec groups methods/types by category in phase 7; porting the handlers first would mean stub types. | The client is usable for message bots only until those categories land. |
 | D8 | 2026-12-04 | Phase plans live in `docs/superpowers/plans/`; agent scratch (`.superpowers/`) is git-ignored. | Superpowers skill convention. | None. |
 
 ## Known gaps
 
-- Phases 0–2 have code (crypto, TL, errors). Everything from phase 3 on is listed below with its status.
-- **Not constant-time:** RSA encryption (`num-bigint` modpow) runs on a secret message (it contains `new_nonce`), as in
-  pyrofork (Python ints). Phase 3 will also need `g^b mod p` with secret `b`: decide then between num-bigint
-  (parity with pyrofork) and a constant-time bigint (e.g. crypto-bigint); log the decision.
-- pyrofork's auth flow uses the legacy RSA padding (`sha1 + data + padding`), not `RSA_PAD`; ported as-is for
-  parity. Revisit in phase 3 (Telegram documents RSA_PAD for new clients).
+- **CI is not active** (D9): `ci/github-actions/ci.yml` must be moved to `.github/workflows/ci.yml` by someone with the
+  `workflow` scope. macOS (ARMv8 AES backend) and the MSRV job have never run; everything is verified on x86_64
+  Linux only (stable 1.97 + 1.89). The MSRV toolchain has no clippy locally.
+- **No live tests:** nothing has run against Telegram (no test-DC credentials were provided). All client tests use the
+  fake server, which is written from pyrofork's behaviour, not from Telegram's.
+- **Not constant-time:** RSA encryption, the DH `g^b mod p` and the SRP exponentiations use num-bigint (variable time),
+  as pyrofork uses Python ints. A constant-time bigint (crypto-bigint) is possible later.
+- pyrofork's auth flow uses the legacy RSA padding (`sha1 + data + padding`), not `RSA_PAD`; ported as-is for parity.
 - Not ported from tgcrypto tests (not applicable in Rust, D13): wrong argument count/type, key/IV size errors,
   buffer-release-after-error checks.
 - Performance vs tgcrypto on the same VM: IGE and CBC-encrypt on par; CTR ~0.6–1.2×, CBC-decrypt ~0.55–0.7×.
-- CI is not active (D9): `ci/github-actions/ci.yml` must be moved to `.github/workflows/ci.yml` by someone with the `workflow` scope.
-- The MSRV toolchain has no clippy in the local sandbox; clippy runs on stable only (local and CI).
-- macOS and the MSRV job have never run in CI; only Linux stable + 1.85 were checked locally.
+- Client gaps after phase 6: Message has no media objects, keyboards, topics or reply messages yet (D40); only
+  message/edited/deleted/raw/error/disconnect handlers (D44); no takeout session, QR-code login, OAuth/firebase
+  logins; no media DC sessions or file transfers (phase 7); no `run()` / `idle()` helpers; handlers are removed by
+  group only (`Dispatcher::remove_group`).
+- Undecided (D7): sync wrappers (`pyrogram/sync.py`) and MongoStorage.
+- Reviews were self-reviews (no subagent tool); the PRs have had no human review yet.
 
 ## Benchmarks
 
@@ -360,3 +378,18 @@ vs `tests/vectors/bench_tgcrypto.py` (tgcrypto-pyrofork, same VM), MiB/s:
   not to be a bug; comment + regression test added. Deferred minors: CTR allocates its 64-block batch on the heap per
   call; `SERVER_PUBLIC_KEYS` is a fixed-size array (adding a key changes its type); `InvalidPq` message mentions
   32-bit even when `decompose` alone fails.
+
+### 2026-12-04 — session 2 (phases 2–6)
+
+- Phases 2–5 ported and verified locally on stacked branches (PRs #2–#5; see the phase table). PORTING.md's "Next
+  session" and "Known gaps" sections had not been updated since phase 1: fixed in this session.
+- Phase 6 on `port/client` (PR #6): parser (differential vs pyrofork), client core, user login with SRP, update
+  handling (state, getDifference, min peers, gap recovery, watchdog), dispatcher + handlers + core filters, utilities.
+  The fake server gained key exchanges, so first logins and DC migrations run end to end.
+- Verified with `tools/check.sh` (fmt, clippy -D warnings, tests on stable 1.97 and 1.89): 259 tests per toolchain
+  (crypto 55, tl-parser 10, tl-gen 5, tl 21, errors 8, mtproto 31, session 22, storage 14, pyrorust 93).
+- Message parsing: differential test against pyrofork's `Message._parse` (220 raw messages: every media and
+  action constructor, documents of each kind, optional fields), identical on the 206 pyrofork parses except D42.
+  Key behaviours were checked by mutation (migration, short-update pts, filters, stop, SRP, watchdog, min peers):
+  each mutation made a test fail.
+- The disk filled up (29 GB of incremental artifacts): `cargo clean` and D39.

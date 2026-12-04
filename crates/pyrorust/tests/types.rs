@@ -1,0 +1,170 @@
+//! Parsing of the high-level types (the core of pyrofork's Message._parse,
+//! User._parse and Chat._parse).
+
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+
+mod common;
+
+use std::collections::HashMap;
+
+use pyrorust::types::{ChatType, Message, MessageMediaType};
+use pyrorust_tl::{enums, types, Deserializable};
+
+use common::{golden, peer_user, raw_message, raw_user};
+
+fn with_media(text: &str, media: enums::MessageMedia) -> enums::Message {
+    let enums::Message::Message(mut m) = raw_message(1, peer_user(42), text, false) else {
+        unreachable!()
+    };
+    m.media = Some(media);
+    enums::Message::Message(m)
+}
+
+fn parse(message: &enums::Message) -> Message {
+    let users = HashMap::from([(42, raw_user(42, "Alice", Some("alice"), false))]);
+    Message::from_raw(message, &users, &HashMap::new())
+}
+
+#[test]
+fn empty_text_is_none_as_in_pyrofork() {
+    let m = parse(&raw_message(1, peer_user(42), "", false));
+    assert_eq!(m.text, None);
+    assert_eq!(m.content(), None);
+    assert!(!m.empty && m.service.is_none());
+}
+
+#[test]
+fn media_messages_have_captions_and_web_pages_text() {
+    let photo = enums::MessageMedia::from_bytes(&golden("types.messageMediaPhoto unset")).unwrap();
+    let m = parse(&with_media("a caption", photo.clone()));
+    assert_eq!(m.media, Some(MessageMediaType::Photo));
+    assert_eq!((m.text, m.caption.as_deref()), (None, Some("a caption")));
+    let m = parse(&with_media("", photo));
+    assert_eq!((m.text, m.caption), (None, None));
+
+    let page: enums::MessageMedia = types::MessageMediaWebPage {
+        force_large_media: false,
+        force_small_media: false,
+        manual: false,
+        safe: false,
+        webpage: types::WebPageEmpty { id: 1, url: None }.into(),
+    }
+    .into();
+    let m = parse(&with_media("see https://example.com", page));
+    assert_eq!(m.media, Some(MessageMediaType::WebPagePreview));
+    assert_eq!(m.text.as_deref(), Some("see https://example.com"));
+    assert_eq!(m.caption, None);
+    // A pending preview is no media at all (pyrofork drops it).
+    let pending =
+        enums::MessageMedia::from_bytes(&golden("types.messageMediaWebPage unset")).unwrap();
+    let m = parse(&with_media("later", pending));
+    assert_eq!((m.media, m.text.as_deref()), (None, Some("later")));
+}
+
+#[test]
+fn private_messages_come_from_the_peer() {
+    let m = parse(&raw_message(7, peer_user(42), "hi", false));
+    let from = m.from_user.unwrap();
+    assert_eq!((from.id, from.username.as_deref()), (42, Some("alice")));
+    let chat = m.chat.unwrap();
+    assert_eq!((chat.id, chat.kind), (42, ChatType::Private));
+    assert_eq!(chat.first_name.as_deref(), Some("Alice"));
+}
+
+#[test]
+fn empty_and_service_messages() {
+    let empty: enums::Message = types::MessageEmpty {
+        id: 5,
+        peer_id: Some(peer_user(42)),
+    }
+    .into();
+    let m = parse(&empty);
+    assert!(m.empty);
+    assert_eq!((m.id, m.chat.map(|c| c.id)), (5, Some(42)));
+
+    // An action pyrofork does not type (messageActionEmpty): no service type, not empty.
+    let service = enums::Message::from_bytes(&golden("types.messageService unset")).unwrap();
+    let m = parse(&service);
+    assert!(m.service.is_none() && !m.empty);
+    assert_eq!(m.text, None);
+}
+
+#[test]
+fn entities_render_back_to_html_and_markdown() {
+    let enums::Message::Message(mut raw) = raw_message(1, peer_user(42), "bold and code", false)
+    else {
+        unreachable!()
+    };
+    raw.entities = Some(vec![
+        types::MessageEntityBold {
+            offset: 0,
+            length: 4,
+        }
+        .into(),
+        types::MessageEntityCode {
+            offset: 9,
+            length: 4,
+        }
+        .into(),
+    ]);
+    let m = parse(&enums::Message::Message(raw));
+    assert_eq!(
+        m.html().as_deref(),
+        Some("<b>bold</b> and <code>code</code>")
+    );
+    assert_eq!(m.markdown().as_deref(), Some("**bold** and `code`"));
+}
+
+/// test_layer_roundtrip.py test_message_entity_parses_without_users and the
+/// layer 230 entity types.
+#[test]
+fn entities_of_layer_230_and_mentions_without_users() {
+    use pyrorust::types::{MessageEntity, MessageEntityType as ET};
+    let mention: enums::MessageEntity = types::MessageEntityMentionName {
+        offset: 0,
+        length: 1,
+        user_id: 7,
+    }
+    .into();
+    let e = MessageEntity::from_raw(&mention);
+    assert_eq!((e.kind, e.user_id), (ET::TextMention, Some(7)));
+    for (raw, kind) in [
+        (
+            enums::MessageEntity::from(types::MessageEntityTonAddress {
+                offset: 0,
+                length: 4,
+            }),
+            ET::TonAddress,
+        ),
+        (
+            types::MessageEntityDiffInsert {
+                offset: 0,
+                length: 4,
+            }
+            .into(),
+            ET::DiffInsert,
+        ),
+        (
+            types::MessageEntityDiffDelete {
+                offset: 0,
+                length: 4,
+            }
+            .into(),
+            ET::DiffDelete,
+        ),
+        (
+            types::MessageEntityDiffReplace {
+                offset: 0,
+                length: 4,
+                old_text: "old".into(),
+            }
+            .into(),
+            ET::DiffReplace,
+        ),
+    ] {
+        let e = MessageEntity::from_raw(&raw);
+        assert_eq!((e.kind, e.offset, e.length), (kind, 0, 4));
+        // Re-sending rebuilds the very same raw entity.
+        assert_eq!(e.to_raw(|_| None), Some(raw));
+    }
+}

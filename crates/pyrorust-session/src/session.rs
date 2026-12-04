@@ -168,6 +168,8 @@ struct Inner {
     state: Mutex<State>,
     updates: mpsc::UnboundedSender<Vec<u8>>,
     started: watch::Sender<bool>,
+    /// Disconnections of a started session (stops, restarts, auth key loss).
+    disconnects: watch::Sender<u64>,
     restarting: AtomicBool,
     generation: AtomicU64,
     auth_key_invalid: AtomicBool,
@@ -246,6 +248,7 @@ impl Session {
         let _ = encryption::random_bytes(&mut session_id);
         let (updates, updates_rx) = mpsc::unbounded_channel();
         let (started, _) = watch::channel(false);
+        let (disconnects, _) = watch::channel(0);
         let state = State {
             session_id: i64::from_le_bytes(session_id),
             salt: 0,
@@ -262,6 +265,7 @@ impl Session {
             state: Mutex::new(state),
             updates,
             started,
+            disconnects,
             restarting: AtomicBool::new(false),
             generation: AtomicU64::new(0),
             auth_key_invalid: AtomicBool::new(false),
@@ -303,6 +307,20 @@ impl Session {
     /// Whether the session is started.
     pub fn is_started(&self) -> bool {
         *self.inner.started.borrow()
+    }
+
+    /// Counts the disconnections of the started session: every stop,
+    /// reconnection or auth key loss adds one (pyrofork calls its disconnect
+    /// handler at each `Session.stop`).
+    pub fn watch_disconnects(&self) -> watch::Receiver<u64> {
+        self.inner.disconnects.subscribe()
+    }
+
+    /// Marks the session stopped, counting a disconnection if it was started.
+    fn mark_stopped(&self) {
+        if self.inner.started.send_replace(false) {
+            self.inner.disconnects.send_modify(|n| *n += 1);
+        }
     }
 
     /// The configuration.
@@ -419,7 +437,7 @@ impl Session {
     }
 
     async fn stop_locked(&self) {
-        self.inner.started.send_replace(false);
+        self.mark_stopped();
         self.inner.generation.fetch_add(1, Ordering::SeqCst);
         let tasks = {
             let mut state = lock(&self.inner.state);
@@ -795,7 +813,7 @@ async fn reader_loop(session: Session, mut reader: ConnectionReader, generation:
                 );
                 session.inner.auth_key_invalid.store(true, Ordering::SeqCst);
                 lock(&session.inner.state).pending.clear();
-                session.inner.started.send_replace(false);
+                session.mark_stopped();
                 return;
             }
             let meaning = match code {

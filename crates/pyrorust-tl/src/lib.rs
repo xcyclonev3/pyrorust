@@ -32,8 +32,37 @@ pub trait Identifiable {
 /// A TL function: serialisable as a request, with the type of its result.
 pub trait RemoteCall: Serializable {
     /// What the server answers with.
-    type Return: Deserializable;
+    type Return: Deserializable + Peers;
 }
+
+impl<R: RemoteCall + ?Sized> RemoteCall for &R {
+    type Return = R::Return;
+}
+
+/// The users and chats a value carries: its `users` and `chats` fields, and
+/// those of an `updates` field of type `Updates` (pyrofork's `invoke` caches
+/// them after every request). Vectors and primitives carry none, as in
+/// pyrofork (`users.getUsers` results are cached by the methods using them).
+pub trait Peers {
+    /// Appends the users and chats of `self`.
+    fn collect_peers<'a>(
+        &'a self,
+        users: &mut Vec<&'a enums::User>,
+        chats: &mut Vec<&'a enums::Chat>,
+    ) {
+        let _ = (users, chats);
+    }
+}
+
+impl Peers for bool {}
+impl Peers for i32 {}
+impl Peers for i64 {}
+impl Peers for f64 {}
+impl Peers for String {}
+impl Peers for [u8; 16] {}
+impl Peers for [u8; 32] {}
+impl<T> Peers for Vec<T> {}
+impl Peers for core::FutureSalts {}
 
 #[allow(
     clippy::all,

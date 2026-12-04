@@ -1,0 +1,337 @@
+//! Login methods (port of pyrogram/methods/auth: send_code, resend_code,
+//! sign_in, check_password, get_password_hint, send_recovery_code,
+//! recover_password, log_out) and the login flow of pyrofork's
+//! `Client.authorize`, with the questions asked through [`LoginInput`]
+//! instead of the terminal.
+
+use std::future::Future;
+use std::pin::Pin;
+
+use pyrorust_crypto::{srp_answer, SrpParams};
+use pyrorust_errors::{RpcError, RpcErrorKind};
+use pyrorust_mtproto::encryption::random_bytes;
+use pyrorust_session::InvocationError;
+use pyrorust_tl::{enums, functions, types};
+
+use crate::types::{SentCode, User};
+use crate::{Client, ClientError};
+
+/// A boxed future, for [`LoginInput`] implementations.
+pub type LoginFuture<'a, T> = Pin<Box<dyn Future<Output = Result<T, ClientError>> + Send + 'a>>;
+
+/// Answers the questions of a user login ([`Client::authorize`]): what
+/// pyrofork asks on the terminal.
+pub trait LoginInput: Send + Sync {
+    /// The phone number to log in with.
+    fn phone_number(&self) -> LoginFuture<'_, String>;
+    /// The confirmation code, sent as `sent` tells.
+    fn code<'a>(&'a self, sent: &'a SentCode) -> LoginFuture<'a, String>;
+    /// The two-step verification password (`hint` is its hint, maybe empty).
+    fn password<'a>(&'a self, hint: &'a str) -> LoginFuture<'a, String>;
+    /// Telegram rejected an answer (bad phone number, code or password).
+    /// `Ok(())` asks the question again (the default); an error ends the
+    /// login with it.
+    fn rejected(&self, error: ClientError) -> Result<(), ClientError> {
+        tracing::info!(error = %error, "login answer rejected");
+        Ok(())
+    }
+}
+
+/// Fixed answers (pyrofork's `phone_number`, `phone_code` and `password`
+/// client parameters, e.g. for test accounts): a rejected answer ends the
+/// login with its error.
+#[derive(Clone, Default)]
+pub struct StaticLogin {
+    /// The phone number.
+    pub phone_number: String,
+    /// The confirmation code.
+    pub phone_code: String,
+    /// The two-step verification password, if the account has one.
+    pub password: Option<String>,
+}
+
+impl std::fmt::Debug for StaticLogin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StaticLogin").finish_non_exhaustive()
+    }
+}
+
+impl LoginInput for StaticLogin {
+    fn phone_number(&self) -> LoginFuture<'_, String> {
+        Box::pin(async move { Ok(self.phone_number.clone()) })
+    }
+
+    fn code<'a>(&'a self, _sent: &'a SentCode) -> LoginFuture<'a, String> {
+        Box::pin(async move { Ok(self.phone_code.clone()) })
+    }
+
+    fn password<'a>(&'a self, _hint: &'a str) -> LoginFuture<'a, String> {
+        Box::pin(async move {
+            self.password.clone().ok_or(ClientError::LoginRequired(
+                "the account has a password and none was given",
+            ))
+        })
+    }
+
+    fn rejected(&self, error: ClientError) -> Result<(), ClientError> {
+        Err(error)
+    }
+}
+
+/// `phone_number.strip(" +")`, as pyrofork.
+fn clean_phone(phone_number: &str) -> String {
+    phone_number
+        .trim_matches(|c| c == ' ' || c == '+')
+        .to_string()
+}
+
+/// Whether an error is a 400 (pyrofork's `BadRequest`): a wrong answer to ask again.
+fn is_bad_request(error: &ClientError) -> bool {
+    error.rpc().is_some_and(|e| e.code == 400)
+}
+
+fn is_rpc(error: &ClientError, kind: RpcErrorKind) -> bool {
+    error.rpc().is_some_and(|e| e.is(kind))
+}
+
+impl Client {
+    /// Sends a login code (pyrofork `send_code`), following
+    /// PHONE_MIGRATE / NETWORK_MIGRATE to the account's data center.
+    pub async fn send_code(&self, phone_number: &str) -> Result<SentCode, ClientError> {
+        let phone_number = clean_phone(phone_number);
+        let mut migrations = 0;
+        loop {
+            let request = functions::auth::SendCode {
+                phone_number: phone_number.clone(),
+                api_id: self.config().api_id,
+                api_hash: self.config().api_hash.clone(),
+                settings: types::CodeSettings {
+                    allow_flashcall: false,
+                    current_number: false,
+                    allow_app_hash: false,
+                    allow_missed_call: false,
+                    allow_firebase: false,
+                    unknown_number: false,
+                    logout_tokens: None,
+                    token: None,
+                    app_sandbox: None,
+                }
+                .into(),
+            };
+            match self.invoke(&request).await {
+                Ok(sent) => return sent_code(sent),
+                Err(e) => match crate::client::migration_dc(
+                    &e,
+                    &[RpcErrorKind::PhoneMigrate, RpcErrorKind::NetworkMigrate],
+                ) {
+                    Some(dc) if migrations < crate::client::MAX_MIGRATIONS => {
+                        migrations += 1;
+                        self.switch_dc(dc).await?;
+                    }
+                    _ => return Err(e),
+                },
+            }
+        }
+    }
+
+    /// Sends the code again, the next way (pyrofork `resend_code`).
+    pub async fn resend_code(
+        &self,
+        phone_number: &str,
+        phone_code_hash: &str,
+    ) -> Result<SentCode, ClientError> {
+        let sent = self
+            .invoke(&functions::auth::ResendCode {
+                phone_number: clean_phone(phone_number),
+                phone_code_hash: phone_code_hash.to_string(),
+                reason: None,
+            })
+            .await?;
+        sent_code(sent)
+    }
+
+    /// Logs a user in with the code (pyrofork `sign_in`).
+    ///
+    /// Fails with `SESSION_PASSWORD_NEEDED` when the account has a password
+    /// ([`Client::check_password`] next), and with `PHONE_NUMBER_UNOCCUPIED`
+    /// for numbers without an account (third-party apps cannot sign up).
+    pub async fn sign_in(
+        &self,
+        phone_number: &str,
+        phone_code_hash: &str,
+        phone_code: &str,
+    ) -> Result<User, ClientError> {
+        let answer = self
+            .invoke(&functions::auth::SignIn {
+                phone_number: clean_phone(phone_number),
+                phone_code_hash: phone_code_hash.to_string(),
+                phone_code: Some(phone_code.to_string()),
+                email_verification: None,
+            })
+            .await?;
+        self.authorized(answer, "auth.signIn")
+    }
+
+    /// The hint of the two-step verification password (pyrofork `get_password_hint`).
+    pub async fn get_password_hint(&self) -> Result<String, ClientError> {
+        let enums::account::Password::Password(p) =
+            self.invoke(&functions::account::GetPassword {}).await?;
+        Ok(p.hint.unwrap_or_default())
+    }
+
+    /// Completes a login with the two-step verification password (pyrofork
+    /// `check_password`), proving it with SRP.
+    pub async fn check_password(&self, password: &str) -> Result<User, ClientError> {
+        let enums::account::Password::Password(p) =
+            self.invoke(&functions::account::GetPassword {}).await?;
+        let (Some(algo), Some(srp_b), Some(srp_id)) = (p.current_algo, p.srp_B, p.srp_id) else {
+            return Err(ClientError::UnexpectedAnswer("the account has no password"));
+        };
+        let enums::PasswordKdfAlgo::PasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow(algo) = algo
+        else {
+            return Err(ClientError::UnexpectedAnswer("unknown password algorithm"));
+        };
+        let params = SrpParams {
+            salt1: &algo.salt1,
+            salt2: &algo.salt2,
+            g: algo.g,
+            p: &algo.p,
+            srp_b: &srp_b,
+        };
+        let answer = srp_answer(&params, password.as_bytes(), || {
+            let mut a = [0u8; 256];
+            random_bytes(&mut a).map_err(|_| pyrorust_crypto::CryptoError::EmptyData)?;
+            Ok(a)
+        })
+        .map_err(|e| ClientError::Auth(e.to_string()))?;
+        let check = types::InputCheckPasswordSRP {
+            srp_id,
+            A: answer.a.to_vec(),
+            M1: answer.m1.to_vec(),
+        };
+        let authorization = self
+            .invoke(&functions::auth::CheckPassword {
+                password: check.into(),
+            })
+            .await?;
+        self.authorized(authorization, "auth.checkPassword")
+    }
+
+    /// Emails a password recovery code; returns the email pattern (pyrofork `send_recovery_code`).
+    pub async fn send_recovery_code(&self) -> Result<String, ClientError> {
+        let enums::auth::PasswordRecovery::PasswordRecovery(r) = self
+            .invoke(&functions::auth::RequestPasswordRecovery {})
+            .await?;
+        Ok(r.email_pattern)
+    }
+
+    /// Logs in with an emailed recovery code, removing the password
+    /// (pyrofork `recover_password`).
+    pub async fn recover_password(&self, recovery_code: &str) -> Result<User, ClientError> {
+        let authorization = self
+            .invoke(&functions::auth::RecoverPassword {
+                code: recovery_code.to_string(),
+                new_settings: None,
+            })
+            .await?;
+        self.authorized(authorization, "auth.recoverPassword")
+    }
+
+    /// Logs out, stops the client and deletes the session file (pyrofork `log_out`).
+    pub async fn log_out(&self) -> Result<(), ClientError> {
+        self.invoke(&functions::auth::LogOut {}).await?;
+        self.stop().await;
+        if let Some(path) = self.session_file() {
+            match std::fs::remove_file(&path) {
+                Ok(()) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => {
+                    return Err(ClientError::Storage(
+                        pyrorust_storage::StorageError::Database(e.to_string()),
+                    ))
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// The interactive login of pyrofork's `authorize` (bot token first, if
+    /// configured): phone number, code, then password if the account has one.
+    /// Wrong answers (400 errors) are reported to `input` and asked again.
+    pub async fn authorize(&self, input: &dyn LoginInput) -> Result<User, ClientError> {
+        if let Some(token) = self.config().bot_token.clone() {
+            return self.sign_in_bot(&token).await;
+        }
+        let (phone_number, sent) = loop {
+            let phone_number = input.phone_number().await?;
+            match self.send_code(&phone_number).await {
+                Ok(sent) => break (phone_number, sent),
+                Err(e) if is_bad_request(&e) => input.rejected(e)?,
+                Err(e) => return Err(e),
+            }
+        };
+        tracing::info!(
+            "the confirmation code has been sent via {}",
+            sent.kind.description()
+        );
+        loop {
+            let code = input.code(&sent).await?;
+            match self
+                .sign_in(&phone_number, &sent.phone_code_hash, &code)
+                .await
+            {
+                Ok(user) => return Ok(user),
+                Err(e) if is_rpc(&e, RpcErrorKind::SessionPasswordNeeded) => break,
+                Err(e) if is_rpc(&e, RpcErrorKind::PhoneNumberUnoccupied) => return Err(e),
+                Err(e) if is_bad_request(&e) => input.rejected(e)?,
+                Err(e) => return Err(e),
+            }
+        }
+        loop {
+            let hint = self.get_password_hint().await?;
+            let password = input.password(&hint).await?;
+            match self.check_password(&password).await {
+                Ok(user) => return Ok(user),
+                Err(e) if is_bad_request(&e) => input.rejected(e)?,
+                Err(e) => return Err(e),
+            }
+        }
+    }
+
+    /// Stores the account of an `auth.Authorization` (user logins).
+    fn authorized(
+        &self,
+        answer: enums::auth::Authorization,
+        request: &str,
+    ) -> Result<User, ClientError> {
+        let a = match answer {
+            enums::auth::Authorization::Authorization(a) => a,
+            enums::auth::Authorization::AuthorizationSignUpRequired(_) => {
+                // pyrofork raises PhoneNumberUnoccupied: apps cannot sign up.
+                let error = RpcError::new(400, "PHONE_NUMBER_UNOCCUPIED").caused_by(request);
+                return Err(ClientError::Invocation(InvocationError::Rpc(error)));
+            }
+        };
+        let user = User::from_raw(&a.user).ok_or(ClientError::UnexpectedAnswer("empty user"))?;
+        self.fetch_peers(std::slice::from_ref(&a.user), &[])?;
+        self.with_storage(|s| {
+            s.set_user_id(Some(user.id))?;
+            s.set_is_bot(Some(false))
+        })??;
+        Ok(user)
+    }
+}
+
+/// The code of an `auth.SentCode` answer.
+fn sent_code(sent: enums::auth::SentCode) -> Result<SentCode, ClientError> {
+    match sent {
+        enums::auth::SentCode::SentCode(s) => Ok(SentCode::from_raw(&s)),
+        // Only for logins with future_auth_tokens, which this client never sends.
+        enums::auth::SentCode::SentCodeSuccess(_) => Err(ClientError::UnexpectedAnswer(
+            "auth.sentCodeSuccess without a future auth token",
+        )),
+        enums::auth::SentCode::SentCodePaymentRequired(_) => Err(ClientError::UnexpectedAnswer(
+            "auth.sentCodePaymentRequired: this number needs Telegram Premium to log in",
+        )),
+    }
+}

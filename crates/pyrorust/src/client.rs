@@ -17,7 +17,7 @@ use pyrorust_session::{
     SessionConfig,
 };
 use pyrorust_storage::{PeerKind, PeerRecord, SqliteStorage, Storage, UpdateState};
-use pyrorust_tl::{enums, functions, types, Deserializable, RemoteCall};
+use pyrorust_tl::{enums, functions, types, Deserializable, Peers, RemoteCall};
 use tokio::sync::{mpsc, RwLock};
 use tokio::task::JoinHandle;
 
@@ -28,7 +28,9 @@ use crate::types::{Chat, ChatType, Message, MessageEntity, User};
 use crate::utils::{get_channel_id, get_peer_type, PeerType};
 
 /// Client settings (pyrofork's `Client(...)` parameters).
-#[derive(Debug, Clone)]
+///
+/// Its `Debug` output leaves out the secrets (api_hash, bot token, session string).
+#[derive(Clone)]
 pub struct ClientConfig {
     /// Session name: `<workdir>/<name>.session` unless in memory.
     pub name: String,
@@ -62,12 +64,45 @@ pub struct ClientConfig {
     pub no_updates: bool,
     /// Concurrent update handlers (pyrofork `workers`: min(32, CPUs + 4)).
     pub workers: usize,
+    /// Do not handle the updates missed while offline (pyrofork `skip_updates`,
+    /// default true); when false, start() recovers them with getDifference.
+    pub skip_updates: bool,
+    /// After this long without updates, ask for the update state to keep
+    /// them coming (pyrofork `UPDATES_WATCHDOG_INTERVAL` = 15 minutes).
+    pub updates_watchdog_interval: std::time::Duration,
     /// initConnection fields.
     pub init: InitParams,
     /// Connect here instead of the data center (`host:port`; test servers, fakes).
     pub server_address: Option<String>,
     /// RSA keys of the server for auth key exchanges (empty: Telegram's keys).
     pub server_keys: Vec<RsaPublicKey>,
+}
+
+impl std::fmt::Debug for ClientConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let redacted = |set: bool| if set { "<redacted>" } else { "None" };
+        f.debug_struct("ClientConfig")
+            .field("name", &self.name)
+            .field("api_id", &self.api_id)
+            .field("api_hash", &"<redacted>")
+            .field("bot_token", &redacted(self.bot_token.is_some()))
+            .field("session_string", &redacted(self.session_string.is_some()))
+            .field("in_memory", &self.in_memory)
+            .field("workdir", &self.workdir)
+            .field("test_mode", &self.test_mode)
+            .field("ipv6", &self.ipv6)
+            .field("alt_port", &self.alt_port)
+            .field("proxy", &self.proxy.is_some())
+            .field("transport", &self.transport)
+            .field("parse_mode", &self.parse_mode)
+            .field("sleep_threshold", &self.sleep_threshold)
+            .field("no_updates", &self.no_updates)
+            .field("workers", &self.workers)
+            .field("skip_updates", &self.skip_updates)
+            .field("updates_watchdog_interval", &self.updates_watchdog_interval)
+            .field("server_address", &self.server_address)
+            .finish_non_exhaustive()
+    }
 }
 
 impl ClientConfig {
@@ -93,6 +128,8 @@ impl ClientConfig {
                 .map_or(1, std::num::NonZeroUsize::get)
                 .saturating_add(4)
                 .min(32),
+            skip_updates: true,
+            updates_watchdog_interval: std::time::Duration::from_secs(15 * 60),
             init: InitParams {
                 api_id,
                 ..InitParams::default()
@@ -163,6 +200,12 @@ struct Inner {
     queue: Mutex<Option<mpsc::UnboundedSender<Packet>>>,
     /// The handler workers.
     workers: Mutex<Vec<JoinHandle<()>>>,
+    /// The updates watchdog.
+    watchdog: Mutex<Option<JoinHandle<()>>>,
+    /// Calls the disconnect handler when the session's connection drops.
+    disconnect_task: Mutex<Option<JoinHandle<()>>>,
+    /// When the last updates came (pyrofork `last_update_time`).
+    last_update: Mutex<std::time::Instant>,
 }
 
 /// A Telegram client (cheap to clone; clones share everything).
@@ -203,6 +246,9 @@ impl Client {
                 updates_task: Mutex::new(None),
                 queue: Mutex::new(None),
                 workers: Mutex::new(Vec::new()),
+                watchdog: Mutex::new(None),
+                disconnect_task: Mutex::new(None),
+                last_update: Mutex::new(std::time::Instant::now()),
             }),
         }
     }
@@ -270,16 +316,23 @@ impl Client {
         generated.map_err(|e| ClientError::Auth(e.to_string()))
     }
 
+    /// The session file (`<workdir>/<name>.session`), unless the session
+    /// is in memory or comes from a session string.
+    pub fn session_file(&self) -> Option<PathBuf> {
+        let c = &self.inner.config;
+        (c.session_string.is_none() && !c.in_memory)
+            .then(|| c.workdir.join(format!("{}.session", c.name)))
+    }
+
     fn open_storage(&self) -> Result<Box<dyn Storage>, ClientError> {
         let c = &self.inner.config;
         let storage: Box<dyn Storage> = if let Some(s) = &c.session_string {
             Box::new(SqliteStorage::from_session_string(s)?)
-        } else if c.in_memory {
-            Box::new(SqliteStorage::in_memory()?)
         } else {
-            Box::new(SqliteStorage::open_file(
-                &c.workdir.join(format!("{}.session", c.name)),
-            )?)
+            match self.session_file() {
+                Some(path) => Box::new(SqliteStorage::open_file(&path)?),
+                None => Box::new(SqliteStorage::in_memory()?),
+            }
         };
         Ok(storage)
     }
@@ -322,7 +375,7 @@ impl Client {
         }
         .await;
         if let Err(e) = started {
-            self.stop().await;
+            self.shutdown(false).await;
             return Err(e);
         }
         Ok(authorized)
@@ -340,6 +393,7 @@ impl Client {
             session.set_salt(salt);
         }
         session.start().await?;
+        self.watch_disconnects(&session);
         *self.inner.session.write().await = Some(session);
         if !self.inner.config.no_updates {
             let client = self.clone();
@@ -349,6 +403,40 @@ impl Client {
             }
         }
         Ok(())
+    }
+
+    /// Calls the disconnect handler at each disconnection of `session`
+    /// (pyrofork calls it from `Session.stop`, which reconnections run too).
+    fn watch_disconnects(&self, session: &Session) {
+        let mut disconnects = session.watch_disconnects();
+        let weak = Arc::downgrade(&self.inner);
+        let task = tokio::spawn(async move {
+            let mut seen = *disconnects.borrow_and_update();
+            while disconnects.changed().await.is_ok() {
+                let now = *disconnects.borrow_and_update();
+                let Some(inner) = weak.upgrade() else { break };
+                let client = Client { inner };
+                for _ in seen..now {
+                    client.call_disconnect_handler().await;
+                }
+                seen = now;
+            }
+        });
+        if let Some(old) = lock(&self.inner.disconnect_task).replace(task) {
+            old.abort();
+        }
+    }
+
+    async fn call_disconnect_handler(&self) {
+        let handler = self
+            .inner
+            .dispatcher
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .disconnect_handler();
+        if let Some(handler) = handler {
+            handler(self.clone()).await;
+        }
     }
 
     /// Starts the handler workers (pyrofork `Dispatcher.start`).
@@ -395,19 +483,39 @@ impl Client {
     }
 
     /// Connects, logs the bot in if needed, and loads the account (pyrofork `start`).
+    ///
+    /// A session that is not logged in needs a bot token; user logins go
+    /// through [`Client::start_with_login`].
     pub async fn start(&self) -> Result<User, ClientError> {
+        self.start_inner(None).await
+    }
+
+    /// [`Client::start`], logging a user in with `input` if the session is
+    /// not logged in yet (pyrofork's interactive `start`).
+    pub async fn start_with_login(
+        &self,
+        input: &dyn crate::methods::auth::LoginInput,
+    ) -> Result<User, ClientError> {
+        self.start_inner(Some(input)).await
+    }
+
+    async fn start_inner(
+        &self,
+        input: Option<&dyn crate::methods::auth::LoginInput>,
+    ) -> Result<User, ClientError> {
         let authorized = self.connect().await?;
         let result = async {
             if !authorized {
-                match self.inner.config.bot_token.clone() {
-                    Some(token) => {
+                match (self.inner.config.bot_token.clone(), input) {
+                    (Some(token), _) => {
                         self.sign_in_bot(&token).await?;
                     }
-                    None => {
-                        return Err(ClientError::UnexpectedAnswer(
-                            "not authorized: log in with send_code/sign_in",
-                        ))
+                    (None, Some(input)) => {
+                        self.authorize(input).await?;
                     }
+                    (None, None) => return Err(ClientError::LoginRequired(
+                        "the session is not logged in: give a bot token or use start_with_login",
+                    )),
                 }
             }
             // Independent requests, sent together (pyrofork gathers them):
@@ -425,9 +533,25 @@ impl Client {
             Ok(me)
         }
         .await;
+        if result.is_ok() && !self.inner.config.no_updates {
+            // pyrofork initialize(): dispatcher start (gap recovery) and the watchdog.
+            if !self.inner.config.skip_updates {
+                match self.recover_gaps().await {
+                    Ok((messages, others)) => tracing::info!(
+                        messages,
+                        others,
+                        "recovered the updates missed while offline"
+                    ),
+                    // Best effort: the client works without them.
+                    Err(e) => tracing::warn!(error = %e, "unable to recover the missed updates"),
+                }
+            }
+            self.start_watchdog();
+        }
         if result.is_err() {
-            // pyrofork: a failing start disconnects, so start() can be called again.
-            self.stop().await;
+            // pyrofork: a failing start disconnects (keeping the handlers), so
+            // start() can be called again.
+            self.shutdown(false).await;
         }
         result
     }
@@ -435,8 +559,21 @@ impl Client {
     /// Stops the handlers, disconnects and saves the session (pyrofork `stop`).
     ///
     /// Updates already queued are handled first, with the session still
-    /// connected, as in pyrofork. A handler may call `stop` itself.
+    /// connected, as in pyrofork. A handler may call `stop` itself. As in
+    /// pyrofork, the handlers are removed: add them again before restarting.
     pub async fn stop(&self) {
+        self.shutdown(true).await;
+    }
+
+    /// Stops the tasks and the session and saves the storage; `drop_handlers`
+    /// is pyrofork's `terminate()` (stop) as opposed to `disconnect()` alone
+    /// (a failed start or connect, which keeps the handlers).
+    pub(crate) async fn shutdown(&self, drop_handlers: bool) {
+        if let Some(task) = lock(&self.inner.watchdog).take() {
+            if Some(task.id()) != tokio::task::try_id() {
+                task.abort();
+            }
+        }
         if let Some(task) = lock(&self.inner.updates_task).take() {
             task.abort();
         }
@@ -449,9 +586,26 @@ impl Client {
                 let _ = worker.await;
             }
         }
+        if drop_handlers {
+            // pyrofork's Dispatcher.stop() drops the handlers: they are added again before a restart.
+            self.inner
+                .dispatcher
+                .write()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .reset();
+        }
+        if let Some(task) = lock(&self.inner.disconnect_task).take() {
+            if Some(task.id()) != tokio::task::try_id() {
+                task.abort();
+            }
+        }
         let session = self.inner.session.write().await.take();
         if let Some(session) = session {
+            let was_started = session.is_started();
             session.stop().await;
+            if was_started {
+                self.call_disconnect_handler().await;
+            }
         }
         if let Some(mut storage) = lock(&self.inner.storage).take() {
             if let Err(e) = storage.save() {
@@ -461,12 +615,33 @@ impl Client {
     }
 
     /// Sends a raw request (pyrofork `invoke`).
+    ///
+    /// The users and chats of the result are cached, so later requests can
+    /// use them (pyrofork caches the `users` / `chats` of every result and
+    /// of a nested `updates`). With [`ClientConfig::no_updates`] the request
+    /// is wrapped in `invokeWithoutUpdates`.
     pub async fn invoke<R: RemoteCall>(&self, request: &R) -> Result<R::Return, ClientError> {
-        Ok(self.session().await?.invoke(request).await?)
+        let session = self.session().await?;
+        let result = if self.inner.config.no_updates {
+            session
+                .invoke(&functions::InvokeWithoutUpdates { query: request })
+                .await?
+        } else {
+            session.invoke(request).await?
+        };
+        let (mut users, mut chats) = (Vec::new(), Vec::new());
+        result.collect_peers(&mut users, &mut chats);
+        if !users.is_empty() || !chats.is_empty() {
+            // The request was executed: a cache failure must not turn it into an error.
+            if let Err(e) = self.fetch_peers(users, chats) {
+                tracing::warn!(error = %e, "unable to cache the peers of a result");
+            }
+        }
+        Ok(result)
     }
 
     /// Moves the session to another data center with a new auth key (pyrofork's migrate handling).
-    async fn switch_dc(&self, dc_id: i32) -> Result<(), ClientError> {
+    pub(crate) async fn switch_dc(&self, dc_id: i32) -> Result<(), ClientError> {
         if let Some(session) = self.inner.session.write().await.take() {
             session.stop().await;
         }
@@ -490,6 +665,7 @@ impl Client {
 
     /// Logs a bot in with its token (pyrofork `sign_in_bot`), following USER_MIGRATE.
     pub async fn sign_in_bot(&self, bot_token: &str) -> Result<User, ClientError> {
+        let mut migrations = 0;
         loop {
             let request = functions::auth::ImportBotAuthorization {
                 flags: 0,
@@ -513,9 +689,9 @@ impl Client {
                         "auth.authorizationSignUpRequired for a bot",
                     ))
                 }
-                Err(e) => match e.rpc() {
-                    Some(r) if r.is(RpcErrorKind::UserMigrate) => {
-                        let dc = r.value.unwrap_or(0) as i32;
+                Err(e) => match migration_dc(&e, &[RpcErrorKind::UserMigrate]) {
+                    Some(dc) if migrations < MAX_MIGRATIONS => {
+                        migrations += 1;
                         self.switch_dc(dc).await?;
                     }
                     _ => return Err(e),
@@ -525,10 +701,10 @@ impl Client {
     }
 
     /// Caches users and chats (pyrofork `fetch_peers`); returns whether any was "min".
-    pub fn fetch_peers(
+    pub fn fetch_peers<'a>(
         &self,
-        users: &[enums::User],
-        chats: &[enums::Chat],
+        users: impl IntoIterator<Item = &'a enums::User>,
+        chats: impl IntoIterator<Item = &'a enums::Chat>,
     ) -> Result<bool, ClientError> {
         let mut is_min = false;
         let mut peers = Vec::new();
@@ -648,20 +824,15 @@ impl Client {
                     }
                     Some(PeerType::Chat) => return Ok(types::InputPeerChat { chat_id: -id }.into()),
                     Some(PeerType::Channel) => {
-                        let chats = self
-                            .invoke(&functions::channels::GetChannels {
-                                id: vec![types::InputChannel {
-                                    channel_id: get_channel_id(id),
-                                    access_hash: 0,
-                                }
-                                .into()],
-                            })
-                            .await?;
-                        let chats = match chats {
-                            enums::messages::Chats::Chats(c) => c.chats,
-                            enums::messages::Chats::ChatsSlice(c) => c.chats,
-                        };
-                        self.fetch_peers(&[], &chats)?;
+                        // invoke() caches the channel.
+                        self.invoke(&functions::channels::GetChannels {
+                            id: vec![types::InputChannel {
+                                channel_id: get_channel_id(id),
+                                access_hash: 0,
+                            }
+                            .into()],
+                        })
+                        .await?;
                     }
                     None => return Err(ClientError::PeerNotFound(id.to_string())),
                 }
@@ -682,8 +853,8 @@ impl Client {
                         referer: None,
                     })
                     .await?;
+                // invoke() cached its users and chats.
                 let enums::contacts::ResolvedPeer::ResolvedPeer(r) = resolved;
-                self.fetch_peers(&r.users, &r.chats)?;
                 let id = crate::utils::peer_id(&r.peer);
                 self.with_storage(|s| s.get_peer_by_id(id))?
                     .map_err(|_| ClientError::PeerNotFound(name))
@@ -803,19 +974,15 @@ impl Client {
                 id: u.id,
                 chat: chat_id.map(minimal_chat),
                 from_user: self.me(),
-                sender_chat: None,
                 date: u.date,
-                edit_date: None,
-                text: Some(message),
-                caption: None,
+                text: Some(message).filter(|t| !t.is_empty()),
                 entities: entities.iter().map(MessageEntity::from_raw).collect(),
                 outgoing: u.out,
-                mentioned: false,
                 silent: options.disable_notification,
                 reply_to_message_id: options.reply_to_message_id,
-                media: None,
-                service: false,
-                empty: false,
+                has_protected_content: options.protect_content,
+                scheduled: options.schedule_date.is_some(),
+                ..Message::default()
             });
         }
         self.message_from_updates(&result, false)?
@@ -893,7 +1060,7 @@ impl Client {
             enums::Updates::UpdatesCombined(u) => (&u.updates, &u.users, &u.chats),
             _ => return Ok(None),
         };
-        self.fetch_peers(users, chats)?;
+        // invoke() cached the peers already.
         let users: HashMap<i64, enums::User> =
             users.iter().map(|u| (user_id(u), u.clone())).collect();
         let chats: HashMap<i64, enums::Chat> = chats
@@ -928,13 +1095,16 @@ impl Client {
     /// hands the updates to the handler workers (or runs the handlers in the
     /// calling task when there are no workers: not connected, or `no_updates`).
     pub async fn handle_updates(&self, updates: enums::Updates) {
+        *lock(&self.inner.last_update) = std::time::Instant::now();
         let mut queue: Vec<RawUpdate> = Vec::new();
         match updates {
             enums::Updates::Updates(u) => {
                 self.queue_updates(u.updates, u.users, u.chats, u.date, &mut queue)
+                    .await
             }
             enums::Updates::UpdatesCombined(u) => {
                 self.queue_updates(u.updates, u.users, u.chats, u.date, &mut queue)
+                    .await
             }
             enums::Updates::UpdateShort(u) => queue.push(RawUpdate {
                 update: u.update,
@@ -964,7 +1134,7 @@ impl Client {
         }
     }
 
-    fn queue_updates(
+    async fn queue_updates(
         &self,
         updates: Vec<enums::Update>,
         users: Vec<enums::User>,
@@ -972,16 +1142,25 @@ impl Client {
         date: i32,
         queue: &mut Vec<RawUpdate>,
     ) {
-        if let Err(e) = self.fetch_peers(&users, &chats) {
-            tracing::warn!(error = %e, "unable to cache peers");
-        }
-        let users: HashMap<i64, enums::User> =
+        let is_min = match self.fetch_peers(&users, &chats) {
+            Ok(is_min) => is_min,
+            Err(e) => {
+                tracing::warn!(error = %e, "unable to cache peers");
+                false
+            }
+        };
+        let mut users: HashMap<i64, enums::User> =
             users.iter().map(|u| (user_id(u), u.clone())).collect();
-        let chats: HashMap<i64, enums::Chat> = chats
+        let mut chats: HashMap<i64, enums::Chat> = chats
             .iter()
             .filter_map(|c| chat_id(c).map(|id| (id, c.clone())))
             .collect();
         for update in updates {
+            if is_min {
+                if let enums::Update::UpdateNewChannelMessage(u) = &update {
+                    self.full_peers(u, &mut users, &mut chats).await;
+                }
+            }
             if let Some((channel, pts)) = pts_of(&update) {
                 let id = channel.map_or(0, get_channel_id);
                 let state = UpdateState {
@@ -999,6 +1178,209 @@ impl Client {
                 chats: chats.clone(),
             });
         }
+    }
+
+    /// The full users and chats of a channel message that came with "min"
+    /// ones (pyrofork asks getChannelDifference for just that message).
+    /// Failures leave the min peers: the update is handled anyway.
+    async fn full_peers(
+        &self,
+        update: &types::UpdateNewChannelMessage,
+        users: &mut HashMap<i64, enums::User>,
+        chats: &mut HashMap<i64, enums::Chat>,
+    ) {
+        let enums::Message::Message(message) = &update.message else {
+            return;
+        };
+        let enums::Peer::PeerChannel(peer) = &message.peer_id else {
+            return;
+        };
+        let channel = match self.resolve_peer(get_channel_id(peer.channel_id)).await {
+            Ok(enums::InputPeer::InputPeerChannel(c)) => types::InputChannel {
+                channel_id: c.channel_id,
+                access_hash: c.access_hash,
+            },
+            Ok(_) => return,
+            Err(e) => {
+                tracing::debug!(error = %e, "unable to resolve the channel of a min update");
+                return;
+            }
+        };
+        let request = functions::updates::GetChannelDifference {
+            force: false,
+            channel: channel.into(),
+            filter: types::ChannelMessagesFilter {
+                exclude_new_messages: false,
+                ranges: vec![types::MessageRange {
+                    min_id: message.id,
+                    max_id: message.id,
+                }
+                .into()],
+            }
+            .into(),
+            pts: update.pts - update.pts_count,
+            limit: update.pts,
+        };
+        let (new_users, new_chats) = match self.invoke(&request).await {
+            Ok(enums::updates::ChannelDifference::ChannelDifference(d)) => (d.users, d.chats),
+            Ok(enums::updates::ChannelDifference::ChannelDifferenceTooLong(d)) => {
+                (d.users, d.chats)
+            }
+            Ok(enums::updates::ChannelDifference::ChannelDifferenceEmpty(_)) => return,
+            Err(e) => {
+                tracing::debug!(error = %e, "unable to get the full peers of a min update");
+                return;
+            }
+        };
+        users.extend(new_users.into_iter().map(|u| (user_id(&u), u)));
+        chats.extend(
+            new_chats
+                .into_iter()
+                .filter_map(|c| chat_id(&c).map(|id| (id, c))),
+        );
+    }
+
+    /// Starts the updates watchdog (pyrofork `updates_watchdog`).
+    fn start_watchdog(&self) {
+        let interval = self.inner.config.updates_watchdog_interval;
+        let weak = Arc::downgrade(&self.inner);
+        let task = tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(interval).await;
+                let Some(inner) = weak.upgrade() else { break };
+                let client = Client { inner };
+                let idle = lock(&client.inner.last_update).elapsed();
+                if idle > interval {
+                    if let Err(e) = client.invoke(&functions::updates::GetState {}).await {
+                        // The watchdog goes on: the connection may come back.
+                        tracing::warn!(error = %e, "unable to get the update state");
+                    }
+                }
+            }
+        });
+        if let Some(old) = lock(&self.inner.watchdog).replace(task) {
+            old.abort();
+        }
+    }
+
+    /// Handles the updates missed while offline (pyrofork `recover_gaps`):
+    /// for every saved update state, the difference since it. Returns how
+    /// many messages and other updates were recovered.
+    pub async fn recover_gaps(&self) -> Result<(usize, usize), ClientError> {
+        let states = self.with_storage(|s| s.update_states())??;
+        let (mut messages, mut others) = (0, 0);
+        for state in states {
+            let (mut pts, mut date) = (state.pts.unwrap_or(0), state.date.unwrap_or(0));
+            let mut prev_pts = 0;
+            loop {
+                let mut queue = Vec::new();
+                let done = if state.id < 0 {
+                    let channel = match self.resolve_peer(state.id).await? {
+                        enums::InputPeer::InputPeerChannel(c) => types::InputChannel {
+                            channel_id: c.channel_id,
+                            access_hash: c.access_hash,
+                        },
+                        _ => break,
+                    };
+                    let request = functions::updates::GetChannelDifference {
+                        force: false,
+                        channel: channel.into(),
+                        filter: enums::ChannelMessagesFilter::ChannelMessagesFilterEmpty,
+                        pts,
+                        limit: 10_000,
+                    };
+                    let diff = match self.invoke(&request).await {
+                        Ok(d) => d,
+                        Err(e) if is_gap_end(&e) => break,
+                        Err(e) => return Err(e),
+                    };
+                    match diff {
+                        enums::updates::ChannelDifference::ChannelDifference(d) => {
+                            pts = d.pts;
+                            gap_queue(
+                                &mut queue,
+                                d.new_messages,
+                                d.other_updates,
+                                &d.users,
+                                &d.chats,
+                                pts,
+                            );
+                            true
+                        }
+                        _ => break,
+                    }
+                } else {
+                    let request = functions::updates::GetDifference {
+                        pts,
+                        pts_limit: None,
+                        pts_total_limit: None,
+                        date,
+                        qts: 0,
+                        qts_limit: None,
+                    };
+                    let diff = match self.invoke(&request).await {
+                        Ok(d) => d,
+                        Err(e) if is_gap_end(&e) => break,
+                        Err(e) => return Err(e),
+                    };
+                    match diff {
+                        enums::updates::Difference::Difference(d) => {
+                            let enums::updates::State::State(s) = &d.state;
+                            pts = s.pts;
+                            gap_queue(
+                                &mut queue,
+                                d.new_messages,
+                                d.other_updates,
+                                &d.users,
+                                &d.chats,
+                                pts,
+                            );
+                            true
+                        }
+                        enums::updates::Difference::DifferenceSlice(d) => {
+                            let enums::updates::State::State(s) = &d.intermediate_state;
+                            pts = s.pts;
+                            date = s.date;
+                            if prev_pts == pts {
+                                break;
+                            }
+                            prev_pts = pts;
+                            gap_queue(
+                                &mut queue,
+                                d.new_messages,
+                                d.other_updates,
+                                &d.users,
+                                &d.chats,
+                                pts,
+                            );
+                            false
+                        }
+                        _ => break,
+                    }
+                };
+                for raw in queue {
+                    if matches!(raw.update, enums::Update::UpdateNewMessage(_)) {
+                        messages += 1;
+                    } else {
+                        others += 1;
+                    }
+                    let parsed = Update::parse(&raw);
+                    // Not matched on directly: the guard would live across the await below.
+                    let sender = lock(&self.inner.queue).clone();
+                    match sender {
+                        Some(tx) => {
+                            let _ = tx.send((raw, parsed));
+                        }
+                        None => self.dispatch(&raw, parsed.as_ref()).await,
+                    }
+                }
+                if done {
+                    break;
+                }
+            }
+            self.with_storage(|s| s.remove_state(state.id))??;
+        }
+        Ok((messages, others))
     }
 
     async fn short_update(&self, pts: i32, pts_count: i32, date: i32, queue: &mut Vec<RawUpdate>) {
@@ -1034,7 +1416,6 @@ impl Client {
             }
             _ => return,
         };
-        let _ = self.fetch_peers(&users, &chats);
         if let Some(message) = messages.into_iter().next() {
             let users = users.iter().map(|u| (user_id(u), u.clone())).collect();
             let chats = chats
@@ -1059,6 +1440,64 @@ impl Client {
                 chats: HashMap::new(),
             });
         }
+    }
+}
+
+/// Migrations followed by one login request before giving up (pyrofork
+/// follows them forever; a server sending them in a loop would never stop).
+pub(crate) const MAX_MIGRATIONS: u32 = 5;
+
+/// The data center of a `*_MIGRATE_X` error of one of `kinds`.
+pub(crate) fn migration_dc(error: &ClientError, kinds: &[RpcErrorKind]) -> Option<i32> {
+    let rpc = error.rpc()?;
+    if !kinds.iter().any(|k| rpc.is(*k)) {
+        return None;
+    }
+    i32::try_from(rpc.value?).ok()
+}
+
+/// Errors that end the recovery of one update state (pyrofork's list).
+fn is_gap_end(error: &ClientError) -> bool {
+    error.rpc().is_some_and(|e| {
+        e.is(RpcErrorKind::ChannelPrivate)
+            || e.is(RpcErrorKind::ChannelInvalid)
+            || e.is(RpcErrorKind::PersistentTimestampOutdated)
+            || e.is(RpcErrorKind::PersistentTimestampInvalid)
+    })
+}
+
+/// Queues the messages (as updateNewMessage, pts_count -1) and other updates of a difference.
+fn gap_queue(
+    queue: &mut Vec<RawUpdate>,
+    messages: Vec<enums::Message>,
+    others: Vec<enums::Update>,
+    users: &[enums::User],
+    chats: &[enums::Chat],
+    pts: i32,
+) {
+    let users: HashMap<i64, enums::User> = users.iter().map(|u| (user_id(u), u.clone())).collect();
+    let chats: HashMap<i64, enums::Chat> = chats
+        .iter()
+        .filter_map(|c| chat_id(c).map(|id| (id, c.clone())))
+        .collect();
+    for message in messages {
+        queue.push(RawUpdate {
+            update: types::UpdateNewMessage {
+                message,
+                pts,
+                pts_count: -1,
+            }
+            .into(),
+            users: users.clone(),
+            chats: chats.clone(),
+        });
+    }
+    for update in others {
+        queue.push(RawUpdate {
+            update,
+            users: users.clone(),
+            chats: chats.clone(),
+        });
     }
 }
 

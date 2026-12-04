@@ -7,139 +7,23 @@
 
 mod common;
 
-use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
-use std::time::Duration;
 
 use pyrorust::filters::{self, CommandOptions};
 use pyrorust::parser::ParseMode;
 use pyrorust::types::MessageEntityType;
 use pyrorust::{Client, ClientConfig, ClientError, Handler, HandlerError, RawUpdate, SendOptions};
-use pyrorust_crypto::RsaPublicKey;
 use pyrorust_mtproto::transport::TransportKind;
-use pyrorust_session::testing::{test_auth_key, FakeServer, ReceivedRequest, Reply, Responder};
+use pyrorust_session::testing::{test_auth_key, FakeServer, Reply};
 use pyrorust_storage::{SqliteStorage, Storage};
 use pyrorust_tl::{enums, functions, types, Deserializable, Identifiable, Serializable};
 
-use common::{golden, peer_user, raw_message, raw_user, DATE};
-
-/// pyrofork's `types.config` with no optional field (golden vector).
-const CONFIG: &str = "1e241acc000000000700000007000000b57572990700000015c4b51c010000000da1b718000000000700000001730000070000000173000007000000070000000700000007000000070000000700000007000000070000000700000007000000070000000700000007000000070000000700000007000000070000000700000007000000070000000700000001730000070000000700000007000000";
-const INVOKE_WITH_LAYER: u32 = 0xda9b0d0d;
-const BOT_ID: i64 = 5_000_000_001;
-const USER_ID: i64 = 1_000_001;
-
-fn me() -> enums::User {
-    let enums::User::User(mut u) = raw_user(BOT_ID, "Test bot", Some("TestBot"), true) else {
-        unreachable!()
-    };
-    u.is_self = true;
-    enums::User::User(u)
-}
-
-fn updates(list: Vec<enums::Update>, users: Vec<enums::User>) -> enums::Updates {
-    types::Updates {
-        updates: list,
-        users,
-        chats: vec![],
-        date: DATE,
-        seq: 0,
-    }
-    .into()
-}
-
-fn bold(offset: i32, length: i32) -> enums::MessageEntity {
-    types::MessageEntityBold { offset, length }.into()
-}
-
-/// Answers initConnection, users.getUsers([inputUserSelf]) and updates.getState; `extra` first.
-fn responder(
-    extra: impl Fn(&ReceivedRequest) -> Option<Vec<Reply>> + Send + Sync + 'static,
-) -> Responder {
-    Arc::new(move |request: &ReceivedRequest| {
-        if let Some(replies) = extra(request) {
-            return replies;
-        }
-        match request.constructor_id() {
-            INVOKE_WITH_LAYER => vec![Reply::Result(hex::decode(CONFIG).unwrap())],
-            functions::users::GetUsers::CONSTRUCTOR_ID => {
-                vec![Reply::Result(vec![me()].to_bytes())]
-            }
-            functions::updates::GetState::CONSTRUCTOR_ID => {
-                let state: enums::updates::State = types::updates::State {
-                    pts: 1,
-                    qts: 0,
-                    date: DATE,
-                    seq: 0,
-                    unread_count: 0,
-                }
-                .into();
-                vec![Reply::Result(state.to_bytes())]
-            }
-            _ => vec![],
-        }
-    })
-}
-
-/// A temporary work directory, removed on drop.
-struct WorkDir(PathBuf);
-
-impl WorkDir {
-    fn new(test: &str) -> WorkDir {
-        static N: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!(
-            "pyrorust-client-{test}-{}-{}",
-            std::process::id(),
-            N.fetch_add(1, Ordering::SeqCst)
-        ));
-        std::fs::create_dir_all(&dir).unwrap();
-        WorkDir(dir)
-    }
-}
-
-impl Drop for WorkDir {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
-
-/// A session file with the fake server's auth key (and a logged-in account if `user_id`).
-fn session_file(dir: &WorkDir, user_id: Option<i64>) {
-    let mut s = SqliteStorage::open_file(&dir.0.join("test.session")).unwrap();
-    s.set_dc_id(2).unwrap();
-    s.set_api_id(Some(12345)).unwrap();
-    s.set_test_mode(false).unwrap();
-    s.set_auth_key(Some(test_auth_key().to_bytes())).unwrap();
-    s.set_user_id(user_id).unwrap();
-    s.set_is_bot(user_id.map(|_| true)).unwrap();
-    s.save().unwrap();
-}
-
-fn config(server: &FakeServer, dir: &WorkDir) -> ClientConfig {
-    ClientConfig {
-        workdir: dir.0.clone(),
-        server_address: Some(server.address.clone()),
-        ..ClientConfig::new("test", 12345, "0123456789abcdef0123456789abcdef")
-    }
-}
-
-/// Requests with this constructor id, parsed.
-fn sent<T: Deserializable + Identifiable>(server: &FakeServer) -> Vec<T> {
-    server
-        .requests()
-        .iter()
-        .filter(|r| r.constructor_id() == T::CONSTRUCTOR_ID)
-        .map(|r| T::from_bytes(&r.body).unwrap())
-        .collect()
-}
-
-async fn started(server: &FakeServer, dir: &WorkDir) -> Client {
-    session_file(dir, Some(BOT_ID));
-    let client = Client::new(config(server, dir));
-    client.start().await.unwrap();
-    client
-}
+use common::{
+    bold, config, golden, me, next, peer_user, raw_message, raw_user, responder, sent,
+    session_file, started, test_rsa_key, updates, WorkDir, BOT_ID, DATE, INVOKE_WITHOUT_UPDATES,
+    USER_ID,
+};
 
 #[tokio::test]
 async fn start_loads_the_account_and_caches_it() {
@@ -229,30 +113,12 @@ async fn without_a_token_an_unauthorized_start_fails_and_disconnects() {
     let client = Client::new(config(&server, &dir));
     assert!(matches!(
         client.start().await,
-        Err(ClientError::UnexpectedAnswer(_))
+        Err(ClientError::LoginRequired(_))
     ));
     assert!(matches!(
         client.get_me().await,
         Err(ClientError::NotConnected)
     ));
-}
-
-fn test_rsa_key() -> (RsaPublicKey, Vec<u8>) {
-    let text = include_str!("../../pyrorust-mtproto/tests/vectors/test_rsa_key.txt");
-    let field = |name: &str| {
-        let line = text
-            .lines()
-            .find(|l| l.starts_with(&format!("{name} ")))
-            .unwrap();
-        hex::decode(&line[name.len() + 1..]).unwrap()
-    };
-    let mut key = RsaPublicKey {
-        fingerprint: 0,
-        modulus: field("n").try_into().unwrap(),
-        exponent: 65537,
-    };
-    key.fingerprint = key.computed_fingerprint();
-    (key, field("d"))
 }
 
 /// pyrofork sign_in_bot: USER_MIGRATE_X moves the session to DC X with a new auth key.
@@ -670,13 +536,6 @@ async fn usernames_are_resolved_once_then_cached() {
     client.stop().await;
 }
 
-async fn next<T>(rx: &mut tokio::sync::mpsc::UnboundedReceiver<T>) -> T {
-    tokio::time::timeout(Duration::from_secs(5), rx.recv())
-        .await
-        .expect("timed out")
-        .expect("channel closed")
-}
-
 #[tokio::test]
 async fn pushed_updates_reach_the_matching_handlers() {
     let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))
@@ -911,4 +770,666 @@ async fn a_stopped_client_rejects_requests_and_keeps_its_session() {
     let storage = SqliteStorage::open_file(&dir.0.join("test.session")).unwrap();
     assert_eq!(storage.user_id().unwrap(), Some(BOT_ID));
     assert!(storage.get_peer_by_username("alice").is_ok());
+}
+
+/// pyrofork invoke(): the users and chats of any result (and of a nested
+/// `updates`) are cached.
+#[tokio::test]
+async fn invoke_caches_the_peers_of_any_result() {
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(|r| match r.constructor_id() {
+            functions::contacts::GetContacts::CONSTRUCTOR_ID => {
+                let contacts: enums::contacts::Contacts = types::contacts::Contacts {
+                    contacts: vec![],
+                    saved_count: 0,
+                    users: vec![raw_user(USER_ID, "Alice", Some("alice"), false)],
+                }
+                .into();
+                Some(vec![Reply::Result(contacts.to_bytes())])
+            }
+            functions::messages::ImportChatInvite::CONSTRUCTOR_ID => {
+                let enums::Chat::Channel(mut channel) =
+                    enums::Chat::from_bytes(&golden("types.channel unset")).unwrap()
+                else {
+                    panic!("not a channel")
+                };
+                channel.id = 777;
+                channel.access_hash = Some(5);
+                channel.username = Some("SomeGroup".into());
+                // Layer 234: the Updates come nested in chatInviteJoinResultOk.
+                let joined: enums::messages::ChatInviteJoinResult =
+                    types::messages::ChatInviteJoinResultOk {
+                        updates: types::Updates {
+                            updates: vec![],
+                            users: vec![],
+                            chats: vec![enums::Chat::Channel(channel)],
+                            date: DATE,
+                            seq: 0,
+                        }
+                        .into(),
+                    }
+                    .into();
+                Some(vec![Reply::Result(joined.to_bytes())])
+            }
+            _ => None,
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("invoke-cache");
+    let client = started(&server, &dir).await;
+    client
+        .invoke(&functions::contacts::GetContacts { hash: 0 })
+        .await
+        .unwrap();
+    assert_eq!(
+        client
+            .with_storage(|s| s.get_peer_by_username("alice"))
+            .unwrap()
+            .unwrap(),
+        types::InputPeerUser {
+            user_id: USER_ID,
+            access_hash: USER_ID * 7
+        }
+        .into()
+    );
+    client
+        .invoke(&functions::messages::ImportChatInvite { hash: "abc".into() })
+        .await
+        .unwrap();
+    assert_eq!(
+        client.resolve_peer("@somegroup").await.unwrap(),
+        types::InputPeerChannel {
+            channel_id: 777,
+            access_hash: 5
+        }
+        .into()
+    );
+    assert!(sent::<functions::contacts::ResolveUsername>(&server).is_empty());
+    client.stop().await;
+}
+
+/// pyrofork invoke(): with no_updates, requests go in invokeWithoutUpdates.
+#[tokio::test]
+async fn no_updates_clients_wrap_their_requests() {
+    let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))
+        .await
+        .unwrap();
+    let dir = WorkDir::new("no-updates");
+    session_file(&dir, Some(BOT_ID));
+    let client = Client::new(ClientConfig {
+        no_updates: true,
+        ..config(&server, &dir)
+    });
+    assert_eq!(client.start().await.unwrap().id, BOT_ID);
+    let wrapped: Vec<functions::InvokeWithoutUpdates<functions::users::GetUsers>> = server
+        .requests()
+        .iter()
+        .filter(|r| {
+            r.constructor_id() == INVOKE_WITHOUT_UPDATES
+                && r.body[4..8] == functions::users::GetUsers::CONSTRUCTOR_ID.to_le_bytes()
+        })
+        .map(|r| Deserializable::from_bytes(&r.body).unwrap())
+        .collect();
+    assert_eq!(wrapped.len(), 1);
+    assert_eq!(wrapped[0].query.id, vec![enums::InputUser::InputUserSelf]);
+    assert!(
+        sent::<functions::users::GetUsers>(&server).is_empty(),
+        "never sent unwrapped"
+    );
+    client.stop().await;
+}
+
+fn raw_recorder(client: &Client, group: i32) -> tokio::sync::mpsc::UnboundedReceiver<RawUpdate> {
+    let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
+    client.add_handler(
+        Handler::raw_update(move |_client, update| {
+            let tx = tx.clone();
+            async move {
+                let _ = tx.send(update);
+                Ok(())
+            }
+        }),
+        group,
+    );
+    rx
+}
+
+fn new_message_push(id: i32, text: &str) -> Reply {
+    let push = updates(
+        vec![types::UpdateNewMessage {
+            message: raw_message(id, peer_user(USER_ID), text, false),
+            pts: 100 + id,
+            pts_count: 1,
+        }
+        .into()],
+        vec![raw_user(USER_ID, "Alice", None, false)],
+    );
+    Reply::Body(push.to_bytes())
+}
+
+/// test_dispatcher_lifecycle.py test_stop_drops_the_handlers...: as in
+/// pyrofork, stop() removes the handlers; they are added again before a restart.
+#[tokio::test]
+async fn stop_removes_the_handlers() {
+    let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))
+        .await
+        .unwrap();
+    let dir = WorkDir::new("restart");
+    let client = started(&server, &dir).await;
+    let mut before = raw_recorder(&client, 0);
+    let mut also_before = raw_recorder(&client, 1);
+    assert!(server.push(new_message_push(1, "one")));
+    next(&mut before).await;
+    next(&mut also_before).await;
+    client.stop().await;
+    client.start().await.unwrap();
+    let mut after = raw_recorder(&client, 0);
+    assert!(server.push(new_message_push(2, "two")));
+    let RawUpdate {
+        update: enums::Update::UpdateNewMessage(u),
+        ..
+    } = next(&mut after).await
+    else {
+        panic!("not a new message")
+    };
+    assert!(matches!(u.message, enums::Message::Message(m) if m.id == 2));
+    // The handlers of the first run are gone (their channels closed with them).
+    assert!(before.recv().await.is_none());
+    assert!(also_before.recv().await.is_none());
+    client.stop().await;
+}
+
+fn channel(id: i64, min: bool) -> enums::Chat {
+    let enums::Chat::Channel(mut c) =
+        enums::Chat::from_bytes(&golden("types.channel unset")).unwrap()
+    else {
+        panic!("not a channel")
+    };
+    c.id = id;
+    c.min = min;
+    c.access_hash = Some(7);
+    c.title = if min { "min" } else { "full" }.into();
+    enums::Chat::Channel(c)
+}
+
+const CHANNEL: i64 = 1_234_567;
+
+/// test_update_errors.py: a new channel message with min peers and an update after it.
+fn min_channel_push() -> Reply {
+    let message = raw_message(
+        10,
+        types::PeerChannel {
+            channel_id: CHANNEL,
+        }
+        .into(),
+        "hi",
+        false,
+    );
+    let push: enums::Updates = types::Updates {
+        updates: vec![
+            types::UpdateNewChannelMessage {
+                message,
+                pts: 20,
+                pts_count: 1,
+            }
+            .into(),
+            types::UpdateUserStatus {
+                user_id: 5,
+                status: enums::UserStatus::UserStatusRecently(Box::new(
+                    types::UserStatusRecently { by_me: false },
+                )),
+            }
+            .into(),
+        ],
+        users: vec![],
+        chats: vec![channel(CHANNEL, true)],
+        date: DATE,
+        seq: 0,
+    }
+    .into();
+    Reply::Body(push.to_bytes())
+}
+
+async fn min_channel_case(known: bool, difference: Option<Reply>) -> (Vec<RawUpdate>, FakeServer) {
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(move |r| match r.constructor_id() {
+            functions::channels::GetChannels::CONSTRUCTOR_ID => {
+                Some(vec![Reply::Error(400, "CHANNEL_INVALID".into())])
+            }
+            functions::updates::GetChannelDifference::CONSTRUCTOR_ID => Some(vec![difference
+                .clone()
+                .unwrap_or(Reply::Error(400, "CHANNEL_INVALID".into()))]),
+            _ => None,
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("min-channel");
+    let client = started(&server, &dir).await;
+    if known {
+        client.fetch_peers(&[], &[channel(CHANNEL, false)]).unwrap();
+    }
+    let mut raw = raw_recorder(&client, 0);
+    assert!(server.push(min_channel_push()));
+    let got = vec![next(&mut raw).await, next(&mut raw).await];
+    client.stop().await;
+    (got, server)
+}
+
+fn kinds(updates: &[RawUpdate]) -> Vec<&'static str> {
+    let mut kinds: Vec<&'static str> = updates
+        .iter()
+        .map(|u| match u.update {
+            enums::Update::UpdateNewChannelMessage(_) => "UpdateNewChannelMessage",
+            enums::Update::UpdateUserStatus(_) => "UpdateUserStatus",
+            _ => "other",
+        })
+        .collect();
+    kinds.sort_unstable();
+    kinds
+}
+
+/// test_a_channel_message_whose_full_peers_cant_be_fetched_is_still_handled.
+#[tokio::test]
+async fn min_channel_messages_are_handled_even_without_full_peers() {
+    for known in [false, true] {
+        let (got, server) = min_channel_case(known, None).await;
+        assert_eq!(kinds(&got), ["UpdateNewChannelMessage", "UpdateUserStatus"]);
+        let channels = sent::<functions::channels::GetChannels>(&server).len();
+        let differences = sent::<functions::updates::GetChannelDifference>(&server).len();
+        if known {
+            assert_eq!(
+                (channels, differences),
+                (0, 1),
+                "known: straight to the difference"
+            );
+        } else {
+            assert_eq!((channels, differences), (1, 0), "unknown: resolving fails");
+        }
+    }
+}
+
+#[tokio::test]
+async fn min_channel_messages_get_their_full_peers() {
+    let difference: enums::updates::ChannelDifference = types::updates::ChannelDifference {
+        r#final: true,
+        pts: 20,
+        timeout: None,
+        topics: None,
+        new_messages: vec![],
+        other_updates: vec![],
+        chats: vec![channel(CHANNEL, false)],
+        users: vec![raw_user(USER_ID, "Alice", None, false)],
+    }
+    .into();
+    let (got, server) = min_channel_case(true, Some(Reply::Result(difference.to_bytes()))).await;
+    let request = &sent::<functions::updates::GetChannelDifference>(&server)[0];
+    assert_eq!(
+        (request.pts, request.limit),
+        (19, 20),
+        "pts - pts_count, limit = pts"
+    );
+    let message = got
+        .iter()
+        .find(|u| matches!(u.update, enums::Update::UpdateNewChannelMessage(_)))
+        .unwrap();
+    assert!(matches!(
+        message.chats.get(&CHANNEL),
+        Some(enums::Chat::Channel(c)) if !c.min && c.title == "full"
+    ));
+    assert!(message.users.contains_key(&USER_ID));
+}
+
+/// test_a_short_message_whose_difference_cant_be_fetched_is_logged: dropped,
+/// and the next updates still come.
+#[tokio::test]
+async fn a_short_message_without_its_difference_is_dropped() {
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(|r| {
+            (r.constructor_id() == functions::updates::GetDifference::CONSTRUCTOR_ID)
+                .then(|| vec![Reply::Error(400, "PERSISTENT_TIMESTAMP_INVALID".into())])
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("short-fails");
+    let client = started(&server, &dir).await;
+    let mut raw = raw_recorder(&client, 0);
+    let short: enums::Updates = types::UpdateShortMessage {
+        out: false,
+        mentioned: false,
+        media_unread: false,
+        silent: false,
+        id: 3,
+        user_id: 5,
+        message: "hi".into(),
+        pts: 8,
+        pts_count: 1,
+        date: DATE,
+        fwd_from: None,
+        via_bot_id: None,
+        reply_to: None,
+        entities: None,
+        ttl_period: None,
+    }
+    .into();
+    assert!(server.push(Reply::Body(short.to_bytes())));
+    assert!(server.push(new_message_push(4, "after")));
+    let RawUpdate {
+        update: enums::Update::UpdateNewMessage(u),
+        ..
+    } = next(&mut raw).await
+    else {
+        panic!("not the next message")
+    };
+    assert!(matches!(u.message, enums::Message::Message(m) if m.id == 4));
+    assert_eq!(sent::<functions::updates::GetDifference>(&server).len(), 1);
+    client.stop().await;
+}
+
+/// test_the_watchdog_outlives_a_failed_get_state.
+#[tokio::test]
+async fn the_watchdog_asks_for_the_state_and_survives_errors() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let seen = calls.clone();
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(move |r| {
+            // start() gets its state; the watchdog's requests fail.
+            (r.constructor_id() == functions::updates::GetState::CONSTRUCTOR_ID
+                && seen.fetch_add(1, Ordering::SeqCst) > 0)
+                .then(|| vec![Reply::Error(420, "FLOOD_WAIT_100".into())])
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("watchdog");
+    session_file(&dir, Some(BOT_ID));
+    let client = Client::new(ClientConfig {
+        updates_watchdog_interval: std::time::Duration::from_millis(50),
+        ..config(&server, &dir)
+    });
+    client.start().await.unwrap();
+    for _ in 0..100 {
+        if calls.load(Ordering::SeqCst) >= 4 {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert!(
+        calls.load(Ordering::SeqCst) >= 4,
+        "asked again after failures"
+    );
+    client.stop().await;
+    let after_stop = calls.load(Ordering::SeqCst);
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+    assert_eq!(
+        calls.load(Ordering::SeqCst),
+        after_stop,
+        "stopped with the client"
+    );
+}
+
+/// pyrofork recover_gaps (skip_updates=False): the missed messages and
+/// updates of every saved state are handled, then the state is dropped.
+#[tokio::test]
+async fn missed_updates_are_recovered_when_not_skipped() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let seen = calls.clone();
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(move |r| match r.constructor_id() {
+            functions::updates::GetDifference::CONSTRUCTOR_ID => {
+                let request = functions::updates::GetDifference::from_bytes(&r.body).unwrap();
+                let state = |pts| -> enums::updates::State {
+                    types::updates::State {
+                        pts,
+                        qts: 0,
+                        date: DATE + 5,
+                        seq: 0,
+                        unread_count: 0,
+                    }
+                    .into()
+                };
+                let alice = raw_user(USER_ID, "Alice", None, false);
+                let difference: enums::updates::Difference =
+                    if seen.fetch_add(1, Ordering::SeqCst) == 0 {
+                        assert_eq!((request.pts, request.date), (10, DATE));
+                        types::updates::DifferenceSlice {
+                            topics: None,
+                            new_messages: vec![raw_message(1, peer_user(USER_ID), "a", false)],
+                            new_encrypted_messages: vec![],
+                            other_updates: vec![],
+                            chats: vec![],
+                            users: vec![alice],
+                            intermediate_state: state(11),
+                        }
+                        .into()
+                    } else {
+                        assert_eq!((request.pts, request.date), (11, DATE + 5));
+                        types::updates::Difference {
+                            topics: None,
+                            new_messages: vec![raw_message(2, peer_user(USER_ID), "b", false)],
+                            new_encrypted_messages: vec![],
+                            other_updates: vec![types::UpdateUserStatus {
+                                user_id: USER_ID,
+                                status: enums::UserStatus::UserStatusRecently(Box::new(
+                                    types::UserStatusRecently { by_me: false },
+                                )),
+                            }
+                            .into()],
+                            chats: vec![],
+                            users: vec![alice],
+                            state: state(12),
+                        }
+                        .into()
+                    };
+                Some(vec![Reply::Result(difference.to_bytes())])
+            }
+            _ => None,
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("recover");
+    session_file(&dir, Some(BOT_ID));
+    {
+        let mut s = SqliteStorage::open_file(&dir.0.join("test.session")).unwrap();
+        s.update_state(pyrorust_storage::UpdateState {
+            id: 0,
+            pts: Some(10),
+            qts: None,
+            date: Some(DATE),
+            seq: None,
+        })
+        .unwrap();
+        s.save().unwrap();
+    }
+    let client = Client::new(ClientConfig {
+        skip_updates: false,
+        ..config(&server, &dir)
+    });
+    // Handlers first: the recovery runs during start().
+    client.connect().await.unwrap();
+    client.stop().await;
+    let mut raw = raw_recorder(&client, 0);
+    client.start().await.unwrap();
+    let mut got = Vec::new();
+    for _ in 0..3 {
+        got.push(next(&mut raw).await);
+    }
+    let messages: Vec<(i32, i32)> = got
+        .iter()
+        .filter_map(|u| match &u.update {
+            enums::Update::UpdateNewMessage(m) => match &m.message {
+                enums::Message::Message(x) => Some((x.id, m.pts_count)),
+                _ => None,
+            },
+            _ => None,
+        })
+        .collect();
+    assert_eq!(messages.len(), 2);
+    assert!(messages.iter().all(|(_, pts_count)| *pts_count == -1));
+    assert!(got
+        .iter()
+        .any(|u| matches!(u.update, enums::Update::UpdateUserStatus(_))));
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    client.stop().await;
+    let storage = SqliteStorage::open_file(&dir.0.join("test.session")).unwrap();
+    assert!(
+        storage
+            .update_states()
+            .unwrap()
+            .iter()
+            .all(|s| s.id != 0 || s.pts != Some(10)),
+        "the recovered state is dropped"
+    );
+}
+
+/// pyrofork export_session_string / ping / restart.
+#[tokio::test]
+async fn session_strings_ping_and_restart() {
+    let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))
+        .await
+        .unwrap();
+    let dir = WorkDir::new("utilities");
+    let client = started(&server, &dir).await;
+    assert!(client.ping().await.unwrap() < std::time::Duration::from_secs(5));
+    let session_string = client.export_session_string().unwrap();
+    assert_eq!(client.restart().await.unwrap().id, BOT_ID);
+    client.stop().await;
+    assert!(matches!(
+        client.export_session_string(),
+        Err(ClientError::NotConnected)
+    ));
+
+    // A client made from the string starts without a session file.
+    let from_string = Client::new(ClientConfig {
+        session_string: Some(session_string),
+        ..config(&server, &WorkDir::new("from-string"))
+    });
+    assert_eq!(from_string.start().await.unwrap().id, BOT_ID);
+    assert!(from_string.session_file().is_none());
+    from_string.stop().await;
+}
+
+/// pyrofork start(): a failed start disconnects but keeps the handlers (only
+/// stop() drops them).
+#[tokio::test]
+async fn a_failed_start_keeps_the_handlers() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let seen = calls.clone();
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(move |r| {
+            (r.constructor_id() == functions::users::GetUsers::CONSTRUCTOR_ID
+                && seen.fetch_add(1, Ordering::SeqCst) == 0)
+                .then(|| vec![Reply::Error(401, "AUTH_KEY_UNREGISTERED".into())])
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("failed-start-handlers");
+    session_file(&dir, Some(BOT_ID));
+    let client = Client::new(config(&server, &dir));
+    let mut raw = raw_recorder(&client, 0);
+    assert!(client.start().await.is_err());
+    client.start().await.unwrap();
+    assert!(server.push(new_message_push(1, "still handled")));
+    next(&mut raw).await;
+    client.stop().await;
+}
+
+/// A server answering USER_MIGRATE forever: the login gives up after a few migrations.
+#[tokio::test]
+async fn endless_migrations_are_bounded() {
+    let (rsa, d) = test_rsa_key();
+    let server = FakeServer::start_with_key_exchange(
+        TransportKind::Abridged,
+        responder(|r| {
+            (r.constructor_id() == functions::auth::ImportBotAuthorization::CONSTRUCTOR_ID)
+                .then(|| vec![Reply::Error(303, "USER_MIGRATE_3".into())])
+        }),
+        rsa.clone(),
+        d,
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("endless-migrate");
+    session_file(&dir, None);
+    let client = Client::new(ClientConfig {
+        bot_token: Some("123:secret".into()),
+        server_keys: vec![rsa],
+        ..config(&server, &dir)
+    });
+    let error = client.start().await.unwrap_err();
+    assert!(error
+        .rpc()
+        .is_some_and(|e| e.is(pyrorust_errors::RpcErrorKind::UserMigrate)));
+    assert_eq!(server.key_exchanges(), 5);
+    assert_eq!(
+        sent::<functions::auth::ImportBotAuthorization>(&server).len(),
+        6
+    );
+}
+
+/// pyrofork DisconnectHandler: called when the connection drops (before the
+/// reconnection) and when stop() closes it.
+#[tokio::test]
+async fn the_disconnect_handler_runs_on_lost_connections_and_stop() {
+    let closes = Arc::new(AtomicUsize::new(0));
+    let closed = closes.clone();
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(move |r| {
+            (r.constructor_id() == functions::help::GetNearestDc::CONSTRUCTOR_ID).then(|| {
+                // Closed once; the retry after the reconnection gets an answer.
+                if closed.fetch_add(1, Ordering::SeqCst) == 0 {
+                    vec![Reply::Close]
+                } else {
+                    let dc: enums::NearestDc = types::NearestDc {
+                        country: "ID".into(),
+                        this_dc: 2,
+                        nearest_dc: 2,
+                    }
+                    .into();
+                    vec![Reply::Result(dc.to_bytes())]
+                }
+            })
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("disconnect");
+    let client = started(&server, &dir).await;
+    let calls = Arc::new(AtomicUsize::new(0));
+    let seen = calls.clone();
+    client.add_handler(
+        Handler::disconnect(move |_client| {
+            let seen = seen.clone();
+            async move {
+                seen.fetch_add(1, Ordering::SeqCst);
+            }
+        }),
+        0,
+    );
+    // The server closes the connection: the session reconnects and invoke retries.
+    client
+        .invoke(&functions::help::GetNearestDc {})
+        .await
+        .unwrap();
+    for _ in 0..100 {
+        if calls.load(Ordering::SeqCst) >= 1 {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert_eq!(calls.load(Ordering::SeqCst), 1, "lost connection");
+    assert!(server.connections() >= 2, "reconnected");
+    client.stop().await;
+    assert_eq!(calls.load(Ordering::SeqCst), 2, "stop");
 }

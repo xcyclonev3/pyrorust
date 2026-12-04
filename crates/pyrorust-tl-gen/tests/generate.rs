@@ -71,3 +71,28 @@ fn rejects_duplicate_rust_names() {
         Err(GenError::DuplicateName { .. })
     ));
 }
+
+#[test]
+fn peers_come_from_users_chats_and_nested_updates() {
+    let schema = "
+user#1 id:long = User;
+chat#2 id:long = Chat;
+updates#3 users:Vector<User> chats:Vector<Chat> = Updates;
+updatesTooLong#4 = Updates;
+ok#5 updates:Updates = JoinResult;
+maybe#6 flags:# users:flags.0?Vector<User> = Maybe;
+other#7 ids:Vector<long> = Other;
+";
+    let defs: Vec<_> = parse_tl_file(schema).map(|d| d.unwrap()).collect();
+    let code = generate(&defs, 1).unwrap();
+    for needle in [
+        "impl crate::Peers for Updates {",
+        "        users.extend(self.users.iter());\n        chats.extend(self.chats.iter());",
+        "        crate::Peers::collect_peers(&self.updates, users, chats);",
+        "        if let ::std::option::Option::Some(v) = &self.users {",
+        "            Self::Updates(x) => crate::Peers::collect_peers(x.as_ref(), users, chats),",
+        "impl crate::Peers for Other {}",
+    ] {
+        assert!(code.contains(needle), "missing {needle:?}");
+    }
+}
