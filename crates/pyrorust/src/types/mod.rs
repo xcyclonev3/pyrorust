@@ -4,6 +4,7 @@ mod auth;
 mod business;
 mod callback_query;
 mod chat;
+mod inline_query;
 mod input_media;
 mod keyboards;
 mod media;
@@ -15,6 +16,7 @@ pub use auth::{NextCodeType, SentCode, SentCodeType};
 pub use business::{BotBusinessConnection, BusinessBotRights};
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};
 pub use chat::{Chat, ChatType};
+pub use inline_query::{ChosenInlineResult, InlineQuery};
 pub use input_media::{
     InputMedia, InputMediaAnimation, InputMediaAudio, InputMediaDocument, InputMediaPhoto,
     InputMediaVideo,
