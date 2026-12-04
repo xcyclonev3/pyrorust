@@ -9,5 +9,12 @@ repository.workspace = true
 authors.workspace = true
 publish.workspace = true
 
+[dependencies]
+pyrorust-tl = { path = "../pyrorust-tl" }
+thiserror = "2"
+
+[dev-dependencies]
+hex = "0.4"
+
 [lints]
 workspace = true
