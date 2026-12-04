@@ -983,7 +983,7 @@ impl Client {
             ))
     }
 
-    fn parse_text(
+    pub(crate) fn parse_text(
         &self,
         text: &str,
         options: &SendOptions,
@@ -1069,21 +1069,7 @@ impl Client {
             invert_media: false,
             allow_paid_floodskip: false,
             peer: peer.clone(),
-            reply_to: options.reply_to_message_id.map(|id| {
-                types::InputReplyToMessage {
-                    reply_to_msg_id: id,
-                    top_msg_id: None,
-                    reply_to_peer_id: None,
-                    quote_text: None,
-                    quote_entities: None,
-                    quote_offset: None,
-                    monoforum_peer_id: None,
-                    todo_item_id: None,
-                    poll_option: None,
-                    quote_rich: None,
-                }
-                .into()
-            }),
+            reply_to: options.reply_to_message_id.map(reply_to_message),
             message: message.clone(),
             random_id: random_id(),
             reply_markup: self
@@ -1190,7 +1176,7 @@ impl Client {
     }
 
     /// The (new or edited) message of an `Updates` answer.
-    fn message_from_updates(
+    pub(crate) fn message_from_updates(
         &self,
         updates: &enums::Updates,
         edited: bool,
@@ -1688,6 +1674,23 @@ fn channel_of(message: &enums::Message) -> Option<i64> {
         enums::Peer::PeerChannel(c) => Some(c.channel_id),
         _ => None,
     }
+}
+
+/// An `inputReplyToMessage` to a message of the same chat.
+pub(crate) fn reply_to_message(id: i32) -> enums::InputReplyTo {
+    types::InputReplyToMessage {
+        reply_to_msg_id: id,
+        top_msg_id: None,
+        reply_to_peer_id: None,
+        quote_text: None,
+        quote_entities: None,
+        quote_offset: None,
+        monoforum_peer_id: None,
+        todo_item_id: None,
+        poll_option: None,
+        quote_rich: None,
+    }
+    .into()
 }
 
 fn minimal_chat(id: i64) -> Chat {

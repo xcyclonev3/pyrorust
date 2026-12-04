@@ -3,5 +3,6 @@
 pub mod auth;
 pub mod bots;
 pub mod files;
+pub mod media;
 pub mod messages;
 mod utilities;
