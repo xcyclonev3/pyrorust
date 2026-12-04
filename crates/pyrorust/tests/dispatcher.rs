@@ -10,7 +10,9 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use pyrorust::filters;
-use pyrorust::{Client, ClientConfig, Dispatcher, Handler, HandlerError, RawUpdate, Update};
+use pyrorust::{
+    Client, ClientConfig, Dispatcher, Handler, HandlerError, RawUpdate, SharedError, Update,
+};
 use pyrorust_tl::{enums, types};
 
 use common::{peer_user, raw_message, raw_user};
@@ -236,4 +238,83 @@ fn edited_messages_parse_as_edits() {
         }
         other => panic!("{other:?}"),
     }
+}
+
+#[derive(Debug)]
+struct Boom;
+
+impl std::fmt::Display for Boom {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("boom")
+    }
+}
+
+impl std::error::Error for Boom {}
+
+fn boom() -> Result<(), HandlerError> {
+    Err(HandlerError::other(Boom))
+}
+
+fn error_handler(log: &Log, name: &'static str, handles: bool) -> Handler {
+    let log = log.clone();
+    Handler::error(move |_client, update: Update, error: SharedError| {
+        let log = log.clone();
+        async move {
+            assert!(matches!(update, Update::NewMessage(_)));
+            // pyrofork's exceptions=... check: a downcast here.
+            assert!(error.downcast_ref::<Boom>().is_some());
+            log.lock().unwrap().push(name);
+            handles
+        }
+    })
+}
+
+/// pyrofork _handle_exception: error handlers in order until one handles the error.
+#[tokio::test]
+async fn errors_go_to_the_error_handlers_in_order() {
+    let log = Log::default();
+    let mut d = Dispatcher::default();
+    d.add_handler(message(&log, "fails", boom), 0);
+    d.add_handler(message(&log, "group 1", ok), 1);
+    d.add_handler(error_handler(&log, "not mine", false), 0);
+    d.add_handler(error_handler(&log, "mine", true), 7);
+    d.add_handler(error_handler(&log, "never", true), 0);
+    assert_eq!(d.len(), 2, "error handlers are in no group");
+    run(&d, &message_update("hi")).await;
+    assert_eq!(taken(&log), ["fails", "not mine", "mine", "group 1"]);
+}
+
+/// pyrofork: errors of raw handlers for updates without a parser are only logged.
+#[tokio::test]
+async fn raw_only_updates_do_not_reach_error_handlers() {
+    let log = Log::default();
+    let mut d = Dispatcher::default();
+    d.add_handler(raw(&log, "raw fails", boom), 0);
+    d.add_handler(raw(&log, "same group", ok), 0);
+    d.add_handler(raw(&log, "next group", ok), 1);
+    d.add_handler(error_handler(&log, "error handler", true), 0);
+    let other = RawUpdate {
+        update: enums::Update::UpdateConfig,
+        users: HashMap::new(),
+        chats: HashMap::new(),
+    };
+    run(&d, &other).await;
+    assert_eq!(taken(&log), ["raw fails", "next group"]);
+}
+
+/// pyrofork Dispatcher.stop(): handlers and error handlers go, the disconnect handler stays.
+#[test]
+fn reset_keeps_only_the_disconnect_handler() {
+    let log = Log::default();
+    let mut d = Dispatcher::default();
+    d.add_handler(message(&log, "m", ok), 0);
+    d.add_handler(error_handler(&log, "e", true), 0);
+    d.add_handler(Handler::disconnect(|_client| async {}), 0);
+    d.reset();
+    assert!(d.is_empty());
+    let shown = format!("{d:?}");
+    assert!(
+        shown.contains("error_handlers: 0") && shown.contains("disconnect: true"),
+        "{shown}"
+    );
 }

@@ -1376,3 +1376,60 @@ async fn endless_migrations_are_bounded() {
         6
     );
 }
+
+/// pyrofork DisconnectHandler: called when the connection drops (before the
+/// reconnection) and when stop() closes it.
+#[tokio::test]
+async fn the_disconnect_handler_runs_on_lost_connections_and_stop() {
+    let closes = Arc::new(AtomicUsize::new(0));
+    let closed = closes.clone();
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(move |r| {
+            (r.constructor_id() == functions::help::GetNearestDc::CONSTRUCTOR_ID).then(|| {
+                // Closed once; the retry after the reconnection gets an answer.
+                if closed.fetch_add(1, Ordering::SeqCst) == 0 {
+                    vec![Reply::Close]
+                } else {
+                    let dc: enums::NearestDc = types::NearestDc {
+                        country: "ID".into(),
+                        this_dc: 2,
+                        nearest_dc: 2,
+                    }
+                    .into();
+                    vec![Reply::Result(dc.to_bytes())]
+                }
+            })
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("disconnect");
+    let client = started(&server, &dir).await;
+    let calls = Arc::new(AtomicUsize::new(0));
+    let seen = calls.clone();
+    client.add_handler(
+        Handler::disconnect(move |_client| {
+            let seen = seen.clone();
+            async move {
+                seen.fetch_add(1, Ordering::SeqCst);
+            }
+        }),
+        0,
+    );
+    // The server closes the connection: the session reconnects and invoke retries.
+    client
+        .invoke(&functions::help::GetNearestDc {})
+        .await
+        .unwrap();
+    for _ in 0..100 {
+        if calls.load(Ordering::SeqCst) >= 1 {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert_eq!(calls.load(Ordering::SeqCst), 1, "lost connection");
+    assert!(server.connections() >= 2, "reconnected");
+    client.stop().await;
+    assert_eq!(calls.load(Ordering::SeqCst), 2, "stop");
+}

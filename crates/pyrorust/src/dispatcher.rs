@@ -8,8 +8,9 @@
 //! [`HandlerError::ContinuePropagation`] lets the next handler of the same
 //! group try too, and [`HandlerError::StopPropagation`] skips every later
 //! group (pyrofork's `ContinuePropagation` / `StopPropagation` exceptions).
-//! A handler that fails with [`HandlerError::Other`] is logged and counts as
-//! having handled the update, as in pyrofork.
+//! A handler that fails with [`HandlerError::Other`] counts as having handled
+//! the update, as in pyrofork; the error goes to the error handlers
+//! ([`Handler::error`]) in order until one handles it, and is logged otherwise.
 
 use std::collections::{BTreeMap, HashMap};
 use std::future::Future;
@@ -119,6 +120,14 @@ impl From<crate::ClientError> for HandlerError {
 type BoxFuture = Pin<Box<dyn Future<Output = Result<(), HandlerError>> + Send>>;
 type Callback<T> = Arc<dyn Fn(Client, T) -> BoxFuture + Send + Sync>;
 
+/// The error a handler failed with, as error handlers get it.
+pub type SharedError = Arc<dyn std::error::Error + Send + Sync>;
+type ErrorCallback = Arc<
+    dyn Fn(Client, Update, SharedError) -> Pin<Box<dyn Future<Output = bool> + Send>> + Send + Sync,
+>;
+type DisconnectCallback =
+    Arc<dyn Fn(Client) -> Pin<Box<dyn Future<Output = ()> + Send>> + Send + Sync>;
+
 /// A handler (pyrofork's handler classes).
 #[derive(Clone)]
 pub enum Handler {
@@ -131,6 +140,10 @@ pub enum Handler {
     DeletedMessages(Callback<(Vec<i32>, Option<i64>)>),
     /// Every update, raw (`RawUpdateHandler`).
     RawUpdate(Callback<RawUpdate>),
+    /// Errors of the other handlers (`ErrorHandler`): returns whether it handled the error.
+    Error(ErrorCallback),
+    /// The connection to Telegram was lost or closed (`DisconnectHandler`).
+    Disconnect(DisconnectCallback),
 }
 
 impl std::fmt::Debug for Handler {
@@ -140,6 +153,8 @@ impl std::fmt::Debug for Handler {
             Handler::EditedMessage(..) => "Handler::EditedMessage",
             Handler::DeletedMessages(..) => "Handler::DeletedMessages",
             Handler::RawUpdate(..) => "Handler::RawUpdate",
+            Handler::Error(..) => "Handler::Error",
+            Handler::Disconnect(..) => "Handler::Disconnect",
         })
     }
 }
@@ -181,6 +196,29 @@ impl Handler {
         Handler::RawUpdate(Arc::new(move |c, u| Box::pin(callback(c, u))))
     }
 
+    /// An error handler (pyrofork `ErrorHandler`): gets the parsed update and
+    /// the error of a failed handler, and returns `true` when it handled it
+    /// (pyrofork's `exceptions` check is the callback's own test, e.g. a
+    /// downcast). Unhandled errors are logged.
+    pub fn error<F, Fut>(callback: F) -> Handler
+    where
+        F: Fn(Client, Update, SharedError) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = bool> + Send + 'static,
+    {
+        Handler::Error(Arc::new(move |c, u, e| Box::pin(callback(c, u, e))))
+    }
+
+    /// A disconnect handler (pyrofork `DisconnectHandler`): runs when the
+    /// connection of the client's session is lost (before reconnecting) or
+    /// closed by `stop()`. There is one per client: adding another replaces it.
+    pub fn disconnect<F, Fut>(callback: F) -> Handler
+    where
+        F: Fn(Client) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = ()> + Send + 'static,
+    {
+        Handler::Disconnect(Arc::new(move |c| Box::pin(callback(c))))
+    }
+
     /// The handler's future for this update, if it matches (pyrofork `_match_handler`).
     fn run(&self, client: &Client, raw: &RawUpdate, parsed: Option<&Update>) -> Option<BoxFuture> {
         match (self, parsed) {
@@ -198,16 +236,45 @@ impl Handler {
     }
 }
 
-/// Handlers by group.
-#[derive(Debug, Default, Clone)]
+/// Handlers by group, error handlers, and the disconnect handler.
+#[derive(Default, Clone)]
 pub struct Dispatcher {
     groups: BTreeMap<i32, Vec<Handler>>,
+    error_handlers: Vec<ErrorCallback>,
+    disconnect: Option<DisconnectCallback>,
+}
+
+impl std::fmt::Debug for Dispatcher {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Dispatcher")
+            .field("groups", &self.groups)
+            .field("error_handlers", &self.error_handlers.len())
+            .field("disconnect", &self.disconnect.is_some())
+            .finish()
+    }
 }
 
 impl Dispatcher {
-    /// Adds a handler to a group (pyrofork `add_handler(handler, group)`).
+    /// Adds a handler (pyrofork `add_handler(handler, group)`). Error handlers
+    /// and the disconnect handler belong to no group: `group` is ignored.
     pub fn add_handler(&mut self, handler: Handler, group: i32) {
-        self.groups.entry(group).or_default().push(handler);
+        match handler {
+            Handler::Error(callback) => self.error_handlers.push(callback),
+            Handler::Disconnect(callback) => self.disconnect = Some(callback),
+            handler => self.groups.entry(group).or_default().push(handler),
+        }
+    }
+
+    /// pyrofork's `Dispatcher.stop()`: drops the handlers and error handlers;
+    /// the disconnect handler (a client attribute in pyrofork) stays.
+    pub fn reset(&mut self) {
+        self.groups.clear();
+        self.error_handlers.clear();
+    }
+
+    /// The disconnect handler, if any.
+    pub(crate) fn disconnect_handler(&self) -> Option<DisconnectCallback> {
+        self.disconnect.clone()
     }
 
     /// Removes every handler of a group.
@@ -215,7 +282,7 @@ impl Dispatcher {
         self.groups.remove(&group);
     }
 
-    /// Number of handlers.
+    /// Number of handlers in groups.
     pub fn len(&self) -> usize {
         self.groups.values().map(Vec::len).sum()
     }
@@ -223,6 +290,18 @@ impl Dispatcher {
     /// Whether there is no handler.
     pub fn is_empty(&self) -> bool {
         self.len() == 0
+    }
+
+    /// pyrofork `_handle_exception`: the error handlers in order, for parsed updates.
+    async fn handle_error(&self, client: &Client, parsed: Option<&Update>, error: SharedError) {
+        if let Some(update) = parsed {
+            for handler in &self.error_handlers {
+                if handler(client.clone(), update.clone(), error.clone()).await {
+                    return;
+                }
+            }
+        }
+        tracing::error!(error = %error, "unhandled error in a handler");
     }
 
     /// Offers one update to the handlers (pyrofork `_dispatch_to_handlers`).
@@ -237,7 +316,7 @@ impl Dispatcher {
                     Err(HandlerError::ContinuePropagation) => continue,
                     Err(HandlerError::StopPropagation) => break 'groups,
                     Err(HandlerError::Other(e)) => {
-                        tracing::error!(error = %e, "unhandled error in a handler");
+                        self.handle_error(client, parsed, Arc::from(e)).await;
                         continue 'groups;
                     }
                 }

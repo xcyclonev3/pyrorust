@@ -202,6 +202,8 @@ struct Inner {
     workers: Mutex<Vec<JoinHandle<()>>>,
     /// The updates watchdog.
     watchdog: Mutex<Option<JoinHandle<()>>>,
+    /// Calls the disconnect handler when the session's connection drops.
+    disconnect_task: Mutex<Option<JoinHandle<()>>>,
     /// When the last updates came (pyrofork `last_update_time`).
     last_update: Mutex<std::time::Instant>,
 }
@@ -245,6 +247,7 @@ impl Client {
                 queue: Mutex::new(None),
                 workers: Mutex::new(Vec::new()),
                 watchdog: Mutex::new(None),
+                disconnect_task: Mutex::new(None),
                 last_update: Mutex::new(std::time::Instant::now()),
             }),
         }
@@ -390,6 +393,7 @@ impl Client {
             session.set_salt(salt);
         }
         session.start().await?;
+        self.watch_disconnects(&session);
         *self.inner.session.write().await = Some(session);
         if !self.inner.config.no_updates {
             let client = self.clone();
@@ -399,6 +403,40 @@ impl Client {
             }
         }
         Ok(())
+    }
+
+    /// Calls the disconnect handler at each disconnection of `session`
+    /// (pyrofork calls it from `Session.stop`, which reconnections run too).
+    fn watch_disconnects(&self, session: &Session) {
+        let mut disconnects = session.watch_disconnects();
+        let weak = Arc::downgrade(&self.inner);
+        let task = tokio::spawn(async move {
+            let mut seen = *disconnects.borrow_and_update();
+            while disconnects.changed().await.is_ok() {
+                let now = *disconnects.borrow_and_update();
+                let Some(inner) = weak.upgrade() else { break };
+                let client = Client { inner };
+                for _ in seen..now {
+                    client.call_disconnect_handler().await;
+                }
+                seen = now;
+            }
+        });
+        if let Some(old) = lock(&self.inner.disconnect_task).replace(task) {
+            old.abort();
+        }
+    }
+
+    async fn call_disconnect_handler(&self) {
+        let handler = self
+            .inner
+            .dispatcher
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .disconnect_handler();
+        if let Some(handler) = handler {
+            handler(self.clone()).await;
+        }
     }
 
     /// Starts the handler workers (pyrofork `Dispatcher.start`).
@@ -550,15 +588,24 @@ impl Client {
         }
         if drop_handlers {
             // pyrofork's Dispatcher.stop() drops the handlers: they are added again before a restart.
-            *self
-                .inner
+            self.inner
                 .dispatcher
                 .write()
-                .unwrap_or_else(std::sync::PoisonError::into_inner) = Dispatcher::default();
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .reset();
+        }
+        if let Some(task) = lock(&self.inner.disconnect_task).take() {
+            if Some(task.id()) != tokio::task::try_id() {
+                task.abort();
+            }
         }
         let session = self.inner.session.write().await.take();
         if let Some(session) = session {
+            let was_started = session.is_started();
             session.stop().await;
+            if was_started {
+                self.call_disconnect_handler().await;
+            }
         }
         if let Some(mut storage) = lock(&self.inner.storage).take() {
             if let Err(e) = storage.save() {
