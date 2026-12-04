@@ -99,6 +99,7 @@ impl Client {
     /// PHONE_MIGRATE / NETWORK_MIGRATE to the account's data center.
     pub async fn send_code(&self, phone_number: &str) -> Result<SentCode, ClientError> {
         let phone_number = clean_phone(phone_number);
+        let mut migrations = 0;
         loop {
             let request = functions::auth::SendCode {
                 phone_number: phone_number.clone(),
@@ -119,12 +120,12 @@ impl Client {
             };
             match self.invoke(&request).await {
                 Ok(sent) => return sent_code(sent),
-                Err(e) => match e.rpc() {
-                    Some(r)
-                        if r.is(RpcErrorKind::PhoneMigrate)
-                            || r.is(RpcErrorKind::NetworkMigrate) =>
-                    {
-                        let dc = i32::try_from(r.value.unwrap_or(0)).unwrap_or(0);
+                Err(e) => match crate::client::migration_dc(
+                    &e,
+                    &[RpcErrorKind::PhoneMigrate, RpcErrorKind::NetworkMigrate],
+                ) {
+                    Some(dc) if migrations < crate::client::MAX_MIGRATIONS => {
+                        migrations += 1;
                         self.switch_dc(dc).await?;
                     }
                     _ => return Err(e),

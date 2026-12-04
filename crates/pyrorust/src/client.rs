@@ -372,7 +372,7 @@ impl Client {
         }
         .await;
         if let Err(e) = started {
-            self.stop().await;
+            self.shutdown(false).await;
             return Err(e);
         }
         Ok(authorized)
@@ -511,8 +511,9 @@ impl Client {
             self.start_watchdog();
         }
         if result.is_err() {
-            // pyrofork: a failing start disconnects, so start() can be called again.
-            self.stop().await;
+            // pyrofork: a failing start disconnects (keeping the handlers), so
+            // start() can be called again.
+            self.shutdown(false).await;
         }
         result
     }
@@ -523,6 +524,13 @@ impl Client {
     /// connected, as in pyrofork. A handler may call `stop` itself. As in
     /// pyrofork, the handlers are removed: add them again before restarting.
     pub async fn stop(&self) {
+        self.shutdown(true).await;
+    }
+
+    /// Stops the tasks and the session and saves the storage; `drop_handlers`
+    /// is pyrofork's `terminate()` (stop) as opposed to `disconnect()` alone
+    /// (a failed start or connect, which keeps the handlers).
+    pub(crate) async fn shutdown(&self, drop_handlers: bool) {
         if let Some(task) = lock(&self.inner.watchdog).take() {
             if Some(task.id()) != tokio::task::try_id() {
                 task.abort();
@@ -540,12 +548,14 @@ impl Client {
                 let _ = worker.await;
             }
         }
-        // pyrofork's Dispatcher.stop() drops the handlers: they are added again before a restart.
-        *self
-            .inner
-            .dispatcher
-            .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) = Dispatcher::default();
+        if drop_handlers {
+            // pyrofork's Dispatcher.stop() drops the handlers: they are added again before a restart.
+            *self
+                .inner
+                .dispatcher
+                .write()
+                .unwrap_or_else(std::sync::PoisonError::into_inner) = Dispatcher::default();
+        }
         let session = self.inner.session.write().await.take();
         if let Some(session) = session {
             session.stop().await;
@@ -608,6 +618,7 @@ impl Client {
 
     /// Logs a bot in with its token (pyrofork `sign_in_bot`), following USER_MIGRATE.
     pub async fn sign_in_bot(&self, bot_token: &str) -> Result<User, ClientError> {
+        let mut migrations = 0;
         loop {
             let request = functions::auth::ImportBotAuthorization {
                 flags: 0,
@@ -631,9 +642,9 @@ impl Client {
                         "auth.authorizationSignUpRequired for a bot",
                     ))
                 }
-                Err(e) => match e.rpc() {
-                    Some(r) if r.is(RpcErrorKind::UserMigrate) => {
-                        let dc = r.value.unwrap_or(0) as i32;
+                Err(e) => match migration_dc(&e, &[RpcErrorKind::UserMigrate]) {
+                    Some(dc) if migrations < MAX_MIGRATIONS => {
+                        migrations += 1;
                         self.switch_dc(dc).await?;
                     }
                     _ => return Err(e),
@@ -1387,6 +1398,19 @@ impl Client {
             });
         }
     }
+}
+
+/// Migrations followed by one login request before giving up (pyrofork
+/// follows them forever; a server sending them in a loop would never stop).
+pub(crate) const MAX_MIGRATIONS: u32 = 5;
+
+/// The data center of a `*_MIGRATE_X` error of one of `kinds`.
+pub(crate) fn migration_dc(error: &ClientError, kinds: &[RpcErrorKind]) -> Option<i32> {
+    let rpc = error.rpc()?;
+    if !kinds.iter().any(|k| rpc.is(*k)) {
+        return None;
+    }
+    i32::try_from(rpc.value?).ok()
 }
 
 /// Errors that end the recovery of one update state (pyrofork's list).

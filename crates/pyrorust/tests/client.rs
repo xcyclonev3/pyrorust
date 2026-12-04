@@ -1316,3 +1316,63 @@ async fn session_strings_ping_and_restart() {
     assert!(from_string.session_file().is_none());
     from_string.stop().await;
 }
+
+/// pyrofork start(): a failed start disconnects but keeps the handlers (only
+/// stop() drops them).
+#[tokio::test]
+async fn a_failed_start_keeps_the_handlers() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let seen = calls.clone();
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(move |r| {
+            (r.constructor_id() == functions::users::GetUsers::CONSTRUCTOR_ID
+                && seen.fetch_add(1, Ordering::SeqCst) == 0)
+                .then(|| vec![Reply::Error(401, "AUTH_KEY_UNREGISTERED".into())])
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("failed-start-handlers");
+    session_file(&dir, Some(BOT_ID));
+    let client = Client::new(config(&server, &dir));
+    let mut raw = raw_recorder(&client, 0);
+    assert!(client.start().await.is_err());
+    client.start().await.unwrap();
+    assert!(server.push(new_message_push(1, "still handled")));
+    next(&mut raw).await;
+    client.stop().await;
+}
+
+/// A server answering USER_MIGRATE forever: the login gives up after a few migrations.
+#[tokio::test]
+async fn endless_migrations_are_bounded() {
+    let (rsa, d) = test_rsa_key();
+    let server = FakeServer::start_with_key_exchange(
+        TransportKind::Abridged,
+        responder(|r| {
+            (r.constructor_id() == functions::auth::ImportBotAuthorization::CONSTRUCTOR_ID)
+                .then(|| vec![Reply::Error(303, "USER_MIGRATE_3".into())])
+        }),
+        rsa.clone(),
+        d,
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("endless-migrate");
+    session_file(&dir, None);
+    let client = Client::new(ClientConfig {
+        bot_token: Some("123:secret".into()),
+        server_keys: vec![rsa],
+        ..config(&server, &dir)
+    });
+    let error = client.start().await.unwrap_err();
+    assert!(error
+        .rpc()
+        .is_some_and(|e| e.is(pyrorust_errors::RpcErrorKind::UserMigrate)));
+    assert_eq!(server.key_exchanges(), 5);
+    assert_eq!(
+        sent::<functions::auth::ImportBotAuthorization>(&server).len(),
+        6
+    );
+}

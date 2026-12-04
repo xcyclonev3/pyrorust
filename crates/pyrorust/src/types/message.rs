@@ -155,9 +155,10 @@ impl Message {
                     sender_chat: None,
                     date: m.date,
                     edit_date: m.edit_date,
+                    // pyrofork: `Str(message.message) or None`: empty is None.
                     text: (!has_caption)
                         .then(|| m.message.clone())
-                        .filter(|t| !t.is_empty() || media.is_none()),
+                        .filter(|t| !t.is_empty()),
                     caption: has_caption
                         .then(|| m.message.clone())
                         .filter(|c| !c.is_empty()),
