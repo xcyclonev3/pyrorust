@@ -111,62 +111,111 @@ impl std::fmt::Debug for SendMediaOptions {
     }
 }
 
-/// What is sent and its attributes.
+/// Attributes of a general file (pyrofork `send_document`'s own parameters).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DocumentAttributes {
+    /// Send as a file even if Telegram could show it as media.
+    pub force_document: bool,
+}
+
+/// Attributes of a video (pyrofork `send_video`'s own parameters).
+#[derive(Debug, Clone, PartialEq)]
+pub struct VideoAttributes {
+    /// Duration in seconds.
+    pub duration: f64,
+    /// Width.
+    pub width: i32,
+    /// Height.
+    pub height: i32,
+    /// Can be streamed (pyrofork's default: yes).
+    pub supports_streaming: bool,
+}
+
+impl Default for VideoAttributes {
+    fn default() -> Self {
+        VideoAttributes {
+            duration: 0.0,
+            width: 0,
+            height: 0,
+            supports_streaming: true,
+        }
+    }
+}
+
+/// Attributes of a music file (pyrofork `send_audio`'s own parameters).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct AudioAttributes {
+    /// Duration in seconds.
+    pub duration: i32,
+    /// Performer.
+    pub performer: Option<String>,
+    /// Title.
+    pub title: Option<String>,
+}
+
+/// Attributes of a voice note (pyrofork `send_voice`'s own parameters).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct VoiceAttributes {
+    /// Duration in seconds.
+    pub duration: i32,
+}
+
+/// Attributes of an animation (pyrofork `send_animation`'s own parameters).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct AnimationAttributes {
+    /// Duration in seconds.
+    pub duration: f64,
+    /// Width.
+    pub width: i32,
+    /// Height.
+    pub height: i32,
+}
+
+/// Attributes of a round video note (pyrofork `send_video_note`'s own
+/// parameters).
+#[derive(Debug, Clone, PartialEq)]
+pub struct VideoNoteAttributes {
+    /// Duration in seconds.
+    pub duration: f64,
+    /// Diameter (pyrofork's default: 1).
+    pub length: i32,
+}
+
+impl Default for VideoNoteAttributes {
+    fn default() -> Self {
+        VideoNoteAttributes {
+            duration: 0.0,
+            length: 1,
+        }
+    }
+}
+
+/// Attributes of a sticker (pyrofork `send_sticker`'s own parameters).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct StickerAttributes {
+    /// The emoji of an uploaded sticker.
+    pub emoji: String,
+}
+
+/// What is sent, with its attributes.
 #[derive(Debug, Clone, PartialEq)]
 pub enum MediaKind {
     /// A photo.
     Photo,
-    /// A general file; `force_document` sends videos and images as files too.
-    Document {
-        /// Send as a file even if Telegram could show it as media.
-        force_document: bool,
-    },
+    /// A general file.
+    Document(DocumentAttributes),
     /// A video.
-    Video {
-        /// Duration in seconds.
-        duration: f64,
-        /// Width.
-        width: i32,
-        /// Height.
-        height: i32,
-        /// Can be streamed.
-        supports_streaming: bool,
-    },
+    Video(VideoAttributes),
     /// A music file.
-    Audio {
-        /// Duration in seconds.
-        duration: i32,
-        /// Performer.
-        performer: Option<String>,
-        /// Title.
-        title: Option<String>,
-    },
+    Audio(AudioAttributes),
     /// A voice note.
-    Voice {
-        /// Duration in seconds.
-        duration: i32,
-    },
+    Voice(VoiceAttributes),
     /// An animation.
-    Animation {
-        /// Duration in seconds.
-        duration: f64,
-        /// Width.
-        width: i32,
-        /// Height.
-        height: i32,
-    },
+    Animation(AnimationAttributes),
     /// A round video note.
-    VideoNote {
-        /// Duration in seconds.
-        duration: f64,
-        /// Diameter.
-        length: i32,
-    },
+    VideoNote(VideoNoteAttributes),
     /// A sticker.
-    Sticker {
-        /// The emoji of an uploaded sticker.
-        emoji: String,
-    },
+    Sticker(StickerAttributes),
 }
 
 impl MediaKind {
@@ -174,46 +223,42 @@ impl MediaKind {
     pub fn file_type(&self) -> FileType {
         match self {
             MediaKind::Photo => FileType::Photo,
-            MediaKind::Document { .. } => FileType::Document,
-            MediaKind::Video { .. } => FileType::Video,
-            MediaKind::Audio { .. } => FileType::Audio,
-            MediaKind::Voice { .. } => FileType::Voice,
-            MediaKind::Animation { .. } => FileType::Animation,
-            MediaKind::VideoNote { .. } => FileType::VideoNote,
-            MediaKind::Sticker { .. } => FileType::Sticker,
+            MediaKind::Document(_) => FileType::Document,
+            MediaKind::Video(_) => FileType::Video,
+            MediaKind::Audio(_) => FileType::Audio,
+            MediaKind::Voice(_) => FileType::Voice,
+            MediaKind::Animation(_) => FileType::Animation,
+            MediaKind::VideoNote(_) => FileType::VideoNote,
+            MediaKind::Sticker(_) => FileType::Sticker,
         }
     }
 
     fn default_mime(&self) -> &'static str {
         match self {
             MediaKind::Photo => "image/jpeg",
-            MediaKind::Document { .. } => "application/zip",
-            MediaKind::Video { .. } | MediaKind::Animation { .. } | MediaKind::VideoNote { .. } => {
-                "video/mp4"
-            }
-            MediaKind::Audio { .. } | MediaKind::Voice { .. } => "audio/mpeg",
-            MediaKind::Sticker { .. } => "image/webp",
+            MediaKind::Document(_) => "application/zip",
+            MediaKind::Video(_) | MediaKind::Animation(_) | MediaKind::VideoNote(_) => "video/mp4",
+            MediaKind::Audio(_) | MediaKind::Voice(_) => "audio/mpeg",
+            MediaKind::Sticker(_) => "image/webp",
         }
     }
 
     fn has_thumb(&self) -> bool {
         matches!(
             self,
-            MediaKind::Document { .. }
-                | MediaKind::Video { .. }
-                | MediaKind::Audio { .. }
-                | MediaKind::Animation { .. }
-                | MediaKind::VideoNote { .. }
+            MediaKind::Document(_)
+                | MediaKind::Video(_)
+                | MediaKind::Audio(_)
+                | MediaKind::Animation(_)
+                | MediaKind::VideoNote(_)
         )
     }
 
     /// The ttl sent: view-once photos and videos, else the given one.
     fn ttl(&self, options: &SendMediaOptions) -> Option<i32> {
         match self {
-            MediaKind::Photo | MediaKind::Video { .. } if options.view_once => Some(VIEW_ONCE_TTL),
-            MediaKind::Photo | MediaKind::Video { .. } | MediaKind::VideoNote { .. } => {
-                options.ttl_seconds
-            }
+            MediaKind::Photo | MediaKind::Video(_) if options.view_once => Some(VIEW_ONCE_TTL),
+            MediaKind::Photo | MediaKind::Video(_) | MediaKind::VideoNote(_) => options.ttl_seconds,
             _ => None,
         }
     }
@@ -222,13 +267,13 @@ impl MediaKind {
         options.has_spoiler
             && matches!(
                 self,
-                MediaKind::Photo | MediaKind::Video { .. } | MediaKind::Animation { .. }
+                MediaKind::Photo | MediaKind::Video(_) | MediaKind::Animation(_)
             )
     }
 
     fn video_timestamp(&self, options: &SendMediaOptions) -> Option<i32> {
         match self {
-            MediaKind::Video { .. } => options.start_timestamp,
+            MediaKind::Video(_) => options.start_timestamp,
             _ => None,
         }
     }
@@ -325,56 +370,41 @@ fn attributes(kind: &MediaKind, file_name: &str) -> Vec<enums::DocumentAttribute
         })
     };
     match kind {
-        MediaKind::Photo | MediaKind::Document { .. } => vec![name],
-        MediaKind::Sticker { emoji } => vec![
+        MediaKind::Photo | MediaKind::Document(_) => vec![name],
+        MediaKind::Sticker(s) => vec![
             name,
             types::DocumentAttributeSticker {
                 mask: false,
-                alt: emoji.clone(),
+                alt: s.emoji.clone(),
                 stickerset: enums::InputStickerSet::InputStickerSetEmpty,
                 mask_coords: None,
             }
             .into(),
         ],
-        MediaKind::Video {
-            duration,
-            width,
-            height,
-            supports_streaming,
-        } => vec![
-            video(*duration, *width, *height, false, *supports_streaming),
+        MediaKind::Video(v) => vec![
+            video(v.duration, v.width, v.height, false, v.supports_streaming),
             name,
         ],
-        MediaKind::Animation {
-            duration,
-            width,
-            height,
-        } => vec![
-            video(*duration, *width, *height, false, true),
+        MediaKind::Animation(a) => vec![
+            video(a.duration, a.width, a.height, false, true),
             name,
             enums::DocumentAttribute::DocumentAttributeAnimated,
         ],
-        MediaKind::VideoNote { duration, length } => {
-            vec![video(*duration, *length, *length, true, false)]
-        }
-        MediaKind::Audio {
-            duration,
-            performer,
-            title,
-        } => vec![
+        MediaKind::VideoNote(v) => vec![video(v.duration, v.length, v.length, true, false)],
+        MediaKind::Audio(a) => vec![
             types::DocumentAttributeAudio {
                 voice: false,
-                duration: *duration,
-                title: title.clone(),
-                performer: performer.clone(),
+                duration: a.duration,
+                title: a.title.clone(),
+                performer: a.performer.clone(),
                 waveform: None,
             }
             .into(),
             name,
         ],
-        MediaKind::Voice { duration } => vec![types::DocumentAttributeAudio {
+        MediaKind::Voice(v) => vec![types::DocumentAttributeAudio {
             voice: true,
-            duration: *duration,
+            duration: v.duration,
             title: None,
             performer: None,
             waveform: None,
@@ -400,25 +430,82 @@ impl Client {
         &self,
         chat: impl Into<PeerRef>,
         document: InputFile,
+        attributes: DocumentAttributes,
         options: SendMediaOptions,
     ) -> Result<Message, ClientError> {
-        let kind = MediaKind::Document {
-            force_document: false,
-        };
+        let kind = MediaKind::Document(attributes);
         self.send_media(chat, document, kind, options).await
     }
 
-    /// Sends a sticker (pyrofork `send_sticker`) without an emoji; use
-    /// [`Client::send_media`] with [`MediaKind::Sticker`] for one.
+    /// Sends a video (pyrofork `send_video`).
+    pub async fn send_video(
+        &self,
+        chat: impl Into<PeerRef>,
+        video: InputFile,
+        attributes: VideoAttributes,
+        options: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        self.send_media(chat, video, MediaKind::Video(attributes), options)
+            .await
+    }
+
+    /// Sends a music file (pyrofork `send_audio`).
+    pub async fn send_audio(
+        &self,
+        chat: impl Into<PeerRef>,
+        audio: InputFile,
+        attributes: AudioAttributes,
+        options: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        self.send_media(chat, audio, MediaKind::Audio(attributes), options)
+            .await
+    }
+
+    /// Sends a voice note (pyrofork `send_voice`).
+    pub async fn send_voice(
+        &self,
+        chat: impl Into<PeerRef>,
+        voice: InputFile,
+        attributes: VoiceAttributes,
+        options: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        self.send_media(chat, voice, MediaKind::Voice(attributes), options)
+            .await
+    }
+
+    /// Sends an animation (pyrofork `send_animation`).
+    pub async fn send_animation(
+        &self,
+        chat: impl Into<PeerRef>,
+        animation: InputFile,
+        attributes: AnimationAttributes,
+        options: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        let kind = MediaKind::Animation(attributes);
+        self.send_media(chat, animation, kind, options).await
+    }
+
+    /// Sends a round video note (pyrofork `send_video_note`).
+    pub async fn send_video_note(
+        &self,
+        chat: impl Into<PeerRef>,
+        video_note: InputFile,
+        attributes: VideoNoteAttributes,
+        options: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        let kind = MediaKind::VideoNote(attributes);
+        self.send_media(chat, video_note, kind, options).await
+    }
+
+    /// Sends a sticker (pyrofork `send_sticker`).
     pub async fn send_sticker(
         &self,
         chat: impl Into<PeerRef>,
         sticker: InputFile,
+        attributes: StickerAttributes,
         options: SendMediaOptions,
     ) -> Result<Message, ClientError> {
-        let kind = MediaKind::Sticker {
-            emoji: String::new(),
-        };
+        let kind = MediaKind::Sticker(attributes);
         self.send_media(chat, sticker, kind, options).await
     }
 
@@ -527,9 +614,9 @@ impl Client {
             nosound_video: false,
             force_file: matches!(
                 kind,
-                MediaKind::Document {
+                MediaKind::Document(DocumentAttributes {
                     force_document: true
-                }
+                })
             ),
             spoiler: kind.spoiler(options),
             file: saved,

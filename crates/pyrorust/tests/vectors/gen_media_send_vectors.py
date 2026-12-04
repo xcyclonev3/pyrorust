@@ -108,6 +108,8 @@ async def main():
                                                      ttl_seconds=9)),
         ("sticker_upload", client.send_sticker("me", p("s.webp"), emoji="\U0001F600")),
         ("sticker_file_id", client.send_sticker("me", STICKER_ID)),
+        ("video_defaults", client.send_video("me", p("clip.mkv"))),
+        ("video_note_defaults", client.send_video_note("me", p("round.mp4"))),
         ("cached_photo", client.send_cached_media("me", PHOTO_ID, caption="c", has_spoiler=True)),
         ("cached_video", client.send_cached_media("me", VIDEO_ID)),
     ]

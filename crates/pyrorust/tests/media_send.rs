@@ -14,7 +14,11 @@ use pyrorust::file_id::{FileId, FileLocation, FileType, PhotoSource, MAJOR, MINO
 use pyrorust::methods::files::UPLOAD_PART;
 use pyrorust::methods::media::input_media_from_file_id;
 use pyrorust::mime::{guess_extension, guess_mime_type};
-use pyrorust::{Client, ClientError, InputFile, MediaKind, SendMediaOptions, VIEW_ONCE_TTL};
+use pyrorust::{
+    AnimationAttributes, AudioAttributes, Client, ClientError, DocumentAttributes, InputFile,
+    MediaKind, SendMediaOptions, StickerAttributes, VideoAttributes, VideoNoteAttributes,
+    VoiceAttributes, VIEW_ONCE_TTL,
+};
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
 use pyrorust_tl::{enums, functions, types, Deserializable, Identifiable, Serializable};
@@ -138,12 +142,13 @@ async fn requests_match_pyrofork() {
     let path = |n: &str| InputFile::Path(dir.0.join(n));
     let thumb = || Some(path("thumb.jpg"));
     let o = SendMediaOptions::default;
-    let video = |duration: f64, width, height, supports_streaming| MediaKind::Video {
+    let video = |duration: f64, width, height, supports_streaming| VideoAttributes {
         duration,
         width,
         height,
         supports_streaming,
     };
+    let doc = DocumentAttributes::default;
     for case in v["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
         let sent_before = sent::<functions::messages::SendMedia>(&server).len();
@@ -195,26 +200,25 @@ async fn requests_match_pyrofork() {
                     allow_paid_broadcast: true,
                     ..o()
                 };
-                let kind = MediaKind::Document {
+                let kind = MediaKind::Document(DocumentAttributes {
                     force_document: true,
-                };
+                });
                 client
                     .send_media("me", path("report.pdf"), kind, options)
                     .await
             }
             "document_default_mime" => {
                 client
-                    .send_document("me", path("data.unknownext"), o())
+                    .send_document("me", path("data.unknownext"), doc(), o())
                     .await
             }
             "document_url" => {
                 let url = InputFile::Url("https://example.com/a.pdf".into());
-                client.send_document("me", url, o()).await
+                client.send_document("me", url, doc(), o()).await
             }
             "document_file_id" => {
-                client
-                    .send_document("me", InputFile::FileId(ids("document")), o())
-                    .await
+                let file = InputFile::FileId(ids("document"));
+                client.send_document("me", file, doc(), o()).await
             }
             "video_upload" => {
                 let options = SendMediaOptions {
@@ -225,9 +229,9 @@ async fn requests_match_pyrofork() {
                     invert_media: true,
                     ..o()
                 };
-                let kind = video(12.0, 640, 360, true);
+                let attributes = video(12.0, 640, 360, true);
                 client
-                    .send_media("me", path("clip.mkv"), kind, options)
+                    .send_video("me", path("clip.mkv"), attributes, options)
                     .await
             }
             "video_view_once" => {
@@ -235,7 +239,7 @@ async fn requests_match_pyrofork() {
                     view_once: true,
                     ..o()
                 };
-                let kind = video(0.0, 0, 0, false);
+                let kind = MediaKind::Video(video(0.0, 0, 0, false));
                 client
                     .send_media("me", path("clip.mkv"), kind, options)
                     .await
@@ -248,7 +252,7 @@ async fn requests_match_pyrofork() {
                 };
                 let url = InputFile::Url("https://example.com/v.mp4".into());
                 client
-                    .send_media("me", url, video(0.0, 0, 0, true), options)
+                    .send_video("me", url, VideoAttributes::default(), options)
                     .await
             }
             "video_file_id" => {
@@ -258,7 +262,7 @@ async fn requests_match_pyrofork() {
                 };
                 let file = InputFile::FileId(ids("video"));
                 client
-                    .send_media("me", file, video(0.0, 0, 0, true), options)
+                    .send_video("me", file, VideoAttributes::default(), options)
                     .await
             }
             "audio_upload" => {
@@ -266,21 +270,17 @@ async fn requests_match_pyrofork() {
                     thumb: thumb(),
                     ..o()
                 };
-                let kind = MediaKind::Audio {
+                let attributes = AudioAttributes {
                     duration: 200,
                     performer: Some("P".into()),
                     title: Some("T".into()),
                 };
                 client
-                    .send_media("me", path("song.mp3"), kind, options)
+                    .send_audio("me", path("song.mp3"), attributes, options)
                     .await
             }
             "audio_noext" => {
-                let kind = MediaKind::Audio {
-                    duration: 0,
-                    performer: None,
-                    title: None,
-                };
+                let kind = MediaKind::Audio(AudioAttributes::default());
                 client.send_media("me", path("noext"), kind, o()).await
             }
             "voice_upload" => {
@@ -288,14 +288,16 @@ async fn requests_match_pyrofork() {
                     caption: Some("v".into()),
                     ..o()
                 };
-                let kind = MediaKind::Voice { duration: 7 };
+                let attributes = VoiceAttributes { duration: 7 };
                 client
-                    .send_media("me", path("note.ogg"), kind, options)
+                    .send_voice("me", path("note.ogg"), attributes, options)
                     .await
             }
             "voice_noext" => {
-                let kind = MediaKind::Voice { duration: 0 };
-                client.send_media("me", path("noext"), kind, o()).await
+                let attributes = VoiceAttributes::default();
+                client
+                    .send_voice("me", path("noext"), attributes, o())
+                    .await
             }
             "animation_upload" => {
                 let options = SendMediaOptions {
@@ -303,13 +305,13 @@ async fn requests_match_pyrofork() {
                     thumb: thumb(),
                     ..o()
                 };
-                let kind = MediaKind::Animation {
+                let attributes = AnimationAttributes {
                     duration: 3.0,
                     width: 10,
                     height: 20,
                 };
                 client
-                    .send_media("me", path("anim.gif"), kind, options)
+                    .send_animation("me", path("anim.gif"), attributes, options)
                     .await
             }
             "video_note_upload" => {
@@ -318,23 +320,38 @@ async fn requests_match_pyrofork() {
                     ttl_seconds: Some(9),
                     ..o()
                 };
-                let kind = MediaKind::VideoNote {
+                let attributes = VideoNoteAttributes {
                     duration: 4.0,
                     length: 240,
                 };
                 client
-                    .send_media("me", path("round.mp4"), kind, options)
+                    .send_video_note("me", path("round.mp4"), attributes, options)
                     .await
             }
             "sticker_upload" => {
-                let kind = MediaKind::Sticker {
+                let attributes = StickerAttributes {
                     emoji: "\u{1F600}".into(),
                 };
-                client.send_media("me", path("s.webp"), kind, o()).await
+                client
+                    .send_sticker("me", path("s.webp"), attributes, o())
+                    .await
             }
             "sticker_file_id" => {
+                let file = InputFile::FileId(ids("sticker"));
                 client
-                    .send_sticker("me", InputFile::FileId(ids("sticker")), o())
+                    .send_sticker("me", file, StickerAttributes::default(), o())
+                    .await
+            }
+            "video_defaults" => {
+                let attributes = VideoAttributes::default();
+                client
+                    .send_video("me", path("clip.mkv"), attributes, o())
+                    .await
+            }
+            "video_note_defaults" => {
+                let attributes = VideoNoteAttributes::default();
+                client
+                    .send_video_note("me", path("round.mp4"), attributes, o())
                     .await
             }
             "cached_photo" => {
@@ -395,11 +412,11 @@ async fn bytes_are_uploaded_with_their_name() {
         data: data.clone(),
         name: "clip.webm".into(),
     };
-    let kind = MediaKind::Animation {
+    let kind = MediaKind::Animation(AnimationAttributes {
         duration: 1.5,
         width: 2,
         height: 3,
-    };
+    });
     let message = client
         .send_media(USER_ID, file, kind, SendMediaOptions::default())
         .await;
@@ -414,11 +431,11 @@ async fn bytes_are_uploaded_with_their_name() {
         data: data.clone(),
         name: "clip.webm".into(),
     };
-    let kind = MediaKind::Animation {
+    let kind = MediaKind::Animation(AnimationAttributes {
         duration: 1.5,
         width: 2,
         height: 3,
-    };
+    });
     let message = client
         .send_media("me", file, kind, SendMediaOptions::default())
         .await
@@ -460,7 +477,12 @@ async fn a_missing_part_is_uploaded_again() {
         name: "a.bin".into(),
     };
     let message = client
-        .send_document("me", file, SendMediaOptions::default())
+        .send_document(
+            "me",
+            file,
+            DocumentAttributes::default(),
+            SendMediaOptions::default(),
+        )
         .await
         .unwrap();
     assert_eq!(message.id, 77);
