@@ -1289,3 +1289,30 @@ async fn missed_updates_are_recovered_when_not_skipped() {
         "the recovered state is dropped"
     );
 }
+
+/// pyrofork export_session_string / ping / restart.
+#[tokio::test]
+async fn session_strings_ping_and_restart() {
+    let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))
+        .await
+        .unwrap();
+    let dir = WorkDir::new("utilities");
+    let client = started(&server, &dir).await;
+    assert!(client.ping().await.unwrap() < std::time::Duration::from_secs(5));
+    let session_string = client.export_session_string().unwrap();
+    assert_eq!(client.restart().await.unwrap().id, BOT_ID);
+    client.stop().await;
+    assert!(matches!(
+        client.export_session_string(),
+        Err(ClientError::NotConnected)
+    ));
+
+    // A client made from the string starts without a session file.
+    let from_string = Client::new(ClientConfig {
+        session_string: Some(session_string),
+        ..config(&server, &WorkDir::new("from-string"))
+    });
+    assert_eq!(from_string.start().await.unwrap().id, BOT_ID);
+    assert!(from_string.session_file().is_none());
+    from_string.stop().await;
+}
