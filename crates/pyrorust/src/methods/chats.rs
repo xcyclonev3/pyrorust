@@ -1,4 +1,6 @@
-//! Chats (pyrofork `get_chat`, `restrict_chat_member`, `set_chat_permissions`).
+//! Chats (pyrofork `methods/chats`: get_chat, restrict_chat_member,
+//! set_chat_permissions, titles, descriptions, photos, pins, joining and
+//! leaving, archiving, slow mode, usernames, join requests).
 
 use std::sync::LazyLock;
 
@@ -6,7 +8,7 @@ use pyrorust_tl::{enums, functions, types};
 use regex::Regex;
 
 use crate::methods::messages::{GetMessagesOptions, MessageIds};
-use crate::types::{Chat, ChatPermissions, ChatPreview};
+use crate::types::{Chat, ChatPermissions, ChatPreview, Message};
 use crate::utils::{get_channel_id, input_channel, input_user};
 use crate::{Client, ClientError, PeerRef};
 
@@ -348,4 +350,408 @@ fn first_chat(answer: enums::Updates) -> Result<Chat, ClientError> {
 
 fn not_a_chat() -> ClientError {
     ClientError::InvalidArgument("the peer is not a user, group or channel")
+}
+
+/// The updates of a join (pyrofork `get_join_updates`): a guard bot's
+/// approval is an error.
+fn join_updates(
+    result: enums::messages::ChatInviteJoinResult,
+) -> Result<enums::Updates, ClientError> {
+    match result {
+        enums::messages::ChatInviteJoinResult::ChatInviteJoinResultOk(r) => Ok(r.updates),
+        enums::messages::ChatInviteJoinResult::ChatInviteJoinResultWebView(r) => {
+            let bot = r
+                .users
+                .iter()
+                .filter_map(crate::types::User::from_raw)
+                .find(|u| u.id == r.bot_id)
+                .map(Box::new);
+            Err(ClientError::GuardBotApprovalRequired {
+                bot_id: r.bot_id,
+                query_id: r.query_id,
+                bot,
+            })
+        }
+    }
+}
+
+fn updates_chats(updates: &enums::Updates) -> &[enums::Chat] {
+    match updates {
+        enums::Updates::Updates(u) => &u.chats,
+        enums::Updates::UpdatesCombined(u) => &u.chats,
+        _ => &[],
+    }
+}
+
+fn belongs_to_a_user() -> ClientError {
+    ClientError::InvalidArgument("the chat id belongs to a user")
+}
+
+fn not_a_channel() -> ClientError {
+    ClientError::InvalidArgument("the chat id belongs to a user or chat")
+}
+
+impl Client {
+    /// Changes the title of a group, supergroup or channel (pyrofork
+    /// `set_chat_title`).
+    pub async fn set_chat_title(
+        &self,
+        chat: impl Into<PeerRef>,
+        title: &str,
+    ) -> Result<bool, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        match &peer {
+            enums::InputPeer::InputPeerChat(c) => {
+                self.invoke(&functions::messages::EditChatTitle {
+                    chat_id: c.chat_id,
+                    title: title.to_string(),
+                })
+                .await?;
+            }
+            enums::InputPeer::InputPeerChannel(_) => {
+                self.invoke(&functions::channels::EditTitle {
+                    channel: input_channel(&peer).ok_or_else(belongs_to_a_user)?,
+                    title: title.to_string(),
+                })
+                .await?;
+            }
+            _ => return Err(belongs_to_a_user()),
+        }
+        Ok(true)
+    }
+
+    /// Changes the description of a group, supergroup or channel (pyrofork
+    /// `set_chat_description`).
+    pub async fn set_chat_description(
+        &self,
+        chat: impl Into<PeerRef>,
+        description: &str,
+    ) -> Result<bool, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        if !matches!(
+            peer,
+            enums::InputPeer::InputPeerChannel(_) | enums::InputPeer::InputPeerChat(_)
+        ) {
+            return Err(belongs_to_a_user());
+        }
+        self.invoke(&functions::messages::EditChatAbout {
+            peer,
+            about: description.to_string(),
+        })
+        .await?;
+        Ok(true)
+    }
+
+    /// Removes the photo of a group, supergroup or channel (pyrofork
+    /// `delete_chat_photo`).
+    pub async fn delete_chat_photo(&self, chat: impl Into<PeerRef>) -> Result<bool, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        match &peer {
+            enums::InputPeer::InputPeerChat(c) => {
+                self.invoke(&functions::messages::EditChatPhoto {
+                    chat_id: c.chat_id,
+                    photo: enums::InputChatPhoto::InputChatPhotoEmpty,
+                })
+                .await?;
+            }
+            enums::InputPeer::InputPeerChannel(_) => {
+                self.invoke(&functions::channels::EditPhoto {
+                    channel: input_channel(&peer).ok_or_else(belongs_to_a_user)?,
+                    photo: enums::InputChatPhoto::InputChatPhotoEmpty,
+                })
+                .await?;
+            }
+            _ => return Err(belongs_to_a_user()),
+        }
+        Ok(true)
+    }
+
+    /// Leaves a group, supergroup or channel, deleting a group's history
+    /// too with `delete` (pyrofork `leave_chat`); nothing for a user. The
+    /// update state of the chat is dropped first, as pyrofork.
+    pub async fn leave_chat(
+        &self,
+        chat: impl Into<PeerRef>,
+        delete: bool,
+    ) -> Result<(), ClientError> {
+        let chat = chat.into();
+        let peer = self.resolve_peer(chat.clone()).await?;
+        if !self.inner.config.skip_updates {
+            if let PeerRef::Id(id) = chat {
+                self.with_storage(|s| s.remove_state(id))??;
+            }
+        }
+        match &peer {
+            enums::InputPeer::InputPeerChannel(_) => {
+                self.invoke(&functions::channels::LeaveChannel {
+                    channel: input_channel(&peer).ok_or_else(belongs_to_a_user)?,
+                })
+                .await?;
+            }
+            enums::InputPeer::InputPeerChat(c) => {
+                self.invoke(&functions::messages::DeleteChatUser {
+                    revoke_history: false,
+                    chat_id: c.chat_id,
+                    user_id: enums::InputUser::InputUserSelf,
+                })
+                .await?;
+                if delete {
+                    self.invoke(&functions::messages::DeleteHistory {
+                        just_clear: false,
+                        revoke: false,
+                        peer: peer.clone(),
+                        max_id: 0,
+                        min_date: None,
+                        max_date: None,
+                    })
+                    .await?;
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    /// Joins a group, supergroup or channel by id, username or invite link
+    /// (pyrofork `join_chat`); a guard bot's approval is
+    /// [`ClientError::GuardBotApprovalRequired`].
+    pub async fn join_chat(&self, chat: impl Into<PeerRef>) -> Result<Chat, ClientError> {
+        let chat = chat.into();
+        let hash = match &chat {
+            PeerRef::Name(name) => invite_hash(name),
+            _ => None,
+        };
+        let updates = match hash {
+            Some(hash) => join_updates(
+                self.invoke(&functions::messages::ImportChatInvite { hash })
+                    .await?,
+            )?,
+            None => {
+                let peer = self.resolve_peer(chat).await?;
+                join_updates(
+                    self.invoke(&functions::channels::JoinChannel {
+                        channel: input_channel(&peer).ok_or_else(not_a_channel)?,
+                    })
+                    .await?,
+                )?
+            }
+        };
+        updates_chats(&updates)
+            .first()
+            .and_then(Chat::from_raw)
+            .ok_or(ClientError::UnexpectedAnswer("a join without its chat"))
+    }
+
+    /// Pins a message (pyrofork `pin_chat_message`): silently with
+    /// `disable_notification`, for both users of a private chat with
+    /// `both_sides`. The service message, when there is one.
+    pub async fn pin_chat_message(
+        &self,
+        chat: impl Into<PeerRef>,
+        message_id: i32,
+        disable_notification: bool,
+        both_sides: bool,
+        business_connection_id: Option<&str>,
+    ) -> Result<Option<Message>, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let answer = self
+            .invoke_through(
+                business_connection_id,
+                &functions::messages::UpdatePinnedMessage {
+                    silent: disable_notification,
+                    unpin: false,
+                    pm_oneside: !both_sides,
+                    peer,
+                    id: message_id,
+                },
+                None,
+            )
+            .await?;
+        self.message_from_updates(&answer, false).await
+    }
+
+    /// Unpins a message, the last pinned one for 0 (pyrofork
+    /// `unpin_chat_message`).
+    pub async fn unpin_chat_message(
+        &self,
+        chat: impl Into<PeerRef>,
+        message_id: i32,
+        business_connection_id: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        self.invoke_through(
+            business_connection_id,
+            &functions::messages::UpdatePinnedMessage {
+                silent: false,
+                unpin: true,
+                pm_oneside: false,
+                peer,
+                id: message_id,
+            },
+            None,
+        )
+        .await?;
+        Ok(true)
+    }
+
+    /// Unpins every message of a chat, or of a topic (pyrofork
+    /// `unpin_all_chat_messages`): pyrofork returns the answer's
+    /// `pts_count`, so does this.
+    pub async fn unpin_all_chat_messages(
+        &self,
+        chat: impl Into<PeerRef>,
+        message_thread_id: Option<i32>,
+    ) -> Result<i32, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let enums::messages::AffectedHistory::AffectedHistory(r) = self
+            .invoke(&functions::messages::UnpinAllMessages {
+                peer,
+                top_msg_id: message_thread_id,
+                saved_peer_id: None,
+            })
+            .await?;
+        Ok(r.pts_count)
+    }
+
+    /// Sets the seconds between two messages of a member, `None` or 0 for
+    /// none (pyrofork `set_slow_mode`).
+    pub async fn set_slow_mode(
+        &self,
+        chat: impl Into<PeerRef>,
+        seconds: Option<i32>,
+    ) -> Result<bool, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        self.invoke(&functions::channels::ToggleSlowMode {
+            channel: input_channel(&peer).ok_or_else(not_a_channel)?,
+            seconds: seconds.unwrap_or(0),
+        })
+        .await?;
+        Ok(true)
+    }
+
+    /// Turns content protection of a chat on or off (pyrofork
+    /// `set_chat_protected_content`).
+    pub async fn set_chat_protected_content(
+        &self,
+        chat: impl Into<PeerRef>,
+        enabled: bool,
+    ) -> Result<bool, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        self.invoke(&functions::messages::ToggleNoForwards {
+            peer,
+            enabled,
+            request_msg_id: None,
+        })
+        .await?;
+        Ok(true)
+    }
+
+    /// Marks a chat unread (pyrofork `mark_chat_unread`; pyrorust sends the
+    /// inputDialogPeer the schema wants, D74).
+    pub async fn mark_chat_unread(&self, chat: impl Into<PeerRef>) -> Result<bool, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        self.invoke(&functions::messages::MarkDialogUnread {
+            unread: true,
+            parent_peer: None,
+            peer: types::InputDialogPeer { peer }.into(),
+        })
+        .await
+    }
+
+    /// Sets or removes (`None`) the username of a supergroup or channel
+    /// (pyrofork `set_chat_username`).
+    pub async fn set_chat_username(
+        &self,
+        chat: impl Into<PeerRef>,
+        username: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        self.invoke(&functions::channels::UpdateUsername {
+            channel: input_channel(&peer).ok_or_else(not_a_channel)?,
+            username: username.unwrap_or("").to_string(),
+        })
+        .await
+    }
+
+    async fn move_to_folder<P: Into<PeerRef>>(
+        &self,
+        chats: impl IntoIterator<Item = P>,
+        folder_id: i32,
+    ) -> Result<bool, ClientError> {
+        let mut folder_peers = Vec::new();
+        for chat in chats {
+            folder_peers.push(
+                types::InputFolderPeer {
+                    peer: self.resolve_peer(chat).await?,
+                    folder_id,
+                }
+                .into(),
+            );
+        }
+        self.invoke(&functions::folders::EditPeerFolders { folder_peers })
+            .await?;
+        Ok(true)
+    }
+
+    /// Moves chats to the archive (pyrofork `archive_chats`).
+    pub async fn archive_chats<P: Into<PeerRef>>(
+        &self,
+        chats: impl IntoIterator<Item = P>,
+    ) -> Result<bool, ClientError> {
+        self.move_to_folder(chats, 1).await
+    }
+
+    /// Moves chats out of the archive (pyrofork `unarchive_chats`).
+    pub async fn unarchive_chats<P: Into<PeerRef>>(
+        &self,
+        chats: impl IntoIterator<Item = P>,
+    ) -> Result<bool, ClientError> {
+        self.move_to_folder(chats, 0).await
+    }
+
+    /// Deletes a channel (pyrofork `delete_channel`).
+    pub async fn delete_channel(&self, chat: impl Into<PeerRef>) -> Result<bool, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        self.invoke(&functions::channels::DeleteChannel {
+            channel: input_channel(&peer).ok_or_else(not_a_channel)?,
+        })
+        .await?;
+        Ok(true)
+    }
+
+    /// Deletes a supergroup (pyrofork `delete_supergroup`).
+    pub async fn delete_supergroup(&self, chat: impl Into<PeerRef>) -> Result<bool, ClientError> {
+        self.delete_channel(chat).await
+    }
+
+    /// Turns join requests of a supergroup or channel on or off (pyrofork
+    /// `set_chat_join_by_request`): a guard bot (only when turning them on)
+    /// and whether the invite links get the setting too.
+    pub async fn set_chat_join_by_request(
+        &self,
+        chat: impl Into<PeerRef>,
+        enabled: bool,
+        guard_bot: Option<PeerRef>,
+        apply_to_invite_links: bool,
+    ) -> Result<bool, ClientError> {
+        let guard_bot = match guard_bot.filter(|_| enabled) {
+            Some(bot) => {
+                let peer = self.resolve_peer(bot).await?;
+                Some(
+                    input_user(&peer)
+                        .ok_or(ClientError::InvalidArgument("the guard bot is not a user"))?,
+                )
+            }
+            None => None,
+        };
+        let peer = self.resolve_peer(chat).await?;
+        self.invoke(&functions::channels::ToggleJoinRequest {
+            apply_to_invites: apply_to_invite_links,
+            channel: input_channel(&peer).ok_or_else(not_a_channel)?,
+            enabled,
+            guard_bot,
+        })
+        .await?;
+        Ok(true)
+    }
 }
