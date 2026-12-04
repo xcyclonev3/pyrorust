@@ -735,6 +735,11 @@ dependencies = [
 [[package]]
 name = "pyrorust"
 version = "0.0.0"
+dependencies = [
+ "hex",
+ "pyrorust-tl",
+ "thiserror 2.0.21",
+]
 
 [[package]]
 name = "pyrorust-crypto"
