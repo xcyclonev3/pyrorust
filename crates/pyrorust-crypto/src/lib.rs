@@ -11,6 +11,7 @@
 mod blocks;
 mod cbc;
 mod ctr;
+mod dh;
 mod error;
 mod hash;
 mod ige;
@@ -19,6 +20,7 @@ mod rsa;
 
 pub use cbc::{cbc256_decrypt, cbc256_encrypt};
 pub use ctr::{ctr256_decrypt, ctr256_encrypt};
+pub use dh::{check_dh_prime, check_dh_public_value, check_g};
 pub use error::CryptoError;
 pub use hash::{sha1, sha256};
 pub use ige::{ige256_decrypt, ige256_encrypt};

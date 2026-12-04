@@ -38,4 +38,11 @@ pub enum CryptoError {
     /// The data to encrypt is not smaller than the RSA modulus.
     #[error("RSA input must be smaller than the modulus")]
     RsaInputTooLarge,
+    /// A Diffie-Hellman security check failed; `check` names the condition
+    /// that did not hold (pyrofork: `SecurityCheckMismatch`).
+    #[error("DH security check failed: {check}")]
+    DhCheckFailed {
+        /// The violated condition.
+        check: &'static str,
+    },
 }
