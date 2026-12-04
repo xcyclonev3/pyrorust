@@ -100,6 +100,9 @@ pub struct SendMediaOptions {
     pub thumb: Option<InputFile>,
     /// Upload progress.
     pub progress: Option<Progress>,
+    /// A short video sent with a photo, which makes it a live photo
+    /// (photos and cached photos; a path, bytes, a URL or a video file id).
+    pub live_video: Option<InputFile>,
 }
 
 impl std::fmt::Debug for SendMediaOptions {
@@ -518,7 +521,15 @@ impl Client {
         options: SendMediaOptions,
     ) -> Result<Message, ClientError> {
         let peer = self.resolve_peer(chat).await?;
-        let media = input_media_from_file_id(file_id, None, options.has_spoiler, None)?;
+        let mut media = input_media_from_file_id(file_id, None, options.has_spoiler, None)?;
+        if let Some(video) = &options.live_video {
+            if !matches!(media, enums::InputMedia::InputMediaPhoto(_)) {
+                return Err(ClientError::InvalidArgument(
+                    "only photos can be sent with a live video",
+                ));
+            }
+            media = self.add_live_photo_video(&peer, media, video).await?;
+        }
         self.send_media_request(peer, media, None, &options).await
     }
 
@@ -571,6 +582,12 @@ impl Client {
                 (media, Some((source, saved)))
             }
             _ => return Err(ClientError::InvalidArgument("nothing to send")),
+        };
+        let media = match (&kind, &options.live_video) {
+            (MediaKind::Photo, Some(video)) => {
+                self.add_live_photo_video(&peer, media, video).await?
+            }
+            _ => media,
         };
         self.send_media_request(peer, media, uploaded, &options)
             .await

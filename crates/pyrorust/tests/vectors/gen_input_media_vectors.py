@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Golden requests of pyrofork's send_media_group, edit_message_media and
-edit_message_caption: every messages.uploadMedia they make, in order, then the
-messages.sendMultiMedia / messages.editMessage request.
+"""Golden requests of pyrofork's send_media_group, edit_message_media,
+edit_message_caption, and of send_photo / send_cached_media with a live video:
+every messages.uploadMedia they make, in order, then the
+messages.sendMultiMedia / messages.editMessage / messages.sendMedia request.
 
 pyrofork's Client runs offline: resolve_peer answers inputPeerSelf, save_file
 answers a fixed inputFile (id 2 for "thumb.jpg", 3 for "live.mp4", 1 otherwise;
@@ -93,6 +94,9 @@ async def main():
             update = [raw.types.UpdateNewMessage(message=raw.types.MessageEmpty(id=i + 1),
                                                  pts=0, pts_count=0)
                       for i in range(len(query.multi_media))]
+        elif isinstance(query, raw.functions.messages.SendMedia):
+            update = [raw.types.UpdateNewMessage(message=raw.types.MessageEmpty(id=1),
+                                                 pts=0, pts_count=0)]
         else:
             update = [raw.types.UpdateEditMessage(message=raw.types.MessageEmpty(id=1),
                                                   pts=0, pts_count=0)]
@@ -191,6 +195,17 @@ async def main():
         ("edit_caption_entities", client.edit_message_caption(
             "me", 5, "plain", caption_entities=[types.MessageEntity(
                 type=enums.MessageEntityType.ITALIC, offset=0, length=5)])),
+        ("photo_live_file_ids", client.send_photo(
+            "me", PHOTO_ID, has_spoiler=True, caption="c", live_video=VIDEO_ID)),
+        ("photo_live_upload", client.send_photo(
+            "me", p("photo.jpg"), ttl_seconds=10, live_video=p("live.mp4"))),
+        ("photo_live_url", client.send_photo(
+            "me", "https://example.com/a.jpg", ttl_seconds=10,
+            live_video="https://example.com/l.mp4")),
+        ("photo_live_bytes", client.send_photo(
+            "me", mem("mem.jpg"), view_once=True, live_video=mem("mem.mov"))),
+        ("cached_live", client.send_cached_media(
+            "me", PHOTO_ID, has_spoiler=True, live_video=VIDEO_ID)),
     ]
     vectors = []
     for name, call in cases:
@@ -201,6 +216,8 @@ async def main():
         if isinstance(final, raw.functions.messages.SendMultiMedia):
             for single in final.multi_media:
                 single.random_id = 0
+        elif isinstance(final, raw.functions.messages.SendMedia):
+            final.random_id = 0
         else:
             assert isinstance(final, raw.functions.messages.EditMessage), final
         vectors.append({

@@ -1,6 +1,6 @@
-//! Albums and media edits against the fake server: pyrofork's
-//! send_media_group, edit_message_media and edit_message_caption requests,
-//! uploads included, compared byte for byte
+//! Albums, media edits and live photos against the fake server: pyrofork's
+//! send_media_group, edit_message_media, edit_message_caption, and send_photo /
+//! send_cached_media with a live video, uploads included, compared byte for byte
 //! (tests/vectors/gen_input_media_vectors.py), plus the deviations of D54.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -17,7 +17,8 @@ use pyrorust::types::{
     ReplyMarkup,
 };
 use pyrorust::{
-    Client, ClientError, EditMessageMediaOptions, InputFile, SendMediaGroupOptions, SendOptions,
+    Client, ClientError, EditMessageMediaOptions, InputFile, SendMediaGroupOptions,
+    SendMediaOptions, SendOptions,
 };
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
@@ -107,6 +108,17 @@ fn serve(uploads: Arc<AtomicI64>) -> pyrorust_session::testing::Responder {
                 })
                 .collect();
             Some(vec![Reply::Result(updates(list, vec![]).to_bytes())])
+        }
+        functions::messages::SendMedia::CONSTRUCTOR_ID => {
+            let update: enums::Update = types::UpdateNewMessage {
+                message: raw_message(77, peer_user(USER_ID), "", true),
+                pts: 2,
+                pts_count: 1,
+            }
+            .into();
+            Some(vec![Reply::Result(
+                updates(vec![update], vec![]).to_bytes(),
+            )])
         }
         functions::messages::EditMessage::CONSTRUCTOR_ID => {
             let update: enums::Update = types::UpdateEditMessage {
@@ -198,6 +210,7 @@ fn keyboard() -> InlineKeyboardMarkup {
 enum Outcome {
     Group(Vec<i32>),
     Edit(i32),
+    Send(i32),
 }
 
 #[tokio::test]
@@ -241,6 +254,7 @@ async fn requests_match_pyrofork() {
         let uploads_before = sent::<functions::messages::UploadMedia>(&server).len();
         let groups_before = sent::<functions::messages::SendMultiMedia>(&server).len();
         let edits_before = sent::<functions::messages::EditMessage>(&server).len();
+        let sends_before = sent::<functions::messages::SendMedia>(&server).len();
         let group_ids = |r: Result<Vec<pyrorust::types::Message>, ClientError>| {
             Outcome::Group(r.unwrap().iter().map(|m| m.id).collect())
         };
@@ -521,6 +535,53 @@ async fn requests_match_pyrofork() {
                 };
                 edit_id(client.edit_message_caption("me", 5, "plain", options).await)
             }
+            "photo_live_file_ids" => {
+                let options = SendMediaOptions {
+                    has_spoiler: true,
+                    caption: Some("c".into()),
+                    live_video: Some(id("video")),
+                    ..SendMediaOptions::default()
+                };
+                let r = client.send_photo("me", id("photo"), options).await;
+                Outcome::Send(r.unwrap().id)
+            }
+            "photo_live_upload" => {
+                let options = SendMediaOptions {
+                    ttl_seconds: Some(10),
+                    live_video: Some(p("live.mp4")),
+                    ..SendMediaOptions::default()
+                };
+                let r = client.send_photo("me", p("photo.jpg"), options).await;
+                Outcome::Send(r.unwrap().id)
+            }
+            "photo_live_url" => {
+                let options = SendMediaOptions {
+                    ttl_seconds: Some(10),
+                    live_video: Some(url("https://example.com/l.mp4")),
+                    ..SendMediaOptions::default()
+                };
+                let photo = url("https://example.com/a.jpg");
+                Outcome::Send(client.send_photo("me", photo, options).await.unwrap().id)
+            }
+            "photo_live_bytes" => {
+                let options = SendMediaOptions {
+                    view_once: true,
+                    live_video: Some(mem("mem.mov")),
+                    ..SendMediaOptions::default()
+                };
+                let r = client.send_photo("me", mem("mem.jpg"), options).await;
+                Outcome::Send(r.unwrap().id)
+            }
+            "cached_live" => {
+                let options = SendMediaOptions {
+                    has_spoiler: true,
+                    live_video: Some(id("video")),
+                    ..SendMediaOptions::default()
+                };
+                let file_id = v["file_ids"]["photo"].as_str().unwrap();
+                let r = client.send_cached_media("me", file_id, options).await;
+                Outcome::Send(r.unwrap().id)
+            }
             other => panic!("no Rust call for {other}"),
         };
 
@@ -578,6 +639,24 @@ async fn requests_match_pyrofork() {
                     "{name}:\n got  {got:?}\n want {want:?}"
                 );
             }
+            Outcome::Send(id) => {
+                assert_eq!(id, 77, "{name}");
+                let requests = sent::<functions::messages::SendMedia>(&server);
+                assert_eq!(requests.len(), sends_before + 1, "{name}");
+                let mut got = requests.last().unwrap().clone();
+                got.peer = enums::InputPeer::InputPeerSelf;
+                got.random_id = 0;
+                if let enums::InputMedia::InputMediaUploadedPhoto(m) = &mut got.media {
+                    fixed(&mut m.file);
+                }
+                let mut want = functions::messages::SendMedia::from_bytes(&want).unwrap();
+                without_empty_quote(&mut want.reply_to);
+                assert_eq!(
+                    got.to_bytes(),
+                    want.to_bytes(),
+                    "{name}:\n got  {got:?}\n want {want:?}"
+                );
+            }
             Outcome::Edit(id) => {
                 assert_eq!(id, 5, "{name}");
                 let requests = sent::<functions::messages::EditMessage>(&server);
@@ -594,7 +673,7 @@ async fn requests_match_pyrofork() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 28);
+    assert_eq!(checked, 33);
     client.stop().await;
 }
 
@@ -772,5 +851,52 @@ async fn unexpected_upload_answers_are_errors() {
         "{error:?}"
     );
     assert!(sent::<functions::messages::SendMultiMedia>(&server).is_empty());
+    client.stop().await;
+}
+
+/// pyrofork test_live_video_must_be_a_video and
+/// test_send_cached_media_live_video_needs_a_photo: nothing is sent.
+#[tokio::test]
+async fn live_videos_must_be_videos_of_photos() {
+    let (client, server, _dir, _) = setup("input-media-live-checks").await;
+    let v = vectors();
+    let ids = |k: &str| v["file_ids"][k].as_str().unwrap().to_string();
+    let live = |k: &str| SendMediaOptions {
+        live_video: Some(InputFile::FileId(ids(k))),
+        ..SendMediaOptions::default()
+    };
+    let photo = || InputFile::FileId(ids("photo"));
+    let error = client
+        .send_photo("me", photo(), live("audio"))
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(error, ClientError::InvalidArgument(_)),
+        "{error:?}"
+    );
+    let error = client
+        .send_cached_media("me", &ids("video"), live("video"))
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(error, ClientError::InvalidArgument(_)),
+        "{error:?}"
+    );
+    let album = vec![InputMediaPhoto {
+        live_video: Some(InputFile::FileId(ids("document"))),
+        ..InputMediaPhoto::new(photo())
+    }
+    .into()];
+    let error = client
+        .send_media_group("me", album, SendMediaGroupOptions::default())
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(error, ClientError::InvalidArgument(_)),
+        "{error:?}"
+    );
+    assert!(sent::<functions::messages::SendMedia>(&server).is_empty());
+    assert!(sent::<functions::messages::SendMultiMedia>(&server).is_empty());
+    assert!(sent::<functions::messages::UploadMedia>(&server).is_empty());
     client.stop().await;
 }
