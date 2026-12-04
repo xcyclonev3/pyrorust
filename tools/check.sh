@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Pre-commit gate (PORTING.md session protocol): fails on the first red step.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace --all-features
+if [[ "${CHECK_MSRV:-1}" == "1" ]]; then
+  msrv=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
+  if rustup toolchain list | grep -q "^${msrv}"; then
+    cargo "+${msrv}" test --workspace --all-features
+  else
+    echo "warning: MSRV toolchain ${msrv} not installed, skipping MSRV tests" >&2
+  fi
+fi
+echo "check.sh: all green"
