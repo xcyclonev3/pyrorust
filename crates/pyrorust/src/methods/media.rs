@@ -124,6 +124,10 @@ pub struct SendMediaOptions {
     /// A short video sent with a photo, which makes it a live photo
     /// (photos and cached photos; a path, bytes, a URL or a video file id).
     pub live_video: Option<InputFile>,
+    /// Send on behalf of the business account of this connection (bots;
+    /// [`Client::invoke_with_business_connection`]): uploads are made files
+    /// first, as pyrofork's `utils.get_business_media`.
+    pub business_connection_id: Option<String>,
 }
 
 impl std::fmt::Debug for SendMediaOptions {
@@ -549,7 +553,10 @@ impl Client {
                     "only photos can be sent with a live video",
                 ));
             }
-            media = self.add_live_photo_video(&peer, media, video).await?;
+            let business = options.business_connection_id.as_deref();
+            media = self
+                .add_live_photo_video(&peer, media, video, business)
+                .await?;
         }
         self.send_media_request(peer, media, None, &options).await
     }
@@ -613,7 +620,9 @@ impl Client {
         };
         let media = match (&kind, &options.live_video) {
             (MediaKind::Photo, Some(video)) => {
-                self.add_live_photo_video(&peer, media, video).await?
+                let business = options.business_connection_id.as_deref();
+                self.add_live_photo_video(&peer, media, video, business)
+                    .await?
             }
             _ => media,
         };
@@ -698,7 +707,8 @@ impl Client {
         let (message, entities) =
             self.parse_text(options.caption.as_deref().unwrap_or(""), &text_options)?;
         let reply_to = self.reply_to(&peer, options.into()).await?;
-        let request = functions::messages::SendMedia {
+        let business = options.business_connection_id.as_deref();
+        let mut request = functions::messages::SendMedia {
             silent: options.disable_notification,
             background: false,
             clear_draft: false,
@@ -724,13 +734,29 @@ impl Client {
             suggested_post: None,
         };
         let mut reuploaded = std::collections::HashSet::new();
+        let media = request.media.clone();
         loop {
-            let error = match self.invoke(&request).await {
+            let answer = match business {
+                // pyrofork asks for the file again at each try.
+                Some(id) => match self.business_media(&request.peer, media.clone(), id).await {
+                    Ok(media) => {
+                        request.media = media;
+                        self.invoke_through(business, &request, None).await
+                    }
+                    Err(e) => Err(e),
+                },
+                None => self.invoke(&request).await,
+            };
+            let error = match answer {
                 Ok(updates) => {
-                    return self
+                    let mut message = self
                         .message_from_updates(&updates, false)
                         .await?
-                        .ok_or(ClientError::UnexpectedAnswer("no message in the answer"))
+                        .ok_or(ClientError::UnexpectedAnswer("no message in the answer"))?;
+                    message.business_connection_id = message
+                        .business_connection_id
+                        .or_else(|| business.map(str::to_string));
+                    return Ok(message);
                 }
                 Err(e) => e,
             };

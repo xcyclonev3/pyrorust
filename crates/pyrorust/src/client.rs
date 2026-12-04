@@ -219,6 +219,9 @@ pub struct SendOptions {
     pub invert_media: bool,
     /// A keyboard.
     pub reply_markup: Option<crate::types::ReplyMarkup>,
+    /// Send or edit on behalf of the business account of this connection
+    /// (bots; [`Client::invoke_with_business_connection`]).
+    pub business_connection_id: Option<String>,
 }
 
 /// A raw update, queued for the handler workers (which parse it, as pyrofork's do).
@@ -1143,7 +1146,8 @@ impl Client {
             suggested_post: None,
             rich_message: None,
         };
-        let result = self.invoke(&request).await?;
+        let business = options.business_connection_id.as_deref();
+        let result = self.invoke_through(business, &request, None).await?;
         if let enums::Updates::UpdateShortSentMessage(u) = &result {
             // Only the id, date and entities come back: the rest is what was sent.
             let chat_id = match &chat {
@@ -1167,9 +1171,14 @@ impl Client {
                 ..Message::default()
             });
         }
-        self.message_from_updates(&result, false)
+        let mut message = self
+            .message_from_updates(&result, false)
             .await?
-            .ok_or(ClientError::UnexpectedAnswer("no message in the answer"))
+            .ok_or(ClientError::UnexpectedAnswer("no message in the answer"))?;
+        message.business_connection_id = message
+            .business_connection_id
+            .or(options.business_connection_id);
+        Ok(message)
     }
 
     /// Edits the text of a message (pyrofork `edit_message_text`).
@@ -1198,7 +1207,8 @@ impl Client {
             quick_reply_shortcut_id: None,
             rich_message: None,
         };
-        let result = self.invoke(&request).await?;
+        let business = options.business_connection_id.as_deref();
+        let result = self.invoke_through(business, &request, None).await?;
         self.message_from_updates(&result, true)
             .await?
             .ok_or(ClientError::UnexpectedAnswer(

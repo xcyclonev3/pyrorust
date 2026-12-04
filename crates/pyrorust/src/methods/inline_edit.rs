@@ -131,6 +131,7 @@ impl Client {
                 Target::Inline,
                 None,
                 None,
+                None,
             )
             .await?;
         let markup = reply_markup.map(ReplyMarkup::InlineKeyboard);

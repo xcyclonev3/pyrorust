@@ -57,6 +57,8 @@ pub struct SendMediaGroupOptions {
     pub invert_media: bool,
     /// Progress of each upload (not of thumbnails), as pyrofork.
     pub progress: Option<Progress>,
+    /// Send on behalf of the business account of this connection (bots).
+    pub business_connection_id: Option<String>,
 }
 
 impl std::fmt::Debug for SendMediaGroupOptions {
@@ -95,6 +97,8 @@ pub struct EditMessageMediaOptions {
     pub file_name: Option<String>,
     /// Show the caption above the media.
     pub invert_media: bool,
+    /// Edit on behalf of the business account of this connection (bots).
+    pub business_connection_id: Option<String>,
 }
 
 /// Where the media goes: albums upload everything first, edits send URLs as
@@ -222,10 +226,18 @@ impl Client {
         options: SendMediaGroupOptions,
     ) -> Result<Vec<Message>, ClientError> {
         let peer = self.resolve_peer(chat).await?;
+        let business = options.business_connection_id.as_deref();
         let mut multi_media = Vec::with_capacity(media.len());
         for item in &media {
             let input = self
-                .raw_input_media(&peer, item, Target::Album, None, options.progress.clone())
+                .raw_input_media(
+                    &peer,
+                    item,
+                    Target::Album,
+                    None,
+                    options.progress.clone(),
+                    business,
+                )
                 .await?;
             let (caption, parse_mode, entities) = item.caption();
             let (message, entities) =
@@ -258,7 +270,14 @@ impl Client {
             effect: options.message_effect_id,
             allow_paid_stars: None,
         };
-        self.send_multi_media(&request).await
+        let mut messages = self.send_multi_media(&request, business).await?;
+        for message in &mut messages {
+            message.business_connection_id = message
+                .business_connection_id
+                .take()
+                .or_else(|| business.map(str::to_string));
+        }
+        Ok(messages)
     }
 
     /// Sends an album and parses its new messages (pyrofork's
@@ -266,9 +285,10 @@ impl Client {
     pub(crate) async fn send_multi_media(
         &self,
         request: &functions::messages::SendMultiMedia,
+        business_connection_id: Option<&str>,
     ) -> Result<Vec<Message>, ClientError> {
         let answer = self
-            .invoke_with_sleep_threshold(request, GROUP_SLEEP_THRESHOLD)
+            .invoke_through(business_connection_id, request, Some(GROUP_SLEEP_THRESHOLD))
             .await?;
         let (updates, users, chats) = match answer {
             enums::Updates::Updates(u) => (u.updates, u.users, u.chats),
@@ -313,8 +333,16 @@ impl Client {
             }
             None => (None, None),
         };
+        let business = options.business_connection_id.as_deref();
         let input = self
-            .raw_input_media(&peer, &media, Target::Edit, options.file_name, None)
+            .raw_input_media(
+                &peer,
+                &media,
+                Target::Edit,
+                options.file_name,
+                None,
+                business,
+            )
             .await?;
         let markup = options.reply_markup.map(ReplyMarkup::InlineKeyboard);
         let request = functions::messages::EditMessage {
@@ -331,7 +359,7 @@ impl Client {
             quick_reply_shortcut_id: None,
             rich_message: None,
         };
-        let result = self.invoke(&request).await?;
+        let result = self.invoke_through(business, &request, None).await?;
         self.message_from_updates(&result, true)
             .await?
             .ok_or(ClientError::UnexpectedAnswer(
@@ -371,9 +399,10 @@ impl Client {
         &self,
         peer: &enums::InputPeer,
         media: enums::InputMedia,
+        business_connection_id: Option<&str>,
     ) -> Result<enums::MessageMedia, ClientError> {
         self.invoke(&functions::messages::UploadMedia {
-            business_connection_id: None,
+            business_connection_id: business_connection_id.map(str::to_string),
             peer: peer.clone(),
             media,
         })
@@ -388,6 +417,8 @@ impl Client {
         target: Target,
         file_name: Option<String>,
         progress: Option<Progress>,
+        // Only for the video of a live photo, as pyrofork.
+        business_connection_id: Option<&str>,
     ) -> Result<enums::InputMedia, ClientError> {
         let (kind, thumb, spoiler, item_name, file_type) = match item {
             InputMedia::Photo(photo) => {
@@ -400,7 +431,10 @@ impl Client {
                 }
                 let media = self.raw_photo(peer, photo, target, progress).await?;
                 return match &photo.live_video {
-                    Some(video) => self.add_live_photo_video(peer, media, video).await,
+                    Some(video) => {
+                        self.add_live_photo_video(peer, media, video, business_connection_id)
+                            .await
+                    }
                     None => Ok(media),
                 };
             }
@@ -466,7 +500,7 @@ impl Client {
             }
             InputFile::Url(url) => {
                 let uploaded = self
-                    .upload_media(peer, document_external(url, spoiler))
+                    .upload_media(peer, document_external(url, spoiler), None)
                     .await?;
                 return Ok(document_media(input_document(uploaded)?, spoiler));
             }
@@ -548,7 +582,7 @@ impl Client {
             video_timestamp: None,
             ttl_seconds: None,
         };
-        let answer = self.upload_media(peer, uploaded.into()).await?;
+        let answer = self.upload_media(peer, uploaded.into(), None).await?;
         Ok(document_media(input_document(answer)?, spoiler))
     }
 
@@ -573,13 +607,13 @@ impl Client {
         }
         .into();
         if let Some(video) = &photo.live_video {
-            media = self.add_live_photo_video(peer, media, video).await?;
+            media = self.add_live_photo_video(peer, media, video, None).await?;
         }
         let (live_photo, video) = match &media {
             enums::InputMedia::InputMediaUploadedPhoto(u) => (u.live_photo, u.video.clone()),
             _ => (false, None),
         };
-        let uploaded = self.upload_media(peer, media).await?;
+        let uploaded = self.upload_media(peer, media, None).await?;
         Ok(types::InputMediaPhoto {
             spoiler,
             live_photo,
@@ -630,7 +664,7 @@ impl Client {
                 .into()
             }
         };
-        let uploaded = self.upload_media(peer, to_upload).await?;
+        let uploaded = self.upload_media(peer, to_upload, None).await?;
         Ok(photo_media(input_photo(uploaded)?, spoiler))
     }
 
@@ -669,7 +703,7 @@ impl Client {
                 .into()
             }
         };
-        Ok(input_photo(self.upload_media(peer, media).await?)?.into())
+        Ok(input_photo(self.upload_media(peer, media, None).await?)?.into())
     }
 
     /// pyrofork `utils.add_live_photo_video`: makes a photo a live photo.
@@ -681,7 +715,9 @@ impl Client {
         peer: &enums::InputPeer,
         media: enums::InputMedia,
         video: &InputFile,
+        business_connection_id: Option<&str>,
     ) -> Result<enums::InputMedia, ClientError> {
+        let business = business_connection_id;
         let input_video: enums::InputDocument = match video {
             InputFile::FileId(id) => {
                 match input_media_from_file_id(id, Some(FileType::Video), false, None)? {
@@ -691,7 +727,7 @@ impl Client {
             }
             InputFile::Url(url) => {
                 let uploaded = self
-                    .upload_media(peer, document_external(url, false))
+                    .upload_media(peer, document_external(url, false), business)
                     .await?;
                 input_document(uploaded)?.into()
             }
@@ -714,7 +750,7 @@ impl Client {
                     video_timestamp: None,
                     ttl_seconds: None,
                 };
-                input_document(self.upload_media(peer, uploaded.into()).await?)?.into()
+                input_document(self.upload_media(peer, uploaded.into(), business).await?)?.into()
             }
         };
         let media = match media {
@@ -724,7 +760,7 @@ impl Client {
                     url: e.url.clone(),
                     ttl_seconds: None,
                 };
-                let uploaded = self.upload_media(peer, external.into()).await?;
+                let uploaded = self.upload_media(peer, external.into(), business).await?;
                 types::InputMediaPhoto {
                     spoiler: e.spoiler,
                     live_photo: false,
