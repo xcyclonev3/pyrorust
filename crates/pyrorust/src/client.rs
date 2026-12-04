@@ -187,6 +187,8 @@ pub struct SendOptions {
     pub schedule_date: Option<i32>,
     /// Protect from forwarding and saving.
     pub protect_content: bool,
+    /// A keyboard.
+    pub reply_markup: Option<crate::types::ReplyMarkup>,
 }
 
 /// A raw update, queued for the handler workers (which parse it, as pyrofork's do).
@@ -991,6 +993,36 @@ impl Client {
         Ok((parsed.text, (!raw.is_empty()).then_some(raw)))
     }
 
+    /// A keyboard as Telegram takes it, resolving the users of its buttons.
+    pub async fn reply_markup_to_raw(
+        &self,
+        markup: Option<&crate::types::ReplyMarkup>,
+    ) -> Result<Option<enums::ReplyMarkup>, ClientError> {
+        let Some(markup) = markup else {
+            return Ok(None);
+        };
+        let mut users = Vec::new();
+        for peer in markup.peers() {
+            let user = match self.resolve_peer(peer.clone()).await? {
+                enums::InputPeer::InputPeerSelf => enums::InputUser::InputUserSelf,
+                enums::InputPeer::InputPeerUser(u) => types::InputUser {
+                    user_id: u.user_id,
+                    access_hash: u.access_hash,
+                }
+                .into(),
+                _ => return Err(ClientError::PeerNotFound(format!("{peer:?} is not a user"))),
+            };
+            users.push((peer, user));
+        }
+        let resolve = |peer: &PeerRef| {
+            users
+                .iter()
+                .find(|(p, _)| p == peer)
+                .map(|(_, u)| u.clone())
+        };
+        markup.to_raw(&resolve).map(Some)
+    }
+
     /// Sends a text message (pyrofork `send_message`).
     pub async fn send_message(
         &self,
@@ -1028,7 +1060,9 @@ impl Client {
             }),
             message: message.clone(),
             random_id: random_id(),
-            reply_markup: None,
+            reply_markup: self
+                .reply_markup_to_raw(options.reply_markup.as_ref())
+                .await?,
             entities: entities.clone(),
             schedule_date: options.schedule_date,
             schedule_repeat_period: None,
@@ -1059,6 +1093,7 @@ impl Client {
                 reply_to_message_id: options.reply_to_message_id,
                 has_protected_content: options.protect_content,
                 scheduled: options.schedule_date.is_some(),
+                reply_markup: options.reply_markup.clone(),
                 ..Message::default()
             });
         }
@@ -1083,7 +1118,9 @@ impl Client {
             id: message_id,
             message: Some(message),
             media: None,
-            reply_markup: None,
+            reply_markup: self
+                .reply_markup_to_raw(options.reply_markup.as_ref())
+                .await?,
             entities,
             schedule_date: None,
             schedule_repeat_period: None,

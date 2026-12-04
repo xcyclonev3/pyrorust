@@ -7,7 +7,9 @@
 
 use std::sync::Arc;
 
-use crate::types::{ChatType, Message, MessageMediaType, MessageOrigin, MessageServiceType};
+use crate::types::{
+    ChatType, Message, MessageMediaType, MessageOrigin, MessageServiceType, ReplyMarkup,
+};
 
 type Check = dyn Fn(&Message) -> bool + Send + Sync;
 
@@ -314,6 +316,16 @@ pub fn pinned_message() -> Filter {
 /// A game high score.
 pub fn game_high_score() -> Filter {
     service_is(MessageServiceType::GameHighScore)
+}
+
+/// Messages with a reply keyboard.
+pub fn reply_keyboard() -> Filter {
+    Filter::new(|m| matches!(m.reply_markup, Some(ReplyMarkup::ReplyKeyboard(_))))
+}
+
+/// Messages with an inline keyboard.
+pub fn inline_keyboard() -> Filter {
+    Filter::new(|m| matches!(m.reply_markup, Some(ReplyMarkup::InlineKeyboard(_))))
 }
 
 /// Messages mentioning the account.

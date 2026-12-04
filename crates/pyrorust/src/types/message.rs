@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use pyrorust_tl::enums;
 
 use crate::parser;
-use crate::types::{Chat, ChatType, MessageEntity, User};
+use crate::types::{Chat, ChatType, MessageEntity, ReplyMarkup, User};
 use crate::utils::{get_peer_type, peer_id, raw_peer_id, PeerType};
 
 /// The kind of media a message carries (pyrofork `enums.MessageMediaType`).
@@ -385,6 +385,8 @@ pub struct Message {
     pub from_scheduled: bool,
     /// Where it was forwarded from.
     pub forward_origin: Option<MessageOrigin>,
+    /// Its keyboard.
+    pub reply_markup: Option<ReplyMarkup>,
 }
 
 /// The media kind of a raw media, and whether the message keeps it as media
@@ -543,6 +545,7 @@ impl Message {
                     author_signature: m.post_author.clone(),
                     has_protected_content: m.noforwards,
                     from_scheduled: m.from_scheduled,
+                    reply_markup: m.reply_markup.as_ref().map(ReplyMarkup::from_raw),
                     forward_origin: m
                         .fwd_from
                         .as_ref()

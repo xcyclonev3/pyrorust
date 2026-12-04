@@ -84,6 +84,7 @@ def parse(message, chats=()):
         message_thread_id=parsed.message_thread_id,
         is_topic_message=parsed.is_topic_message,
         reply_to_top_message_id=parsed.reply_to_top_message_id,
+        reply_markup=type(parsed.reply_markup).__name__ if parsed.reply_markup is not None else None,
     )
     return out
 
@@ -216,3 +217,12 @@ emit("forwarded from channel", raw.types.Message(
 emit("forum without topic", raw.types.Message(id=30, peer_id=IN_FORUM, from_id=PEER, date=1, message="general"), [FORUM])
 emit("service in channel", raw.types.MessageService(
     id=31, peer_id=IN_CHANNEL, date=1, action=raw.types.MessageActionChannelCreate(title="news")), [CHANNEL])
+emit("reply keyboard", raw.types.Message(
+    id=32, peer_id=PEER, from_id=PEER, date=1, message="kb",
+    reply_markup=raw.types.ReplyKeyboardMarkup(rows=[raw.types.KeyboardButtonRow(buttons=[
+        raw.types.KeyboardButton(text="a", type=raw.types.ButtonTypeDefault())])], resize=True)))
+emit("force reply", raw.types.Message(
+    id=33, peer_id=PEER, from_id=PEER, date=1, message="fr",
+    reply_markup=raw.types.ReplyKeyboardForceReply(placeholder="p")))
+emit("keyboard hide", raw.types.Message(
+    id=34, peer_id=PEER, from_id=PEER, date=1, message="kh", reply_markup=raw.types.ReplyKeyboardHide()))

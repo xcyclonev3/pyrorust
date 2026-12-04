@@ -10,7 +10,7 @@ mod common;
 use std::collections::HashMap;
 use std::io::Read;
 
-use pyrorust::types::{Message, MessageMediaType, MessageServiceType};
+use pyrorust::types::{Message, MessageMediaType, MessageServiceType, ReplyMarkup};
 use pyrorust_tl::{enums, Deserializable};
 use serde_json::Value;
 
@@ -86,7 +86,7 @@ fn expected_difference(case: &str) -> Option<(&'static str, Value)> {
 fn messages_parse_like_pyrofork() {
     let users = HashMap::from([(7, raw_user(7, "A", Some("a7"), false))]);
     let rows = vectors();
-    assert_eq!(rows.len(), 232);
+    assert_eq!(rows.len(), 235);
     let mut compared = 0;
     for row in &rows {
         let case = row["case"].as_str().unwrap();
@@ -137,6 +137,12 @@ fn messages_parse_like_pyrofork() {
             "message_thread_id": m.message_thread_id,
             "is_topic_message": m.is_topic_message,
             "reply_to_top_message_id": m.reply_to_top_message_id,
+            "reply_markup": m.reply_markup.as_ref().map(|k| match k {
+                ReplyMarkup::InlineKeyboard(_) => "InlineKeyboardMarkup",
+                ReplyMarkup::ReplyKeyboard(_) => "ReplyKeyboardMarkup",
+                ReplyMarkup::ReplyKeyboardRemove { .. } => "ReplyKeyboardRemove",
+                ReplyMarkup::ForceReply { .. } => "ForceReply",
+            }),
         });
         for (key, value) in ours.as_object().unwrap() {
             let mut expected = row[key.as_str()].clone();
@@ -160,5 +166,5 @@ fn messages_parse_like_pyrofork() {
             assert_eq!(*value, expected, "{case}: {key}");
         }
     }
-    assert_eq!(compared, 218, "cases pyrofork parses");
+    assert_eq!(compared, 221, "cases pyrofork parses");
 }

@@ -341,3 +341,21 @@ fn regex_matches_text_or_caption() {
     assert!(!f.check(&message(None, None)));
     assert!(filters::regex("(unclosed").is_err());
 }
+
+#[test]
+fn keyboard_filters() {
+    use pyrorust::types::{InlineKeyboardMarkup, ReplyKeyboardMarkup, ReplyMarkup};
+    let with = |k| Message {
+        reply_markup: Some(k),
+        ..Message::default()
+    };
+    let inline = with(ReplyMarkup::InlineKeyboard(InlineKeyboardMarkup::default()));
+    let reply = with(ReplyMarkup::ReplyKeyboard(ReplyKeyboardMarkup::default()));
+    let force = with(ReplyMarkup::ForceReply {
+        selective: false,
+        placeholder: None,
+    });
+    assert!(filters::inline_keyboard().check(&inline) && !filters::inline_keyboard().check(&reply));
+    assert!(filters::reply_keyboard().check(&reply) && !filters::reply_keyboard().check(&inline));
+    assert!(!filters::reply_keyboard().check(&force) && !filters::inline_keyboard().check(&force));
+}
