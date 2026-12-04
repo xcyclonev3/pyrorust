@@ -228,7 +228,7 @@ pub struct SendOptions {
 type Packet = RawUpdate;
 
 pub(crate) struct Inner {
-    config: ClientConfig,
+    pub(crate) config: ClientConfig,
     storage: Mutex<Option<Box<dyn Storage>>>,
     session: RwLock<Option<Session>>,
     me: Mutex<Option<User>>,

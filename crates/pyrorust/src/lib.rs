@@ -52,4 +52,5 @@ pub use methods::media_misc::{
     ContactAttributes, LocationAttributes, VenueAttributes, DEFAULT_DICE_EMOJI,
 };
 pub use methods::messages::{GetMessagesOptions, MessageIds};
+pub use methods::polls::SendPollOptions;
 pub use types::{Downloadable, MediaFile};
