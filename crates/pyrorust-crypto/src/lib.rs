@@ -14,12 +14,14 @@ mod ctr;
 mod error;
 mod hash;
 mod ige;
+mod prime;
 
 pub use cbc::{cbc256_decrypt, cbc256_encrypt};
 pub use ctr::{ctr256_decrypt, ctr256_encrypt};
 pub use error::CryptoError;
 pub use hash::{sha1, sha256};
 pub use ige::{ige256_decrypt, ige256_encrypt};
+pub use prime::{decompose, split_pq, CURRENT_DH_PRIME};
 
 /// AES block size in bytes.
 pub const BLOCK_SIZE: usize = 16;

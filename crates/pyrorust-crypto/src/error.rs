@@ -22,4 +22,11 @@ pub enum CryptoError {
         /// The rejected state value.
         state: u8,
     },
+    /// The `pq` received from the server cannot be split into two 32-bit
+    /// primes (0, 1, prime, or a factor wider than 32 bits).
+    #[error("pq {pq:#x} cannot be factored into two 32-bit numbers")]
+    InvalidPq {
+        /// The rejected value (public, sent in clear by the server).
+        pq: u64,
+    },
 }
