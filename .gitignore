@@ -1,0 +1,19 @@
+/target
+**/*.rs.bk
+Cargo.lock.orig
+
+# Python helpers (golden-vector generators)
+__pycache__/
+*.pyc
+/.venv/
+
+# Never commit sessions or credentials
+*.session
+*.session-journal
+*.session-wal
+*.session-shm
+.env
+.env.*
+
+# Local agent scratch space
+/.superpowers/
