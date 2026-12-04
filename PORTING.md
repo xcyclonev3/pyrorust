@@ -13,8 +13,9 @@ D54), PR #22 `port/video-covers` → `port/input-media` (send_video's cover, D55
 PR #24 `port/forward-copy` → `port/reply-options` (forward_messages, send_contact / location / venue / dice,
 copy_message, live videos of photos and `invert_media` of messages, D57), PR #25 `port/media-groups` →
 `port/forward-copy` (get_media_group, copy_media_group, forward_media_group, D58), PR #26 `port/inline-edits` →
-`port/media-groups` (edit_inline_text / caption / reply_markup / media, D59). Merge order: #20, #21, #22, #23, #24,
-#25, #26, each retargeted to `main` just before it is merged.
+`port/media-groups` (edit_inline_text / caption / reply_markup / media, D59), PR #27 `port/send-replies` →
+`port/inline-edits` (send and edit results read the replied message, as pyrofork's `replies=1`). Merge order: #20,
+#21, #22, #23, #24, #25, #26, #27, each retargeted to `main` just before it is merged.
 
 1. Check the PRs (review comments, CI on macOS especially). Stacked PRs: after each merge, retarget the next PR to
    `main` (`gh pr edit N --base main`) **before** merging it, or its commits land on a merged branch (what happened
@@ -23,7 +24,6 @@ copy_message, live videos of photos and `invert_media` of messages, D57), PR #25
 2. Next work items, each on a new branch stacked on the last one:
    - business_connection_id
      (invokeWithBusinessConnection, connection cache, `utils.get_business_media`).
-   - Send results don't read the replied message yet (pyrofork's `Message._parse(replies=1)` after a send).
    - CDN downloads (FileCdnRedirect, `help.getCdnConfig` keys, CTR decryption, hash checks).
    - InlineQuery (+ answer_inline_query, inline_mode types), ChatMemberUpdated / ChatJoinRequest (chats), Poll.
    - Then the remaining method categories in PORTING's tables.
@@ -459,3 +459,6 @@ vs `tests/vectors/bench_tgcrypto.py` (tgcrypto-pyrofork, same VM), MiB/s:
   golden cases added to `tests/input_media.rs`, 56 in all; `tests/inline_edit.rs` for the other data center's session,
   MEDIA_EMPTY tries and malformed ids; checked by mutation: force_file, bytes MIME, nosound, the inline photo path, the
   home data center). D59 → PR #26. `tools/check.sh` green: 338 tests.
+- Send and edit results are parsed as pyrofork's `Message._parse(replies=1)`: the replied message is read (cache
+  first) and scheduled messages are marked (`tests/replies.rs`, which fails on the old code). → PR #27.
+  `tools/check.sh` green: 339 tests.

@@ -1137,7 +1137,8 @@ impl Client {
                 ..Message::default()
             });
         }
-        self.message_from_updates(&result, false)?
+        self.message_from_updates(&result, false)
+            .await?
             .ok_or(ClientError::UnexpectedAnswer("no message in the answer"))
     }
 
@@ -1168,7 +1169,8 @@ impl Client {
             rich_message: None,
         };
         let result = self.invoke(&request).await?;
-        self.message_from_updates(&result, true)?
+        self.message_from_updates(&result, true)
+            .await?
             .ok_or(ClientError::UnexpectedAnswer(
                 "no edited message in the answer",
             ))
@@ -1203,8 +1205,11 @@ impl Client {
         Ok(a.pts_count)
     }
 
-    /// The (new or edited) message of an `Updates` answer.
-    pub(crate) fn message_from_updates(
+    /// The (new or edited) message of an `Updates` answer, parsed as
+    /// pyrofork's `Message._parse` does for the send and edit methods
+    /// (`replies=1`: the replied message is read; scheduled messages are
+    /// marked).
+    pub(crate) async fn message_from_updates(
         &self,
         updates: &enums::Updates,
         edited: bool,
@@ -1222,15 +1227,21 @@ impl Client {
             .filter_map(|c| raw_chat_id(c).map(|id| (id, c.clone())))
             .collect();
         for update in list {
-            let message = match (update, edited) {
-                (enums::Update::UpdateNewMessage(u), false) => &u.message,
-                (enums::Update::UpdateNewChannelMessage(u), false) => &u.message,
-                (enums::Update::UpdateNewScheduledMessage(u), false) => &u.message,
-                (enums::Update::UpdateEditMessage(u), true) => &u.message,
-                (enums::Update::UpdateEditChannelMessage(u), true) => &u.message,
+            let (raw, scheduled) = match (update, edited) {
+                (enums::Update::UpdateNewMessage(u), false) => (&u.message, false),
+                (enums::Update::UpdateNewChannelMessage(u), false) => (&u.message, false),
+                (enums::Update::UpdateNewScheduledMessage(u), false) => (&u.message, true),
+                (enums::Update::UpdateBotNewBusinessMessage(u), false) => (&u.message, false),
+                (enums::Update::UpdateEditMessage(u), true) => (&u.message, false),
+                (enums::Update::UpdateEditChannelMessage(u), true) => (&u.message, false),
+                (enums::Update::UpdateBotEditBusinessMessage(u), true) => (&u.message, false),
                 _ => continue,
             };
-            return Ok(Some(Message::from_raw(message, &users, &chats)));
+            let mut message = Message::from_raw(raw, &users, &chats);
+            message.scheduled |= scheduled;
+            return Ok(Some(
+                self.complete_message(raw, message, &users, &chats).await,
+            ));
         }
         Ok(None)
     }
