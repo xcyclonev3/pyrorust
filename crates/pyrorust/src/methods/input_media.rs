@@ -4,13 +4,14 @@
 
 use pyrorust_tl::{enums, functions, types};
 
-use crate::client::{random_id, reply_to_message};
+use crate::client::random_id;
 use crate::file_id::{FileId, FileType};
 use crate::methods::files::Progress;
 use crate::methods::media::{input_media_from_file_id, InputFile};
 use crate::methods::messages::RawMessages;
 use crate::mime::guess_mime_type;
 use crate::parser::ParseMode;
+use crate::reply::ReplyParams;
 use crate::types::{
     InlineKeyboardMarkup, InputMedia, InputMediaAudio, InputMediaPhoto, Message, MessageEntity,
     ReplyMarkup,
@@ -27,6 +28,23 @@ pub struct SendMediaGroupOptions {
     pub disable_notification: bool,
     /// Reply to this message.
     pub reply_to_message_id: Option<i32>,
+    /// Reply in this forum topic / thread (pyrofork `message_thread_id`);
+    /// alone, it replies to the thread's first message.
+    pub message_thread_id: Option<i32>,
+    /// Reply to this story of the chat.
+    pub reply_to_story_id: Option<i32>,
+    /// The chat of the replied message, when it is another chat.
+    pub reply_to_chat_id: Option<PeerRef>,
+    /// Reply in the direct messages of a channel, to this user (channel
+    /// administrators).
+    pub reply_to_monoforum_id: Option<PeerRef>,
+    /// Quote this part of the replied message.
+    pub quote_text: Option<String>,
+    /// Entities of the quote instead of parsing.
+    pub quote_entities: Option<Vec<MessageEntity>>,
+    /// Parse mode of the quote (pyrofork `send_media_group`'s `parse_mode`;
+    /// each caption has its own).
+    pub parse_mode: Option<ParseMode>,
     /// Schedule for this unix time.
     pub schedule_date: Option<i32>,
     /// Protect from forwarding and saving.
@@ -48,6 +66,22 @@ impl std::fmt::Debug for SendMediaGroupOptions {
             .field("reply_to_message_id", &self.reply_to_message_id)
             .field("schedule_date", &self.schedule_date)
             .finish_non_exhaustive()
+    }
+}
+
+impl<'a> From<&'a SendMediaGroupOptions> for ReplyParams<'a> {
+    fn from(o: &'a SendMediaGroupOptions) -> Self {
+        ReplyParams {
+            reply_to_message_id: o.reply_to_message_id,
+            message_thread_id: o.message_thread_id,
+            reply_to_story_id: o.reply_to_story_id,
+            reply_to_chat_id: o.reply_to_chat_id.as_ref(),
+            reply_to_monoforum_id: o.reply_to_monoforum_id.as_ref(),
+            quote_text: o.quote_text.as_deref(),
+            quote_entities: o.quote_entities.as_deref(),
+            parse_mode: o.parse_mode,
+            poll_option: None,
+        }
     }
 }
 
@@ -203,6 +237,7 @@ impl Client {
                 .into(),
             );
         }
+        let reply_to = self.reply_to(&peer, (&options).into()).await?;
         let request = functions::messages::SendMultiMedia {
             silent: options.disable_notification,
             background: false,
@@ -212,7 +247,7 @@ impl Client {
             invert_media: options.invert_media,
             allow_paid_floodskip: options.allow_paid_broadcast,
             peer,
-            reply_to: options.reply_to_message_id.map(reply_to_message),
+            reply_to,
             multi_media,
             schedule_date: options.schedule_date,
             send_as: None,

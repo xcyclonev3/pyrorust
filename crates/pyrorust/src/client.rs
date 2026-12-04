@@ -183,6 +183,24 @@ pub struct SendOptions {
     pub disable_notification: bool,
     /// Reply to this message.
     pub reply_to_message_id: Option<i32>,
+    /// Reply in this forum topic / thread (pyrofork `message_thread_id`);
+    /// alone, it replies to the thread's first message.
+    pub message_thread_id: Option<i32>,
+    /// Reply to this story of the chat.
+    pub reply_to_story_id: Option<i32>,
+    /// The chat of the replied message, when it is another chat.
+    pub reply_to_chat_id: Option<PeerRef>,
+    /// Reply in the direct messages of a channel, to this user (channel
+    /// administrators).
+    pub reply_to_monoforum_id: Option<PeerRef>,
+    /// Quote this part of the replied message.
+    pub quote_text: Option<String>,
+    /// Entities of the quote instead of parsing.
+    pub quote_entities: Option<Vec<MessageEntity>>,
+    /// Parse mode of the quote (`parse_mode` when `None`).
+    pub quote_parse_mode: Option<ParseMode>,
+    /// Reply to this option of the replied poll.
+    pub reply_to_poll_option: Option<Vec<u8>>,
     /// Schedule for this unix time.
     pub schedule_date: Option<i32>,
     /// Protect from forwarding and saving.
@@ -1061,6 +1079,7 @@ impl Client {
         let chat = chat.into();
         let peer = self.resolve_peer(chat.clone()).await?;
         let (message, entities) = self.parse_text(text, &options)?;
+        let reply_to = self.reply_to(&peer, (&options).into()).await?;
         let request = functions::messages::SendMessage {
             no_webpage: options.disable_web_page_preview,
             silent: options.disable_notification,
@@ -1071,7 +1090,7 @@ impl Client {
             invert_media: options.invert_media,
             allow_paid_floodskip: false,
             peer: peer.clone(),
-            reply_to: options.reply_to_message_id.map(reply_to_message),
+            reply_to,
             message: message.clone(),
             random_id: random_id(),
             reply_markup: self
@@ -1676,23 +1695,6 @@ fn channel_of(message: &enums::Message) -> Option<i64> {
         enums::Peer::PeerChannel(c) => Some(c.channel_id),
         _ => None,
     }
-}
-
-/// An `inputReplyToMessage` to a message of the same chat.
-pub(crate) fn reply_to_message(id: i32) -> enums::InputReplyTo {
-    types::InputReplyToMessage {
-        reply_to_msg_id: id,
-        top_msg_id: None,
-        reply_to_peer_id: None,
-        quote_text: None,
-        quote_entities: None,
-        quote_offset: None,
-        monoforum_peer_id: None,
-        todo_item_id: None,
-        poll_option: None,
-        quote_rich: None,
-    }
-    .into()
 }
 
 fn minimal_chat(id: i64) -> Chat {

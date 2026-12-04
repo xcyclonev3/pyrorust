@@ -273,7 +273,7 @@ async fn requests_match_pyrofork() {
                     allow_paid_broadcast: true,
                     message_effect_id: Some(99),
                     invert_media: true,
-                    progress: None,
+                    ..SendMediaGroupOptions::default()
                 };
                 let media = vec![
                     InputMediaPhoto {

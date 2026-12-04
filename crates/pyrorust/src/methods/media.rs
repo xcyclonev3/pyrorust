@@ -8,11 +8,12 @@ use std::path::PathBuf;
 use pyrorust_errors::RpcErrorKind;
 use pyrorust_tl::{enums, functions, types};
 
-use crate::client::{random_id, reply_to_message};
+use crate::client::random_id;
 use crate::file_id::{FileId, FileLocation, FileType};
 use crate::methods::files::{Progress, UploadSource, UPLOAD_PART};
 use crate::mime::guess_mime_type;
 use crate::parser::ParseMode;
+use crate::reply::ReplyParams;
 use crate::types::{Message, MessageEntity, ReplyMarkup};
 use crate::{Client, ClientError, PeerRef, SendOptions};
 
@@ -71,6 +72,22 @@ pub struct SendMediaOptions {
     pub disable_notification: bool,
     /// Reply to this message.
     pub reply_to_message_id: Option<i32>,
+    /// Reply in this forum topic / thread (pyrofork `message_thread_id`);
+    /// alone, it replies to the thread's first message.
+    pub message_thread_id: Option<i32>,
+    /// Reply to this story of the chat.
+    pub reply_to_story_id: Option<i32>,
+    /// The chat of the replied message, when it is another chat.
+    pub reply_to_chat_id: Option<PeerRef>,
+    /// Reply in the direct messages of a channel, to this user (channel
+    /// administrators).
+    pub reply_to_monoforum_id: Option<PeerRef>,
+    /// Quote this part of the replied message.
+    pub quote_text: Option<String>,
+    /// Entities of the quote instead of parsing.
+    pub quote_entities: Option<Vec<MessageEntity>>,
+    /// Parse mode of the quote (`parse_mode` when `None`).
+    pub quote_parse_mode: Option<ParseMode>,
     /// Schedule for this unix time.
     pub schedule_date: Option<i32>,
     /// Protect from forwarding and saving.
@@ -680,6 +697,7 @@ impl Client {
         };
         let (message, entities) =
             self.parse_text(options.caption.as_deref().unwrap_or(""), &text_options)?;
+        let reply_to = self.reply_to(&peer, options.into()).await?;
         let request = functions::messages::SendMedia {
             silent: options.disable_notification,
             background: false,
@@ -689,7 +707,7 @@ impl Client {
             invert_media: options.invert_media,
             allow_paid_floodskip: options.allow_paid_broadcast,
             peer,
-            reply_to: options.reply_to_message_id.map(reply_to_message),
+            reply_to,
             media,
             message,
             random_id: random_id(),
@@ -791,5 +809,21 @@ impl Client {
                 .await?;
         }
         Ok(())
+    }
+}
+
+impl<'a> From<&'a SendMediaOptions> for ReplyParams<'a> {
+    fn from(o: &'a SendMediaOptions) -> Self {
+        ReplyParams {
+            reply_to_message_id: o.reply_to_message_id,
+            message_thread_id: o.message_thread_id,
+            reply_to_story_id: o.reply_to_story_id,
+            reply_to_chat_id: o.reply_to_chat_id.as_ref(),
+            reply_to_monoforum_id: o.reply_to_monoforum_id.as_ref(),
+            quote_text: o.quote_text.as_deref(),
+            quote_entities: o.quote_entities.as_deref(),
+            parse_mode: o.quote_parse_mode.or(o.parse_mode),
+            poll_option: None,
+        }
     }
 }
