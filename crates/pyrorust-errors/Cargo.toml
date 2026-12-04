@@ -11,7 +11,6 @@ publish.workspace = true
 build = "build.rs"
 
 [dependencies]
-thiserror = "2"
 
 [lints]
 workspace = true
