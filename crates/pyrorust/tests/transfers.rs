@@ -16,6 +16,7 @@ use pyrorust::file_id::{FileId, FileLocation, FileType, MAJOR, MINOR};
 use pyrorust::methods::files::{
     DOWNLOAD_CHUNK as CHUNK, DOWNLOAD_PARTS_IN_FLIGHT, UPLOAD_PART as PART, UPLOAD_PARTS_IN_FLIGHT,
 };
+use pyrorust::types::{Document, DocumentInfo, Message};
 use pyrorust::{Client, ClientConfig, ClientError, DownloadOptions, UploadSource};
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
@@ -690,4 +691,69 @@ async fn failed_or_stopped_downloads_leave_no_file() {
         assert!(files_in(&out).is_empty(), "neither the file nor its .temp");
         client.stop().await;
     }
+}
+
+/// pyrofork download_media(message / media / file id, "dir/"): the media's
+/// own name, else a generated one; a message without media is an error.
+#[tokio::test]
+async fn download_media_names_files_as_pyrofork() {
+    let full = data(CHUNK + 5);
+    let store = Shared::default();
+    store.lock().unwrap().files.insert(1, full.clone());
+    let (client, server, dir) = client(&store).await;
+    let out = dir.0.join("out");
+    let document = Document {
+        info: DocumentInfo {
+            file_id: document(1, 2).encode(),
+            file_unique_id: String::new(),
+            mime_type: "application/pdf".into(),
+            file_size: full.len() as i64,
+            date: 1_700_000_123,
+            thumbs: vec![],
+        },
+        file_name: Some("../report.pdf".into()),
+    };
+    let target = format!("{}/", out.display());
+    let path = client
+        .download_media(&document, &target, DownloadOptions::default())
+        .await
+        .unwrap();
+    assert_eq!(path, out.join("report.pdf"));
+    assert!(std::fs::read(&path).unwrap() == full);
+    // The media's size bounds the requests: no part past it.
+    let offsets = get_file_offsets(&server, 1);
+    assert_eq!(offsets, [0, CHUNK as i64]);
+
+    let message = Message {
+        document: Some(document.clone()),
+        ..Message::default()
+    };
+    let path = client
+        .download_media(&message, out.join("named.bin"), DownloadOptions::default())
+        .await
+        .unwrap();
+    assert_eq!(path, out.join("named.bin"));
+
+    // A bare file id: a generated name with the document's default extension.
+    let path = client
+        .download_media(&document.info.file_id, &target, DownloadOptions::default())
+        .await
+        .unwrap();
+    let name = path.file_name().unwrap().to_str().unwrap();
+    assert!(
+        name.starts_with("document_") && name.ends_with(".zip"),
+        "{name}"
+    );
+    assert_eq!(path.parent().unwrap(), out);
+    assert_eq!(files_in(&out).len(), 3);
+
+    let error = client
+        .download_media(&Message::default(), &target, DownloadOptions::default())
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(error, ClientError::InvalidArgument(_)),
+        "{error:?}"
+    );
+    client.stop().await;
 }

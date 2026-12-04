@@ -7,7 +7,9 @@ mod common;
 
 use std::collections::HashMap;
 
-use pyrorust::types::{ChatType, Message, MessageMediaType};
+use pyrorust::types::{
+    Audio, ChatType, DocumentInfo, Downloadable, Message, MessageMediaType, Photo,
+};
 use pyrorust_tl::{enums, types, Deserializable};
 
 use common::{golden, peer_user, raw_message, raw_user};
@@ -228,6 +230,62 @@ fn user_statuses() {
 }
 
 #[test]
+fn media_files_follow_pyrofork_order() {
+    let info = |id: &str| DocumentInfo {
+        file_id: id.into(),
+        file_unique_id: String::new(),
+        mime_type: "audio/mpeg".into(),
+        file_size: 5,
+        date: 9,
+        thumbs: vec![],
+    };
+    let photo = Photo {
+        file_id: "photo".into(),
+        file_unique_id: String::new(),
+        width: 1,
+        height: 1,
+        file_size: 3,
+        date: 4,
+        ttl_seconds: None,
+        thumbs: vec![],
+    };
+    let audio = Audio {
+        info: info("audio"),
+        duration: 1,
+        performer: None,
+        title: None,
+        file_name: Some("a.mp3".into()),
+    };
+    // pyrofork looks at audio, document, photo, sticker, animation, video,
+    // voice, video_note in this order.
+    let m = Message {
+        photo: Some(photo.clone()),
+        audio: Some(audio),
+        ..Message::default()
+    };
+    let file = m.media_file().unwrap();
+    assert_eq!(file.file_id, "audio");
+    assert_eq!(file.file_name.as_deref(), Some("a.mp3"));
+    let m = Message {
+        photo: Some(photo),
+        ..Message::default()
+    };
+    let file = m.media_file().unwrap();
+    assert_eq!(
+        (
+            file.file_id.as_str(),
+            file.file_size,
+            file.date,
+            file.mime_type
+        ),
+        ("photo", 3, Some(4), None)
+    );
+    assert_eq!(Message::default().media_file(), None);
+    // File ids are media files too.
+    assert_eq!("x".media_file().unwrap().file_id, "x");
+}
+
+#[test]
 fn media_files_of_messages() {
     let photo = enums::MessageMedia::from_bytes(&golden("types.messageMediaPhoto unset")).unwrap();
     // A photo without its Photo: no file.
@@ -261,7 +319,16 @@ fn media_files_of_messages() {
     .into();
     let m = parse(&with_media("", media));
     let voice = m.voice.as_ref().unwrap();
-    assert_eq!(m.media_file(), Some((voice.info.file_id.as_str(), 77)));
+    let file = m.media_file().unwrap();
+    assert_eq!(
+        (file.file_id.as_str(), file.file_size, file.file_name),
+        (voice.info.file_id.as_str(), 77, None)
+    );
+    assert_eq!(
+        file.mime_type.as_deref(),
+        Some(voice.info.mime_type.as_str())
+    );
+    assert_eq!(file.date, Some(voice.info.date));
     // The file id decodes as a voice note.
     let decoded = pyrorust::file_id::FileId::decode(&voice.info.file_id).unwrap();
     assert_eq!(decoded.file_type, pyrorust::file_id::FileType::Voice);

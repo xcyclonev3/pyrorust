@@ -7,8 +7,9 @@ use pyrorust_tl::enums;
 
 use crate::parser;
 use crate::types::{
-    Animation, Audio, Chat, ChatType, Contact, Dice, Document, DocumentMedia, Location,
-    MessageEntity, Photo, ReplyMarkup, Sticker, User, Venue, Video, VideoNote, Voice,
+    Animation, Audio, Chat, ChatType, Contact, Dice, Document, DocumentMedia, Downloadable,
+    Location, MediaFile, MessageEntity, Photo, ReplyMarkup, Sticker, User, Venue, Video, VideoNote,
+    Voice,
 };
 use crate::utils::{get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -679,25 +680,6 @@ impl Message {
         }
     }
 
-    /// The file id and size of the message's downloadable media, if any
-    /// (what pyrofork's `download_media` takes from a message).
-    pub fn media_file(&self) -> Option<(&str, i64)> {
-        if let Some(p) = &self.photo {
-            return Some((&p.file_id, p.file_size));
-        }
-        let info = self
-            .document
-            .as_ref()
-            .map(|d| &d.info)
-            .or(self.video.as_ref().map(|v| &v.info))
-            .or(self.audio.as_ref().map(|a| &a.info))
-            .or(self.voice.as_ref().map(|v| &v.info))
-            .or(self.animation.as_ref().map(|a| &a.info))
-            .or(self.video_note.as_ref().map(|v| &v.info))
-            .or(self.sticker.as_ref().map(|s| &s.info))?;
-        Some((&info.file_id, info.file_size))
-    }
-
     /// The text or caption.
     pub fn content(&self) -> Option<&str> {
         self.text.as_deref().or(self.caption.as_deref())
@@ -713,5 +695,23 @@ impl Message {
     pub fn markdown(&self) -> Option<String> {
         self.content()
             .map(|t| parser::markdown::unparse(t, &self.entities))
+    }
+}
+
+impl Downloadable for Message {
+    /// The message's media, in pyrofork's order: audio, document, photo,
+    /// sticker, animation, video, voice, video note.
+    fn media_file(&self) -> Option<MediaFile> {
+        let found: [Option<&dyn Downloadable>; 8] = [
+            self.audio.as_ref().map(|m| m as &dyn Downloadable),
+            self.document.as_ref().map(|m| m as &dyn Downloadable),
+            self.photo.as_ref().map(|m| m as &dyn Downloadable),
+            self.sticker.as_ref().map(|m| m as &dyn Downloadable),
+            self.animation.as_ref().map(|m| m as &dyn Downloadable),
+            self.video.as_ref().map(|m| m as &dyn Downloadable),
+            self.voice.as_ref().map(|m| m as &dyn Downloadable),
+            self.video_note.as_ref().map(|m| m as &dyn Downloadable),
+        ];
+        found.into_iter().flatten().find_map(|m| m.media_file())
     }
 }

@@ -79,6 +79,31 @@ impl FileType {
         Self::ALL.iter().copied().find(|t| *t as i32 == value)
     }
 
+    /// The lower-case name of pyrofork's `FileType` member (`"video_note"`),
+    /// used in generated download file names.
+    pub fn name(self) -> &'static str {
+        match self {
+            FileType::Thumbnail => "thumbnail",
+            FileType::ChatPhoto => "chat_photo",
+            FileType::Photo => "photo",
+            FileType::Voice => "voice",
+            FileType::Video => "video",
+            FileType::Document => "document",
+            FileType::Encrypted => "encrypted",
+            FileType::Temp => "temp",
+            FileType::Sticker => "sticker",
+            FileType::Audio => "audio",
+            FileType::Animation => "animation",
+            FileType::EncryptedThumbnail => "encrypted_thumbnail",
+            FileType::Wallpaper => "wallpaper",
+            FileType::VideoNote => "video_note",
+            FileType::SecureRaw => "secure_raw",
+            FileType::Secure => "secure",
+            FileType::Background => "background",
+            FileType::DocumentAsFile => "document_as_file",
+        }
+    }
+
     /// Photo-like types carry a volume id and a thumbnail source.
     pub fn is_photo(self) -> bool {
         matches!(

@@ -10,7 +10,7 @@
 //! error (pyrofork logs it and returns a partial file, D48).
 
 use std::collections::VecDeque;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use md5::{Digest, Md5};
@@ -22,6 +22,7 @@ use tokio::io::{AsyncReadExt, AsyncSeekExt};
 use tokio::task::JoinHandle;
 
 use crate::file_id::{FileId, FileLocation, FileType, PhotoSource};
+use crate::types::{Downloadable, MediaFile};
 use crate::utils::get_channel_id;
 use crate::{Client, ClientError};
 
@@ -79,6 +80,126 @@ impl std::fmt::Debug for DownloadOptions {
             .field("offset", &self.offset)
             .finish_non_exhaustive()
     }
+}
+
+/// The directory pyrofork downloads to when the file name has none.
+pub const DEFAULT_DOWNLOAD_DIR: &str = "downloads";
+
+/// Where [`Client::download_media`] writes `media` for the `file_name`
+/// argument (pyrofork `download_media`'s rules; `rnd` is the number of
+/// generated names):
+/// - `file_name` is split into a directory and a name, as `os.path.split`;
+///   a missing directory is [`DEFAULT_DOWNLOAD_DIR`]; relative directories
+///   are relative to the current directory (pyrofork: the main script's).
+/// - A missing name is the media's file name. Names lose their directories
+///   (`/` and `\\`, D53) and NUL characters; `.` and `..` are no name.
+/// - Without a name: `<file type>_<UTC date>_<rnd><extension>`, the
+///   extension from the MIME type or the file type, as pyrofork.
+pub fn download_path(
+    media: &MediaFile,
+    file_type: FileType,
+    file_name: &Path,
+    rnd: i64,
+) -> PathBuf {
+    let (directory, name) = match file_name.to_str() {
+        Some(s) => {
+            let (head, tail) = split_path(s);
+            (PathBuf::from(head), tail.to_string())
+        }
+        // Not UTF-8: the platform's split (a trailing separator is ignored).
+        None => (
+            file_name
+                .parent()
+                .map(Path::to_path_buf)
+                .unwrap_or_default(),
+            file_name
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default(),
+        ),
+    };
+    let name = if name.is_empty() {
+        media.file_name.clone().unwrap_or_default()
+    } else {
+        name
+    };
+    let mut name = sanitize_file_name(&name);
+    let directory = if directory.as_os_str().is_empty() {
+        PathBuf::from(DEFAULT_DOWNLOAD_DIR)
+    } else {
+        directory
+    };
+    if name.is_empty() {
+        let guessed = media
+            .mime_type
+            .as_deref()
+            .and_then(crate::mime::guess_extension);
+        let extension = match file_type {
+            t if t.is_photo() => ".jpg",
+            FileType::Voice => guessed.unwrap_or(".ogg"),
+            FileType::Video | FileType::Animation | FileType::VideoNote => {
+                guessed.unwrap_or(".mp4")
+            }
+            FileType::Document => guessed.unwrap_or(".zip"),
+            FileType::Sticker => guessed.unwrap_or(".webp"),
+            FileType::Audio => guessed.unwrap_or(".mp3"),
+            _ => ".unknown",
+        };
+        let date = media.date.map_or_else(unix_now, i64::from);
+        name = format!("{}_{}_{rnd}{extension}", file_type.name(), format_utc(date));
+    }
+    directory.join(name)
+}
+
+/// `os.path.split` (POSIX): the head loses its trailing slashes unless it
+/// is only slashes.
+fn split_path(path: &str) -> (&str, &str) {
+    let at = path.rfind('/').map_or(0, |i| i + 1);
+    let (head, tail) = path.split_at(at);
+    let trimmed = head.trim_end_matches('/');
+    (if trimmed.is_empty() { head } else { trimmed }, tail)
+}
+
+/// pyrofork's file name sanitising (CWE-22): the last component only, no
+/// NUL, not `.` or `..`. Backslashes separate components too (pyrofork
+/// turns them into slashes after this check, which lets a name leave the
+/// directory, D53).
+fn sanitize_file_name(name: &str) -> String {
+    let base = name.rsplit(['/', '\\']).next().unwrap_or_default();
+    let base: String = base.chars().filter(|c| *c != '\0').collect();
+    if base == "." || base == ".." {
+        String::new()
+    } else {
+        base
+    }
+}
+
+fn unix_now() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
+}
+
+/// `%Y-%m-%d_%H-%M-%S` of a unix time, in UTC (pyrofork uses local time, D53).
+fn format_utc(time: i64) -> String {
+    let days = time.div_euclid(86_400);
+    let secs = time.rem_euclid(86_400);
+    // Howard Hinnant's civil_from_days.
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!(
+        "{year:04}-{month:02}-{day:02}_{:02}-{:02}-{:02}",
+        secs / 3600,
+        secs % 3600 / 60,
+        secs % 60
+    )
 }
 
 /// The input location of a file id (pyrofork `get_file`).
@@ -279,20 +400,32 @@ impl Client {
         Ok(out)
     }
 
-    /// Downloads a file to `path` (pyrofork `download_media` with a file
-    /// name): written to `<path>.temp`, renamed once complete; a failed or
-    /// stopped download leaves neither (pyrofork returns `None`, D48: here
-    /// the error). Missing directories are created.
+    /// Downloads a file id, media or message (pyrofork `download_media`) to
+    /// the path [`download_path`] gives for `file_name`: `"downloads/"` (or
+    /// `""`) puts it in `downloads/` under its own or a generated name, a
+    /// name ending in `/` is a directory, a name without a directory goes to
+    /// `downloads/` too, as in pyrofork. The file is written to
+    /// `<path>.temp` and renamed once complete; a failed or stopped download
+    /// leaves neither (pyrofork returns `None`, D48: here the error). Missing
+    /// directories are created. The media's size is used unless
+    /// `options.file_size` is set.
     pub async fn download_media(
         &self,
-        file_id: &str,
-        path: impl Into<PathBuf>,
-        options: DownloadOptions,
+        media: &(impl Downloadable + ?Sized),
+        file_name: impl AsRef<Path>,
+        mut options: DownloadOptions,
     ) -> Result<PathBuf, ClientError> {
         use tokio::io::AsyncWriteExt;
-        let path = path.into();
-        let file_id =
-            FileId::decode(file_id).map_err(|_| ClientError::InvalidArgument("invalid file id"))?;
+        let media = media.media_file().ok_or(ClientError::InvalidArgument(
+            "this message doesn't contain any downloadable media",
+        ))?;
+        let file_id = FileId::decode(&media.file_id)
+            .map_err(|_| ClientError::InvalidArgument("invalid file id"))?;
+        if options.file_size == 0 {
+            options.file_size = media.file_size;
+        }
+        let rnd = crate::client::random_id() & i64::MAX;
+        let path = download_path(&media, file_id.file_type, file_name.as_ref(), rnd);
         if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
             tokio::fs::create_dir_all(dir)
                 .await
