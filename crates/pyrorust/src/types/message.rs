@@ -422,8 +422,8 @@ pub struct Message {
     pub venue: Option<Venue>,
     /// The dice.
     pub dice: Option<Dice>,
-    /// The poll.
-    pub poll: Option<Poll>,
+    /// The poll (boxed: it is large and rare).
+    pub poll: Option<Box<Poll>>,
 }
 
 /// The media kind of a raw media, and whether the message keeps it as media
@@ -600,13 +600,13 @@ impl Message {
                     out.set_media_objects(media);
                 }
                 if let Some(enums::MessageMedia::MessageMediaPoll(p)) = &m.media {
-                    out.poll = Some(Poll::from_raw(
+                    out.poll = Some(Box::new(Poll::from_raw(
                         &p.poll,
                         &p.results,
                         p.attached_media.as_ref(),
                         users,
                         chats,
-                    ));
+                    )));
                 }
                 out
             }

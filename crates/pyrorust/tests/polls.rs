@@ -165,7 +165,7 @@ fn polls_parse_like_pyrofork() {
                     Some(pyrorust::types::MessageMediaType::Poll),
                     "{name}"
                 );
-                message.poll.expect(name)
+                *message.poll.expect(name)
             }
             _ => {
                 let raw = RawUpdate {

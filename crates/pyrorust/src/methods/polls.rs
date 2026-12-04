@@ -205,6 +205,7 @@ impl Client {
         .into_iter()
         .next()
         .and_then(|m| m.poll)
+        .map(|p| *p)
         .ok_or(ClientError::InvalidArgument("the message has no poll"))
     }
 
