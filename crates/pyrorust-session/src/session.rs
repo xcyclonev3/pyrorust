@@ -130,6 +130,16 @@ impl Default for SessionConfig {
     }
 }
 
+/// The address a session with this configuration connects to.
+pub(crate) fn address_of(c: &SessionConfig) -> Result<String, InvocationError> {
+    if let Some(address) = &c.address {
+        return Ok(address.clone());
+    }
+    dc_address(c.dc_id, c.test_mode, c.ipv6, c.alt_port, c.media)
+        .map(|(host, port)| socket_address(host, port))
+        .ok_or_else(|| InvocationError::Connection(format!("unknown data center {}", c.dc_id)))
+}
+
 /// What a pending request gets back.
 #[derive(Debug)]
 enum Answer {
@@ -301,13 +311,7 @@ impl Session {
     }
 
     fn address(&self) -> Result<String, InvocationError> {
-        let c = &self.inner.config;
-        if let Some(address) = &c.address {
-            return Ok(address.clone());
-        }
-        dc_address(c.dc_id, c.test_mode, c.ipv6, c.alt_port, c.media)
-            .map(|(host, port)| socket_address(host, port))
-            .ok_or_else(|| InvocationError::Connection(format!("unknown data center {}", c.dc_id)))
+        address_of(&self.inner.config)
     }
 
     /// Connects and sends the first request (`invokeWithLayer(initConnection(help.getConfig))`,

@@ -734,6 +734,7 @@ name = "pyrorust-session"
 version = "0.0.0"
 dependencies = [
  "hex",
+ "pyrorust-crypto",
  "pyrorust-errors",
  "pyrorust-mtproto",
  "pyrorust-session",
