@@ -73,6 +73,7 @@ def parse(message, chats=()):
         invert_media=parsed.invert_media,
         media_group_id=parsed.media_group_id,
         via_bot=getattr(parsed.via_bot, "id", None),
+        sender_business_bot=getattr(parsed.sender_business_bot, "id", None),
         views=parsed.views,
         forwards=parsed.forwards,
         author_signature=parsed.author_signature,
@@ -185,6 +186,12 @@ emit("rich", raw.types.Message(
     grouped_id=777, via_bot_id=7, noforwards=True, from_scheduled=True, edit_hide=True, edit_date=4,
     fwd_from=raw.types.MessageFwdHeader(date=3, from_name="someone"),
     reply_markup=raw.types.ReplyInlineMarkup(rows=[]),
+))
+emit("via business bot", raw.types.Message(
+    id=19, peer_id=PEER, from_id=PEER, date=1, message="hi", out=True, via_business_bot_id=7,
+))
+emit("via unknown business bot", raw.types.Message(
+    id=19, peer_id=PEER, from_id=PEER, date=1, message="hi", out=True, via_business_bot_id=8,
 ))
 emit("rich media", raw.types.Message(
     id=11, peer_id=PEER, from_id=PEER, date=1, message="album", grouped_id=12,

@@ -55,6 +55,15 @@ pub enum Update {
     /// A business account connected the bot, or changed or ended its
     /// connection (`updateBotBusinessConnect`).
     BotBusinessConnection(BotBusinessConnection),
+    /// A new message of a business account the bot is connected to
+    /// (`updateBotNewBusinessMessage`).
+    BotBusinessMessage(Message),
+    /// An edited message of a business account
+    /// (`updateBotEditBusinessMessage`).
+    EditedBotBusinessMessage(Message),
+    /// Deleted messages of a business account
+    /// (`updateBotDeleteBusinessMessage`).
+    DeletedBotBusinessMessages(DeletedBusinessMessages),
     /// Deleted messages.
     DeletedMessages {
         /// Message ids.
@@ -62,6 +71,32 @@ pub enum Update {
         /// The channel's peer id, for channel messages.
         channel_id: Option<i64>,
     },
+}
+
+/// Messages deleted in a chat of a business account (pyrofork's
+/// `DeletedBotBusinessMessagesHandler` gets them as messages with only their
+/// id and connection).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DeletedBusinessMessages {
+    /// The business connection they came through.
+    pub business_connection_id: String,
+    /// The chat they were deleted in (pyrofork leaves it out, D61).
+    pub chat_id: i64,
+    /// Their ids.
+    pub ids: Vec<i32>,
+}
+
+/// A business message: its connection set (pyrofork
+/// `bot_business_message_parser`).
+fn business_message(
+    message: &enums::Message,
+    connection_id: &str,
+    users: &HashMap<i64, enums::User>,
+    chats: &HashMap<i64, enums::Chat>,
+) -> Message {
+    let mut message = Message::from_raw(message, users, chats);
+    message.business_connection_id = Some(connection_id.to_string());
+    message
 }
 
 impl Update {
@@ -96,6 +131,22 @@ impl Update {
                 channel_id: Some(get_channel_id(u.channel_id)),
             },
             U::UpdateUserStatus(u) => Update::UserStatus(User::from_status_update(u)),
+            U::UpdateBotNewBusinessMessage(u) => Update::BotBusinessMessage(business_message(
+                &u.message,
+                &u.connection_id,
+                users,
+                chats,
+            )),
+            U::UpdateBotEditBusinessMessage(u) => Update::EditedBotBusinessMessage(
+                business_message(&u.message, &u.connection_id, users, chats),
+            ),
+            U::UpdateBotDeleteBusinessMessage(u) => {
+                Update::DeletedBotBusinessMessages(DeletedBusinessMessages {
+                    business_connection_id: u.connection_id.clone(),
+                    chat_id: crate::utils::peer_id(&u.peer),
+                    ids: u.messages.clone(),
+                })
+            }
             U::UpdateBotBusinessConnect(u) => {
                 Update::BotBusinessConnection(BotBusinessConnection::from_raw(&u.connection, users))
             }
@@ -193,6 +244,14 @@ pub enum Handler {
     CallbackQuery(Callback<CallbackQuery>, Option<Filter<CallbackQuery>>),
     /// Online status changes (`UserStatusHandler`).
     UserStatus(Callback<User>, Option<Filter<User>>),
+    /// New messages of business accounts (`BotBusinessMessageHandler`).
+    BotBusinessMessage(Callback<Message>, Option<Filter>),
+    /// Edited messages of business accounts
+    /// (`EditedBotBusinessMessageHandler`).
+    EditedBotBusinessMessage(Callback<Message>, Option<Filter>),
+    /// Deleted messages of business accounts
+    /// (`DeletedBotBusinessMessagesHandler`).
+    DeletedBotBusinessMessages(Callback<DeletedBusinessMessages>),
     /// Business connections of the bot (`BotBusinessConnectHandler`).
     BotBusinessConnect(
         Callback<BotBusinessConnection>,
@@ -214,6 +273,9 @@ impl std::fmt::Debug for Handler {
             Handler::DeletedMessages(..) => "Handler::DeletedMessages",
             Handler::CallbackQuery(..) => "Handler::CallbackQuery",
             Handler::UserStatus(..) => "Handler::UserStatus",
+            Handler::BotBusinessMessage(..) => "Handler::BotBusinessMessage",
+            Handler::EditedBotBusinessMessage(..) => "Handler::EditedBotBusinessMessage",
+            Handler::DeletedBotBusinessMessages(..) => "Handler::DeletedBotBusinessMessages",
             Handler::BotBusinessConnect(..) => "Handler::BotBusinessConnect",
             Handler::RawUpdate(..) => "Handler::RawUpdate",
             Handler::Error(..) => "Handler::Error",
@@ -268,6 +330,33 @@ impl Handler {
         Handler::UserStatus(Arc::new(move |c, u| Box::pin(callback(c, u))), filter)
     }
 
+    /// A handler of new business messages.
+    pub fn bot_business_message<F, Fut>(callback: F, filter: Option<Filter>) -> Handler
+    where
+        F: Fn(Client, Message) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::BotBusinessMessage(Arc::new(move |c, m| Box::pin(callback(c, m))), filter)
+    }
+
+    /// A handler of edited business messages.
+    pub fn edited_bot_business_message<F, Fut>(callback: F, filter: Option<Filter>) -> Handler
+    where
+        F: Fn(Client, Message) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::EditedBotBusinessMessage(Arc::new(move |c, m| Box::pin(callback(c, m))), filter)
+    }
+
+    /// A handler of deleted business messages.
+    pub fn deleted_bot_business_messages<F, Fut>(callback: F) -> Handler
+    where
+        F: Fn(Client, DeletedBusinessMessages) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::DeletedBotBusinessMessages(Arc::new(move |c, d| Box::pin(callback(c, d))))
+    }
+
     /// A business connection handler.
     pub fn bot_business_connect<F, Fut>(
         callback: F,
@@ -316,7 +405,12 @@ impl Handler {
     fn run(&self, client: &Client, raw: &RawUpdate, parsed: Option<&Update>) -> Option<BoxFuture> {
         match (self, parsed) {
             (Handler::Message(cb, filter), Some(Update::NewMessage(m)))
-            | (Handler::EditedMessage(cb, filter), Some(Update::EditedMessage(m))) => filter
+            | (Handler::EditedMessage(cb, filter), Some(Update::EditedMessage(m)))
+            | (Handler::BotBusinessMessage(cb, filter), Some(Update::BotBusinessMessage(m)))
+            | (
+                Handler::EditedBotBusinessMessage(cb, filter),
+                Some(Update::EditedBotBusinessMessage(m)),
+            ) => filter
                 .as_ref()
                 .is_none_or(|f| f.check(m))
                 .then(|| cb(client.clone(), m.clone())),
@@ -337,6 +431,10 @@ impl Handler {
             (Handler::DeletedMessages(cb), Some(Update::DeletedMessages { ids, channel_id })) => {
                 Some(cb(client.clone(), (ids.clone(), *channel_id)))
             }
+            (
+                Handler::DeletedBotBusinessMessages(cb),
+                Some(Update::DeletedBotBusinessMessages(d)),
+            ) => Some(cb(client.clone(), d.clone())),
             (Handler::RawUpdate(cb), _) => Some(cb(client.clone(), raw.clone())),
             _ => None,
         }

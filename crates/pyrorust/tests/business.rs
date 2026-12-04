@@ -298,3 +298,108 @@ async fn connections_from_updates_reach_handlers_and_are_kept() {
     assert_eq!(count(&server, EXPORT), 1);
     client.stop().await;
 }
+
+#[tokio::test]
+async fn business_messages_reach_their_own_handlers() {
+    let (client, server, _dir) = start("business-messages", Known::default()).await;
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<String>();
+    let seen = |kind: &'static str, tx: &tokio::sync::mpsc::UnboundedSender<String>| {
+        let tx = tx.clone();
+        move |_client: Client, m: pyrorust::types::Message| {
+            let tx = tx.clone();
+            async move {
+                let _ = tx.send(format!(
+                    "{kind} {} {:?} {:?}",
+                    m.id,
+                    m.business_connection_id,
+                    m.chat.map(|c| c.id)
+                ));
+                Ok(())
+            }
+        }
+    };
+    client.add_handler(Handler::bot_business_message(seen("new", &tx), None), 0);
+    client.add_handler(
+        Handler::edited_bot_business_message(seen("edited", &tx), None),
+        0,
+    );
+    let deleted = tx.clone();
+    client.add_handler(
+        Handler::deleted_bot_business_messages(move |_client, d| {
+            let tx = deleted.clone();
+            async move {
+                let _ = tx.send(format!(
+                    "deleted {:?} {} {}",
+                    d.ids, d.chat_id, d.business_connection_id
+                ));
+                Ok(())
+            }
+        }),
+        0,
+    );
+    // Plain message handlers don't see business messages (another group,
+    // so a wrong match would show).
+    client.add_handler(Handler::message(seen("plain", &tx), None), 1);
+    client.add_handler(Handler::edited_message(seen("plain edited", &tx), None), 2);
+    client.add_handler(
+        Handler::deleted_messages(move |_client, (ids, _)| {
+            let tx = tx.clone();
+            async move {
+                let _ = tx.send(format!("plain deleted {ids:?}"));
+                Ok(())
+            }
+        }),
+        3,
+    );
+    let message = common::raw_message(5, common::peer_user(OWNER), "hi", false);
+    let update = types::Updates {
+        updates: vec![
+            types::UpdateBotNewBusinessMessage {
+                connection_id: "c1".into(),
+                message: message.clone(),
+                reply_to_message: None,
+                qts: 1,
+            }
+            .into(),
+            types::UpdateBotEditBusinessMessage {
+                connection_id: "c1".into(),
+                message,
+                reply_to_message: None,
+                qts: 2,
+            }
+            .into(),
+            types::UpdateBotDeleteBusinessMessage {
+                connection_id: "c1".into(),
+                peer: common::peer_user(OWNER),
+                messages: vec![5, 6],
+                qts: 3,
+            }
+            .into(),
+        ],
+        users: vec![raw_user(OWNER, "Owner", Some("owner"), false)],
+        chats: vec![],
+        date: common::DATE,
+        seq: 0,
+    };
+    let update: enums::Updates = update.into();
+    assert!(server.push(Reply::Body(update.to_bytes())));
+    let mut got = Vec::new();
+    for _ in 0..3 {
+        got.push(common::next(&mut rx).await);
+    }
+    got.sort();
+    assert_eq!(
+        got,
+        [
+            format!("deleted [5, 6] {OWNER} c1"),
+            format!("edited 5 Some(\"c1\") Some({OWNER})"),
+            format!("new 5 Some(\"c1\") Some({OWNER})"),
+        ]
+    );
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert!(
+        rx.try_recv().is_err(),
+        "a plain handler saw a business update"
+    );
+    client.stop().await;
+}

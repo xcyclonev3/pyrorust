@@ -546,6 +546,8 @@ impl Client {
             U::UpdateNewScheduledMessage(u) => Some(&u.message),
             U::UpdateEditMessage(u) => Some(&u.message),
             U::UpdateEditChannelMessage(u) => Some(&u.message),
+            U::UpdateBotNewBusinessMessage(u) => Some(&u.message),
+            U::UpdateBotEditBusinessMessage(u) => Some(&u.message),
             _ => None,
         };
         if let (U::UpdateBotCallbackQuery(q), Update::CallbackQuery(query)) =
@@ -555,8 +557,13 @@ impl Client {
                 self.callback_message(q, &raw.users, &raw.chats).await,
             ));
         }
-        if let (Some(raw_message), Update::NewMessage(m) | Update::EditedMessage(m)) =
-            (raw_message, &mut parsed)
+        if let (
+            Some(raw_message),
+            Update::NewMessage(m)
+            | Update::EditedMessage(m)
+            | Update::BotBusinessMessage(m)
+            | Update::EditedBotBusinessMessage(m),
+        ) = (raw_message, &mut parsed)
         {
             let message = std::mem::take(m);
             *m = self
@@ -1250,18 +1257,23 @@ impl Client {
             .filter_map(|c| raw_chat_id(c).map(|id| (id, c.clone())))
             .collect();
         for update in list {
-            let (raw, scheduled) = match (update, edited) {
-                (enums::Update::UpdateNewMessage(u), false) => (&u.message, false),
-                (enums::Update::UpdateNewChannelMessage(u), false) => (&u.message, false),
-                (enums::Update::UpdateNewScheduledMessage(u), false) => (&u.message, true),
-                (enums::Update::UpdateBotNewBusinessMessage(u), false) => (&u.message, false),
-                (enums::Update::UpdateEditMessage(u), true) => (&u.message, false),
-                (enums::Update::UpdateEditChannelMessage(u), true) => (&u.message, false),
-                (enums::Update::UpdateBotEditBusinessMessage(u), true) => (&u.message, false),
+            let (raw, scheduled, connection) = match (update, edited) {
+                (enums::Update::UpdateNewMessage(u), false) => (&u.message, false, None),
+                (enums::Update::UpdateNewChannelMessage(u), false) => (&u.message, false, None),
+                (enums::Update::UpdateNewScheduledMessage(u), false) => (&u.message, true, None),
+                (enums::Update::UpdateBotNewBusinessMessage(u), false) => {
+                    (&u.message, false, Some(&u.connection_id))
+                }
+                (enums::Update::UpdateEditMessage(u), true) => (&u.message, false, None),
+                (enums::Update::UpdateEditChannelMessage(u), true) => (&u.message, false, None),
+                (enums::Update::UpdateBotEditBusinessMessage(u), true) => {
+                    (&u.message, false, Some(&u.connection_id))
+                }
                 _ => continue,
             };
             let mut message = Message::from_raw(raw, &users, &chats);
             message.scheduled |= scheduled;
+            message.business_connection_id = connection.cloned();
             return Ok(Some(
                 self.complete_message(raw, message, &users, &chats).await,
             ));

@@ -227,7 +227,7 @@ fn expected_difference(case: &str) -> Option<(&'static str, Value)> {
 fn messages_parse_like_pyrofork() {
     let users = HashMap::from([(7, raw_user(7, "A", Some("a7"), false))]);
     let rows = vectors();
-    assert_eq!(rows.len(), 253);
+    assert_eq!(rows.len(), 255);
     let mut compared = 0;
     for row in &rows {
         let case = row["case"].as_str().unwrap();
@@ -268,6 +268,7 @@ fn messages_parse_like_pyrofork() {
             "invert_media": m.invert_media,
             "media_group_id": m.media_group_id,
             "via_bot": m.via_bot.as_ref().map(|u| u.id),
+            "sender_business_bot": m.sender_business_bot.as_ref().map(|u| u.id),
             "views": m.views,
             "forwards": m.forwards,
             "author_signature": m.author_signature,
@@ -313,5 +314,5 @@ fn messages_parse_like_pyrofork() {
             );
         }
     }
-    assert_eq!(compared, 239, "cases pyrofork parses");
+    assert_eq!(compared, 241, "cases pyrofork parses");
 }

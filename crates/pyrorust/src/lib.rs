@@ -32,7 +32,9 @@ pub mod types;
 pub mod utils;
 
 pub use client::{rpc_error, Client, ClientConfig, PeerRef, SendOptions};
-pub use dispatcher::{Dispatcher, Handler, HandlerError, RawUpdate, SharedError, Update};
+pub use dispatcher::{
+    DeletedBusinessMessages, Dispatcher, Handler, HandlerError, RawUpdate, SharedError, Update,
+};
 pub use error::ClientError;
 pub use methods::auth::{LoginFuture, LoginInput, StaticLogin};
 pub use methods::bots::AnswerCallbackOptions;
