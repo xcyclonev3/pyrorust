@@ -70,6 +70,8 @@ pub struct ClientConfig {
     /// After this long without updates, ask for the update state to keep
     /// them coming (pyrofork `UPDATES_WATCHDOG_INTERVAL` = 15 minutes).
     pub updates_watchdog_interval: std::time::Duration,
+    /// Messages kept in the message cache (pyrofork `max_message_cache_size`, 10000).
+    pub max_message_cache_size: usize,
     /// initConnection fields.
     pub init: InitParams,
     /// Connect here instead of the data center (`host:port`; test servers, fakes).
@@ -100,6 +102,7 @@ impl std::fmt::Debug for ClientConfig {
             .field("workers", &self.workers)
             .field("skip_updates", &self.skip_updates)
             .field("updates_watchdog_interval", &self.updates_watchdog_interval)
+            .field("max_message_cache_size", &self.max_message_cache_size)
             .field("server_address", &self.server_address)
             .finish_non_exhaustive()
     }
@@ -130,6 +133,7 @@ impl ClientConfig {
                 .min(32),
             skip_updates: true,
             updates_watchdog_interval: std::time::Duration::from_secs(15 * 60),
+            max_message_cache_size: 10_000,
             init: InitParams {
                 api_id,
                 ..InitParams::default()
@@ -185,10 +189,10 @@ pub struct SendOptions {
     pub protect_content: bool,
 }
 
-/// A raw update and its parsed form, queued for the handler workers.
-type Packet = (RawUpdate, Option<Update>);
+/// A raw update, queued for the handler workers (which parse it, as pyrofork's do).
+type Packet = RawUpdate;
 
-struct Inner {
+pub(crate) struct Inner {
     config: ClientConfig,
     storage: Mutex<Option<Box<dyn Storage>>>,
     session: RwLock<Option<Session>>,
@@ -206,12 +210,16 @@ struct Inner {
     disconnect_task: Mutex<Option<JoinHandle<()>>>,
     /// When the last updates came (pyrofork `last_update_time`).
     last_update: Mutex<std::time::Instant>,
+    /// Parsed messages by (chat id, message id) (pyrofork `message_cache`).
+    pub(crate) message_cache: Mutex<crate::cache::Cache<(i64, i32), Message>>,
+    /// Related messages are not read before this (pyrofork `reads_flood_until`).
+    pub(crate) reads_flood_until: Mutex<Option<std::time::Instant>>,
 }
 
 /// A Telegram client (cheap to clone; clones share everything).
 #[derive(Clone)]
 pub struct Client {
-    inner: Arc<Inner>,
+    pub(crate) inner: Arc<Inner>,
 }
 
 impl std::fmt::Debug for Client {
@@ -222,7 +230,7 @@ impl std::fmt::Debug for Client {
     }
 }
 
-fn lock<T: ?Sized>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+pub(crate) fn lock<T: ?Sized>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
@@ -236,6 +244,7 @@ fn random_id() -> i64 {
 impl Client {
     /// A client that is not connected yet.
     pub fn new(config: ClientConfig) -> Client {
+        let cache_size = config.max_message_cache_size;
         Client {
             inner: Arc::new(Inner {
                 config,
@@ -249,6 +258,8 @@ impl Client {
                 watchdog: Mutex::new(None),
                 disconnect_task: Mutex::new(None),
                 last_update: Mutex::new(std::time::Instant::now()),
+                message_cache: Mutex::new(crate::cache::Cache::new(cache_size)),
+                reads_flood_until: Mutex::new(None),
             }),
         }
     }
@@ -451,15 +462,40 @@ impl Client {
             workers.push(tokio::spawn(async move {
                 loop {
                     let packet = rx.lock().await.recv().await;
-                    let (Some((raw, parsed)), Some(inner)) = (packet, weak.upgrade()) else {
+                    let (Some(raw), Some(inner)) = (packet, weak.upgrade()) else {
                         break;
                     };
                     let client = Client { inner };
+                    let parsed = client.parse_update(&raw).await;
                     client.dispatch(&raw, parsed.as_ref()).await;
                 }
             }));
         }
         *lock(&self.inner.queue) = Some(tx);
+    }
+
+    /// Parses a raw update for the typed handlers, reading what messages need
+    /// (pyrofork's update parsers, run in its handler workers).
+    pub async fn parse_update(&self, raw: &RawUpdate) -> Option<Update> {
+        let mut parsed = Update::parse(raw)?;
+        use enums::Update as U;
+        let raw_message = match &raw.update {
+            U::UpdateNewMessage(u) => Some(&u.message),
+            U::UpdateNewChannelMessage(u) => Some(&u.message),
+            U::UpdateNewScheduledMessage(u) => Some(&u.message),
+            U::UpdateEditMessage(u) => Some(&u.message),
+            U::UpdateEditChannelMessage(u) => Some(&u.message),
+            _ => None,
+        };
+        if let (Some(raw_message), Update::NewMessage(m) | Update::EditedMessage(m)) =
+            (raw_message, &mut parsed)
+        {
+            let message = std::mem::take(m);
+            *m = self
+                .complete_message(raw_message, message, &raw.users, &raw.chats)
+                .await;
+        }
+        Some(parsed)
     }
 
     /// Offers one update to the handlers, in the calling task.
@@ -638,6 +674,47 @@ impl Client {
             }
         }
         Ok(result)
+    }
+
+    /// [`Client::invoke`] with another flood wait threshold for this request
+    /// (pyrofork's `invoke(..., sleep_threshold=...)`): negative waits out every flood wait.
+    pub async fn invoke_with_sleep_threshold<R: RemoteCall>(
+        &self,
+        request: &R,
+        sleep_threshold: i64,
+    ) -> Result<R::Return, ClientError> {
+        let session = self.session().await?;
+        let policy = RetryPolicy {
+            sleep_threshold,
+            ..session.config().retry.clone()
+        };
+        let timeout = session.config().request_timeout;
+        let result = if self.inner.config.no_updates {
+            session
+                .invoke_with(
+                    &functions::InvokeWithoutUpdates { query: request },
+                    &policy,
+                    timeout,
+                )
+                .await?
+        } else {
+            session.invoke_with(request, &policy, timeout).await?
+        };
+        let (mut users, mut chats) = (Vec::new(), Vec::new());
+        result.collect_peers(&mut users, &mut chats);
+        if !users.is_empty() || !chats.is_empty() {
+            if let Err(e) = self.fetch_peers(users, chats) {
+                tracing::warn!(error = %e, "unable to cache the peers of a result");
+            }
+        }
+        Ok(result)
+    }
+
+    /// A message of the message cache (filled by every message parsed with the client).
+    pub fn cached_message(&self, chat_id: i64, message_id: i32) -> Option<Message> {
+        lock(&self.inner.message_cache)
+            .get(&(chat_id, message_id))
+            .cloned()
     }
 
     /// Moves the session to another data center with a new auth key (pyrofork's migrate handling).
@@ -1065,7 +1142,7 @@ impl Client {
             users.iter().map(|u| (user_id(u), u.clone())).collect();
         let chats: HashMap<i64, enums::Chat> = chats
             .iter()
-            .filter_map(|c| chat_id(c).map(|id| (id, c.clone())))
+            .filter_map(|c| raw_chat_id(c).map(|id| (id, c.clone())))
             .collect();
         for update in list {
             let message = match (update, edited) {
@@ -1124,12 +1201,14 @@ impl Client {
         }
         let sender = lock(&self.inner.queue).clone();
         for raw in queue {
-            let parsed = Update::parse(&raw);
             match &sender {
                 Some(tx) => {
-                    let _ = tx.send((raw, parsed));
+                    let _ = tx.send(raw);
                 }
-                None => self.dispatch(&raw, parsed.as_ref()).await,
+                None => {
+                    let parsed = self.parse_update(&raw).await;
+                    self.dispatch(&raw, parsed.as_ref()).await;
+                }
             }
         }
     }
@@ -1153,7 +1232,7 @@ impl Client {
             users.iter().map(|u| (user_id(u), u.clone())).collect();
         let mut chats: HashMap<i64, enums::Chat> = chats
             .iter()
-            .filter_map(|c| chat_id(c).map(|id| (id, c.clone())))
+            .filter_map(|c| raw_chat_id(c).map(|id| (id, c.clone())))
             .collect();
         for update in updates {
             if is_min {
@@ -1236,7 +1315,7 @@ impl Client {
         chats.extend(
             new_chats
                 .into_iter()
-                .filter_map(|c| chat_id(&c).map(|id| (id, c))),
+                .filter_map(|c| raw_chat_id(&c).map(|id| (id, c))),
         );
     }
 
@@ -1364,14 +1443,16 @@ impl Client {
                     } else {
                         others += 1;
                     }
-                    let parsed = Update::parse(&raw);
                     // Not matched on directly: the guard would live across the await below.
                     let sender = lock(&self.inner.queue).clone();
                     match sender {
                         Some(tx) => {
-                            let _ = tx.send((raw, parsed));
+                            let _ = tx.send(raw);
                         }
-                        None => self.dispatch(&raw, parsed.as_ref()).await,
+                        None => {
+                            let parsed = self.parse_update(&raw).await;
+                            self.dispatch(&raw, parsed.as_ref()).await;
+                        }
                     }
                 }
                 if done {
@@ -1420,7 +1501,7 @@ impl Client {
             let users = users.iter().map(|u| (user_id(u), u.clone())).collect();
             let chats = chats
                 .iter()
-                .filter_map(|c| chat_id(c).map(|id| (id, c.clone())))
+                .filter_map(|c| raw_chat_id(c).map(|id| (id, c.clone())))
                 .collect();
             let update = types::UpdateNewMessage {
                 message,
@@ -1478,7 +1559,7 @@ fn gap_queue(
     let users: HashMap<i64, enums::User> = users.iter().map(|u| (user_id(u), u.clone())).collect();
     let chats: HashMap<i64, enums::Chat> = chats
         .iter()
-        .filter_map(|c| chat_id(c).map(|id| (id, c.clone())))
+        .filter_map(|c| raw_chat_id(c).map(|id| (id, c.clone())))
         .collect();
     for message in messages {
         queue.push(RawUpdate {
@@ -1508,14 +1589,15 @@ fn user_id(user: &enums::User) -> i64 {
     }
 }
 
-fn chat_id(chat: &enums::Chat) -> Option<i64> {
+pub(crate) fn raw_chat_id(chat: &enums::Chat) -> Option<i64> {
     Some(match chat {
         enums::Chat::Chat(c) => c.id,
         enums::Chat::ChatForbidden(c) => c.id,
         enums::Chat::Channel(c) => c.id,
         enums::Chat::ChannelForbidden(c) => c.id,
         enums::Chat::ChatEmpty(c) => c.id,
-        _ => return None,
+        enums::Chat::Community(c) => c.id,
+        enums::Chat::CommunityForbidden(c) => c.id,
     })
 }
 
