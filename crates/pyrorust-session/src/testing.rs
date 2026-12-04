@@ -56,6 +56,19 @@ pub enum Reply {
     TransportError(i32),
     /// Closes the connection.
     Close,
+    /// This reply, sent after a delay (other requests are answered meanwhile).
+    After(std::time::Duration, Box<Reply>),
+}
+
+impl Reply {
+    /// Whether it answers the request (an RPC result or error), now or later.
+    fn answers(&self) -> bool {
+        match self {
+            Reply::Result(_) | Reply::Error(..) => true,
+            Reply::After(_, inner) => inner.answers(),
+            _ => false,
+        }
+    }
 }
 
 /// Decides the replies to a request (pings and salts are handled already).
@@ -74,6 +87,9 @@ struct State {
     exchange: Option<(RsaPublicKey, Vec<u8>)>,
     /// Key exchanges completed.
     exchanges: usize,
+    /// Requests answered later than now, and the most at a time.
+    outstanding: usize,
+    max_outstanding: usize,
 }
 
 /// A running fake server.
@@ -185,6 +201,12 @@ impl FakeServer {
         lock(&self.state).connections
     }
 
+    /// The most requests that were waiting for their answer at the same time
+    /// (answered later with [`Reply::After`], or not yet sent).
+    pub fn max_outstanding(&self) -> usize {
+        lock(&self.state).max_outstanding
+    }
+
     /// Number of auth key exchanges completed so far.
     pub fn key_exchanges(&self) -> usize {
         lock(&self.state).exchanges
@@ -263,6 +285,9 @@ async fn serve(
     }
     let (push_tx, mut push_rx) = mpsc::unbounded_channel::<Reply>();
     lock(&state).push = Some(push_tx.clone());
+    // Delayed answers of this connection, and its session id.
+    let (delayed_tx, mut delayed_rx) = mpsc::unbounded_channel::<(i64, Reply)>();
+    let mut session_id = 0i64;
     let mut buf = Vec::new();
     let mut chunk = vec![0u8; 64 * 1024];
     loop {
@@ -299,6 +324,7 @@ async fn serve(
             let Ok(message) = server::unpack_client_packet(&packet, &auth_key) else {
                 return;
             };
+            session_id = message.session_id;
             lock(&state).session_id = message.session_id;
             let messages = if u32::from_bytes(&message.body) == Ok(MessageContainer::CONSTRUCTOR_ID)
             {
@@ -324,14 +350,30 @@ async fn serve(
                 replies.extend(answer(&request, salt, &responder));
             }
         }
-        for reply in replies {
+        for (msg_id, reply) in &replies {
+            if *msg_id != 0 && reply.answers() {
+                let mut s = lock(&state);
+                s.outstanding += 1;
+                s.max_outstanding = s.max_outstanding.max(s.outstanding);
+            }
+        }
+        for (msg_id, reply) in replies {
+            if let Reply::After(delay, inner) = reply {
+                let tx = delayed_tx.clone();
+                tokio::spawn(async move {
+                    tokio::time::sleep(delay).await;
+                    let _ = tx.send((msg_id, *inner));
+                });
+                continue;
+            }
             if !send_reply(
                 &mut socket,
                 &mut *codec.encoder,
                 &auth_key,
                 salt,
+                session_id,
                 &state,
-                reply,
+                (msg_id, reply),
             )
             .await
             {
@@ -344,7 +386,12 @@ async fn serve(
                 Ok(n) => buf.extend_from_slice(&chunk[..n]),
             },
             Some(reply) = push_rx.recv() => {
-                if !send_reply(&mut socket, &mut *codec.encoder, &auth_key, salt, &state, (0, reply)).await {
+                if !send_reply(&mut socket, &mut *codec.encoder, &auth_key, salt, session_id, &state, (0, reply)).await {
+                    return;
+                }
+            }
+            Some(delayed) = delayed_rx.recv() => {
+                if !send_reply(&mut socket, &mut *codec.encoder, &auth_key, salt, session_id, &state, delayed).await {
                     return;
                 }
             }
@@ -392,9 +439,14 @@ async fn send_reply(
     encoder: &mut dyn pyrorust_mtproto::transport::Encoder,
     auth_key: &AuthKey,
     salt: i64,
+    session_id: i64,
     state: &Arc<Mutex<State>>,
     (req_msg_id, reply): (i64, Reply),
 ) -> bool {
+    if req_msg_id != 0 && reply.answers() {
+        let mut s = lock(state);
+        s.outstanding = s.outstanding.saturating_sub(1);
+    }
     let body = match reply {
         Reply::Result(result) => {
             let mut body = 0xf35c6d01u32.to_le_bytes().to_vec();
@@ -419,8 +471,8 @@ async fn send_reply(
             return socket.write_all(&out).await.is_ok();
         }
         Reply::Close => return false,
+        Reply::After(..) => return true,
     };
-    let session_id = lock(state).session_id;
     let packet =
         server::pack_server_packet(next_msg_id(state), 1, &body, salt, session_id, auth_key);
     let mut out = Vec::new();

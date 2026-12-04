@@ -20,7 +20,7 @@ use std::sync::Arc;
 use pyrorust_tl::enums;
 
 use crate::filters::Filter;
-use crate::types::Message;
+use crate::types::{CallbackQuery, Message, User};
 use crate::utils::get_channel_id;
 use crate::Client;
 
@@ -37,7 +37,7 @@ pub struct RawUpdate {
 }
 
 /// A parsed update, as typed handlers see it (pyrofork's update parsers).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum Update {
     /// A new message (`updateNewMessage`, `updateNewChannelMessage`,
@@ -45,6 +45,13 @@ pub enum Update {
     NewMessage(Message),
     /// An edited message (`updateEditMessage`, `updateEditChannelMessage`).
     EditedMessage(Message),
+    /// A press of an inline keyboard button (`updateBotCallbackQuery`,
+    /// `updateInlineBotCallbackQuery`, `updateBusinessBotCallbackQuery`,
+    /// `updateEphemeralBotCallbackQuery`).
+    CallbackQuery(CallbackQuery),
+    /// A user's online status changed (`updateUserStatus`): a user with only
+    /// its id and status fields.
+    UserStatus(User),
     /// Deleted messages.
     DeletedMessages {
         /// Message ids.
@@ -85,6 +92,44 @@ impl Update {
                 ids: u.messages.clone(),
                 channel_id: Some(get_channel_id(u.channel_id)),
             },
+            U::UpdateUserStatus(u) => Update::UserStatus(User::from_status_update(u)),
+            // The message of a bot's query is read by the client (Client::parse_update).
+            U::UpdateBotCallbackQuery(q) => Update::CallbackQuery(CallbackQuery {
+                id: q.query_id,
+                from_user: users.get(&q.user_id).and_then(User::from_raw),
+                chat_instance: Some(q.chat_instance),
+                data: q.data.clone(),
+                game_short_name: q.game_short_name.clone(),
+                ..CallbackQuery::default()
+            }),
+            U::UpdateInlineBotCallbackQuery(q) => Update::CallbackQuery(CallbackQuery {
+                id: q.query_id,
+                from_user: users.get(&q.user_id).and_then(User::from_raw),
+                chat_instance: Some(q.chat_instance),
+                inline_message_id: Some(crate::types::pack_inline_message_id(&q.msg_id)),
+                data: q.data.clone(),
+                game_short_name: q.game_short_name.clone(),
+                ..CallbackQuery::default()
+            }),
+            U::UpdateBusinessBotCallbackQuery(q) => Update::CallbackQuery(CallbackQuery {
+                id: q.query_id,
+                from_user: users.get(&q.user_id).and_then(User::from_raw),
+                chat_instance: Some(q.chat_instance),
+                message: Some(Box::new(Message::from_raw(
+                    &q.message,
+                    users,
+                    &HashMap::new(),
+                ))),
+                data: q.data.clone(),
+                ..CallbackQuery::default()
+            }),
+            U::UpdateEphemeralBotCallbackQuery(q) => Update::CallbackQuery(CallbackQuery {
+                id: q.query_id,
+                from_user: users.get(&q.user_id).and_then(User::from_raw),
+                chat_instance: q.chat_instance,
+                data: Some(q.data.clone()),
+                ..CallbackQuery::default()
+            }),
             _ => return None,
         })
     }
@@ -138,6 +183,10 @@ pub enum Handler {
     /// Deleted messages: their ids, and the channel for channel messages
     /// (`DeletedMessagesHandler`).
     DeletedMessages(Callback<(Vec<i32>, Option<i64>)>),
+    /// Callback queries (`CallbackQueryHandler`).
+    CallbackQuery(Callback<CallbackQuery>, Option<Filter<CallbackQuery>>),
+    /// Online status changes (`UserStatusHandler`).
+    UserStatus(Callback<User>, Option<Filter<User>>),
     /// Every update, raw (`RawUpdateHandler`).
     RawUpdate(Callback<RawUpdate>),
     /// Errors of the other handlers (`ErrorHandler`): returns whether it handled the error.
@@ -152,6 +201,8 @@ impl std::fmt::Debug for Handler {
             Handler::Message(..) => "Handler::Message",
             Handler::EditedMessage(..) => "Handler::EditedMessage",
             Handler::DeletedMessages(..) => "Handler::DeletedMessages",
+            Handler::CallbackQuery(..) => "Handler::CallbackQuery",
+            Handler::UserStatus(..) => "Handler::UserStatus",
             Handler::RawUpdate(..) => "Handler::RawUpdate",
             Handler::Error(..) => "Handler::Error",
             Handler::Disconnect(..) => "Handler::Disconnect",
@@ -185,6 +236,24 @@ impl Handler {
         Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
     {
         Handler::DeletedMessages(Arc::new(move |c, m| Box::pin(callback(c, m))))
+    }
+
+    /// A callback query handler.
+    pub fn callback_query<F, Fut>(callback: F, filter: Option<Filter<CallbackQuery>>) -> Handler
+    where
+        F: Fn(Client, CallbackQuery) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::CallbackQuery(Arc::new(move |c, q| Box::pin(callback(c, q))), filter)
+    }
+
+    /// A user status handler.
+    pub fn user_status<F, Fut>(callback: F, filter: Option<Filter<User>>) -> Handler
+    where
+        F: Fn(Client, User) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::UserStatus(Arc::new(move |c, u| Box::pin(callback(c, u))), filter)
     }
 
     /// A raw update handler.
@@ -227,6 +296,14 @@ impl Handler {
                 .as_ref()
                 .is_none_or(|f| f.check(m))
                 .then(|| cb(client.clone(), m.clone())),
+            (Handler::CallbackQuery(cb, filter), Some(Update::CallbackQuery(q))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(q))
+                .then(|| cb(client.clone(), q.clone())),
+            (Handler::UserStatus(cb, filter), Some(Update::UserStatus(u))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(u))
+                .then(|| cb(client.clone(), u.clone())),
             (Handler::DeletedMessages(cb), Some(Update::DeletedMessages { ids, channel_id })) => {
                 Some(cb(client.clone(), (ids.clone(), *channel_id)))
             }

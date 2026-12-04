@@ -37,6 +37,12 @@ pub enum ClientError {
     /// A method was called with arguments it cannot use (pyrofork's `ValueError`).
     #[error("invalid argument: {0}")]
     InvalidArgument(&'static str),
+    /// A local file could not be read or written.
+    #[error("I/O error: {0}")]
+    Io(String),
+    /// A transfer's progress callback stopped it (pyrofork `StopTransmission`).
+    #[error("transmission stopped")]
+    TransmissionStopped,
     /// Telegram answered with something this version does not handle.
     #[error("unexpected answer: {0}")]
     UnexpectedAnswer(&'static str),

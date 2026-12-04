@@ -187,6 +187,8 @@ pub struct SendOptions {
     pub schedule_date: Option<i32>,
     /// Protect from forwarding and saving.
     pub protect_content: bool,
+    /// A keyboard.
+    pub reply_markup: Option<crate::types::ReplyMarkup>,
 }
 
 /// A raw update, queued for the handler workers (which parse it, as pyrofork's do).
@@ -214,6 +216,9 @@ pub(crate) struct Inner {
     pub(crate) message_cache: Mutex<crate::cache::Cache<(i64, i32), Message>>,
     /// Related messages are not read before this (pyrofork `reads_flood_until`).
     pub(crate) reads_flood_until: Mutex<Option<std::time::Instant>>,
+    /// Sessions for file transfers by data center, kept for the next ones
+    /// (pyrofork `media_sessions`).
+    pub(crate) media_sessions: tokio::sync::Mutex<HashMap<i32, Session>>,
 }
 
 /// A Telegram client (cheap to clone; clones share everything).
@@ -234,7 +239,7 @@ pub(crate) fn lock<T: ?Sized>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-fn random_id() -> i64 {
+pub(crate) fn random_id() -> i64 {
     let mut b = [0u8; 8];
     // A zero random_id is still a valid (if unlikely) id.
     let _ = random_bytes(&mut b);
@@ -260,6 +265,7 @@ impl Client {
                 last_update: Mutex::new(std::time::Instant::now()),
                 message_cache: Mutex::new(crate::cache::Cache::new(cache_size)),
                 reads_flood_until: Mutex::new(None),
+                media_sessions: tokio::sync::Mutex::new(HashMap::new()),
             }),
         }
     }
@@ -290,7 +296,7 @@ impl Client {
             .add_handler(handler, group);
     }
 
-    fn session_config(&self, dc_id: i32, test_mode: bool) -> SessionConfig {
+    pub(crate) fn session_config(&self, dc_id: i32, test_mode: bool) -> SessionConfig {
         let c = &self.inner.config;
         SessionConfig {
             dc_id,
@@ -316,7 +322,11 @@ impl Client {
     }
 
     /// A new auth key for `dc_id` (pyrofork `Auth.create`).
-    async fn generate_key(&self, dc_id: i32, test_mode: bool) -> Result<GeneratedKey, ClientError> {
+    pub(crate) async fn generate_key(
+        &self,
+        dc_id: i32,
+        test_mode: bool,
+    ) -> Result<GeneratedKey, ClientError> {
         let config = self.session_config(dc_id, test_mode);
         let keys = &self.inner.config.server_keys;
         let generated = if keys.is_empty() {
@@ -487,6 +497,13 @@ impl Client {
             U::UpdateEditChannelMessage(u) => Some(&u.message),
             _ => None,
         };
+        if let (U::UpdateBotCallbackQuery(q), Update::CallbackQuery(query)) =
+            (&raw.update, &mut parsed)
+        {
+            query.message = Some(Box::new(
+                self.callback_message(q, &raw.users, &raw.chats).await,
+            ));
+        }
         if let (Some(raw_message), Update::NewMessage(m) | Update::EditedMessage(m)) =
             (raw_message, &mut parsed)
         {
@@ -509,7 +526,7 @@ impl Client {
         dispatcher.dispatch(self, raw, parsed).await;
     }
 
-    async fn session(&self) -> Result<Session, ClientError> {
+    pub(crate) async fn session(&self) -> Result<Session, ClientError> {
         self.inner
             .session
             .read()
@@ -634,6 +651,17 @@ impl Client {
             if Some(task.id()) != tokio::task::try_id() {
                 task.abort();
             }
+        }
+        let media: Vec<Session> = self
+            .inner
+            .media_sessions
+            .lock()
+            .await
+            .drain()
+            .map(|(_, s)| s)
+            .collect();
+        for session in media {
+            session.stop().await;
         }
         let session = self.inner.session.write().await.take();
         if let Some(session) = session {
@@ -991,6 +1019,36 @@ impl Client {
         Ok((parsed.text, (!raw.is_empty()).then_some(raw)))
     }
 
+    /// A keyboard as Telegram takes it, resolving the users of its buttons.
+    pub async fn reply_markup_to_raw(
+        &self,
+        markup: Option<&crate::types::ReplyMarkup>,
+    ) -> Result<Option<enums::ReplyMarkup>, ClientError> {
+        let Some(markup) = markup else {
+            return Ok(None);
+        };
+        let mut users = Vec::new();
+        for peer in markup.peers() {
+            let user = match self.resolve_peer(peer.clone()).await? {
+                enums::InputPeer::InputPeerSelf => enums::InputUser::InputUserSelf,
+                enums::InputPeer::InputPeerUser(u) => types::InputUser {
+                    user_id: u.user_id,
+                    access_hash: u.access_hash,
+                }
+                .into(),
+                _ => return Err(ClientError::PeerNotFound(format!("{peer:?} is not a user"))),
+            };
+            users.push((peer, user));
+        }
+        let resolve = |peer: &PeerRef| {
+            users
+                .iter()
+                .find(|(p, _)| p == peer)
+                .map(|(_, u)| u.clone())
+        };
+        markup.to_raw(&resolve).map(Some)
+    }
+
     /// Sends a text message (pyrofork `send_message`).
     pub async fn send_message(
         &self,
@@ -1028,7 +1086,9 @@ impl Client {
             }),
             message: message.clone(),
             random_id: random_id(),
-            reply_markup: None,
+            reply_markup: self
+                .reply_markup_to_raw(options.reply_markup.as_ref())
+                .await?,
             entities: entities.clone(),
             schedule_date: options.schedule_date,
             schedule_repeat_period: None,
@@ -1059,6 +1119,7 @@ impl Client {
                 reply_to_message_id: options.reply_to_message_id,
                 has_protected_content: options.protect_content,
                 scheduled: options.schedule_date.is_some(),
+                reply_markup: options.reply_markup.clone(),
                 ..Message::default()
             });
         }
@@ -1083,7 +1144,9 @@ impl Client {
             id: message_id,
             message: Some(message),
             media: None,
-            reply_markup: None,
+            reply_markup: self
+                .reply_markup_to_raw(options.reply_markup.as_ref())
+                .await?,
             entities,
             schedule_date: None,
             schedule_repeat_period: None,

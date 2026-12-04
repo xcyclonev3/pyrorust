@@ -168,3 +168,101 @@ fn entities_of_layer_230_and_mentions_without_users() {
         assert_eq!(e.to_raw(|_| None), Some(raw));
     }
 }
+
+/// pyrofork User._parse_status: online / offline dates, hidden statuses, bots.
+#[test]
+fn user_statuses() {
+    use pyrorust::types::{User, UserStatus};
+    let with = |status: Option<enums::UserStatus>, bot: bool| {
+        let enums::User::User(mut u) = raw_user(42, "A", None, bot) else {
+            unreachable!()
+        };
+        u.status = status;
+        User::from_raw(&enums::User::User(u)).unwrap()
+    };
+    let online = with(Some(types::UserStatusOnline { expires: 100 }.into()), false);
+    assert_eq!(
+        (
+            online.status,
+            online.next_offline_date,
+            online.last_online_date
+        ),
+        (Some(UserStatus::Online), Some(100), None)
+    );
+    let offline = with(
+        Some(types::UserStatusOffline { was_online: 50 }.into()),
+        false,
+    );
+    assert_eq!(
+        (
+            offline.status,
+            offline.last_online_date,
+            offline.next_offline_date
+        ),
+        (Some(UserStatus::Offline), Some(50), None)
+    );
+    let recently = with(
+        Some(types::UserStatusRecently { by_me: false }.into()),
+        false,
+    );
+    assert_eq!(recently.status, Some(UserStatus::Recently));
+    assert_eq!(
+        with(None, false).status,
+        Some(UserStatus::LongAgo),
+        "no status: long ago"
+    );
+    assert_eq!(
+        with(Some(types::UserStatusOnline { expires: 1 }.into()), true).status,
+        None,
+        "bots have none"
+    );
+    let update = types::UpdateUserStatus {
+        user_id: 9,
+        status: types::UserStatusOffline { was_online: 7 }.into(),
+    };
+    let u = User::from_status_update(&update);
+    assert_eq!(
+        (u.id, u.status, u.last_online_date),
+        (9, Some(UserStatus::Offline), Some(7))
+    );
+}
+
+#[test]
+fn media_files_of_messages() {
+    let photo = enums::MessageMedia::from_bytes(&golden("types.messageMediaPhoto unset")).unwrap();
+    // A photo without its Photo: no file.
+    assert_eq!(parse(&with_media("", photo)).media_file(), None);
+    let enums::Document::Document(mut doc) =
+        enums::Document::from_bytes(&golden("types.document unset")).unwrap()
+    else {
+        panic!("not a document")
+    };
+    doc.size = 77;
+    doc.attributes = vec![types::DocumentAttributeAudio {
+        voice: true,
+        duration: 2,
+        title: None,
+        performer: None,
+        waveform: None,
+    }
+    .into()];
+    let media: enums::MessageMedia = types::MessageMediaDocument {
+        nopremium: false,
+        spoiler: false,
+        video: false,
+        round: false,
+        voice: true,
+        document: Some(enums::Document::Document(doc)),
+        alt_documents: None,
+        video_cover: None,
+        video_timestamp: None,
+        ttl_seconds: None,
+    }
+    .into();
+    let m = parse(&with_media("", media));
+    let voice = m.voice.as_ref().unwrap();
+    assert_eq!(m.media_file(), Some((voice.info.file_id.as_str(), 77)));
+    // The file id decodes as a voice note.
+    let decoded = pyrorust::file_id::FileId::decode(&voice.info.file_id).unwrap();
+    assert_eq!(decoded.file_type, pyrorust::file_id::FileType::Voice);
+}
