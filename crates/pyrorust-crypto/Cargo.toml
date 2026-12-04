@@ -21,5 +21,9 @@ hex = "0.4"
 proptest = "1"
 criterion = "0.8"
 
+[[bench]]
+name = "aes_modes"
+harness = false
+
 [lints]
 workspace = true
