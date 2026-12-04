@@ -20,7 +20,9 @@ use std::sync::Arc;
 use pyrorust_tl::enums;
 
 use crate::filters::Filter;
-use crate::types::{BotBusinessConnection, CallbackQuery, Message, User};
+use crate::types::{
+    BotBusinessConnection, CallbackQuery, ChosenInlineResult, InlineQuery, Message, User,
+};
 use crate::utils::get_channel_id;
 use crate::Client;
 
@@ -49,6 +51,10 @@ pub enum Update {
     /// `updateInlineBotCallbackQuery`, `updateBusinessBotCallbackQuery`,
     /// `updateEphemeralBotCallbackQuery`).
     CallbackQuery(CallbackQuery),
+    /// A query to the bot in inline mode (`updateBotInlineQuery`).
+    InlineQuery(InlineQuery),
+    /// An inline result a user chose (`updateBotInlineSend`).
+    ChosenInlineResult(ChosenInlineResult),
     /// A user's online status changed (`updateUserStatus`): a user with only
     /// its id and status fields.
     UserStatus(User),
@@ -131,6 +137,10 @@ impl Update {
                 channel_id: Some(get_channel_id(u.channel_id)),
             },
             U::UpdateUserStatus(u) => Update::UserStatus(User::from_status_update(u)),
+            U::UpdateBotInlineQuery(q) => Update::InlineQuery(InlineQuery::from_raw(q, users)),
+            U::UpdateBotInlineSend(r) => {
+                Update::ChosenInlineResult(ChosenInlineResult::from_raw(r, users))
+            }
             U::UpdateBotNewBusinessMessage(u) => Update::BotBusinessMessage(business_message(
                 &u.message,
                 &u.connection_id,
@@ -242,6 +252,13 @@ pub enum Handler {
     DeletedMessages(Callback<(Vec<i32>, Option<i64>)>),
     /// Callback queries (`CallbackQueryHandler`).
     CallbackQuery(Callback<CallbackQuery>, Option<Filter<CallbackQuery>>),
+    /// Inline queries (`InlineQueryHandler`).
+    InlineQuery(Callback<InlineQuery>, Option<Filter<InlineQuery>>),
+    /// Chosen inline results (`ChosenInlineResultHandler`).
+    ChosenInlineResult(
+        Callback<ChosenInlineResult>,
+        Option<Filter<ChosenInlineResult>>,
+    ),
     /// Online status changes (`UserStatusHandler`).
     UserStatus(Callback<User>, Option<Filter<User>>),
     /// New messages of business accounts (`BotBusinessMessageHandler`).
@@ -272,6 +289,8 @@ impl std::fmt::Debug for Handler {
             Handler::EditedMessage(..) => "Handler::EditedMessage",
             Handler::DeletedMessages(..) => "Handler::DeletedMessages",
             Handler::CallbackQuery(..) => "Handler::CallbackQuery",
+            Handler::InlineQuery(..) => "Handler::InlineQuery",
+            Handler::ChosenInlineResult(..) => "Handler::ChosenInlineResult",
             Handler::UserStatus(..) => "Handler::UserStatus",
             Handler::BotBusinessMessage(..) => "Handler::BotBusinessMessage",
             Handler::EditedBotBusinessMessage(..) => "Handler::EditedBotBusinessMessage",
@@ -319,6 +338,27 @@ impl Handler {
         Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
     {
         Handler::CallbackQuery(Arc::new(move |c, q| Box::pin(callback(c, q))), filter)
+    }
+
+    /// An inline query handler.
+    pub fn inline_query<F, Fut>(callback: F, filter: Option<Filter<InlineQuery>>) -> Handler
+    where
+        F: Fn(Client, InlineQuery) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::InlineQuery(Arc::new(move |c, q| Box::pin(callback(c, q))), filter)
+    }
+
+    /// A chosen inline result handler.
+    pub fn chosen_inline_result<F, Fut>(
+        callback: F,
+        filter: Option<Filter<ChosenInlineResult>>,
+    ) -> Handler
+    where
+        F: Fn(Client, ChosenInlineResult) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::ChosenInlineResult(Arc::new(move |c, r| Box::pin(callback(c, r))), filter)
     }
 
     /// A user status handler.
@@ -418,6 +458,16 @@ impl Handler {
                 .as_ref()
                 .is_none_or(|f| f.check(q))
                 .then(|| cb(client.clone(), q.clone())),
+            (Handler::InlineQuery(cb, filter), Some(Update::InlineQuery(q))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(q))
+                .then(|| cb(client.clone(), q.clone())),
+            (Handler::ChosenInlineResult(cb, filter), Some(Update::ChosenInlineResult(r))) => {
+                filter
+                    .as_ref()
+                    .is_none_or(|f| f.check(r))
+                    .then(|| cb(client.clone(), r.clone()))
+            }
             (Handler::UserStatus(cb, filter), Some(Update::UserStatus(u))) => filter
                 .as_ref()
                 .is_none_or(|f| f.check(u))

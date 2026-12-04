@@ -1,0 +1,253 @@
+[
+ {
+  "case": "no peer type",
+  "kind": "inline_query",
+  "update": "9c376f4900000000fbffffffffffffff070000000000000001710000016f0000",
+  "users": [
+   "83ccb8b10b00000000000000070000000000000031000000000000000141000002613700"
+  ],
+  "id": -5,
+  "from_user": {
+   "id": 7,
+   "first_name": "A",
+   "username": "a7"
+  },
+  "query": "q",
+  "offset": "o",
+  "chat_type": null,
+  "location": null
+ },
+ {
+  "case": "same bot pm",
+  "kind": "inline_query",
+  "update": "9c376f4902000000fbffffffffffffff0700000000000000017100009ded8130016f0000",
+  "users": [
+   "83ccb8b10b00000000000000070000000000000031000000000000000141000002613700"
+  ],
+  "id": -5,
+  "from_user": {
+   "id": 7,
+   "first_name": "A",
+   "username": "a7"
+  },
+  "query": "q",
+  "offset": "o",
+  "chat_type": "BOT",
+  "location": null
+ },
+ {
+  "case": "pm",
+  "kind": "inline_query",
+  "update": "9c376f4902000000fbffffffffffffff070000000000000001710000ac0f3c83016f0000",
+  "users": [
+   "83ccb8b10b00000000000000070000000000000031000000000000000141000002613700"
+  ],
+  "id": -5,
+  "from_user": {
+   "id": 7,
+   "first_name": "A",
+   "username": "a7"
+  },
+  "query": "q",
+  "offset": "o",
+  "chat_type": "PRIVATE",
+  "location": null
+ },
+ {
+  "case": "chat",
+  "kind": "inline_query",
+  "update": "9c376f4902000000fbffffffffffffff0700000000000000017100000ac566d7016f0000",
+  "users": [
+   "83ccb8b10b00000000000000070000000000000031000000000000000141000002613700"
+  ],
+  "id": -5,
+  "from_user": {
+   "id": 7,
+   "first_name": "A",
+   "username": "a7"
+  },
+  "query": "q",
+  "offset": "o",
+  "chat_type": "GROUP",
+  "location": null
+ },
+ {
+  "case": "megagroup",
+  "kind": "inline_query",
+  "update": "9c376f4902000000fbffffffffffffff07000000000000000171000043bec45e016f0000",
+  "users": [
+   "83ccb8b10b00000000000000070000000000000031000000000000000141000002613700"
+  ],
+  "id": -5,
+  "from_user": {
+   "id": 7,
+   "first_name": "A",
+   "username": "a7"
+  },
+  "query": "q",
+  "offset": "o",
+  "chat_type": "SUPERGROUP",
+  "location": null
+ },
+ {
+  "case": "broadcast",
+  "kind": "inline_query",
+  "update": "9c376f4902000000fbffffffffffffff0700000000000000017100009aee3463016f0000",
+  "users": [
+   "83ccb8b10b00000000000000070000000000000031000000000000000141000002613700"
+  ],
+  "id": -5,
+  "from_user": {
+   "id": 7,
+   "first_name": "A",
+   "username": "a7"
+  },
+  "query": "q",
+  "offset": "o",
+  "chat_type": "CHANNEL",
+  "location": null
+ },
+ {
+  "case": "bot pm",
+  "kind": "inline_query",
+  "update": "9c376f4902000000fbffffffffffffff0700000000000000017100000c2d3b0e016f0000",
+  "users": [
+   "83ccb8b10b00000000000000070000000000000031000000000000000141000002613700"
+  ],
+  "id": -5,
+  "from_user": {
+   "id": 7,
+   "first_name": "A",
+   "username": "a7"
+  },
+  "query": "q",
+  "offset": "o",
+  "chat_type": null,
+  "location": null
+ },
+ {
+  "case": "geo",
+  "kind": "inline_query",
+  "update": "9c376f4901000000fbffffffffffffff07000000000000000171000063f6a2b2010000000000000000000440000000000000f4bf03000000000000000a000000016f0000",
+  "users": [
+   "83ccb8b10b00000000000000070000000000000031000000000000000141000002613700"
+  ],
+  "id": -5,
+  "from_user": {
+   "id": 7,
+   "first_name": "A",
+   "username": "a7"
+  },
+  "query": "q",
+  "offset": "o",
+  "chat_type": null,
+  "location": [
+   2.5,
+   -1.25,
+   null
+  ]
+ },
+ {
+  "case": "unknown user",
+  "kind": "inline_query",
+  "update": "9c376f4900000000fbffffffffffffff070000000000000001710000016f0000",
+  "users": [],
+  "id": -5,
+  "from_user": {
+   "id": 7,
+   "first_name": null,
+   "username": null
+  },
+  "query": "q",
+  "offset": "o",
+  "chat_type": null,
+  "location": null
+ },
+ {
+  "case": "plain",
+  "kind": "chosen_inline_result",
+  "update": "072af1120000000007000000000000000171000002723100",
+  "users": [
+   "83ccb8b10b00000000000000070000000000000031000000000000000141000002613700"
+  ],
+  "result_id": "r1",
+  "from_user": {
+   "id": 7,
+   "first_name": "A",
+   "username": "a7"
+  },
+  "query": "q",
+  "location": null,
+  "inline_message_id": null
+ },
+ {
+  "case": "geo",
+  "kind": "chosen_inline_result",
+  "update": "072af1120100000007000000000000000171000063f6a2b2010000000000000000000440000000000000f4bf03000000000000000a00000002723100",
+  "users": [
+   "83ccb8b10b00000000000000070000000000000031000000000000000141000002613700"
+  ],
+  "result_id": "r1",
+  "from_user": {
+   "id": 7,
+   "first_name": "A",
+   "username": "a7"
+  },
+  "query": "q",
+  "location": [
+   2.5,
+   -1.25,
+   null
+  ],
+  "inline_message_id": null
+ },
+ {
+  "case": "inline message",
+  "kind": "chosen_inline_result",
+  "update": "072af1120200000007000000000000000171000002723100893d0c89020000004d00000000000000fbffffffffffffff",
+  "users": [
+   "83ccb8b10b00000000000000070000000000000031000000000000000141000002613700"
+  ],
+  "result_id": "r1",
+  "from_user": {
+   "id": 7,
+   "first_name": "A",
+   "username": "a7"
+  },
+  "query": "q",
+  "location": null,
+  "inline_message_id": "AgAAAE0AAAAAAAAA-_________8"
+ },
+ {
+  "case": "inline message 64",
+  "kind": "chosen_inline_result",
+  "update": "072af1120200000007000000000000000171000002723100d715d9b60400000009000000000000004d000000fbffffffffffffff",
+  "users": [
+   "83ccb8b10b00000000000000070000000000000031000000000000000141000002613700"
+  ],
+  "result_id": "r1",
+  "from_user": {
+   "id": 7,
+   "first_name": "A",
+   "username": "a7"
+  },
+  "query": "q",
+  "location": null,
+  "inline_message_id": null
+ },
+ {
+  "case": "unknown user",
+  "kind": "chosen_inline_result",
+  "update": "072af1120000000007000000000000000171000002723100",
+  "users": [],
+  "result_id": "r1",
+  "from_user": {
+   "id": 7,
+   "first_name": null,
+   "username": null
+  },
+  "query": "q",
+  "location": null,
+  "inline_message_id": null
+ }
+]
