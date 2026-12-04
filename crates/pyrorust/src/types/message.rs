@@ -377,6 +377,11 @@ pub struct Message {
     pub media_group_id: Option<i64>,
     /// The bot it was sent through (inline mode).
     pub via_bot: Option<User>,
+    /// The business connection it came through or was sent through (bots).
+    pub business_connection_id: Option<String>,
+    /// The business bot that sent it on behalf of the account (pyrofork
+    /// `sender_business_bot`), when the bot came along.
+    pub sender_business_bot: Option<User>,
     /// Views (channel posts).
     pub views: Option<i32>,
     /// Forwards (channel posts).
@@ -569,6 +574,10 @@ impl Message {
                     media_group_id: m.grouped_id,
                     via_bot: m
                         .via_bot_id
+                        .and_then(|id| users.get(&id))
+                        .and_then(User::from_raw),
+                    sender_business_bot: m
+                        .via_business_bot_id
                         .and_then(|id| users.get(&id))
                         .and_then(User::from_raw),
                     views: m.views,
