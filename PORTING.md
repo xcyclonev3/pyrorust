@@ -49,7 +49,7 @@ rows against the tables below.
 | 3 | MTProto + transports | offline fake-server tests (fake_network.py, test_mtproto.py, test_tcp.py, test_tl_*.py) | **verified locally**: encryption vs pyrofork vectors, all 5 transports byte-exact vs pyrofork's classes, TCP/proxy tests, key exchange vs a fake server. fake_network.py (a client-level fake) moves to phase 4. Branch `port/mtproto`. |
 | 4 | Session | invoke, ack, resend, bad_msg / bad_server_salt, reconnect, migration; test_session_*.py | **verified locally** (except DC migration, which pyrofork does in the client: phase 6). Branch `port/session`. |
 | 5 | Storage + file_id + session strings | test_storage_*.py, test_file_id.py | **verified locally**: pyrofork ↔ pyrorust session files and strings both ways; all pyrofork file ids + 120 random ones. MongoStorage not ported (D7). Branch `port/storage`. |
-| 6 | Client core | auth, get_me, send/edit/delete, updates, dispatcher, handlers, filters, parser | **in progress** (branch `port/client`): parser verified vs pyrofork (6100+ cases); client start/stop, bot + user login (2FA SRP vs pyrofork vectors), DC migration, get_me, peers, send/edit/delete, updates (state, getDifference, min peers, gap recovery, watchdog), dispatcher with workers, 4 handler kinds, core filters; 73 tests (most against the fake server). Missing: full Message type, most filters/handlers (see Next session). |
+| 6 | Client core | auth, get_me, send/edit/delete, updates, dispatcher, handlers, filters, parser | **in progress** (branch `port/client`): parser verified vs pyrofork (6100+ cases); client start/stop, bot + user login (2FA SRP vs pyrofork vectors), DC migration, get_me, peers, send/edit/delete, updates (state, getDifference, min peers, gap recovery, watchdog), dispatcher with workers, 4 handler kinds, core filters; 80 tests (most against the fake server). Missing: full Message type, most filters/handlers (see Next session). |
 | 7 | Remaining methods/types | category by category, each with ported tests | todo |
 | 8 | Hardening for 1.0 | cargo-fuzz (TL, framing), no panics on malformed input, docs everywhere, examples, CHANGELOG, semver policy | todo |
 
@@ -70,7 +70,7 @@ differential tests green).
 | `pyrorust-mtproto` | **verified locally** | encryption, msg_id/seq_no, 5 transports, tokio connection + proxies, DC table, auth key exchange, fake auth server (feature `testing`); 31 tests (the earlier "37" was a miscount) |
 | `pyrorust-session` | **verified locally** | Session (writer/reader/ping tasks), retry loop, auth key creation with retries, fake server with key exchange (feature `testing`); 21 tests |
 | `pyrorust-storage` | **verified locally** | Storage trait, SqliteStorage (file + memory, pyrofork schema), session strings; 14 tests |
-| `pyrorust` | in-progress | file_id, parser, types (User, Chat, Message subset, MessageEntity, SentCode), filters (subset), dispatcher, Client (core + auth + utilities); 73 tests |
+| `pyrorust` | in-progress | file_id, parser, types (User, Chat, Message subset, MessageEntity, SentCode), filters (subset), dispatcher, Client (core + auth + utilities); 80 tests |
 
 ## Module status
 
@@ -388,8 +388,8 @@ vs `tests/vectors/bench_tgcrypto.py` (tgcrypto-pyrofork, same VM), MiB/s:
 - Phase 6 on `port/client` (PR #6): parser (differential vs pyrofork), client core, user login with SRP, update
   handling (state, getDifference, min peers, gap recovery, watchdog), dispatcher + handlers + core filters, utilities.
   The fake server gained key exchanges, so first logins and DC migrations run end to end.
-- Verified with `tools/check.sh` (fmt, clippy -D warnings, tests on stable 1.97 and 1.89): 238 tests per toolchain
-  (crypto 55, tl-parser 10, tl-gen 5, tl 21, errors 8, mtproto 31, session 21, storage 14, pyrorust 73).
+- Verified with `tools/check.sh` (fmt, clippy -D warnings, tests on stable 1.97 and 1.89): 245 tests per toolchain
+  (crypto 55, tl-parser 10, tl-gen 5, tl 21, errors 8, mtproto 31, session 21, storage 14, pyrorust 80).
   Key behaviours were checked by mutation (migration, short-update pts, filters, stop, SRP, watchdog, min peers):
   each mutation made a test fail.
 - The disk filled up (29 GB of incremental artifacts): `cargo clean` and D39.
