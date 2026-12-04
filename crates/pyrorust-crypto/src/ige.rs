@@ -43,8 +43,10 @@ impl Ige<'_> {
         let (mut input_iv, mut output_iv) = (self.input_iv, self.output_iv);
         for (chunk, out) in self
             .data
-            .chunks_exact(BLOCK_SIZE)
-            .zip(self.out.chunks_exact_mut(BLOCK_SIZE))
+            .as_chunks::<BLOCK_SIZE>()
+            .0
+            .iter()
+            .zip(self.out.as_chunks_mut::<BLOCK_SIZE>().0.iter_mut())
         {
             let mut block = Block::from(xor_block(chunk, &input_iv));
             cipher(&mut block);
