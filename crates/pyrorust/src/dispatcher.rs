@@ -21,7 +21,8 @@ use pyrorust_tl::enums;
 
 use crate::filters::Filter;
 use crate::types::{
-    BotBusinessConnection, CallbackQuery, ChosenInlineResult, InlineQuery, Message, User,
+    BotBusinessConnection, CallbackQuery, ChatJoinRequest, ChatMemberUpdated, ChosenInlineResult,
+    InlineQuery, Message, User,
 };
 use crate::utils::get_channel_id;
 use crate::Client;
@@ -55,6 +56,13 @@ pub enum Update {
     InlineQuery(InlineQuery),
     /// An inline result a user chose (`updateBotInlineSend`).
     ChosenInlineResult(ChosenInlineResult),
+    /// A member of a chat changed (`updateChatParticipant`,
+    /// `updateChannelParticipant`), or a user stopped or restarted the bot
+    /// (`updateBotStopped`).
+    ChatMemberUpdated(Box<ChatMemberUpdated>),
+    /// A request to join a chat the bot manages
+    /// (`updateBotChatInviteRequester`).
+    ChatJoinRequest(Box<ChatJoinRequest>),
     /// A user's online status changed (`updateUserStatus`): a user with only
     /// its id and status fields.
     UserStatus(User),
@@ -140,6 +148,18 @@ impl Update {
             U::UpdateBotInlineQuery(q) => Update::InlineQuery(InlineQuery::from_raw(q, users)),
             U::UpdateBotInlineSend(r) => {
                 Update::ChosenInlineResult(ChosenInlineResult::from_raw(r, users))
+            }
+            U::UpdateChatParticipant(u) => Update::ChatMemberUpdated(Box::new(
+                ChatMemberUpdated::from_chat_participant(u, users, chats),
+            )),
+            U::UpdateChannelParticipant(u) => Update::ChatMemberUpdated(Box::new(
+                ChatMemberUpdated::from_channel_participant(u, users, chats),
+            )),
+            U::UpdateBotStopped(u) => {
+                Update::ChatMemberUpdated(Box::new(ChatMemberUpdated::from_bot_stopped(u, users)))
+            }
+            U::UpdateBotChatInviteRequester(u) => {
+                Update::ChatJoinRequest(Box::new(ChatJoinRequest::from_raw(u, users, chats)))
             }
             U::UpdateBotNewBusinessMessage(u) => Update::BotBusinessMessage(business_message(
                 &u.message,
@@ -259,6 +279,13 @@ pub enum Handler {
         Callback<ChosenInlineResult>,
         Option<Filter<ChosenInlineResult>>,
     ),
+    /// Chat member changes (`ChatMemberUpdatedHandler`).
+    ChatMemberUpdated(
+        Callback<ChatMemberUpdated>,
+        Option<Filter<ChatMemberUpdated>>,
+    ),
+    /// Join requests (`ChatJoinRequestHandler`).
+    ChatJoinRequest(Callback<ChatJoinRequest>, Option<Filter<ChatJoinRequest>>),
     /// Online status changes (`UserStatusHandler`).
     UserStatus(Callback<User>, Option<Filter<User>>),
     /// New messages of business accounts (`BotBusinessMessageHandler`).
@@ -291,6 +318,8 @@ impl std::fmt::Debug for Handler {
             Handler::CallbackQuery(..) => "Handler::CallbackQuery",
             Handler::InlineQuery(..) => "Handler::InlineQuery",
             Handler::ChosenInlineResult(..) => "Handler::ChosenInlineResult",
+            Handler::ChatMemberUpdated(..) => "Handler::ChatMemberUpdated",
+            Handler::ChatJoinRequest(..) => "Handler::ChatJoinRequest",
             Handler::UserStatus(..) => "Handler::UserStatus",
             Handler::BotBusinessMessage(..) => "Handler::BotBusinessMessage",
             Handler::EditedBotBusinessMessage(..) => "Handler::EditedBotBusinessMessage",
@@ -359,6 +388,30 @@ impl Handler {
         Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
     {
         Handler::ChosenInlineResult(Arc::new(move |c, r| Box::pin(callback(c, r))), filter)
+    }
+
+    /// A chat member updated handler.
+    pub fn chat_member_updated<F, Fut>(
+        callback: F,
+        filter: Option<Filter<ChatMemberUpdated>>,
+    ) -> Handler
+    where
+        F: Fn(Client, ChatMemberUpdated) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::ChatMemberUpdated(Arc::new(move |c, u| Box::pin(callback(c, u))), filter)
+    }
+
+    /// A chat join request handler.
+    pub fn chat_join_request<F, Fut>(
+        callback: F,
+        filter: Option<Filter<ChatJoinRequest>>,
+    ) -> Handler
+    where
+        F: Fn(Client, ChatJoinRequest) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::ChatJoinRequest(Arc::new(move |c, r| Box::pin(callback(c, r))), filter)
     }
 
     /// A user status handler.
@@ -468,6 +521,14 @@ impl Handler {
                     .is_none_or(|f| f.check(r))
                     .then(|| cb(client.clone(), r.clone()))
             }
+            (Handler::ChatMemberUpdated(cb, filter), Some(Update::ChatMemberUpdated(u))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(u))
+                .then(|| cb(client.clone(), (**u).clone())),
+            (Handler::ChatJoinRequest(cb, filter), Some(Update::ChatJoinRequest(r))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(r))
+                .then(|| cb(client.clone(), (**r).clone())),
             (Handler::UserStatus(cb, filter), Some(Update::UserStatus(u))) => filter
                 .as_ref()
                 .is_none_or(|f| f.check(u))
