@@ -86,14 +86,27 @@ fn expected_difference(case: &str) -> Option<(&'static str, Value)> {
 fn messages_parse_like_pyrofork() {
     let users = HashMap::from([(7, raw_user(7, "A", Some("a7"), false))]);
     let rows = vectors();
-    assert_eq!(rows.len(), 220);
+    assert_eq!(rows.len(), 232);
     let mut compared = 0;
     for row in &rows {
         let case = row["case"].as_str().unwrap();
         let raw = enums::Message::from_bytes(&hex::decode(row["raw"].as_str().unwrap()).unwrap())
             .unwrap();
+        let chats: HashMap<i64, enums::Chat> = row["chats"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| {
+                let chat =
+                    enums::Chat::from_bytes(&hex::decode(c.as_str().unwrap()).unwrap()).unwrap();
+                let enums::Chat::Channel(ch) = &chat else {
+                    panic!("only channels in the vectors")
+                };
+                (ch.id, chat)
+            })
+            .collect();
         // Inputs pyrofork itself fails on must still parse here, without panicking.
-        let m = Message::from_raw(&raw, &users, &HashMap::new());
+        let m = Message::from_raw(&raw, &users, &chats);
         if row.get("error").is_some() {
             continue;
         }
@@ -120,13 +133,20 @@ fn messages_parse_like_pyrofork() {
             "from_scheduled": m.from_scheduled,
             "edit_date": m.edit_date,
             "forwarded": m.forward_origin.is_some(),
+            "sender_chat": m.sender_chat.as_ref().map(|c| c.id),
+            "message_thread_id": m.message_thread_id,
+            "is_topic_message": m.is_topic_message,
+            "reply_to_top_message_id": m.reply_to_top_message_id,
         });
         for (key, value) in ours.as_object().unwrap() {
             let mut expected = row[key.as_str()].clone();
             // pyrofork leaves some flags None on service messages; false here.
             if matches!(
                 key.as_str(),
-                "has_media_spoiler" | "has_protected_content" | "from_scheduled"
+                "has_media_spoiler"
+                    | "has_protected_content"
+                    | "from_scheduled"
+                    | "is_topic_message"
             ) && expected.is_null()
             {
                 expected = Value::from(false);
@@ -140,5 +160,5 @@ fn messages_parse_like_pyrofork() {
             assert_eq!(*value, expected, "{case}: {key}");
         }
     }
-    assert_eq!(compared, 206, "cases pyrofork parses");
+    assert_eq!(compared, 218, "cases pyrofork parses");
 }

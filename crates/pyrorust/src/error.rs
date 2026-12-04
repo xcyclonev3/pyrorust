@@ -34,6 +34,9 @@ pub enum ClientError {
     /// The session is not logged in, or a login needs an answer that was not given.
     #[error("login required: {0}")]
     LoginRequired(&'static str),
+    /// A method was called with arguments it cannot use (pyrofork's `ValueError`).
+    #[error("invalid argument: {0}")]
+    InvalidArgument(&'static str),
     /// Telegram answered with something this version does not handle.
     #[error("unexpected answer: {0}")]
     UnexpectedAnswer(&'static str),
