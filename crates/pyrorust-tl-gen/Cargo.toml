@@ -9,5 +9,9 @@ repository.workspace = true
 authors.workspace = true
 publish.workspace = true
 
+[dependencies]
+pyrorust-tl-parser = { path = "../pyrorust-tl-parser" }
+thiserror = "2"
+
 [lints]
 workspace = true

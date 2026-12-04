@@ -676,6 +676,10 @@ version = "0.0.0"
 [[package]]
 name = "pyrorust-tl-gen"
 version = "0.0.0"
+dependencies = [
+ "pyrorust-tl-parser",
+ "thiserror",
+]
 
 [[package]]
 name = "pyrorust-tl-parser"
