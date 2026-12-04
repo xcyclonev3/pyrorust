@@ -2,5 +2,6 @@
 
 pub mod auth;
 pub mod bots;
+pub mod files;
 pub mod messages;
 mod utilities;

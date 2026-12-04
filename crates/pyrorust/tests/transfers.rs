@@ -1,0 +1,586 @@
+//! File transfers against the fake server: port of pyrofork
+//! tests/test_transfers.py (media sessions, the pipelined download matching
+//! the part by part one, uploads in parallel).
+
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+
+mod common;
+
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use md5::{Digest, Md5};
+use pyrorust::file_id::{FileId, FileLocation, FileType, MAJOR, MINOR};
+use pyrorust::methods::files::{
+    DOWNLOAD_CHUNK as CHUNK, DOWNLOAD_PARTS_IN_FLIGHT, UPLOAD_PART as PART, UPLOAD_PARTS_IN_FLIGHT,
+};
+use pyrorust::{Client, ClientConfig, ClientError, DownloadOptions, UploadSource};
+use pyrorust_mtproto::transport::TransportKind;
+use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
+use pyrorust_tl::{enums, functions, types, Deserializable, Identifiable, Serializable};
+
+use common::{config, me, responder, session_file, test_rsa_key, WorkDir, BOT_ID};
+
+/// The files, failures and delays the fake server serves.
+#[derive(Default)]
+struct Store {
+    files: HashMap<i64, Vec<u8>>,
+    failures: HashMap<(i64, i64), (i32, &'static str)>,
+    delays: HashMap<i64, Duration>,
+    upload_delay: Option<Duration>,
+    parts: HashMap<i32, (u32, Vec<u8>)>,
+    exports: usize,
+    slow_starts: bool,
+}
+
+type Shared = Arc<Mutex<Store>>;
+
+fn serve(store: Shared, starts: Arc<AtomicUsize>) -> pyrorust_session::testing::Responder {
+    responder(move |r: &ReceivedRequest| {
+        let mut s = store.lock().unwrap();
+        match r.constructor_id() {
+            0xda9b0d0d if s.slow_starts => {
+                // Sessions take 10 s to start.
+                starts.fetch_add(1, Ordering::SeqCst);
+                Some(vec![Reply::After(
+                    Duration::from_secs(10),
+                    Box::new(Reply::Result(vec![])),
+                )])
+            }
+            functions::upload::GetFile::CONSTRUCTOR_ID => {
+                let q = functions::upload::GetFile::from_bytes(&r.body).unwrap();
+                let enums::InputFileLocation::InputDocumentFileLocation(l) = &q.location else {
+                    panic!("{:?}", q.location)
+                };
+                if let Some(&(code, message)) = s.failures.get(&(l.id, q.offset)) {
+                    return Some(vec![Reply::Error(code, message.into())]);
+                }
+                let data = &s.files[&l.id];
+                let start = (q.offset as usize).min(data.len());
+                let end = (start + q.limit as usize).min(data.len());
+                let file: enums::upload::File = types::upload::File {
+                    r#type: enums::storage::FileType::FilePartial,
+                    mtime: 0,
+                    bytes: data[start..end].to_vec(),
+                }
+                .into();
+                let reply = Reply::Result(file.to_bytes());
+                Some(vec![match s.delays.get(&q.offset) {
+                    Some(d) => Reply::After(*d, Box::new(reply)),
+                    None => Reply::After(Duration::from_millis(2), Box::new(reply)),
+                }])
+            }
+            functions::upload::SaveFilePart::CONSTRUCTOR_ID => {
+                let q = functions::upload::SaveFilePart::from_bytes(&r.body).unwrap();
+                s.parts.insert(q.file_part, (r.constructor_id(), q.bytes));
+                let reply = Reply::Result(true.to_bytes());
+                Some(vec![match s.upload_delay {
+                    Some(d) => Reply::After(d, Box::new(reply)),
+                    None => reply,
+                }])
+            }
+            functions::upload::SaveBigFilePart::CONSTRUCTOR_ID => {
+                let q = functions::upload::SaveBigFilePart::from_bytes(&r.body).unwrap();
+                s.parts.insert(q.file_part, (r.constructor_id(), q.bytes));
+                let reply = Reply::Result(true.to_bytes());
+                Some(vec![match s.upload_delay {
+                    Some(d) => Reply::After(d, Box::new(reply)),
+                    None => reply,
+                }])
+            }
+            functions::auth::ExportAuthorization::CONSTRUCTOR_ID => {
+                s.exports += 1;
+                let e: enums::auth::ExportedAuthorization = types::auth::ExportedAuthorization {
+                    id: 1,
+                    bytes: b"x".to_vec(),
+                }
+                .into();
+                Some(vec![Reply::Result(e.to_bytes())])
+            }
+            functions::auth::ImportAuthorization::CONSTRUCTOR_ID => {
+                let a: enums::auth::Authorization = types::auth::Authorization {
+                    setup_password_required: false,
+                    otherwise_relogin_days: None,
+                    tmp_sessions: None,
+                    future_auth_token: None,
+                    user: me(),
+                }
+                .into();
+                Some(vec![Reply::Result(a.to_bytes())])
+            }
+            _ => None,
+        }
+    })
+}
+
+async fn client(store: &Shared) -> (Client, FakeServer, WorkDir) {
+    let (rsa, d) = test_rsa_key();
+    let server = FakeServer::start_with_key_exchange(
+        TransportKind::Abridged,
+        serve(store.clone(), Arc::new(AtomicUsize::new(0))),
+        rsa.clone(),
+        d,
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("transfers");
+    session_file(&dir, Some(BOT_ID));
+    let client = Client::new(ClientConfig {
+        server_keys: vec![rsa],
+        ..config(&server, &dir)
+    });
+    client.start().await.unwrap();
+    (client, server, dir)
+}
+
+fn document(media_id: i64, dc_id: i32) -> FileId {
+    FileId {
+        major: MAJOR,
+        minor: MINOR,
+        file_type: FileType::Document,
+        dc_id,
+        file_reference: b"r".to_vec(),
+        location: FileLocation::Document {
+            media_id,
+            access_hash: 1,
+        },
+    }
+}
+
+fn data(size: usize) -> Vec<u8> {
+    (0..size).map(|i| (i * 7 % 251) as u8).collect()
+}
+
+async fn download(
+    client: &Client,
+    file: &FileId,
+    options: DownloadOptions,
+) -> Result<Vec<Vec<u8>>, (Vec<Vec<u8>>, ClientError)> {
+    let mut d = client
+        .get_file(file, options)
+        .await
+        .map_err(|e| (vec![], e))?;
+    let mut chunks = Vec::new();
+    loop {
+        match d.next_chunk().await {
+            Ok(Some(c)) => chunks.push(c),
+            Ok(None) => return Ok(chunks),
+            Err(e) => return Err((chunks, e)),
+        }
+    }
+}
+
+fn get_file_offsets(server: &FakeServer) -> Vec<i64> {
+    server
+        .requests()
+        .iter()
+        .filter(|r| r.constructor_id() == functions::upload::GetFile::CONSTRUCTOR_ID)
+        .map(|r| {
+            functions::upload::GetFile::from_bytes(&r.body)
+                .unwrap()
+                .offset
+        })
+        .collect()
+}
+
+/// test_downloads_reuse_the_media_session: one session (and on another DC one
+/// auth key and one export) for every download.
+#[tokio::test]
+async fn downloads_reuse_the_media_session() {
+    for (dc, keys) in [(2, 0), (4, 1)] {
+        let store = Shared::default();
+        store.lock().unwrap().files.insert(1, data(300_000));
+        let (client, server, _dir) = client(&store).await;
+        let connections = server.connections();
+        for _ in 0..3 {
+            let got = download(
+                &client,
+                &document(1, dc),
+                DownloadOptions {
+                    file_size: 300_000,
+                    ..Default::default()
+                },
+            )
+            .await
+            .unwrap();
+            assert_eq!(got.concat(), data(300_000));
+        }
+        // One media session (and, on another DC, the key exchange's connection).
+        assert_eq!(
+            server.connections(),
+            connections + 1 + keys,
+            "one media session"
+        );
+        assert_eq!(server.key_exchanges(), keys);
+        assert_eq!(store.lock().unwrap().exports, keys);
+        client.stop().await;
+    }
+}
+
+#[tokio::test]
+async fn uploads_reuse_the_media_session() {
+    let store = Shared::default();
+    let (client, server, _dir) = client(&store).await;
+    let connections = server.connections();
+    for _ in 0..3 {
+        let file = client
+            .save_file(
+                UploadSource::Bytes {
+                    data: data(300_000),
+                    name: "a.bin".into(),
+                },
+                None,
+            )
+            .await
+            .unwrap();
+        assert!(matches!(file, enums::InputFile::InputFile(_)));
+    }
+    assert_eq!(server.connections(), connections + 1);
+    client.stop().await;
+}
+
+/// test_transfer_cancelled_while_its_session_starts: the half-started session
+/// is not kept; the next transfer starts a new one.
+#[tokio::test]
+async fn a_transfer_cancelled_while_its_session_starts() {
+    let store = Shared::default();
+    store.lock().unwrap().files.insert(1, data(1000));
+    let (client, server, _dir) = client(&store).await;
+    store.lock().unwrap().slow_starts = true;
+    let c = client.clone();
+    let task =
+        tokio::spawn(
+            async move { download(&c, &document(1, 2), DownloadOptions::default()).await },
+        );
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    task.abort();
+    let _ = task.await;
+    let before = server.connections();
+    store.lock().unwrap().slow_starts = false;
+    let got = download(&client, &document(1, 2), DownloadOptions::default())
+        .await
+        .unwrap();
+    assert_eq!(got.concat(), data(1000));
+    assert_eq!(server.connections(), before + 1, "a new session");
+    client.stop().await;
+}
+
+/// pyrofork sequential_download: the parts, progress values and requested offsets.
+fn sequential(
+    data: &[u8],
+    file_size: u64,
+    limit: u32,
+    offset: u32,
+) -> (Vec<Vec<u8>>, Vec<u64>, Vec<i64>) {
+    let (mut chunks, mut progress, mut requested) = (vec![], vec![], vec![]);
+    let total = if limit == 0 {
+        u64::from(u32::MAX >> 1)
+    } else {
+        u64::from(limit)
+    };
+    let mut offset_bytes = offset as usize * CHUNK;
+    let mut current = 0;
+    loop {
+        requested.push(offset_bytes as i64);
+        let chunk =
+            data[offset_bytes.min(data.len())..(offset_bytes + CHUNK).min(data.len())].to_vec();
+        let short = chunk.len() < CHUNK;
+        chunks.push(chunk);
+        current += 1;
+        offset_bytes += CHUNK;
+        progress.push(if file_size != 0 {
+            (offset_bytes as u64).min(file_size)
+        } else {
+            offset_bytes as u64
+        });
+        if short || current >= total {
+            return (chunks, progress, requested);
+        }
+    }
+}
+
+/// test_download_matches_the_part_by_part_download.
+#[tokio::test]
+async fn the_download_matches_the_part_by_part_download() {
+    let full = data(7 * CHUNK + 123);
+    let store = Shared::default();
+    let (client, server, _dir) = client(&store).await;
+    let mut file_id = 100;
+    for size in [
+        1000,
+        CHUNK - 1,
+        CHUNK,
+        CHUNK + 1,
+        3 * CHUNK,
+        5 * CHUNK + 123,
+        7 * CHUNK,
+    ] {
+        for hint in ["exact", "unknown", "smaller", "bigger"] {
+            for (limit, offset) in [(0, 0), (1, 0), (3, 0), (0, 2), (2, 1)] {
+                let file_size = match hint {
+                    "exact" => size,
+                    "unknown" => 0,
+                    "smaller" => (size / 3).max(1),
+                    _ => size + 3 * CHUNK,
+                } as u64;
+                file_id += 1;
+                store
+                    .lock()
+                    .unwrap()
+                    .files
+                    .insert(file_id, full[..size].to_vec());
+                let (chunks, progress, requests) =
+                    sequential(&full[..size], file_size, limit, offset);
+                let seen = Arc::new(Mutex::new(Vec::new()));
+                let log = seen.clone();
+                let before = get_file_offsets(&server).len();
+                let got = download(
+                    &client,
+                    &document(file_id, 2),
+                    DownloadOptions {
+                        file_size,
+                        limit,
+                        offset,
+                        progress: Some(Arc::new(move |done, total| {
+                            assert_eq!(total, file_size);
+                            log.lock().unwrap().push(done);
+                            true
+                        })),
+                    },
+                )
+                .await
+                .unwrap();
+                let case = format!("size {size} hint {hint} limit {limit} offset {offset}");
+                assert!(got == chunks, "{case}: chunks");
+                assert_eq!(*seen.lock().unwrap(), progress, "{case}: progress");
+                // Parts requested ahead may still be on their way: wait for them to be counted.
+                tokio::time::sleep(Duration::from_millis(20)).await;
+                let requested: Vec<i64> = get_file_offsets(&server)[before..].to_vec();
+                assert_eq!(requested[..requests.len()], requests[..], "{case}: offsets");
+                if hint == "exact" {
+                    assert_eq!(
+                        requested, requests,
+                        "{case}: a known size asks for no more parts"
+                    );
+                } else {
+                    assert!(
+                        requested.len() <= requests.len() + DOWNLOAD_PARTS_IN_FLIGHT,
+                        "{case}"
+                    );
+                }
+            }
+        }
+    }
+    assert!(
+        server.max_outstanding() <= DOWNLOAD_PARTS_IN_FLIGHT,
+        "{}",
+        server.max_outstanding()
+    );
+    client.stop().await;
+}
+
+/// test_download_hands_out_parts_in_order.
+#[tokio::test]
+async fn parts_are_handed_out_in_order() {
+    let full = data(7 * CHUNK + 123);
+    let store = Shared::default();
+    {
+        let mut s = store.lock().unwrap();
+        s.files.insert(1, full.clone());
+        s.delays = HashMap::from([
+            (CHUNK as i64, Duration::from_millis(150)),
+            (2 * CHUNK as i64, Duration::from_millis(90)),
+            (3 * CHUNK as i64, Duration::from_millis(30)),
+        ]);
+    }
+    let (client, server, _dir) = client(&store).await;
+    let got = download(
+        &client,
+        &document(1, 2),
+        DownloadOptions {
+            file_size: full.len() as u64,
+            ..Default::default()
+        },
+    )
+    .await
+    .unwrap();
+    assert!(got.concat() == full);
+    assert_eq!(server.max_outstanding(), DOWNLOAD_PARTS_IN_FLIGHT);
+    client.stop().await;
+}
+
+/// test_download_error_on_a_part: the parts before are handed out, then the
+/// error (pyrofork logs FILE_REFERENCE_EXPIRED and stops quietly, D48).
+#[tokio::test]
+async fn an_error_on_a_part_ends_the_download() {
+    let full = data(7 * CHUNK + 123);
+    for (code, message) in [(400, "FILE_REFERENCE_EXPIRED"), (420, "FLOOD_WAIT_60")] {
+        let store = Shared::default();
+        {
+            let mut s = store.lock().unwrap();
+            s.files.insert(1, full.clone());
+            s.failures.insert((1, 2 * CHUNK as i64), (code, message));
+        }
+        let (client, _server, _dir) = client(&store).await;
+        let (chunks, error) = download(
+            &client,
+            &document(1, 2),
+            DownloadOptions {
+                file_size: full.len() as u64,
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap_err();
+        assert!(chunks == vec![full[..CHUNK].to_vec(), full[CHUNK..2 * CHUNK].to_vec()]);
+        assert!(
+            error.rpc().is_some_and(|e| e.message == message),
+            "{error:?}"
+        );
+        client.stop().await;
+    }
+}
+
+/// test_download_stopped_early_cancels_the_parts_requested_ahead /
+/// test_download_stop_transmission.
+#[tokio::test]
+async fn downloads_stop_early() {
+    let full = data(7 * CHUNK + 123);
+    let store = Shared::default();
+    {
+        let mut s = store.lock().unwrap();
+        s.files.insert(1, full.clone());
+        s.delays = (1..8)
+            .map(|i| ((i * CHUNK) as i64, Duration::from_secs(10)))
+            .collect();
+    }
+    let (client, _server, _dir) = client(&store).await;
+    let mut d = client
+        .get_file(
+            &document(1, 2),
+            DownloadOptions {
+                file_size: full.len() as u64,
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap();
+    assert!(d.next_chunk().await.unwrap().unwrap() == full[..CHUNK]);
+    drop(d); // the parts requested ahead are cancelled
+    store.lock().unwrap().delays.clear();
+    let stop = download(
+        &client,
+        &document(1, 2),
+        DownloadOptions {
+            file_size: full.len() as u64,
+            progress: Some(Arc::new(|done, _| done < 2 * CHUNK as u64)),
+            ..Default::default()
+        },
+    )
+    .await
+    .unwrap_err();
+    assert!(matches!(stop.1, ClientError::TransmissionStopped));
+    assert_eq!(stop.0.len(), 2);
+    client.stop().await;
+}
+
+/// test_upload_sends_parts_at_the_same_time.
+#[tokio::test]
+async fn uploads_send_parts_at_the_same_time() {
+    for (size, big) in [
+        (1000, false),
+        (3 * PART + 7, false),
+        (6 * PART, false),
+        (21 * PART + 1, true),
+    ] {
+        let content = data(size);
+        let store = Shared::default();
+        store.lock().unwrap().upload_delay = Some(Duration::from_millis(10));
+        let (client, server, _dir) = client(&store).await;
+        let progress = Arc::new(Mutex::new(Vec::new()));
+        let log = progress.clone();
+        let uploaded = client
+            .save_file(
+                UploadSource::Bytes {
+                    data: content.clone(),
+                    name: "f.bin".into(),
+                },
+                Some(Arc::new(move |done, total| {
+                    log.lock().unwrap().push((done, total));
+                    true
+                })),
+            )
+            .await
+            .unwrap();
+        let parts = size.div_ceil(PART);
+        {
+            let s = store.lock().unwrap();
+            let mut numbers: Vec<i32> = s.parts.keys().copied().collect();
+            numbers.sort_unstable();
+            assert_eq!(numbers, (0..parts as i32).collect::<Vec<_>>());
+            let joined: Vec<u8> = (0..parts as i32)
+                .flat_map(|i| s.parts[&i].1.clone())
+                .collect();
+            assert!(joined == content);
+            let request = if big {
+                functions::upload::SaveBigFilePart::CONSTRUCTOR_ID
+            } else {
+                functions::upload::SaveFilePart::CONSTRUCTOR_ID
+            };
+            assert!(s.parts.values().all(|(id, _)| *id == request));
+            assert_eq!(
+                server.max_outstanding(),
+                parts.min(UPLOAD_PARTS_IN_FLIGHT),
+                "size {size}"
+            );
+            match uploaded {
+                enums::InputFile::InputFileBig(f) => assert!(big && f.parts == parts as i32),
+                enums::InputFile::InputFile(f) => {
+                    assert!(!big && f.parts == parts as i32 && f.name == "f.bin");
+                    let digest: String = Md5::digest(&content)
+                        .iter()
+                        .map(|b| format!("{b:02x}"))
+                        .collect();
+                    assert_eq!(f.md5_checksum, digest);
+                }
+                other => panic!("{other:?}"),
+            }
+            let expected: Vec<(u64, u64)> = (0..parts)
+                .map(|i| (((i + 1) * PART).min(size) as u64, size as u64))
+                .collect();
+            assert_eq!(*progress.lock().unwrap(), expected);
+        }
+        client.stop().await;
+    }
+}
+
+#[tokio::test]
+async fn uploads_read_files_from_disk() {
+    let store = Shared::default();
+    let (client, _server, dir) = client(&store).await;
+    let path = dir.0.join("upload.bin");
+    std::fs::write(&path, data(PART + 5)).unwrap();
+    let uploaded = client
+        .save_file(UploadSource::Path(path), None)
+        .await
+        .unwrap();
+    assert!(
+        matches!(uploaded, enums::InputFile::InputFile(f) if f.parts == 2 && f.name == "upload.bin")
+    );
+    assert!(
+        client
+            .save_file(
+                UploadSource::Bytes {
+                    data: vec![],
+                    name: "e".into()
+                },
+                None
+            )
+            .await
+            .is_err(),
+        "empty files"
+    );
+    client.stop().await;
+}

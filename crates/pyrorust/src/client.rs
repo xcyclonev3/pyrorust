@@ -216,6 +216,9 @@ pub(crate) struct Inner {
     pub(crate) message_cache: Mutex<crate::cache::Cache<(i64, i32), Message>>,
     /// Related messages are not read before this (pyrofork `reads_flood_until`).
     pub(crate) reads_flood_until: Mutex<Option<std::time::Instant>>,
+    /// Sessions for file transfers by data center, kept for the next ones
+    /// (pyrofork `media_sessions`).
+    pub(crate) media_sessions: tokio::sync::Mutex<HashMap<i32, Session>>,
 }
 
 /// A Telegram client (cheap to clone; clones share everything).
@@ -236,7 +239,7 @@ pub(crate) fn lock<T: ?Sized>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-fn random_id() -> i64 {
+pub(crate) fn random_id() -> i64 {
     let mut b = [0u8; 8];
     // A zero random_id is still a valid (if unlikely) id.
     let _ = random_bytes(&mut b);
@@ -262,6 +265,7 @@ impl Client {
                 last_update: Mutex::new(std::time::Instant::now()),
                 message_cache: Mutex::new(crate::cache::Cache::new(cache_size)),
                 reads_flood_until: Mutex::new(None),
+                media_sessions: tokio::sync::Mutex::new(HashMap::new()),
             }),
         }
     }
@@ -292,7 +296,7 @@ impl Client {
             .add_handler(handler, group);
     }
 
-    fn session_config(&self, dc_id: i32, test_mode: bool) -> SessionConfig {
+    pub(crate) fn session_config(&self, dc_id: i32, test_mode: bool) -> SessionConfig {
         let c = &self.inner.config;
         SessionConfig {
             dc_id,
@@ -318,7 +322,11 @@ impl Client {
     }
 
     /// A new auth key for `dc_id` (pyrofork `Auth.create`).
-    async fn generate_key(&self, dc_id: i32, test_mode: bool) -> Result<GeneratedKey, ClientError> {
+    pub(crate) async fn generate_key(
+        &self,
+        dc_id: i32,
+        test_mode: bool,
+    ) -> Result<GeneratedKey, ClientError> {
         let config = self.session_config(dc_id, test_mode);
         let keys = &self.inner.config.server_keys;
         let generated = if keys.is_empty() {
@@ -518,7 +526,7 @@ impl Client {
         dispatcher.dispatch(self, raw, parsed).await;
     }
 
-    async fn session(&self) -> Result<Session, ClientError> {
+    pub(crate) async fn session(&self) -> Result<Session, ClientError> {
         self.inner
             .session
             .read()
@@ -643,6 +651,17 @@ impl Client {
             if Some(task.id()) != tokio::task::try_id() {
                 task.abort();
             }
+        }
+        let media: Vec<Session> = self
+            .inner
+            .media_sessions
+            .lock()
+            .await
+            .drain()
+            .map(|(_, s)| s)
+            .collect();
+        for session in media {
+            session.stop().await;
         }
         let session = self.inner.session.write().await.take();
         if let Some(session) = session {
