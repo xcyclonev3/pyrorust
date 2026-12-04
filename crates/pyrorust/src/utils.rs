@@ -1,0 +1,87 @@
+//! Peer id helpers (port of the peer parts of pyrogram/utils.py).
+
+use pyrorust_tl::enums;
+
+/// Lowest channel peer id.
+pub const MIN_CHANNEL_ID: i64 = -100_999_999_999_999;
+/// Highest channel peer id; channel peer ids are `MAX_CHANNEL_ID - channel_id`.
+pub const MAX_CHANNEL_ID: i64 = -1_000_000_000_000;
+/// Lowest basic-group peer id.
+pub const MIN_CHAT_ID: i64 = -999_999_999_999;
+/// Highest user id.
+pub const MAX_USER_ID: i64 = 999_999_999_999;
+
+/// The kind of a Bot API style peer id.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PeerType {
+    /// A user (positive id).
+    User,
+    /// A basic group (-1 ..= -999999999999).
+    Chat,
+    /// A channel or supergroup (-1000000000001 and below).
+    Channel,
+}
+
+/// pyrofork `get_peer_type`; `None` for an invalid id.
+pub fn get_peer_type(peer_id: i64) -> Option<PeerType> {
+    if peer_id < 0 {
+        if MIN_CHAT_ID <= peer_id {
+            return Some(PeerType::Chat);
+        }
+        if (MIN_CHANNEL_ID..MAX_CHANNEL_ID).contains(&peer_id) {
+            return Some(PeerType::Channel);
+        }
+    } else if 0 < peer_id && peer_id <= MAX_USER_ID {
+        return Some(PeerType::User);
+    }
+    None
+}
+
+/// pyrofork `get_channel_id` (works both ways).
+pub fn get_channel_id(peer_id: i64) -> i64 {
+    MAX_CHANNEL_ID - peer_id
+}
+
+/// pyrofork `get_peer_id` of a `Peer`.
+pub fn peer_id(peer: &enums::Peer) -> i64 {
+    match peer {
+        enums::Peer::PeerUser(p) => p.user_id,
+        enums::Peer::PeerChat(p) => -p.chat_id,
+        enums::Peer::PeerChannel(p) => get_channel_id(p.channel_id),
+    }
+}
+
+/// pyrofork `get_peer_id` of an `InputPeer` (`None` for self/empty/from-message peers).
+pub fn input_peer_id(peer: &enums::InputPeer) -> Option<i64> {
+    match peer {
+        enums::InputPeer::InputPeerUser(p) => Some(p.user_id),
+        enums::InputPeer::InputPeerChat(p) => Some(-p.chat_id),
+        enums::InputPeer::InputPeerChannel(p) => Some(get_channel_id(p.channel_id)),
+        _ => None,
+    }
+}
+
+/// The raw id (user_id, chat_id or channel_id) of a `Peer`.
+pub fn raw_peer_id(peer: &enums::Peer) -> i64 {
+    match peer {
+        enums::Peer::PeerUser(p) => p.user_id,
+        enums::Peer::PeerChat(p) => p.chat_id,
+        enums::Peer::PeerChannel(p) => p.channel_id,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn peer_types_follow_pyrofork() {
+        assert_eq!(get_peer_type(7), Some(PeerType::User));
+        assert_eq!(get_peer_type(-123), Some(PeerType::Chat));
+        assert_eq!(get_peer_type(-1000000000123), Some(PeerType::Channel));
+        assert_eq!(get_peer_type(0), None);
+        assert_eq!(get_peer_type(MAX_USER_ID + 1), None);
+        assert_eq!(get_channel_id(-1000000000123), 123);
+        assert_eq!(get_channel_id(123), -1000000000123);
+    }
+}

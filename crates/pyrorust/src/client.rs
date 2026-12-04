@@ -1,0 +1,1133 @@
+//! The client (port of the core of pyrogram/client.py and the methods the
+//! client core needs: auth for bots, get_me, send/edit/delete messages,
+//! resolve_peer, updates and handlers).
+
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex, MutexGuard};
+
+use pyrorust_crypto::RsaPublicKey;
+use pyrorust_errors::RpcErrorKind;
+use pyrorust_mtproto::auth::GeneratedKey;
+use pyrorust_mtproto::connection::{ConnectionConfig, Proxy};
+use pyrorust_mtproto::encryption::{random_bytes, AuthKey};
+use pyrorust_mtproto::transport::TransportKind;
+use pyrorust_session::{
+    create_auth_key, create_auth_key_with_keys, InitParams, InvocationError, RetryPolicy, Session,
+    SessionConfig,
+};
+use pyrorust_storage::{PeerKind, PeerRecord, SqliteStorage, Storage, UpdateState};
+use pyrorust_tl::{enums, functions, types, Deserializable, RemoteCall};
+use tokio::sync::{mpsc, RwLock};
+use tokio::task::JoinHandle;
+
+use crate::dispatcher::{Dispatcher, Handler, RawUpdate, Update};
+use crate::error::ClientError;
+use crate::parser::{self, ParseMode};
+use crate::types::{Chat, ChatType, Message, MessageEntity, User};
+use crate::utils::{get_channel_id, get_peer_type, PeerType};
+
+/// Client settings (pyrofork's `Client(...)` parameters).
+#[derive(Debug, Clone)]
+pub struct ClientConfig {
+    /// Session name: `<workdir>/<name>.session` unless in memory.
+    pub name: String,
+    /// api_id from my.telegram.org.
+    pub api_id: i32,
+    /// api_hash from my.telegram.org.
+    pub api_hash: String,
+    /// Log in as this bot.
+    pub bot_token: Option<String>,
+    /// Load the session from this string (implies in memory).
+    pub session_string: Option<String>,
+    /// Keep the session in memory only.
+    pub in_memory: bool,
+    /// Directory of the session file.
+    pub workdir: PathBuf,
+    /// Use the test servers.
+    pub test_mode: bool,
+    /// Use IPv6.
+    pub ipv6: bool,
+    /// Use port 5222.
+    pub alt_port: bool,
+    /// Proxy.
+    pub proxy: Option<Proxy>,
+    /// Transport (pyrofork `protocol_factory`).
+    pub transport: TransportKind,
+    /// Default parse mode of texts.
+    pub parse_mode: ParseMode,
+    /// Flood waits up to this many seconds are waited out (negative: always).
+    pub sleep_threshold: i64,
+    /// Do not receive updates.
+    pub no_updates: bool,
+    /// Concurrent update handlers (pyrofork `workers`: min(32, CPUs + 4)).
+    pub workers: usize,
+    /// initConnection fields.
+    pub init: InitParams,
+    /// Connect here instead of the data center (`host:port`; test servers, fakes).
+    pub server_address: Option<String>,
+    /// RSA keys of the server for auth key exchanges (empty: Telegram's keys).
+    pub server_keys: Vec<RsaPublicKey>,
+}
+
+impl ClientConfig {
+    /// Settings with pyrofork's defaults.
+    pub fn new(name: impl Into<String>, api_id: i32, api_hash: impl Into<String>) -> Self {
+        ClientConfig {
+            name: name.into(),
+            api_id,
+            api_hash: api_hash.into(),
+            bot_token: None,
+            session_string: None,
+            in_memory: false,
+            workdir: PathBuf::from("."),
+            test_mode: false,
+            ipv6: false,
+            alt_port: false,
+            proxy: None,
+            transport: TransportKind::Abridged,
+            parse_mode: ParseMode::Default,
+            sleep_threshold: 10,
+            no_updates: false,
+            workers: std::thread::available_parallelism()
+                .map_or(1, std::num::NonZeroUsize::get)
+                .saturating_add(4)
+                .min(32),
+            init: InitParams {
+                api_id,
+                ..InitParams::default()
+            },
+            server_address: None,
+            server_keys: Vec::new(),
+        }
+    }
+}
+
+/// A peer to resolve (pyrofork accepts ids, usernames, phone numbers and "me").
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PeerRef {
+    /// Bot API style id.
+    Id(i64),
+    /// Username (with or without @) or phone number (+...).
+    Name(String),
+    /// The account itself.
+    Me,
+}
+
+impl From<i64> for PeerRef {
+    fn from(id: i64) -> Self {
+        PeerRef::Id(id)
+    }
+}
+
+impl From<&str> for PeerRef {
+    fn from(name: &str) -> Self {
+        match name {
+            "me" | "self" => PeerRef::Me,
+            other => PeerRef::Name(other.to_string()),
+        }
+    }
+}
+
+/// Options of [`Client::send_message`] and [`Client::edit_message_text`].
+#[derive(Debug, Clone, Default)]
+pub struct SendOptions {
+    /// Parse mode (the client's when `None`).
+    pub parse_mode: Option<ParseMode>,
+    /// Entities instead of parsing.
+    pub entities: Option<Vec<MessageEntity>>,
+    /// No link preview.
+    pub disable_web_page_preview: bool,
+    /// Send silently.
+    pub disable_notification: bool,
+    /// Reply to this message.
+    pub reply_to_message_id: Option<i32>,
+    /// Schedule for this unix time.
+    pub schedule_date: Option<i32>,
+    /// Protect from forwarding and saving.
+    pub protect_content: bool,
+}
+
+/// A raw update and its parsed form, queued for the handler workers.
+type Packet = (RawUpdate, Option<Update>);
+
+struct Inner {
+    config: ClientConfig,
+    storage: Mutex<Option<Box<dyn Storage>>>,
+    session: RwLock<Option<Session>>,
+    me: Mutex<Option<User>>,
+    dispatcher: std::sync::RwLock<Dispatcher>,
+    /// Reads the session's updates (one per session).
+    updates_task: Mutex<Option<JoinHandle<()>>>,
+    /// The handler workers' queue, while connected with updates on.
+    queue: Mutex<Option<mpsc::UnboundedSender<Packet>>>,
+    /// The handler workers.
+    workers: Mutex<Vec<JoinHandle<()>>>,
+}
+
+/// A Telegram client (cheap to clone; clones share everything).
+#[derive(Clone)]
+pub struct Client {
+    inner: Arc<Inner>,
+}
+
+impl std::fmt::Debug for Client {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Client")
+            .field("name", &self.inner.config.name)
+            .finish_non_exhaustive()
+    }
+}
+
+fn lock<T: ?Sized>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+fn random_id() -> i64 {
+    let mut b = [0u8; 8];
+    // A zero random_id is still a valid (if unlikely) id.
+    let _ = random_bytes(&mut b);
+    i64::from_le_bytes(b)
+}
+
+impl Client {
+    /// A client that is not connected yet.
+    pub fn new(config: ClientConfig) -> Client {
+        Client {
+            inner: Arc::new(Inner {
+                config,
+                storage: Mutex::new(None),
+                session: RwLock::new(None),
+                me: Mutex::new(None),
+                dispatcher: std::sync::RwLock::new(Dispatcher::default()),
+                updates_task: Mutex::new(None),
+                queue: Mutex::new(None),
+                workers: Mutex::new(Vec::new()),
+            }),
+        }
+    }
+
+    /// The settings.
+    pub fn config(&self) -> &ClientConfig {
+        &self.inner.config
+    }
+
+    /// The logged-in account, after [`Client::start`].
+    pub fn me(&self) -> Option<User> {
+        lock(&self.inner.me).clone()
+    }
+
+    /// Runs `f` with the storage.
+    pub fn with_storage<T>(&self, f: impl FnOnce(&mut dyn Storage) -> T) -> Result<T, ClientError> {
+        let mut guard = lock(&self.inner.storage);
+        let storage = guard.as_mut().ok_or(ClientError::NotConnected)?;
+        Ok(f(storage.as_mut()))
+    }
+
+    /// Adds a handler to a group.
+    pub fn add_handler(&self, handler: Handler, group: i32) {
+        self.inner
+            .dispatcher
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .add_handler(handler, group);
+    }
+
+    fn session_config(&self, dc_id: i32, test_mode: bool) -> SessionConfig {
+        let c = &self.inner.config;
+        SessionConfig {
+            dc_id,
+            test_mode,
+            ipv6: c.ipv6,
+            alt_port: c.alt_port,
+            address: c.server_address.clone(),
+            connection: ConnectionConfig {
+                transport: c.transport,
+                proxy: c.proxy.clone(),
+                ..ConnectionConfig::default()
+            },
+            init: InitParams {
+                api_id: c.api_id,
+                ..c.init.clone()
+            },
+            retry: RetryPolicy {
+                sleep_threshold: c.sleep_threshold,
+                ..RetryPolicy::default()
+            },
+            ..SessionConfig::default()
+        }
+    }
+
+    /// A new auth key for `dc_id` (pyrofork `Auth.create`).
+    async fn generate_key(&self, dc_id: i32, test_mode: bool) -> Result<GeneratedKey, ClientError> {
+        let config = self.session_config(dc_id, test_mode);
+        let keys = &self.inner.config.server_keys;
+        let generated = if keys.is_empty() {
+            create_auth_key(&config).await
+        } else {
+            create_auth_key_with_keys(&config, keys, 5, std::time::Duration::from_secs(1)).await
+        };
+        generated.map_err(|e| ClientError::Auth(e.to_string()))
+    }
+
+    fn open_storage(&self) -> Result<Box<dyn Storage>, ClientError> {
+        let c = &self.inner.config;
+        let storage: Box<dyn Storage> = if let Some(s) = &c.session_string {
+            Box::new(SqliteStorage::from_session_string(s)?)
+        } else if c.in_memory {
+            Box::new(SqliteStorage::in_memory()?)
+        } else {
+            Box::new(SqliteStorage::open_file(
+                &c.workdir.join(format!("{}.session", c.name)),
+            )?)
+        };
+        Ok(storage)
+    }
+
+    /// Connects (pyrofork `connect`): opens the storage, creates an auth key
+    /// if there is none, and starts the session. Returns whether the session
+    /// is already authorized.
+    pub async fn connect(&self) -> Result<bool, ClientError> {
+        if self.inner.session.read().await.is_some() {
+            return Err(ClientError::AlreadyConnected);
+        }
+        let mut storage = self.open_storage()?;
+        if storage.api_id()?.is_none() {
+            storage.set_api_id(Some(self.inner.config.api_id))?;
+        }
+        if storage.auth_key()?.is_none() {
+            storage.set_test_mode(self.inner.config.test_mode)?;
+        }
+        let dc_id = storage.dc_id()?;
+        let test_mode = storage.test_mode()?;
+        let authorized = storage.user_id()?.is_some();
+        let key = storage.auth_key()?;
+        *lock(&self.inner.storage) = Some(storage);
+        if !self.inner.config.no_updates {
+            self.start_workers();
+        }
+        let started = async {
+            let (auth_key, salt) = match key {
+                Some(k) => (AuthKey::from_bytes(k), None),
+                None => {
+                    let generated = self.generate_key(dc_id, test_mode).await?;
+                    self.with_storage(|s| {
+                        s.set_auth_key(Some(generated.auth_key.to_bytes()))?;
+                        s.set_date(0)
+                    })??;
+                    (generated.auth_key, Some(generated.first_salt))
+                }
+            };
+            self.start_session(dc_id, test_mode, auth_key, salt).await
+        }
+        .await;
+        if let Err(e) = started {
+            self.stop().await;
+            return Err(e);
+        }
+        Ok(authorized)
+    }
+
+    async fn start_session(
+        &self,
+        dc_id: i32,
+        test_mode: bool,
+        key: AuthKey,
+        salt: Option<i64>,
+    ) -> Result<(), ClientError> {
+        let (session, updates) = Session::new(self.session_config(dc_id, test_mode), key);
+        if let Some(salt) = salt {
+            session.set_salt(salt);
+        }
+        session.start().await?;
+        *self.inner.session.write().await = Some(session);
+        if !self.inner.config.no_updates {
+            let client = self.clone();
+            let task = tokio::spawn(async move { client.updates_loop(updates).await });
+            if let Some(old) = lock(&self.inner.updates_task).replace(task) {
+                old.abort();
+            }
+        }
+        Ok(())
+    }
+
+    /// Starts the handler workers (pyrofork `Dispatcher.start`).
+    fn start_workers(&self) {
+        let (tx, rx) = mpsc::unbounded_channel::<Packet>();
+        let rx = Arc::new(tokio::sync::Mutex::new(rx));
+        let mut workers = lock(&self.inner.workers);
+        for _ in 0..self.inner.config.workers.max(1) {
+            let rx = rx.clone();
+            // Workers hold a weak client: a client dropped without stop() does not leak them.
+            let weak = Arc::downgrade(&self.inner);
+            workers.push(tokio::spawn(async move {
+                loop {
+                    let packet = rx.lock().await.recv().await;
+                    let (Some((raw, parsed)), Some(inner)) = (packet, weak.upgrade()) else {
+                        break;
+                    };
+                    let client = Client { inner };
+                    client.dispatch(&raw, parsed.as_ref()).await;
+                }
+            }));
+        }
+        *lock(&self.inner.queue) = Some(tx);
+    }
+
+    /// Offers one update to the handlers, in the calling task.
+    async fn dispatch(&self, raw: &RawUpdate, parsed: Option<&Update>) {
+        let dispatcher = self
+            .inner
+            .dispatcher
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone();
+        dispatcher.dispatch(self, raw, parsed).await;
+    }
+
+    async fn session(&self) -> Result<Session, ClientError> {
+        self.inner
+            .session
+            .read()
+            .await
+            .clone()
+            .ok_or(ClientError::NotConnected)
+    }
+
+    /// Connects, logs the bot in if needed, and loads the account (pyrofork `start`).
+    pub async fn start(&self) -> Result<User, ClientError> {
+        let authorized = self.connect().await?;
+        let result = async {
+            if !authorized {
+                match self.inner.config.bot_token.clone() {
+                    Some(token) => {
+                        self.sign_in_bot(&token).await?;
+                    }
+                    None => {
+                        return Err(ClientError::UnexpectedAnswer(
+                            "not authorized: log in with send_code/sign_in",
+                        ))
+                    }
+                }
+            }
+            // Independent requests, sent together (pyrofork gathers them):
+            // getState also makes Telegram start sending updates to this session.
+            let (state, me) =
+                tokio::join!(self.invoke(&functions::updates::GetState {}), self.get_me());
+            state?;
+            let me = me?;
+            self.with_storage(|s| {
+                s.set_user_id(Some(me.id))?;
+                s.set_is_bot(Some(me.is_bot))?;
+                s.save()
+            })??;
+            *lock(&self.inner.me) = Some(me.clone());
+            Ok(me)
+        }
+        .await;
+        if result.is_err() {
+            // pyrofork: a failing start disconnects, so start() can be called again.
+            self.stop().await;
+        }
+        result
+    }
+
+    /// Stops the handlers, disconnects and saves the session (pyrofork `stop`).
+    ///
+    /// Updates already queued are handled first, with the session still
+    /// connected, as in pyrofork. A handler may call `stop` itself.
+    pub async fn stop(&self) {
+        if let Some(task) = lock(&self.inner.updates_task).take() {
+            task.abort();
+        }
+        // Closing the queue ends the workers once it is drained.
+        lock(&self.inner.queue).take();
+        let workers: Vec<JoinHandle<()>> = lock(&self.inner.workers).drain(..).collect();
+        let current = tokio::task::try_id();
+        for worker in workers {
+            if Some(worker.id()) != current {
+                let _ = worker.await;
+            }
+        }
+        let session = self.inner.session.write().await.take();
+        if let Some(session) = session {
+            session.stop().await;
+        }
+        if let Some(mut storage) = lock(&self.inner.storage).take() {
+            if let Err(e) = storage.save() {
+                tracing::warn!(error = %e, "unable to save the session");
+            }
+        }
+    }
+
+    /// Sends a raw request (pyrofork `invoke`).
+    pub async fn invoke<R: RemoteCall>(&self, request: &R) -> Result<R::Return, ClientError> {
+        Ok(self.session().await?.invoke(request).await?)
+    }
+
+    /// Moves the session to another data center with a new auth key (pyrofork's migrate handling).
+    async fn switch_dc(&self, dc_id: i32) -> Result<(), ClientError> {
+        if let Some(session) = self.inner.session.write().await.take() {
+            session.stop().await;
+        }
+        if let Some(task) = lock(&self.inner.updates_task).take() {
+            task.abort();
+        }
+        let test_mode = self.with_storage(|s| s.test_mode())??;
+        let generated = self.generate_key(dc_id, test_mode).await?;
+        self.with_storage(|s| {
+            s.set_dc_id(dc_id)?;
+            s.set_auth_key(Some(generated.auth_key.to_bytes()))
+        })??;
+        self.start_session(
+            dc_id,
+            test_mode,
+            generated.auth_key,
+            Some(generated.first_salt),
+        )
+        .await
+    }
+
+    /// Logs a bot in with its token (pyrofork `sign_in_bot`), following USER_MIGRATE.
+    pub async fn sign_in_bot(&self, bot_token: &str) -> Result<User, ClientError> {
+        loop {
+            let request = functions::auth::ImportBotAuthorization {
+                flags: 0,
+                api_id: self.inner.config.api_id,
+                api_hash: self.inner.config.api_hash.clone(),
+                bot_auth_token: bot_token.to_string(),
+            };
+            match self.invoke(&request).await {
+                Ok(enums::auth::Authorization::Authorization(a)) => {
+                    let user = User::from_raw(&a.user)
+                        .ok_or(ClientError::UnexpectedAnswer("empty user"))?;
+                    self.fetch_peers(std::slice::from_ref(&a.user), &[])?;
+                    self.with_storage(|s| {
+                        s.set_user_id(Some(user.id))?;
+                        s.set_is_bot(Some(true))
+                    })??;
+                    return Ok(user);
+                }
+                Ok(_) => {
+                    return Err(ClientError::UnexpectedAnswer(
+                        "auth.authorizationSignUpRequired for a bot",
+                    ))
+                }
+                Err(e) => match e.rpc() {
+                    Some(r) if r.is(RpcErrorKind::UserMigrate) => {
+                        let dc = r.value.unwrap_or(0) as i32;
+                        self.switch_dc(dc).await?;
+                    }
+                    _ => return Err(e),
+                },
+            }
+        }
+    }
+
+    /// Caches users and chats (pyrofork `fetch_peers`); returns whether any was "min".
+    pub fn fetch_peers(
+        &self,
+        users: &[enums::User],
+        chats: &[enums::Chat],
+    ) -> Result<bool, ClientError> {
+        let mut is_min = false;
+        let mut peers = Vec::new();
+        let mut usernames = Vec::new();
+        let lower = |s: &Option<String>| s.as_ref().map(|u| u.to_lowercase());
+        for user in users {
+            let enums::User::User(u) = user else { continue };
+            if u.min {
+                is_min = true;
+                continue;
+            }
+            let all: Vec<String> = u
+                .usernames
+                .iter()
+                .flatten()
+                .map(|enums::Username::Username(n)| n.username.to_lowercase())
+                .collect();
+            if all.len() > 1 {
+                usernames.extend(all.iter().map(|n| (u.id, n.clone())));
+            }
+            peers.push(PeerRecord {
+                id: u.id,
+                access_hash: u.access_hash.unwrap_or(0),
+                kind: if u.bot { PeerKind::Bot } else { PeerKind::User },
+                username: lower(&u.username).or_else(|| all.first().cloned()),
+                phone_number: u.phone.clone(),
+            });
+        }
+        for chat in chats {
+            let record = match chat {
+                enums::Chat::Chat(c) => PeerRecord {
+                    id: -c.id,
+                    access_hash: 0,
+                    kind: PeerKind::Group,
+                    username: None,
+                    phone_number: None,
+                },
+                enums::Chat::ChatForbidden(c) => PeerRecord {
+                    id: -c.id,
+                    access_hash: 0,
+                    kind: PeerKind::Group,
+                    username: None,
+                    phone_number: None,
+                },
+                enums::Chat::Channel(c) => {
+                    if c.min {
+                        is_min = true;
+                        continue;
+                    }
+                    let all: Vec<String> = c
+                        .usernames
+                        .iter()
+                        .flatten()
+                        .map(|enums::Username::Username(n)| n.username.to_lowercase())
+                        .collect();
+                    if all.len() > 1 {
+                        usernames.extend(all.iter().map(|n| (get_channel_id(c.id), n.clone())));
+                    }
+                    PeerRecord {
+                        id: get_channel_id(c.id),
+                        access_hash: c.access_hash.unwrap_or(0),
+                        kind: if c.broadcast {
+                            PeerKind::Channel
+                        } else {
+                            PeerKind::Supergroup
+                        },
+                        username: lower(&c.username).or_else(|| all.first().cloned()),
+                        phone_number: None,
+                    }
+                }
+                enums::Chat::ChannelForbidden(c) => PeerRecord {
+                    id: get_channel_id(c.id),
+                    access_hash: c.access_hash,
+                    kind: if c.broadcast {
+                        PeerKind::Channel
+                    } else {
+                        PeerKind::Supergroup
+                    },
+                    username: None,
+                    phone_number: None,
+                },
+                _ => continue,
+            };
+            peers.push(record);
+        }
+        self.with_storage(|s| {
+            s.update_peers(&peers)?;
+            s.update_usernames(&usernames)
+        })??;
+        Ok(is_min)
+    }
+
+    /// The input peer of a chat (pyrofork `resolve_peer`): from the cache,
+    /// then from Telegram.
+    pub async fn resolve_peer(
+        &self,
+        peer: impl Into<PeerRef>,
+    ) -> Result<enums::InputPeer, ClientError> {
+        match peer.into() {
+            PeerRef::Me => Ok(enums::InputPeer::InputPeerSelf),
+            PeerRef::Id(id) => {
+                if let Ok(Ok(p)) = self.with_storage(|s| s.get_peer_by_id(id)) {
+                    return Ok(p);
+                }
+                match get_peer_type(id) {
+                    Some(PeerType::User) => {
+                        let users = self
+                            .invoke(&functions::users::GetUsers {
+                                id: vec![types::InputUser {
+                                    user_id: id,
+                                    access_hash: 0,
+                                }
+                                .into()],
+                            })
+                            .await?;
+                        self.fetch_peers(&users, &[])?;
+                    }
+                    Some(PeerType::Chat) => return Ok(types::InputPeerChat { chat_id: -id }.into()),
+                    Some(PeerType::Channel) => {
+                        let chats = self
+                            .invoke(&functions::channels::GetChannels {
+                                id: vec![types::InputChannel {
+                                    channel_id: get_channel_id(id),
+                                    access_hash: 0,
+                                }
+                                .into()],
+                            })
+                            .await?;
+                        let chats = match chats {
+                            enums::messages::Chats::Chats(c) => c.chats,
+                            enums::messages::Chats::ChatsSlice(c) => c.chats,
+                        };
+                        self.fetch_peers(&[], &chats)?;
+                    }
+                    None => return Err(ClientError::PeerNotFound(id.to_string())),
+                }
+                self.with_storage(|s| s.get_peer_by_id(id))?
+                    .map_err(|_| ClientError::PeerNotFound(id.to_string()))
+            }
+            PeerRef::Name(name) => {
+                let name = name.trim_start_matches('@').to_lowercase();
+                if let Ok(Ok(p)) = self.with_storage(|s| s.get_peer_by_username(&name)) {
+                    return Ok(p);
+                }
+                if let Ok(Ok(p)) = self.with_storage(|s| s.get_peer_by_phone_number(&name)) {
+                    return Ok(p);
+                }
+                let resolved = self
+                    .invoke(&functions::contacts::ResolveUsername {
+                        username: name.clone(),
+                        referer: None,
+                    })
+                    .await?;
+                let enums::contacts::ResolvedPeer::ResolvedPeer(r) = resolved;
+                self.fetch_peers(&r.users, &r.chats)?;
+                let id = crate::utils::peer_id(&r.peer);
+                self.with_storage(|s| s.get_peer_by_id(id))?
+                    .map_err(|_| ClientError::PeerNotFound(name))
+            }
+        }
+    }
+
+    /// The logged-in account (pyrofork `get_me`).
+    pub async fn get_me(&self) -> Result<User, ClientError> {
+        let users = self
+            .invoke(&functions::users::GetUsers {
+                id: vec![enums::InputUser::InputUserSelf],
+            })
+            .await?;
+        self.fetch_peers(&users, &[])?;
+        users
+            .first()
+            .and_then(User::from_raw)
+            .ok_or(ClientError::UnexpectedAnswer(
+                "users.getUsers returned no user",
+            ))
+    }
+
+    fn parse_text(
+        &self,
+        text: &str,
+        options: &SendOptions,
+    ) -> Result<(String, Option<Vec<enums::MessageEntity>>), ClientError> {
+        let parsed = match &options.entities {
+            Some(entities) => parser::ParsedText {
+                text: text.to_string(),
+                entities: entities.clone(),
+            },
+            None => parser::parse(
+                text,
+                options.parse_mode.unwrap_or(self.inner.config.parse_mode),
+            )?,
+        };
+        let raw: Vec<enums::MessageEntity> = parsed
+            .entities
+            .iter()
+            .filter_map(|e| {
+                e.to_raw(
+                    |user_id| match self.with_storage(|s| s.get_peer_by_id(user_id)) {
+                        Ok(Ok(enums::InputPeer::InputPeerUser(u))) => Some(
+                            types::InputUser {
+                                user_id: u.user_id,
+                                access_hash: u.access_hash,
+                            }
+                            .into(),
+                        ),
+                        _ => None,
+                    },
+                )
+            })
+            .collect();
+        Ok((parsed.text, (!raw.is_empty()).then_some(raw)))
+    }
+
+    /// Sends a text message (pyrofork `send_message`).
+    pub async fn send_message(
+        &self,
+        chat: impl Into<PeerRef>,
+        text: &str,
+        options: SendOptions,
+    ) -> Result<Message, ClientError> {
+        let chat = chat.into();
+        let peer = self.resolve_peer(chat.clone()).await?;
+        let (message, entities) = self.parse_text(text, &options)?;
+        let request = functions::messages::SendMessage {
+            no_webpage: options.disable_web_page_preview,
+            silent: options.disable_notification,
+            background: false,
+            clear_draft: false,
+            noforwards: options.protect_content,
+            update_stickersets_order: false,
+            invert_media: false,
+            allow_paid_floodskip: false,
+            peer: peer.clone(),
+            reply_to: options.reply_to_message_id.map(|id| {
+                types::InputReplyToMessage {
+                    reply_to_msg_id: id,
+                    top_msg_id: None,
+                    reply_to_peer_id: None,
+                    quote_text: None,
+                    quote_entities: None,
+                    quote_offset: None,
+                    monoforum_peer_id: None,
+                    todo_item_id: None,
+                    poll_option: None,
+                    quote_rich: None,
+                }
+                .into()
+            }),
+            message: message.clone(),
+            random_id: random_id(),
+            reply_markup: None,
+            entities: entities.clone(),
+            schedule_date: options.schedule_date,
+            schedule_repeat_period: None,
+            send_as: None,
+            quick_reply_shortcut: None,
+            effect: None,
+            allow_paid_stars: None,
+            suggested_post: None,
+            rich_message: None,
+        };
+        let result = self.invoke(&request).await?;
+        if let enums::Updates::UpdateShortSentMessage(u) = &result {
+            // Only the id, date and entities come back: the rest is what was sent.
+            let chat_id = match &chat {
+                PeerRef::Id(id) => Some(*id),
+                _ => crate::utils::input_peer_id(&peer).or_else(|| self.me().map(|m| m.id)),
+            };
+            let entities = u.entities.clone().or(entities).unwrap_or_default();
+            return Ok(Message {
+                id: u.id,
+                chat: chat_id.map(minimal_chat),
+                from_user: self.me(),
+                sender_chat: None,
+                date: u.date,
+                edit_date: None,
+                text: Some(message),
+                caption: None,
+                entities: entities.iter().map(MessageEntity::from_raw).collect(),
+                outgoing: u.out,
+                mentioned: false,
+                silent: options.disable_notification,
+                reply_to_message_id: options.reply_to_message_id,
+                media: None,
+                service: false,
+                empty: false,
+            });
+        }
+        self.message_from_updates(&result, false)?
+            .ok_or(ClientError::UnexpectedAnswer("no message in the answer"))
+    }
+
+    /// Edits the text of a message (pyrofork `edit_message_text`).
+    pub async fn edit_message_text(
+        &self,
+        chat: impl Into<PeerRef>,
+        message_id: i32,
+        text: &str,
+        options: SendOptions,
+    ) -> Result<Message, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let (message, entities) = self.parse_text(text, &options)?;
+        let request = functions::messages::EditMessage {
+            no_webpage: options.disable_web_page_preview,
+            invert_media: false,
+            peer,
+            id: message_id,
+            message: Some(message),
+            media: None,
+            reply_markup: None,
+            entities,
+            schedule_date: None,
+            schedule_repeat_period: None,
+            quick_reply_shortcut_id: None,
+            rich_message: None,
+        };
+        let result = self.invoke(&request).await?;
+        self.message_from_updates(&result, true)?
+            .ok_or(ClientError::UnexpectedAnswer(
+                "no edited message in the answer",
+            ))
+    }
+
+    /// Deletes messages (pyrofork `delete_messages`); returns how many were deleted.
+    pub async fn delete_messages(
+        &self,
+        chat: impl Into<PeerRef>,
+        ids: Vec<i32>,
+        revoke: bool,
+    ) -> Result<i32, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let affected = match peer {
+            enums::InputPeer::InputPeerChannel(c) => {
+                let channel = types::InputChannel {
+                    channel_id: c.channel_id,
+                    access_hash: c.access_hash,
+                };
+                self.invoke(&functions::channels::DeleteMessages {
+                    channel: channel.into(),
+                    id: ids,
+                })
+                .await?
+            }
+            _ => {
+                self.invoke(&functions::messages::DeleteMessages { revoke, id: ids })
+                    .await?
+            }
+        };
+        let enums::messages::AffectedMessages::AffectedMessages(a) = affected;
+        Ok(a.pts_count)
+    }
+
+    /// The (new or edited) message of an `Updates` answer.
+    fn message_from_updates(
+        &self,
+        updates: &enums::Updates,
+        edited: bool,
+    ) -> Result<Option<Message>, ClientError> {
+        let (list, users, chats) = match updates {
+            enums::Updates::Updates(u) => (&u.updates, &u.users, &u.chats),
+            enums::Updates::UpdatesCombined(u) => (&u.updates, &u.users, &u.chats),
+            _ => return Ok(None),
+        };
+        self.fetch_peers(users, chats)?;
+        let users: HashMap<i64, enums::User> =
+            users.iter().map(|u| (user_id(u), u.clone())).collect();
+        let chats: HashMap<i64, enums::Chat> = chats
+            .iter()
+            .filter_map(|c| chat_id(c).map(|id| (id, c.clone())))
+            .collect();
+        for update in list {
+            let message = match (update, edited) {
+                (enums::Update::UpdateNewMessage(u), false) => &u.message,
+                (enums::Update::UpdateNewChannelMessage(u), false) => &u.message,
+                (enums::Update::UpdateNewScheduledMessage(u), false) => &u.message,
+                (enums::Update::UpdateEditMessage(u), true) => &u.message,
+                (enums::Update::UpdateEditChannelMessage(u), true) => &u.message,
+                _ => continue,
+            };
+            return Ok(Some(Message::from_raw(message, &users, &chats)));
+        }
+        Ok(None)
+    }
+
+    async fn updates_loop(&self, mut updates: tokio::sync::mpsc::UnboundedReceiver<Vec<u8>>) {
+        while let Some(body) = updates.recv().await {
+            match enums::Updates::from_bytes(&body) {
+                Ok(u) => self.handle_updates(u).await,
+                Err(e) => tracing::warn!(error = %e, "malformed updates"),
+            }
+            let _ = self.with_storage(|s| s.flush_due());
+        }
+    }
+
+    /// pyrofork `handle_updates`: caches peers, keeps the update state, and
+    /// hands the updates to the handler workers (or runs the handlers in the
+    /// calling task when there are no workers: not connected, or `no_updates`).
+    pub async fn handle_updates(&self, updates: enums::Updates) {
+        let mut queue: Vec<RawUpdate> = Vec::new();
+        match updates {
+            enums::Updates::Updates(u) => {
+                self.queue_updates(u.updates, u.users, u.chats, u.date, &mut queue)
+            }
+            enums::Updates::UpdatesCombined(u) => {
+                self.queue_updates(u.updates, u.users, u.chats, u.date, &mut queue)
+            }
+            enums::Updates::UpdateShort(u) => queue.push(RawUpdate {
+                update: u.update,
+                users: HashMap::new(),
+                chats: HashMap::new(),
+            }),
+            enums::Updates::UpdateShortMessage(u) => {
+                self.short_update(u.pts, u.pts_count, u.date, &mut queue)
+                    .await
+            }
+            enums::Updates::UpdateShortChatMessage(u) => {
+                self.short_update(u.pts, u.pts_count, u.date, &mut queue)
+                    .await
+            }
+            enums::Updates::UpdatesTooLong => tracing::info!("updatesTooLong"),
+            enums::Updates::UpdateShortSentMessage(_) => {}
+        }
+        let sender = lock(&self.inner.queue).clone();
+        for raw in queue {
+            let parsed = Update::parse(&raw);
+            match &sender {
+                Some(tx) => {
+                    let _ = tx.send((raw, parsed));
+                }
+                None => self.dispatch(&raw, parsed.as_ref()).await,
+            }
+        }
+    }
+
+    fn queue_updates(
+        &self,
+        updates: Vec<enums::Update>,
+        users: Vec<enums::User>,
+        chats: Vec<enums::Chat>,
+        date: i32,
+        queue: &mut Vec<RawUpdate>,
+    ) {
+        if let Err(e) = self.fetch_peers(&users, &chats) {
+            tracing::warn!(error = %e, "unable to cache peers");
+        }
+        let users: HashMap<i64, enums::User> =
+            users.iter().map(|u| (user_id(u), u.clone())).collect();
+        let chats: HashMap<i64, enums::Chat> = chats
+            .iter()
+            .filter_map(|c| chat_id(c).map(|id| (id, c.clone())))
+            .collect();
+        for update in updates {
+            if let Some((channel, pts)) = pts_of(&update) {
+                let id = channel.map_or(0, get_channel_id);
+                let state = UpdateState {
+                    id,
+                    pts: Some(pts),
+                    qts: None,
+                    date: Some(date),
+                    seq: None,
+                };
+                let _ = self.with_storage(|s| s.update_state(state));
+            }
+            queue.push(RawUpdate {
+                update,
+                users: users.clone(),
+                chats: chats.clone(),
+            });
+        }
+    }
+
+    async fn short_update(&self, pts: i32, pts_count: i32, date: i32, queue: &mut Vec<RawUpdate>) {
+        let state = UpdateState {
+            id: 0,
+            pts: Some(pts),
+            qts: None,
+            date: Some(date),
+            seq: None,
+        };
+        let _ = self.with_storage(|s| s.update_state(state));
+        let request = functions::updates::GetDifference {
+            pts: pts - pts_count,
+            pts_limit: None,
+            pts_total_limit: None,
+            date,
+            qts: -1,
+            qts_limit: None,
+        };
+        let difference = match self.invoke(&request).await {
+            Ok(d) => d,
+            Err(e) => {
+                tracing::warn!(error = %e, "unable to get the message of a short update");
+                return;
+            }
+        };
+        let (messages, others, users, chats) = match difference {
+            enums::updates::Difference::Difference(d) => {
+                (d.new_messages, d.other_updates, d.users, d.chats)
+            }
+            enums::updates::Difference::DifferenceSlice(d) => {
+                (d.new_messages, d.other_updates, d.users, d.chats)
+            }
+            _ => return,
+        };
+        let _ = self.fetch_peers(&users, &chats);
+        if let Some(message) = messages.into_iter().next() {
+            let users = users.iter().map(|u| (user_id(u), u.clone())).collect();
+            let chats = chats
+                .iter()
+                .filter_map(|c| chat_id(c).map(|id| (id, c.clone())))
+                .collect();
+            let update = types::UpdateNewMessage {
+                message,
+                pts,
+                pts_count,
+            }
+            .into();
+            queue.push(RawUpdate {
+                update,
+                users,
+                chats,
+            });
+        } else if let Some(other) = others.into_iter().next() {
+            queue.push(RawUpdate {
+                update: other,
+                users: HashMap::new(),
+                chats: HashMap::new(),
+            });
+        }
+    }
+}
+
+fn user_id(user: &enums::User) -> i64 {
+    match user {
+        enums::User::User(u) => u.id,
+        enums::User::UserEmpty(u) => u.id,
+    }
+}
+
+fn chat_id(chat: &enums::Chat) -> Option<i64> {
+    Some(match chat {
+        enums::Chat::Chat(c) => c.id,
+        enums::Chat::ChatForbidden(c) => c.id,
+        enums::Chat::Channel(c) => c.id,
+        enums::Chat::ChannelForbidden(c) => c.id,
+        enums::Chat::ChatEmpty(c) => c.id,
+        _ => return None,
+    })
+}
+
+/// (channel id, pts) of an update that carries a pts.
+fn pts_of(update: &enums::Update) -> Option<(Option<i64>, i32)> {
+    use enums::Update as U;
+    Some(match update {
+        U::UpdateNewMessage(u) => (None, u.pts),
+        U::UpdateEditMessage(u) => (None, u.pts),
+        U::UpdateDeleteMessages(u) => (None, u.pts),
+        U::UpdateNewChannelMessage(u) => (channel_of(&u.message), u.pts),
+        U::UpdateEditChannelMessage(u) => (channel_of(&u.message), u.pts),
+        U::UpdateDeleteChannelMessages(u) => (Some(u.channel_id), u.pts),
+        _ => return None,
+    })
+}
+
+fn channel_of(message: &enums::Message) -> Option<i64> {
+    let peer = match message {
+        enums::Message::Message(m) => &m.peer_id,
+        enums::Message::MessageService(m) => &m.peer_id,
+        enums::Message::MessageEmpty(m) => m.peer_id.as_ref()?,
+    };
+    match peer {
+        enums::Peer::PeerChannel(c) => Some(c.channel_id),
+        _ => None,
+    }
+}
+
+fn minimal_chat(id: i64) -> Chat {
+    let kind = match get_peer_type(id) {
+        Some(PeerType::Chat) => ChatType::Group,
+        Some(PeerType::Channel) => ChatType::Supergroup,
+        _ => ChatType::Private,
+    };
+    Chat {
+        id,
+        kind,
+        title: None,
+        username: None,
+        first_name: None,
+        last_name: None,
+        is_verified: false,
+        is_scam: false,
+    }
+}
+
+/// The error of an RPC, if any (helper for matching in user code).
+pub fn rpc_error(e: &ClientError) -> Option<&pyrorust_errors::RpcError> {
+    match e {
+        ClientError::Invocation(InvocationError::Rpc(r)) => Some(r),
+        _ => None,
+    }
+}

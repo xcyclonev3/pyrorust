@@ -7,7 +7,7 @@
 
 use num_bigint::BigUint;
 use pyrorust_crypto::{
-    check_dh_prime, check_dh_public_value, check_g, CryptoError, CURRENT_DH_PRIME,
+    check_dh_prime, check_dh_public_value, check_g, dh_mod_pow, CryptoError, CURRENT_DH_PRIME,
 };
 
 fn prime() -> BigUint {
@@ -88,5 +88,32 @@ fn check_dh_public_value_enforces_the_2_pow_1984_margin() {
     assert_eq!(
         check_dh_public_value(&[1], &CURRENT_DH_PRIME),
         failed("1 < g_x < dh_prime - 1")
+    );
+}
+
+#[test]
+fn dh_mod_pow_returns_256_big_endian_bytes() {
+    let out = dh_mod_pow(&[3], &[5], &[7]).unwrap();
+    let mut expected = [0u8; 256];
+    expected[255] = 5; // 3^5 = 243 = 34 * 7 + 5
+    assert_eq!(out, expected);
+
+    // g^a mod p with the real prime agrees with num-bigint.
+    let a = [0x42u8; 256];
+    let out = dh_mod_pow(&[3], &a, &CURRENT_DH_PRIME).unwrap();
+    let expected = BigUint::from(3u8).modpow(&BigUint::from_bytes_be(&a), &prime());
+    assert_eq!(BigUint::from_bytes_be(&out), expected);
+}
+
+#[test]
+fn dh_mod_pow_rejects_bad_moduli() {
+    assert!(dh_mod_pow(&[3], &[5], &[]).is_err(), "zero modulus");
+    assert!(
+        dh_mod_pow(&[3], &[5], &[0, 0]).is_err(),
+        "zero modulus with leading zeros"
+    );
+    assert!(
+        dh_mod_pow(&[3], &[5], &[1; 257]).is_err(),
+        "wider than 2048 bits"
     );
 }

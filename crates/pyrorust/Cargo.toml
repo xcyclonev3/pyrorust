@@ -9,5 +9,23 @@ repository.workspace = true
 authors.workspace = true
 publish.workspace = true
 
+[dependencies]
+pyrorust-crypto = { path = "../pyrorust-crypto" }
+pyrorust-errors = { path = "../pyrorust-errors" }
+pyrorust-mtproto = { path = "../pyrorust-mtproto" }
+pyrorust-session = { path = "../pyrorust-session" }
+pyrorust-storage = { path = "../pyrorust-storage" }
+pyrorust-tl = { path = "../pyrorust-tl" }
+thiserror = "2"
+tokio = { version = "1", features = ["rt", "sync", "time", "macros"] }
+tracing = "0.1"
+
+[dev-dependencies]
+pyrorust-session = { path = "../pyrorust-session", features = ["testing"] }
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "sync", "time", "macros"] }
+flate2 = "1"
+hex = "0.4"
+serde_json = "1"
+
 [lints]
 workspace = true

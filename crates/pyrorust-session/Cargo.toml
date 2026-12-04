@@ -9,5 +9,23 @@ repository.workspace = true
 authors.workspace = true
 publish.workspace = true
 
+[features]
+# A fake Telegram server for offline tests (used by this crate's and the client's tests).
+testing = ["pyrorust-mtproto/testing"]
+
+[dependencies]
+pyrorust-crypto = { path = "../pyrorust-crypto" }
+pyrorust-errors = { path = "../pyrorust-errors" }
+pyrorust-mtproto = { path = "../pyrorust-mtproto" }
+pyrorust-tl = { path = "../pyrorust-tl" }
+thiserror = "2"
+tokio = { version = "1", features = ["net", "io-util", "time", "rt", "sync", "macros"] }
+tracing = "0.1"
+
+[dev-dependencies]
+hex = "0.4"
+pyrorust-session = { path = ".", features = ["testing"] }
+tokio = { version = "1", features = ["net", "io-util", "time", "rt", "rt-multi-thread", "sync", "macros", "test-util"] }
+
 [lints]
 workspace = true
