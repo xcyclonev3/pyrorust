@@ -16,10 +16,14 @@ pyrorust-crypto = { path = "../pyrorust-crypto" }
 pyrorust-tl = { path = "../pyrorust-tl" }
 subtle = "2.6"
 thiserror = "2"
+tokio = { version = "1", features = ["net", "io-util", "time"] }
+tokio-socks = "0.5"
+tracing = "0.1"
 
 [dev-dependencies]
 flate2 = "1"
 hex = "0.4"
+tokio = { version = "1", features = ["net", "io-util", "time", "rt", "macros", "sync"] }
 
 [lints]
 workspace = true

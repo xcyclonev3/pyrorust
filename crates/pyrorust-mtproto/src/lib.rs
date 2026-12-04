@@ -6,6 +6,8 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod connection;
+pub mod dc;
 pub mod encryption;
 pub mod message;
 pub mod transport;
