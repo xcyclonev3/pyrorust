@@ -880,3 +880,412 @@ async fn no_updates_clients_wrap_their_requests() {
     );
     client.stop().await;
 }
+
+fn raw_recorder(client: &Client, group: i32) -> tokio::sync::mpsc::UnboundedReceiver<RawUpdate> {
+    let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
+    client.add_handler(
+        Handler::raw_update(move |_client, update| {
+            let tx = tx.clone();
+            async move {
+                let _ = tx.send(update);
+                Ok(())
+            }
+        }),
+        group,
+    );
+    rx
+}
+
+fn new_message_push(id: i32, text: &str) -> Reply {
+    let push = updates(
+        vec![types::UpdateNewMessage {
+            message: raw_message(id, peer_user(USER_ID), text, false),
+            pts: 100 + id,
+            pts_count: 1,
+        }
+        .into()],
+        vec![raw_user(USER_ID, "Alice", None, false)],
+    );
+    Reply::Body(push.to_bytes())
+}
+
+/// test_dispatcher_lifecycle.py test_stop_drops_the_handlers...: as in
+/// pyrofork, stop() removes the handlers; they are added again before a restart.
+#[tokio::test]
+async fn stop_removes_the_handlers() {
+    let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))
+        .await
+        .unwrap();
+    let dir = WorkDir::new("restart");
+    let client = started(&server, &dir).await;
+    let mut before = raw_recorder(&client, 0);
+    let mut also_before = raw_recorder(&client, 1);
+    assert!(server.push(new_message_push(1, "one")));
+    next(&mut before).await;
+    next(&mut also_before).await;
+    client.stop().await;
+    client.start().await.unwrap();
+    let mut after = raw_recorder(&client, 0);
+    assert!(server.push(new_message_push(2, "two")));
+    let RawUpdate {
+        update: enums::Update::UpdateNewMessage(u),
+        ..
+    } = next(&mut after).await
+    else {
+        panic!("not a new message")
+    };
+    assert!(matches!(u.message, enums::Message::Message(m) if m.id == 2));
+    // The handlers of the first run are gone (their channels closed with them).
+    assert!(before.recv().await.is_none());
+    assert!(also_before.recv().await.is_none());
+    client.stop().await;
+}
+
+fn channel(id: i64, min: bool) -> enums::Chat {
+    let enums::Chat::Channel(mut c) =
+        enums::Chat::from_bytes(&golden("types.channel unset")).unwrap()
+    else {
+        panic!("not a channel")
+    };
+    c.id = id;
+    c.min = min;
+    c.access_hash = Some(7);
+    c.title = if min { "min" } else { "full" }.into();
+    enums::Chat::Channel(c)
+}
+
+const CHANNEL: i64 = 1_234_567;
+
+/// test_update_errors.py: a new channel message with min peers and an update after it.
+fn min_channel_push() -> Reply {
+    let message = raw_message(
+        10,
+        types::PeerChannel {
+            channel_id: CHANNEL,
+        }
+        .into(),
+        "hi",
+        false,
+    );
+    let push: enums::Updates = types::Updates {
+        updates: vec![
+            types::UpdateNewChannelMessage {
+                message,
+                pts: 20,
+                pts_count: 1,
+            }
+            .into(),
+            types::UpdateUserStatus {
+                user_id: 5,
+                status: enums::UserStatus::UserStatusRecently(Box::new(
+                    types::UserStatusRecently { by_me: false },
+                )),
+            }
+            .into(),
+        ],
+        users: vec![],
+        chats: vec![channel(CHANNEL, true)],
+        date: DATE,
+        seq: 0,
+    }
+    .into();
+    Reply::Body(push.to_bytes())
+}
+
+async fn min_channel_case(known: bool, difference: Option<Reply>) -> (Vec<RawUpdate>, FakeServer) {
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(move |r| match r.constructor_id() {
+            functions::channels::GetChannels::CONSTRUCTOR_ID => {
+                Some(vec![Reply::Error(400, "CHANNEL_INVALID".into())])
+            }
+            functions::updates::GetChannelDifference::CONSTRUCTOR_ID => Some(vec![difference
+                .clone()
+                .unwrap_or(Reply::Error(400, "CHANNEL_INVALID".into()))]),
+            _ => None,
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("min-channel");
+    let client = started(&server, &dir).await;
+    if known {
+        client.fetch_peers(&[], &[channel(CHANNEL, false)]).unwrap();
+    }
+    let mut raw = raw_recorder(&client, 0);
+    assert!(server.push(min_channel_push()));
+    let got = vec![next(&mut raw).await, next(&mut raw).await];
+    client.stop().await;
+    (got, server)
+}
+
+fn kinds(updates: &[RawUpdate]) -> Vec<&'static str> {
+    let mut kinds: Vec<&'static str> = updates
+        .iter()
+        .map(|u| match u.update {
+            enums::Update::UpdateNewChannelMessage(_) => "UpdateNewChannelMessage",
+            enums::Update::UpdateUserStatus(_) => "UpdateUserStatus",
+            _ => "other",
+        })
+        .collect();
+    kinds.sort_unstable();
+    kinds
+}
+
+/// test_a_channel_message_whose_full_peers_cant_be_fetched_is_still_handled.
+#[tokio::test]
+async fn min_channel_messages_are_handled_even_without_full_peers() {
+    for known in [false, true] {
+        let (got, server) = min_channel_case(known, None).await;
+        assert_eq!(kinds(&got), ["UpdateNewChannelMessage", "UpdateUserStatus"]);
+        let channels = sent::<functions::channels::GetChannels>(&server).len();
+        let differences = sent::<functions::updates::GetChannelDifference>(&server).len();
+        if known {
+            assert_eq!(
+                (channels, differences),
+                (0, 1),
+                "known: straight to the difference"
+            );
+        } else {
+            assert_eq!((channels, differences), (1, 0), "unknown: resolving fails");
+        }
+    }
+}
+
+#[tokio::test]
+async fn min_channel_messages_get_their_full_peers() {
+    let difference: enums::updates::ChannelDifference = types::updates::ChannelDifference {
+        r#final: true,
+        pts: 20,
+        timeout: None,
+        topics: None,
+        new_messages: vec![],
+        other_updates: vec![],
+        chats: vec![channel(CHANNEL, false)],
+        users: vec![raw_user(USER_ID, "Alice", None, false)],
+    }
+    .into();
+    let (got, server) = min_channel_case(true, Some(Reply::Result(difference.to_bytes()))).await;
+    let request = &sent::<functions::updates::GetChannelDifference>(&server)[0];
+    assert_eq!(
+        (request.pts, request.limit),
+        (19, 20),
+        "pts - pts_count, limit = pts"
+    );
+    let message = got
+        .iter()
+        .find(|u| matches!(u.update, enums::Update::UpdateNewChannelMessage(_)))
+        .unwrap();
+    assert!(matches!(
+        message.chats.get(&CHANNEL),
+        Some(enums::Chat::Channel(c)) if !c.min && c.title == "full"
+    ));
+    assert!(message.users.contains_key(&USER_ID));
+}
+
+/// test_a_short_message_whose_difference_cant_be_fetched_is_logged: dropped,
+/// and the next updates still come.
+#[tokio::test]
+async fn a_short_message_without_its_difference_is_dropped() {
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(|r| {
+            (r.constructor_id() == functions::updates::GetDifference::CONSTRUCTOR_ID)
+                .then(|| vec![Reply::Error(400, "PERSISTENT_TIMESTAMP_INVALID".into())])
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("short-fails");
+    let client = started(&server, &dir).await;
+    let mut raw = raw_recorder(&client, 0);
+    let short: enums::Updates = types::UpdateShortMessage {
+        out: false,
+        mentioned: false,
+        media_unread: false,
+        silent: false,
+        id: 3,
+        user_id: 5,
+        message: "hi".into(),
+        pts: 8,
+        pts_count: 1,
+        date: DATE,
+        fwd_from: None,
+        via_bot_id: None,
+        reply_to: None,
+        entities: None,
+        ttl_period: None,
+    }
+    .into();
+    assert!(server.push(Reply::Body(short.to_bytes())));
+    assert!(server.push(new_message_push(4, "after")));
+    let RawUpdate {
+        update: enums::Update::UpdateNewMessage(u),
+        ..
+    } = next(&mut raw).await
+    else {
+        panic!("not the next message")
+    };
+    assert!(matches!(u.message, enums::Message::Message(m) if m.id == 4));
+    assert_eq!(sent::<functions::updates::GetDifference>(&server).len(), 1);
+    client.stop().await;
+}
+
+/// test_the_watchdog_outlives_a_failed_get_state.
+#[tokio::test]
+async fn the_watchdog_asks_for_the_state_and_survives_errors() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let seen = calls.clone();
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(move |r| {
+            // start() gets its state; the watchdog's requests fail.
+            (r.constructor_id() == functions::updates::GetState::CONSTRUCTOR_ID
+                && seen.fetch_add(1, Ordering::SeqCst) > 0)
+                .then(|| vec![Reply::Error(420, "FLOOD_WAIT_100".into())])
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("watchdog");
+    session_file(&dir, Some(BOT_ID));
+    let client = Client::new(ClientConfig {
+        updates_watchdog_interval: std::time::Duration::from_millis(50),
+        ..config(&server, &dir)
+    });
+    client.start().await.unwrap();
+    for _ in 0..100 {
+        if calls.load(Ordering::SeqCst) >= 4 {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert!(
+        calls.load(Ordering::SeqCst) >= 4,
+        "asked again after failures"
+    );
+    client.stop().await;
+    let after_stop = calls.load(Ordering::SeqCst);
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+    assert_eq!(
+        calls.load(Ordering::SeqCst),
+        after_stop,
+        "stopped with the client"
+    );
+}
+
+/// pyrofork recover_gaps (skip_updates=False): the missed messages and
+/// updates of every saved state are handled, then the state is dropped.
+#[tokio::test]
+async fn missed_updates_are_recovered_when_not_skipped() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let seen = calls.clone();
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(move |r| match r.constructor_id() {
+            functions::updates::GetDifference::CONSTRUCTOR_ID => {
+                let request = functions::updates::GetDifference::from_bytes(&r.body).unwrap();
+                let state = |pts| -> enums::updates::State {
+                    types::updates::State {
+                        pts,
+                        qts: 0,
+                        date: DATE + 5,
+                        seq: 0,
+                        unread_count: 0,
+                    }
+                    .into()
+                };
+                let alice = raw_user(USER_ID, "Alice", None, false);
+                let difference: enums::updates::Difference =
+                    if seen.fetch_add(1, Ordering::SeqCst) == 0 {
+                        assert_eq!((request.pts, request.date), (10, DATE));
+                        types::updates::DifferenceSlice {
+                            topics: None,
+                            new_messages: vec![raw_message(1, peer_user(USER_ID), "a", false)],
+                            new_encrypted_messages: vec![],
+                            other_updates: vec![],
+                            chats: vec![],
+                            users: vec![alice],
+                            intermediate_state: state(11),
+                        }
+                        .into()
+                    } else {
+                        assert_eq!((request.pts, request.date), (11, DATE + 5));
+                        types::updates::Difference {
+                            topics: None,
+                            new_messages: vec![raw_message(2, peer_user(USER_ID), "b", false)],
+                            new_encrypted_messages: vec![],
+                            other_updates: vec![types::UpdateUserStatus {
+                                user_id: USER_ID,
+                                status: enums::UserStatus::UserStatusRecently(Box::new(
+                                    types::UserStatusRecently { by_me: false },
+                                )),
+                            }
+                            .into()],
+                            chats: vec![],
+                            users: vec![alice],
+                            state: state(12),
+                        }
+                        .into()
+                    };
+                Some(vec![Reply::Result(difference.to_bytes())])
+            }
+            _ => None,
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("recover");
+    session_file(&dir, Some(BOT_ID));
+    {
+        let mut s = SqliteStorage::open_file(&dir.0.join("test.session")).unwrap();
+        s.update_state(pyrorust_storage::UpdateState {
+            id: 0,
+            pts: Some(10),
+            qts: None,
+            date: Some(DATE),
+            seq: None,
+        })
+        .unwrap();
+        s.save().unwrap();
+    }
+    let client = Client::new(ClientConfig {
+        skip_updates: false,
+        ..config(&server, &dir)
+    });
+    // Handlers first: the recovery runs during start().
+    client.connect().await.unwrap();
+    client.stop().await;
+    let mut raw = raw_recorder(&client, 0);
+    client.start().await.unwrap();
+    let mut got = Vec::new();
+    for _ in 0..3 {
+        got.push(next(&mut raw).await);
+    }
+    let messages: Vec<(i32, i32)> = got
+        .iter()
+        .filter_map(|u| match &u.update {
+            enums::Update::UpdateNewMessage(m) => match &m.message {
+                enums::Message::Message(x) => Some((x.id, m.pts_count)),
+                _ => None,
+            },
+            _ => None,
+        })
+        .collect();
+    assert_eq!(messages.len(), 2);
+    assert!(messages.iter().all(|(_, pts_count)| *pts_count == -1));
+    assert!(got
+        .iter()
+        .any(|u| matches!(u.update, enums::Update::UpdateUserStatus(_))));
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    client.stop().await;
+    let storage = SqliteStorage::open_file(&dir.0.join("test.session")).unwrap();
+    assert!(
+        storage
+            .update_states()
+            .unwrap()
+            .iter()
+            .all(|s| s.id != 0 || s.pts != Some(10)),
+        "the recovered state is dropped"
+    );
+}
