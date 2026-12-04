@@ -7,19 +7,41 @@ use pyrorust_tl::enums;
 use crate::types::User;
 use crate::utils::get_channel_id;
 
-/// The kind of a chat.
+/// The kind of a chat (pyrofork `enums.ChatType`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum ChatType {
     /// A private chat with a user.
     Private,
     /// A private chat with a bot.
     Bot,
-    /// A basic group.
+    /// A basic group (or a channel that is neither broadcast nor megagroup).
     Group,
     /// A supergroup.
     Supergroup,
     /// A broadcast channel.
     Channel,
+    /// A supergroup with topics.
+    Forum,
+    /// The direct messages of a channel.
+    Monoforum,
+    /// A community: a group of supergroups, channels and chats with bots.
+    Community,
+}
+
+/// pyrofork `_parse_channel_chat`: the type of a channel, in its order.
+fn channel_type(c: &pyrorust_tl::types::Channel) -> ChatType {
+    if c.monoforum {
+        ChatType::Monoforum
+    } else if c.forum {
+        ChatType::Forum
+    } else if c.megagroup {
+        ChatType::Supergroup
+    } else if c.broadcast {
+        ChatType::Channel
+    } else {
+        ChatType::Group
+    }
 }
 
 /// A chat: a private chat, a group, a supergroup or a channel.
@@ -87,11 +109,7 @@ impl Chat {
             },
             enums::Chat::Channel(c) => Chat {
                 id: get_channel_id(c.id),
-                kind: if c.broadcast {
-                    ChatType::Channel
-                } else {
-                    ChatType::Supergroup
-                },
+                kind: channel_type(c),
                 title: Some(c.title.clone()),
                 username: c.username.clone(),
                 first_name: None,
@@ -101,10 +119,14 @@ impl Chat {
             },
             enums::Chat::ChannelForbidden(c) => Chat {
                 id: get_channel_id(c.id),
-                kind: if c.broadcast {
+                kind: if c.monoforum {
+                    ChatType::Monoforum
+                } else if c.megagroup {
+                    ChatType::Supergroup
+                } else if c.broadcast {
                     ChatType::Channel
                 } else {
-                    ChatType::Supergroup
+                    ChatType::Group
                 },
                 title: Some(c.title.clone()),
                 username: None,
@@ -113,8 +135,48 @@ impl Chat {
                 is_verified: false,
                 is_scam: false,
             },
-            _ => return None,
+            enums::Chat::Community(c) => Chat {
+                id: get_channel_id(c.id),
+                kind: ChatType::Community,
+                title: Some(c.title.clone()),
+                username: None,
+                first_name: None,
+                last_name: None,
+                is_verified: false,
+                is_scam: false,
+            },
+            enums::Chat::CommunityForbidden(c) => Chat {
+                id: get_channel_id(c.id),
+                kind: ChatType::Community,
+                title: Some(c.title.clone()),
+                username: None,
+                first_name: None,
+                last_name: None,
+                is_verified: false,
+                is_scam: false,
+            },
+            enums::Chat::ChatEmpty(_) => return None,
         })
+    }
+
+    /// A chat with only an id and the most likely type (pyrofork `_parse_peer`
+    /// with `fallback=True`, for peers that came without their chat).
+    pub fn minimal(peer: &enums::Peer) -> Chat {
+        let (id, kind) = match peer {
+            enums::Peer::PeerUser(p) => (p.user_id, ChatType::Private),
+            enums::Peer::PeerChat(p) => (-p.chat_id, ChatType::Group),
+            enums::Peer::PeerChannel(p) => (get_channel_id(p.channel_id), ChatType::Supergroup),
+        };
+        Chat {
+            id,
+            kind,
+            title: None,
+            username: None,
+            first_name: None,
+            last_name: None,
+            is_verified: false,
+            is_scam: false,
+        }
     }
 
     /// The chat of a peer, from the users and chats that came with it.

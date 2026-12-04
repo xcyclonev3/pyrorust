@@ -45,13 +45,15 @@ def name_of(value):
     return getattr(value, "name", None) if value is not None else None
 
 
-def parse(message):
+def parse(message, chats=()):
     data = message.write()
-    out = {"raw": data.hex()}
+    out = {"raw": data.hex(), "chats": [c.write().hex() for c in chats]}
     client = pyrogram.Client("vectors", api_id=1, api_hash="x", in_memory=True)
     client.me = None
     try:
-        parsed = asyncio.run(types.Message._parse(client, read(data), {7: read(RAW_USER.write())}, {}, replies=0))
+        parsed = asyncio.run(types.Message._parse(
+            client, read(data), {7: read(RAW_USER.write())}, {c.id: read(c.write()) for c in chats}, replies=0
+        ))
     except Exception as e:  # pyrofork fails on this input
         out["error"] = type(e).__name__
         return out
@@ -78,13 +80,17 @@ def parse(message):
         from_scheduled=parsed.from_scheduled,
         edit_date=None if parsed.edit_date is None else int(parsed.edit_date.timestamp()),
         forwarded=parsed.forward_origin is not None if hasattr(parsed, "forward_origin") else None,
+        sender_chat=getattr(parsed.sender_chat, "id", None),
+        message_thread_id=parsed.message_thread_id,
+        is_topic_message=parsed.is_topic_message,
+        reply_to_top_message_id=parsed.reply_to_top_message_id,
     )
     return out
 
 
-def emit(case, message):
+def emit(case, message, chats=()):
     row = {"case": case}
-    row.update(parse(message))
+    row.update(parse(message, chats))
     print(json.dumps(row, sort_keys=True))
 
 
@@ -173,3 +179,40 @@ emit("web page pending", plain(media=raw.types.MessageMediaWebPage(webpage=raw.t
 for name in ("types.message", "types.messageService", "types.messageEmpty"):
     for mode in ("set", "unset"):
         emit(f"{name} {mode}", read(golden[(name, mode)]))
+
+# Channels, groups and topics
+CHANNEL = raw.types.Channel(id=123, access_hash=1, title="news", photo=raw.types.ChatPhotoEmpty(), date=0, broadcast=True)
+GROUP = raw.types.Channel(id=124, access_hash=1, title="group", photo=raw.types.ChatPhotoEmpty(), date=0, megagroup=True)
+FORUM = raw.types.Channel(
+    id=125, access_hash=1, title="forum", photo=raw.types.ChatPhotoEmpty(), date=0, megagroup=True, forum=True
+)
+IN_CHANNEL = raw.types.PeerChannel(channel_id=123)
+IN_GROUP = raw.types.PeerChannel(channel_id=124)
+IN_FORUM = raw.types.PeerChannel(channel_id=125)
+emit("channel post", raw.types.Message(id=20, peer_id=IN_CHANNEL, date=1, message="post", post=True, views=3, forwards=0), [CHANNEL])
+emit("channel post signed", raw.types.Message(
+    id=21, peer_id=IN_CHANNEL, from_id=IN_CHANNEL, date=1, message="post", post_author="me"), [CHANNEL])
+emit("group anonymous admin", raw.types.Message(
+    id=22, peer_id=IN_GROUP, from_id=IN_GROUP, date=1, message="anon"), [GROUP])
+emit("group user", raw.types.Message(id=23, peer_id=IN_GROUP, from_id=PEER, date=1, message="hi"), [GROUP])
+emit("group as channel", raw.types.Message(
+    id=24, peer_id=IN_GROUP, from_id=IN_CHANNEL, date=1, message="as channel"), [GROUP, CHANNEL])
+emit("topic message", raw.types.Message(
+    id=25, peer_id=IN_FORUM, from_id=PEER, date=1, message="in topic",
+    reply_to=raw.types.MessageReplyHeader(forum_topic=True, reply_to_msg_id=5)), [FORUM])
+emit("topic reply", raw.types.Message(
+    id=26, peer_id=IN_FORUM, from_id=PEER, date=1, message="reply in topic",
+    reply_to=raw.types.MessageReplyHeader(forum_topic=True, reply_to_msg_id=9, reply_to_top_id=5)), [FORUM])
+emit("reply with top", raw.types.Message(
+    id=27, peer_id=IN_GROUP, from_id=PEER, date=1, message="thread reply",
+    reply_to=raw.types.MessageReplyHeader(reply_to_msg_id=9, reply_to_top_id=4)), [GROUP])
+emit("reply to ephemeral", raw.types.Message(
+    id=28, peer_id=PEER, from_id=PEER, date=1, message="eph",
+    reply_to=raw.types.MessageReplyHeader(reply_to_msg_id=9, reply_to_ephemeral=True)))
+emit("forwarded from channel", raw.types.Message(
+    id=29, peer_id=IN_GROUP, date=1, message="fwd",
+    fwd_from=raw.types.MessageFwdHeader(date=2, from_id=IN_CHANNEL, channel_post=7, post_author="a")),
+    [GROUP, CHANNEL])
+emit("forum without topic", raw.types.Message(id=30, peer_id=IN_FORUM, from_id=PEER, date=1, message="general"), [FORUM])
+emit("service in channel", raw.types.MessageService(
+    id=31, peer_id=IN_CHANNEL, date=1, action=raw.types.MessageActionChannelCreate(title="news")), [CHANNEL])
