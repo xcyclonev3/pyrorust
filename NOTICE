@@ -1,0 +1,34 @@
+pyrorust - Telegram MTProto API client library for Rust
+Copyright (C) 2026-present pyrorust contributors
+
+pyrorust is a port (a derivative work) of the following projects and is
+distributed under the same license, the GNU Lesser General Public License,
+version 3 or (at your option) any later version:
+
+  Pyrogram - Telegram MTProto API Client Library for Python
+  Copyright (C) 2017-present Dan <https://github.com/delivrance>
+
+  Pyrofork - fork of Pyrogram kept on the latest Telegram API layer
+  Copyright (C) 2022-present Mayuri-Chan <https://github.com/Mayuri-Chan>
+  Source used for this port: https://github.com/xcyclonev3/pyrofork
+
+  TgCrypto (tgcrypto-pyrofork) - Fast and Portable Cryptography Extension
+  Library for Pyrogram
+  Copyright (C) 2017-present Dan <https://github.com/delivrance>
+  Source used for this port: https://github.com/xcyclonev3/tgcrypto-pyrofork
+
+The Telegram API schema files (*.tl) and the RPC error tables (*.tsv) are
+copied from pyrofork with their source comments kept.
+
+pyrorust is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+pyrorust is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+The text of the GNU Lesser General Public License is in LICENSE; it
+supplements the GNU General Public License, version 3, in COPYING.
