@@ -179,9 +179,13 @@ impl Client {
         Ok(p.hint.unwrap_or_default())
     }
 
-    /// Completes a login with the two-step verification password (pyrofork
-    /// `check_password`), proving it with SRP.
-    pub async fn check_password(&self, password: &str) -> Result<User, ClientError> {
+    /// The SRP proof of the two-step verification password, with the
+    /// account's current parameters (pyrofork `utils.compute_password_check`
+    /// of `account.getPassword`).
+    pub(crate) async fn password_check(
+        &self,
+        password: &str,
+    ) -> Result<enums::InputCheckPasswordSRP, ClientError> {
         let enums::account::Password::Password(p) =
             self.invoke(&functions::account::GetPassword {}).await?;
         let (Some(algo), Some(srp_b), Some(srp_id)) = (p.current_algo, p.srp_B, p.srp_id) else {
@@ -204,15 +208,20 @@ impl Client {
             Ok(a)
         })
         .map_err(|e| ClientError::Auth(e.to_string()))?;
-        let check = types::InputCheckPasswordSRP {
+        Ok(types::InputCheckPasswordSRP {
             srp_id,
             A: answer.a.to_vec(),
             M1: answer.m1.to_vec(),
-        };
+        }
+        .into())
+    }
+
+    /// Completes a login with the two-step verification password (pyrofork
+    /// `check_password`), proving it with SRP.
+    pub async fn check_password(&self, password: &str) -> Result<User, ClientError> {
+        let password = self.password_check(password).await?;
         let authorization = self
-            .invoke(&functions::auth::CheckPassword {
-                password: check.into(),
-            })
+            .invoke(&functions::auth::CheckPassword { password })
             .await?;
         self.authorized(authorization, "auth.checkPassword")
     }
