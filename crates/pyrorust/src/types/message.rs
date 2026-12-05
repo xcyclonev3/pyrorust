@@ -765,7 +765,12 @@ impl Message {
                     outgoing: m.out,
                     mentioned: m.mentioned,
                     silent: m.silent,
-                    chat: Chat::from_peer(&m.peer_id, users, chats).map(Box::new),
+                    // A chat that didn't come along is known by id (pyrofork
+                    // `Chat._parse_peer(..., fallback=True)`).
+                    chat: Some(Box::new(
+                        Chat::from_peer(&m.peer_id, users, chats)
+                            .unwrap_or_else(|| Chat::minimal(&m.peer_id)),
+                    )),
                     service,
                     reply_to_message_id: service
                         .filter(|s| s.keeps_reply_id())
@@ -869,7 +874,12 @@ impl Message {
                 let content = Some(m.message.clone()).filter(|t| !t.is_empty());
                 let mut out = Message {
                     id: m.id,
-                    chat: Chat::from_peer(&m.peer_id, users, chats).map(Box::new),
+                    // A chat that didn't come along is known by id (pyrofork
+                    // `Chat._parse_peer(..., fallback=True)`).
+                    chat: Some(Box::new(
+                        Chat::from_peer(&m.peer_id, users, chats)
+                            .unwrap_or_else(|| Chat::minimal(&m.peer_id)),
+                    )),
                     date: m.date,
                     edit_date: m.edit_date,
                     edit_hide: m.edit_hide,
@@ -1328,15 +1338,19 @@ impl Message {
         // Private chats have no from_id: the sender is the peer (pyrofork does the same).
         let sender = from.unwrap_or(peer);
         match sender {
-            enums::Peer::PeerUser(p) => {
-                out.from_user = users.get(&p.user_id).and_then(User::from_raw)
-            }
+            // A sender who didn't come along is known by id (pyrofork
+            // `User._parse_id`).
+            enums::Peer::PeerUser(p) => out.from_user = User::from_id(users, p.user_id),
             // pyrofork: channel posts have no sender chat (the chat is the sender).
             _ if out
                 .chat
                 .as_ref()
                 .is_some_and(|c| c.kind == ChatType::Channel) => {}
-            other => out.sender_chat = Chat::from_peer(other, users, chats).map(Box::new),
+            other => {
+                out.sender_chat = Some(Box::new(
+                    Chat::from_peer(other, users, chats).unwrap_or_else(|| Chat::minimal(other)),
+                ))
+            }
         }
     }
 
