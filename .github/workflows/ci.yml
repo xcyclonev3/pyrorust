@@ -1,8 +1,3 @@
-# PENDING ACTIVATION: this file belongs at .github/workflows/ci.yml.
-# The push token used so far lacks the `workflow` scope, so GitHub refuses
-# to create files under .github/workflows/. Move it there with
-#   git mv ci/github-actions/ci.yml .github/workflows/ci.yml
-# using a token (or the web UI) that has the workflow scope.
 name: CI
 
 on:
@@ -36,6 +31,16 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+  doc:
+    runs-on: ubuntu-latest
+    env:
+      RUSTDOCFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo doc --workspace --no-deps --all-features
 
   test:
     name: test (${{ matrix.toolchain }}, ${{ matrix.os }})

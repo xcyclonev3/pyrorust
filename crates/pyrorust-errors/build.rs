@@ -109,6 +109,12 @@ fn rust_str(s: &str) -> String {
     format!("{s:?}")
 }
 
+/// Telegram's description as Markdown text: its `<...>` are placeholders,
+/// not HTML tags.
+fn doc_text(s: &str) -> String {
+    s.replace('<', "&lt;").replace('>', "&gt;")
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     println!("cargo:rerun-if-changed=source");
     let mut files: Vec<String> = std::fs::read_dir("source")?
@@ -204,7 +210,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         writeln!(
             code,
             "    #[doc = {}]",
-            rust_str(&format!("`{} {}`: {}", row.code, row.id, row.description))
+            rust_str(&format!(
+                "`{} {}`: {}",
+                row.code,
+                row.id,
+                doc_text(&row.description)
+            ))
         )?;
         writeln!(code, "    {},", variant(i, row))?;
     }

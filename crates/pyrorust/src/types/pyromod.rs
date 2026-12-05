@@ -119,7 +119,7 @@ impl Identifier {
 pub enum ClickAlert {
     /// No alert (pyrofork `False`).
     Off,
-    /// The client's [`PyromodConfig::unallowed_click_alert_text`]
+    /// The client's [`PyromodConfig::unallowed_click_alert_text`](crate::PyromodConfig::unallowed_click_alert_text)
     /// (pyrofork `True`).
     #[default]
     Default,
