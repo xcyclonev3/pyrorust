@@ -1,0 +1,383 @@
+{
+ "photo_id": "AgACAgIAAwNyZWZvAAfeAA8BAAMCAAN5AAceBA",
+ "cases": [
+  {
+   "case": "edit text",
+   "requests": [
+    "6ce606b10a080000fcbbbc27900100000000000004000000000000000a0000000268690015c4b51c01000000c90b61bd0000000002000000"
+   ]
+  },
+  {
+   "case": "edit",
+   "requests": [
+    "6ce606b104080000fcbbbc27900100000000000004000000000000000a000000026869007057b1b20000000015c4b51c01000000f60a421915c4b51c0100000022a3c1110000000002476f0038bc55290000000002676f00"
+   ]
+  },
+  {
+   "case": "edit text business",
+   "requests": [
+    "8e9f28dd036263316ce606b1000800004ca5e8dd080000000000000038000000000000000a00000002686900"
+   ]
+  },
+  {
+   "case": "edit text business given",
+   "requests": [
+    "8e9f28dd036263326ce606b1000800004ca5e8dd080000000000000038000000000000000a00000002686900"
+   ]
+  },
+  {
+   "case": "edit caption",
+   "requests": [
+    "6ce606b100080100fcbbbc27900100000000000004000000000000000a00000001630000"
+   ]
+  },
+  {
+   "case": "edit caption business",
+   "requests": [
+    "8e9f28dd036263316ce606b1000800004ca5e8dd080000000000000038000000000000000a00000001630000"
+   ]
+  },
+  {
+   "case": "edit media",
+   "requests": [
+    "6ce606b100480000fcbbbc27900100000000000004000000000000000a000000017000003444afe3000000004ab9b33b6f00000000000000de0000000000000003726566"
+   ]
+  },
+  {
+   "case": "edit media business",
+   "requests": [
+    "8e9f28dd036263316ce606b1004800004ca5e8dd080000000000000038000000000000000a000000000000003444afe3000000004ab9b33b6f00000000000000de0000000000000003726566"
+   ]
+  },
+  {
+   "case": "edit reply markup",
+   "requests": [
+    "6ce606b104000000fcbbbc27900100000000000004000000000000000a0000007057b1b20000000015c4b51c01000000f60a421915c4b51c0100000022a3c1110000000002476f0038bc55290000000002676f00"
+   ]
+  },
+  {
+   "case": "edit reply markup none",
+   "requests": [
+    "6ce606b1000000004ca5e8dd080000000000000038000000000000000a000000"
+   ]
+  },
+  {
+   "case": "edit reply markup business",
+   "requests": [
+    "8e9f28dd036263316ce606b1040000004ca5e8dd080000000000000038000000000000000a0000007057b1b20000000015c4b51c01000000f60a421915c4b51c0100000022a3c1110000000002476f0038bc55290000000002676f00"
+   ]
+  },
+  {
+   "case": "edit reply markup business given",
+   "requests": [
+    "8e9f28dd036263326ce606b1040000004ca5e8dd080000000000000038000000000000000a0000007057b1b20000000015c4b51c01000000f60a421915c4b51c0100000022a3c1110000000002476f0038bc55290000000002676f00"
+   ]
+  },
+  {
+   "case": "forward",
+   "requests": [
+    "7c4a701300000000fcbbbc279001000000000000040000000000000015c4b51c010000000a00000015c4b51c0100000000000000ac70146b4ca5e8dd08000000000000003800000000000000"
+   ]
+  },
+  {
+   "case": "forward options",
+   "requests": [
+    "7c4a7013205a00004ca5e8dd0800000000000000380000000000000015c4b51c010000000a00000015c4b51c0100000004000000ac70146bfcbbbc279001000000000000040000000000000003000000"
+   ]
+  },
+  {
+   "case": "delete",
+   "requests": [
+    "4efdc184fcbbbc279001000000000000040000000000000015c4b51c010000000a000000"
+   ]
+  },
+  {
+   "case": "delete private",
+   "requests": [
+    "d2958ee50100000015c4b51c010000000a000000"
+   ]
+  },
+  {
+   "case": "delete no revoke",
+   "requests": [
+    "d2958ee50000000015c4b51c010000000a000000"
+   ]
+  },
+  {
+   "case": "react",
+   "requests": [
+    "d4780dd301000000fcbbbc27900100000000000004000000000000000a00000015c4b51c01000000b886221b04f09f94a5000000"
+   ]
+  },
+  {
+   "case": "react big",
+   "requests": [
+    "d4780dd3030000004ca5e8dd080000000000000038000000000000000a00000015c4b51c01000000b886221b04f09f918d000000"
+   ]
+  },
+  {
+   "case": "react retract",
+   "requests": [
+    "d4780dd300000000fcbbbc27900100000000000004000000000000000a000000"
+   ]
+  },
+  {
+   "case": "retract vote",
+   "requests": [
+    "8461ea10fcbbbc27900100000000000004000000000000000a00000015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "vote",
+   "requests": [
+    "239a8cadfcbbbc279001000000000000040000000000000015c4b51c0100000022a376a60a000000"
+   ]
+  },
+  {
+   "case": "pin",
+   "requests": [
+    "ecf7aad204000000fcbbbc27900100000000000004000000000000000a000000"
+   ]
+  },
+  {
+   "case": "pin options",
+   "requests": [
+    "ecf7aad2010000004ca5e8dd080000000000000038000000000000000a000000"
+   ]
+  },
+  {
+   "case": "pin silent",
+   "requests": [
+    "ecf7aad2050000004ca5e8dd080000000000000038000000000000000a000000"
+   ]
+  },
+  {
+   "case": "unpin",
+   "requests": [
+    "ecf7aad2020000004ca5e8dd080000000000000038000000000000000a000000"
+   ]
+  },
+  {
+   "case": "transcribe",
+   "requests": [
+    "499a9e26fcbbbc27900100000000000004000000000000000a000000"
+   ]
+  },
+  {
+   "case": "translate",
+   "requests": [
+    "45c3eea501000000fcbbbc279001000000000000040000000000000015c4b51c010000000a00000002656e00"
+   ]
+  },
+  {
+   "case": "translate tone",
+   "requests": [
+    "45c3eea5050000004ca5e8dd0800000000000000380000000000000015c4b51c010000000a0000000264650006666f726d616c00"
+   ]
+  },
+  {
+   "case": "summarize",
+   "requests": [
+    "46d3bbab00000000fcbbbc27900100000000000004000000000000000a000000"
+   ]
+  },
+  {
+   "case": "summarize options",
+   "requests": [
+    "46d3bbab050000004ca5e8dd080000000000000038000000000000000a00000002656e0006666f726d616c00"
+   ]
+  },
+  {
+   "case": "get media group",
+   "requests": [
+    "239a8cadfcbbbc279001000000000000040000000000000015c4b51c1300000022a376a60100000022a376a60200000022a376a60300000022a376a60400000022a376a60500000022a376a60600000022a376a60700000022a376a60800000022a376a60900000022a376a60a00000022a376a60b00000022a376a60c00000022a376a60d00000022a376a60e00000022a376a60f00000022a376a61000000022a376a61100000022a376a61200000022a376a613000000"
+   ]
+  }
+ ],
+ "links": [
+  [
+   -1000000000400,
+   "SUPERGROUP",
+   "grp",
+   null,
+   null,
+   "https://t.me/grp/10"
+  ],
+  [
+   -1000000000400,
+   "SUPERGROUP",
+   "grp",
+   3,
+   null,
+   "https://t.me/grp/3/10"
+  ],
+  [
+   -1000000000400,
+   "SUPERGROUP",
+   null,
+   null,
+   null,
+   "https://t.me/c/400/10"
+  ],
+  [
+   -1000000000400,
+   "SUPERGROUP",
+   null,
+   3,
+   null,
+   "https://t.me/c/400/3/10"
+  ],
+  [
+   -1000000000400,
+   "SUPERGROUP",
+   null,
+   0,
+   null,
+   "https://t.me/c/400/10"
+  ],
+  [
+   -1000000000400,
+   "SUPERGROUP",
+   "grp",
+   0,
+   null,
+   "https://t.me/grp/10"
+  ],
+  [
+   -1000000000400,
+   "SUPERGROUP",
+   "",
+   3,
+   null,
+   "https://t.me/c/400/3/10"
+  ],
+  [
+   -1000000000500,
+   "CHANNEL",
+   "chan",
+   3,
+   null,
+   "https://t.me/chan/10"
+  ],
+  [
+   -1000000000500,
+   "CHANNEL",
+   null,
+   null,
+   null,
+   "https://t.me/c/500/10"
+  ],
+  [
+   -1000000000600,
+   "FORUM",
+   "forum",
+   3,
+   null,
+   "https://t.me/c/600/3/10"
+  ],
+  [
+   -1000000000700,
+   "MONOFORUM",
+   null,
+   null,
+   null,
+   "https://t.me/c/700/10"
+  ],
+  [
+   -600,
+   "GROUP",
+   "old",
+   3,
+   null,
+   "https://t.me/old/10"
+  ],
+  [
+   -600,
+   "GROUP",
+   null,
+   null,
+   null,
+   "https://t.me/c/-999999999400/10"
+  ],
+  [
+   8,
+   "PRIVATE",
+   null,
+   null,
+   8,
+   "tg://openmessage?user_id=8&message_id=10"
+  ],
+  [
+   8,
+   "PRIVATE",
+   "bob",
+   3,
+   5000000001,
+   "tg://openmessage?user_id=5000000001&message_id=10"
+  ],
+  [
+   9,
+   "BOT",
+   "robot",
+   null,
+   9,
+   "https://t.me/c/-1000000000009/10"
+  ]
+ ],
+ "forwards": [
+  {
+   "origin": "user",
+   "from": 8,
+   "sender_name": null,
+   "from_chat": null,
+   "from_message_id": null,
+   "signature": null,
+   "has_date": true
+  },
+  {
+   "origin": "hidden user",
+   "from": null,
+   "sender_name": "Ann",
+   "from_chat": null,
+   "from_message_id": null,
+   "signature": null,
+   "has_date": true
+  },
+  {
+   "origin": "chat",
+   "from": null,
+   "sender_name": null,
+   "from_chat": -1000000000400,
+   "from_message_id": null,
+   "signature": "sig",
+   "has_date": true
+  },
+  {
+   "origin": "channel",
+   "from": null,
+   "sender_name": null,
+   "from_chat": -1000000000400,
+   "from_message_id": 77,
+   "signature": "post",
+   "has_date": true
+  },
+  {
+   "origin": "import",
+   "from": null,
+   "sender_name": "Old",
+   "from_chat": null,
+   "from_message_id": null,
+   "signature": null,
+   "has_date": true
+  },
+  {
+   "origin": "none",
+   "from": null,
+   "sender_name": null,
+   "from_chat": null,
+   "from_message_id": null,
+   "signature": null,
+   "has_date": false
+  }
+ ]
+}
