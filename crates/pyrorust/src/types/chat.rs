@@ -752,6 +752,16 @@ impl Birthday {
             year: b.year,
         }
     }
+
+    /// pyrofork `Birthday.write`.
+    pub fn to_raw(&self) -> enums::Birthday {
+        pyrorust_tl::types::Birthday {
+            day: self.day,
+            month: self.month,
+            year: self.year,
+        }
+        .into()
+    }
 }
 
 /// A chat the user can join by an invite link but isn't in (pyrofork

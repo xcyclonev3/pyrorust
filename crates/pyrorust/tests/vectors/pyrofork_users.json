@@ -1,0 +1,385 @@
+{
+ "photo_ids": [
+  "AgACAgIAAwJmcgABRgAH0gAPAQADAgADeAAHHgQ",
+  "AgACAgIAAwJmcgABRwAH1QAPAQADAgADeAAHHgQ"
+ ],
+ "document_id": "BQACAgIAAwJmcgABWgAHAQAHHgQ",
+ "cases": [
+  {
+   "case": "block",
+   "value": true,
+   "requests": [
+    "34872e2e000000004ca5e8dd08000000000000003800000000000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "unblock",
+   "value": false,
+   "requests": [
+    "28d350b5000000004ca5e8dd08000000000000003800000000000000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "username",
+   "value": true,
+   "requests": [
+    "7cdd0b3e086e65775f6e616d65000000"
+   ],
+   "answers": [
+    "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+   ]
+  },
+  {
+   "case": "username none",
+   "value": true,
+   "requests": [
+    "7cdd0b3e00000000"
+   ],
+   "answers": [
+    "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+   ]
+  },
+  {
+   "case": "birthday",
+   "value": true,
+   "requests": [
+    "110c6ecc01000000061e8e6c000000000500000006000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "birthday year",
+   "value": false,
+   "requests": [
+    "110c6ecc01000000061e8e6c010000000500000006000000c6070000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "personal chat",
+   "value": true,
+   "requests": [
+    "e00543d9fcbbbc2790010000000000000400000000000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "profile",
+   "value": true,
+   "requests": [
+    "7557517807000000014100000000000002486900"
+   ],
+   "answers": [
+    "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+   ]
+  },
+  {
+   "case": "profile nothing",
+   "value": true,
+   "requests": [
+    "7557517800000000"
+   ],
+   "answers": [
+    "83ccb8b103000000000000000800000000000000380000000000000003426f62"
+   ]
+  },
+  {
+   "case": "emoji status",
+   "value": true,
+   "requests": [
+    "6bded3fb8a06ffe701000000050000000000000000d2496b"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "emoji status forever",
+   "value": true,
+   "requests": [
+    "6bded3fb8a06ffe7000000000600000000000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "emoji status gift",
+   "value": true,
+   "requests": [
+    "6bded3fbbf1d140701000000090000000000000001d2496b"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "emoji status none",
+   "value": true,
+   "requests": [
+    "6bded3fbae1ae12d"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "default emoji statuses",
+   "statuses": [
+    [
+     1,
+     null,
+     1700000001,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     10,
+     9,
+     1700000000,
+     "Cap",
+     "cap-9",
+     11,
+     1,
+     2,
+     3,
+     4
+    ]
+   ],
+   "requests": [
+    "863375d60000000000000000"
+   ],
+   "answers": [
+    "d167c490010000000000000015c4b51c020000008a06ffe701000000010000000000000001f153653b6084710100000009000000000000000a0000000000000003436170056361702d3900000b000000000000000100000002000000030000000400000000f15365"
+   ]
+  },
+  {
+   "case": "common chats",
+   "chats": [
+    [
+     -1000000000400,
+     "SUPERGROUP",
+     "Super"
+    ],
+    [
+     -50,
+     "GROUP",
+     "Group"
+    ]
+   ],
+   "requests": [
+    "04a10ce44ca5e8dd08000000000000003800000000000000000000000000000064000000"
+   ],
+   "answers": [
+    "d59fff6415c4b51c020000004052d17a00210000000000009001000000000000040000000000000005537570657200001c01c13700f1536556f2cb410000000032000000000000000547726f757000001c01c1370300000000f1536501000000"
+   ]
+  },
+  {
+   "case": "common chats slice",
+   "chats": [
+    [
+     -50,
+     "GROUP",
+     "Group"
+    ]
+   ],
+   "requests": [
+    "04a10ce44ca5e8dd09000000000000003f00000000000000000000000000000064000000"
+   ],
+   "answers": [
+    "4411d89c0900000015c4b51c0100000056f2cb410000000032000000000000000547726f757000001c01c1370300000000f1536501000000"
+   ]
+  },
+  {
+   "case": "common chats not a user",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "delete photos",
+   "value": true,
+   "requests": [
+    "2f7fcf8715c4b51c020000004ab9b33b4600000000000000d200000000000000026672004ab9b33b4700000000000000d50000000000000002667200"
+   ],
+   "answers": [
+    "15c4b51c0200000046000000000000004700000000000000"
+   ]
+  },
+  {
+   "case": "delete photo",
+   "value": false,
+   "requests": [
+    "2f7fcf8715c4b51c010000004ab9b33b4700000000000000d50000000000000002667200"
+   ],
+   "answers": [
+    "15c4b51c00000000"
+   ]
+  },
+  {
+   "case": "delete not a photo",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "browser",
+   "settings": [
+    true,
+    false,
+    [
+     [
+      "https://ext.example/p",
+      "ext.example",
+      "EXT.EXAMPLE",
+      77
+     ],
+     [
+      "https://in.example/p",
+      "in.example",
+      "IN.EXAMPLE",
+      null
+     ],
+     [
+      "https://app.example/p",
+      "app.example",
+      "APP.EXAMPLE",
+      null
+     ]
+    ],
+    1
+   ],
+   "requests": [
+    "685765560000000000000000"
+   ],
+   "answers": [
+    "b38ceb790100000015c4b51c0100000097a53c93010000000b6578742e6578616d706c651568747470733a2f2f6578742e6578616d706c652f7000000b4558542e4558414d504c454d0000000000000015c4b51c0200000097a53c93000000000a696e2e6578616d706c65001468747470733a2f2f696e2e6578616d706c652f700000000a494e2e4558414d504c450097a53c93000000000b6170702e6578616d706c651568747470733a2f2f6170702e6578616d706c652f7000000b4150502e4558414d504c450500000000000000"
+   ]
+  },
+  {
+   "case": "browser not modified",
+   "settings": null,
+   "requests": [
+    "685765560000000000000000"
+   ],
+   "answers": [
+    "4e8f1cc3"
+   ]
+  },
+  {
+   "case": "browser change",
+   "settings": [
+    true,
+    false,
+    [
+     [
+      "https://ext.example/p",
+      "ext.example",
+      "EXT.EXAMPLE",
+      77
+     ],
+     [
+      "https://in.example/p",
+      "in.example",
+      "IN.EXAMPLE",
+      null
+     ],
+     [
+      "https://app.example/p",
+      "app.example",
+      "APP.EXAMPLE",
+      null
+     ]
+    ],
+    1
+   ],
+   "requests": [
+    "fe82df9a02000000"
+   ],
+   "answers": [
+    "b38ceb790100000015c4b51c0100000097a53c93010000000b6578742e6578616d706c651568747470733a2f2f6578742e6578616d706c652f7000000b4558542e4558414d504c454d0000000000000015c4b51c0200000097a53c93000000000a696e2e6578616d706c65001468747470733a2f2f696e2e6578616d706c652f700000000a494e2e4558414d504c450097a53c93000000000b6170702e6578616d706c651568747470733a2f2f6170702e6578616d706c652f7000000b4150502e4558414d504c450500000000000000"
+   ]
+  },
+  {
+   "case": "browser exception",
+   "value": true,
+   "requests": [
+    "2942ed6001000000379779bc1168747470733a2f2f782e6578616d706c650000"
+   ],
+   "answers": [
+    "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c0000000000f1536500000000"
+   ]
+  },
+  {
+   "case": "browser exception external",
+   "value": true,
+   "requests": [
+    "2942ed6001000000b57572991168747470733a2f2f792e6578616d706c650000"
+   ],
+   "answers": [
+    "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c0000000000f1536500000000"
+   ]
+  },
+  {
+   "case": "browser remove exception",
+   "value": true,
+   "requests": [
+    "2942ed60020000001168747470733a2f2f782e6578616d706c650000"
+   ],
+   "answers": [
+    "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c0000000000f1536500000000"
+   ]
+  },
+  {
+   "case": "browser remove all",
+   "settings": [
+    true,
+    false,
+    [
+     [
+      "https://ext.example/p",
+      "ext.example",
+      "EXT.EXAMPLE",
+      77
+     ],
+     [
+      "https://in.example/p",
+      "in.example",
+      "IN.EXAMPLE",
+      null
+     ],
+     [
+      "https://app.example/p",
+      "app.example",
+      "APP.EXAMPLE",
+      null
+     ]
+    ],
+    1
+   ],
+   "requests": [
+    "5d76a086"
+   ],
+   "answers": [
+    "b38ceb790100000015c4b51c0100000097a53c93010000000b6578742e6578616d706c651568747470733a2f2f6578742e6578616d706c652f7000000b4558542e4558414d504c454d0000000000000015c4b51c0200000097a53c93000000000a696e2e6578616d706c65001468747470733a2f2f696e2e6578616d706c652f700000000a494e2e4558414d504c450097a53c93000000000b6170702e6578616d706c651568747470733a2f2f6170702e6578616d706c652f7000000b4150502e4558414d504c450500000000000000"
+   ]
+  }
+ ]
+}

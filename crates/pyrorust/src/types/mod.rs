@@ -32,6 +32,7 @@ mod text_composition;
 mod todo;
 mod translation;
 mod user;
+mod user_settings;
 mod welcome_message;
 
 pub use auth::{NextCodeType, SentCode, SentCodeType};
@@ -106,4 +107,5 @@ pub use todo::{
 };
 pub use translation::{FormattedText, TranscribedAudio, TranslatedText};
 pub use user::{User, UserStatus};
+pub use user_settings::{EmojiStatus, WebBrowserSettings, WebDomainException};
 pub use welcome_message::WelcomeMessage;
