@@ -104,6 +104,11 @@ async def main():
         ("options", [T.InlineQueryResultArticle("A", text, id="29")],
          dict(cache_time=10, is_gallery=True, is_personal=True, next_offset="20", switch_pm_text="Go",
               switch_pm_parameter="start")),
+        ("rich", [T.InlineQueryResultArticle("R", T.InputRichMessageContent(T.InputRichMessage(
+            T.RichMessageSourceBlocks([T.InputPageBlockPhoto(PHOTO_ID, caption="chart"),
+                                       T.InputPageBlockParagraph("p")]), is_rtl=True)), id="30", reply_markup=kb),
+                  T.InlineQueryResultPhoto("https://e.com/p.jpg", id="31", input_message_content=T.InputRichMessageContent(
+                      T.InputRichMessage(T.RichMessageSourceHtml("<b>h</b>"))))], {}),
         ("defaults", [], {}),
     ]
 

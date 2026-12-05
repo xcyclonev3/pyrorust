@@ -38,7 +38,7 @@ pub use inline_query_result::{
     InlineQueryResultContact, InlineQueryResultDocument, InlineQueryResultLocation,
     InlineQueryResultPhoto, InlineQueryResultVenue, InlineQueryResultVideo, InlineQueryResultVoice,
     InputContactMessageContent, InputLocationMessageContent, InputMessageContent,
-    InputTextMessageContent, InputVenueMessageContent,
+    InputRichMessageContent, InputTextMessageContent, InputVenueMessageContent,
 };
 pub use input_media::{
     InputMedia, InputMediaAnimation, InputMediaAudio, InputMediaDocument, InputMediaPhoto,

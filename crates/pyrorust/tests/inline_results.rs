@@ -13,9 +13,10 @@ use pyrorust::types::{
     InlineQueryResultCachedPhoto, InlineQueryResultContact, InlineQueryResultDocument,
     InlineQueryResultLocation, InlineQueryResultPhoto, InlineQueryResultVenue,
     InlineQueryResultVideo, InlineQueryResultVoice, InputContactMessageContent,
-    InputLocationMessageContent, InputMessageContent, InputTextMessageContent,
-    InputVenueMessageContent,
+    InputLocationMessageContent, InputMessageContent, InputPageBlock, InputRichMessage,
+    InputRichMessageContent, InputTextMessageContent, InputVenueMessageContent, RichMessageSource,
 };
+use pyrorust::InputFile;
 use pyrorust::{AnswerInlineQueryOptions, ClientError};
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
@@ -389,6 +390,50 @@ async fn requests_match_pyrofork() {
                 }
                 .into()]
             }
+            "rich" => vec![
+                InlineQueryResultArticle {
+                    id: id("30"),
+                    title: "R".into(),
+                    input_message_content: Some(
+                        InputRichMessageContent {
+                            rich_message: InputRichMessage {
+                                is_rtl: true,
+                                ..InputRichMessage::blocks(vec![
+                                    InputPageBlock::Photo {
+                                        photo: InputFile::FileId(photo_id.into()).into(),
+                                        caption: Some("chart".into()),
+                                        has_spoiler: false,
+                                    },
+                                    InputPageBlock::Paragraph { text: "p".into() },
+                                ])
+                            },
+                        }
+                        .into(),
+                    ),
+                    reply_markup: kb(),
+                    ..InlineQueryResultArticle::default()
+                }
+                .into(),
+                InlineQueryResultPhoto {
+                    id: id("31"),
+                    input_message_content: Some(
+                        InputRichMessageContent {
+                            rich_message: InputRichMessage {
+                                source: RichMessageSource::Html {
+                                    text: "<b>h</b>".into(),
+                                    media: vec![],
+                                },
+                                is_rtl: false,
+                                detect_automatic_blocks: false,
+                            },
+                        }
+                        .into(),
+                    ),
+                    photo_url: "https://e.com/p.jpg".into(),
+                    ..InlineQueryResultPhoto::default()
+                }
+                .into(),
+            ],
             "defaults" => vec![],
             other => panic!("no Rust case for {other}"),
         };
@@ -410,7 +455,7 @@ async fn requests_match_pyrofork() {
         );
         checked += 1;
     }
-    assert_eq!(checked, 15);
+    assert_eq!(checked, 16);
     client.stop().await;
 }
 

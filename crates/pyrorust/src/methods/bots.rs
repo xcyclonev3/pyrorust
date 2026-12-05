@@ -197,7 +197,11 @@ impl Client {
         content: &InputMessageContent,
         markup: Option<&InlineKeyboardMarkup>,
     ) -> Result<enums::InputBotInlineMessage, ClientError> {
-        let reply_markup = self.inline_markup(markup).await?;
+        // A rich message's media are uploaded before its keyboard is written.
+        let reply_markup = match content {
+            InputMessageContent::Rich(_) => None,
+            _ => self.inline_markup(markup).await?,
+        };
         Ok(match content {
             InputMessageContent::Text(t) => {
                 let (message, entities) =
@@ -247,6 +251,14 @@ impl Client {
                 reply_markup,
             }
             .into(),
+            InputMessageContent::Rich(r) => {
+                let rich_message = r.rich_message.write(self, None, None).await?;
+                types::InputBotInlineMessageRichMessage {
+                    reply_markup: self.inline_markup(markup).await?,
+                    rich_message,
+                }
+                .into()
+            }
         })
     }
 

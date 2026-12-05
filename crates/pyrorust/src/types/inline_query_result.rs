@@ -3,7 +3,7 @@
 //! [`crate::Client::answer_inline_query`].
 
 use crate::parser::ParseMode;
-use crate::types::{InlineKeyboardMarkup, MessageEntity};
+use crate::types::{InlineKeyboardMarkup, InputRichMessage, MessageEntity};
 
 /// A text message (pyrofork `InputTextMessageContent`).
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -80,6 +80,14 @@ pub struct InputContactMessageContent {
     pub vcard: Option<String>,
 }
 
+/// A rich message (pyrofork `InputRichMessageContent`); its media are
+/// uploaded for the bot's own chat.
+#[derive(Debug, Clone, PartialEq)]
+pub struct InputRichMessageContent {
+    /// The rich message.
+    pub rich_message: InputRichMessage,
+}
+
 /// What a chosen result sends instead of its own media (pyrofork
 /// `InputMessageContent`).
 #[derive(Debug, Clone, PartialEq)]
@@ -92,6 +100,8 @@ pub enum InputMessageContent {
     Venue(InputVenueMessageContent),
     /// A contact.
     Contact(InputContactMessageContent),
+    /// A rich message.
+    Rich(InputRichMessageContent),
 }
 
 macro_rules! content_from {
@@ -108,7 +118,8 @@ content_from!(
     Text(InputTextMessageContent),
     Location(InputLocationMessageContent),
     Venue(InputVenueMessageContent),
-    Contact(InputContactMessageContent)
+    Contact(InputContactMessageContent),
+    Rich(InputRichMessageContent)
 );
 
 /// A link to an article or web page (pyrofork `InlineQueryResultArticle`).
