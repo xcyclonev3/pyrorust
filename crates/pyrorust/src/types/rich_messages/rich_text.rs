@@ -300,32 +300,6 @@ fn trim_first(text: String, c: char) -> String {
     }
 }
 
-/// Python's `urllib.parse.unquote`: `%XX` sequences decoded as UTF-8,
-/// invalid bytes replaced.
-pub(crate) fn unquote(text: &str) -> String {
-    if !text.contains('%') {
-        return text.to_owned();
-    }
-    let bytes = text.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'%' && i + 2 < bytes.len() {
-            let hex = &bytes[i + 1..i + 3];
-            let digits = hex.iter().all(u8::is_ascii_hexdigit);
-            let value = std::str::from_utf8(hex).ok().filter(|_| digits);
-            if let Some(b) = value.and_then(|h| u8::from_str_radix(h, 16).ok()) {
-                out.push(b);
-                i += 3;
-                continue;
-            }
-        }
-        out.push(bytes[i]);
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
-}
-
 impl RichText {
     /// pyrofork `RichText._parse` with an empty context (no media, no
     /// anchors).
@@ -354,7 +328,7 @@ impl RichText {
             }
             R::TextUrl(t) => {
                 if let Some(anchor) = t.url.strip_prefix('#') {
-                    for name in [anchor.to_owned(), unquote(anchor)] {
+                    for name in [anchor.to_owned(), crate::utils::unquote(anchor)] {
                         if let Some(&has_text) = cx.anchors.get(&name) {
                             let url = Some(t.url.clone());
                             return if has_text {

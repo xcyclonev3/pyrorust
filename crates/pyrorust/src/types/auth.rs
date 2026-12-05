@@ -1,6 +1,6 @@
 //! Login types (pyrofork `types.SentCode`, `enums.SentCodeType`,
 //! `enums.NextCodeType`) and the account's sessions (`ActiveSession`,
-//! `ActiveSessions`, D148).
+//! `ActiveSessions`, D148) and OAuth links (`OauthLinkInfo`, D149).
 
 use pyrorust_tl::enums;
 
@@ -219,6 +219,63 @@ impl ActiveSessions {
                 .iter()
                 .map(ActiveSession::from_raw)
                 .collect(),
+        }
+    }
+}
+
+/// A request to log in to a website or app with the account, from an OAuth
+/// link (pyrofork `OauthLinkInfo`, D149).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct OauthLinkInfo {
+    /// The link, as `get_oauth_link_info` sent it.
+    pub url: String,
+    /// The domain of the website.
+    pub domain: String,
+    /// The bot that logs the user in.
+    pub bot: Option<crate::types::User>,
+    /// The id of the user the website expects, if any.
+    pub user_id: Option<i64>,
+    /// The request comes from an app.
+    pub is_from_app: bool,
+    /// The verified name of that app.
+    pub verified_app_name: Option<String>,
+    /// The bot asks to send messages to the user.
+    pub request_write_access: bool,
+    /// The bot asks for the phone number.
+    pub request_phone_number_access: bool,
+    /// The browser of the request.
+    pub browser: Option<String>,
+    /// Its platform.
+    pub platform: Option<String>,
+    /// Its IP address.
+    pub ip_address: Option<String>,
+    /// Where it comes from.
+    pub location: Option<String>,
+    /// The match codes are to be checked first
+    /// (`check_oauth_request_match_code`).
+    pub match_code_first: bool,
+    /// The codes, one of which the website shows (`None` without any).
+    pub match_codes: Option<Vec<String>>,
+}
+
+impl OauthLinkInfo {
+    /// pyrofork `OauthLinkInfo._parse`.
+    pub fn from_raw(request: &pyrorust_tl::types::UrlAuthResultRequest, url: &str) -> Self {
+        OauthLinkInfo {
+            url: url.to_string(),
+            domain: request.domain.clone(),
+            bot: crate::types::User::from_raw(&request.bot),
+            user_id: request.user_id_hint.filter(|id| *id != 0),
+            is_from_app: request.is_app,
+            verified_app_name: request.verified_app_name.clone(),
+            request_write_access: request.request_write_access,
+            request_phone_number_access: request.request_phone_number,
+            browser: request.browser.clone(),
+            platform: request.platform.clone(),
+            ip_address: request.ip.clone(),
+            location: request.region.clone(),
+            match_code_first: request.match_codes_first,
+            match_codes: request.match_codes.clone().filter(|c| !c.is_empty()),
         }
     }
 }

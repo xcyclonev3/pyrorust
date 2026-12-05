@@ -197,6 +197,50 @@ pub fn python_int(text: &str) -> Option<i64> {
     Some(if negative { -value } else { value })
 }
 
+/// Python's `urllib.parse.unquote`: `%XX` sequences decoded as UTF-8,
+/// invalid bytes replaced.
+pub(crate) fn unquote(text: &str) -> String {
+    if !text.contains('%') {
+        return text.to_owned();
+    }
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            let hex = &bytes[i + 1..i + 3];
+            let digits = hex.iter().all(u8::is_ascii_hexdigit);
+            let value = std::str::from_utf8(hex).ok().filter(|_| digits);
+            if let Some(b) = value.and_then(|h| u8::from_str_radix(h, 16).ok()) {
+                out.push(b);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Python's `urllib.parse.unquote_plus`: [`unquote`] with `+` as a space.
+pub(crate) fn unquote_plus(text: &str) -> String {
+    unquote(&text.replace('+', " "))
+}
+
+/// Python's `urllib.parse.quote(name, safe="")`.
+pub(crate) fn quote(name: &str) -> String {
+    let mut out = String::with_capacity(name.len());
+    for b in name.bytes() {
+        if b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-' | b'~') {
+            out.push(char::from(b));
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

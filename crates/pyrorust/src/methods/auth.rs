@@ -1,7 +1,8 @@
 //! Login methods (port of pyrogram/methods/auth: send_code, resend_code,
 //! sign_in, check_password, get_password_hint, send_recovery_code,
-//! recover_password, log_out, get_active_sessions, dismiss_web_token) and
-//! the login flow of pyrofork's
+//! recover_password, log_out, get_active_sessions, dismiss_web_token,
+//! get_oauth_link_info, accept_oauth_request, decline_oauth_request,
+//! check_oauth_request_match_code) and the login flow of pyrofork's
 //! `Client.authorize`, with the questions asked through [`LoginInput`]
 //! instead of the terminal.
 
@@ -15,7 +16,8 @@ use pyrorust_session::InvocationError;
 use pyrorust_tl::{enums, functions, types};
 
 use crate::methods::bots::{accepted_url, url_auth_info};
-use crate::types::{ActiveSessions, LoginUrlInfo, SentCode, User};
+use crate::types::{ActiveSessions, LoginUrlInfo, OauthLinkInfo, SentCode, User};
+use crate::utils::{quote, unquote, unquote_plus};
 use crate::{Client, ClientError};
 
 /// A boxed future, for [`LoginInput`] implementations.
@@ -346,6 +348,84 @@ impl Client {
         accepted_url(result, link.to_string())
     }
 
+    /// What an OAuth link asks: a website or app that wants the user to log
+    /// in with the account (pyrofork `get_oauth_link_info`). The link is
+    /// `tg://oauth?token=…` or `tg://resolve?domain=oauth&startapp=…`,
+    /// written again as Telegram takes it; others are `InvalidArgument`
+    /// before any request. An answer that is no request is pyrofork's
+    /// `UrlExpired` (400 URL_EXPIRED), as TDLib's.
+    pub async fn get_oauth_link_info(
+        &self,
+        url: &str,
+        in_app_origin: Option<&str>,
+    ) -> Result<OauthLinkInfo, ClientError> {
+        let url = oauth_link(url)?;
+        let result = self
+            .invoke(&functions::messages::RequestUrlAuth {
+                peer: None,
+                msg_id: None,
+                button_id: None,
+                url: Some(url.clone()),
+                in_app_origin: in_app_origin.filter(|o| !o.is_empty()).map(str::to_string),
+            })
+            .await?;
+        match result {
+            enums::UrlAuthResult::UrlAuthResultRequest(r) => Ok(OauthLinkInfo::from_raw(&r, &url)),
+            _ => {
+                let error = RpcError::new(400, "URL_EXPIRED").caused_by("messages.RequestUrlAuth");
+                Err(ClientError::Invocation(InvocationError::Rpc(error)))
+            }
+        }
+    }
+
+    /// Accepts the login request of an OAuth link (pyrofork
+    /// `accept_oauth_request`; `url` as [`OauthLinkInfo::url`]): the URL to
+    /// open, `None` when there is none.
+    pub async fn accept_oauth_request(
+        &self,
+        url: &str,
+        match_code: Option<&str>,
+        allow_write_access: bool,
+        allow_phone_number_access: bool,
+    ) -> Result<Option<String>, ClientError> {
+        let result = self
+            .invoke(&functions::messages::AcceptUrlAuth {
+                write_allowed: allow_write_access,
+                share_phone_number: allow_phone_number_access,
+                peer: None,
+                msg_id: None,
+                button_id: None,
+                url: Some(url.to_string()),
+                match_code: match_code.map(str::to_string),
+                tonconnect_session: None,
+            })
+            .await?;
+        accepted_url(result, url.to_string())
+    }
+
+    /// Declines the login request of an OAuth link (pyrofork
+    /// `decline_oauth_request`).
+    pub async fn decline_oauth_request(&self, url: &str) -> Result<bool, ClientError> {
+        self.invoke(&functions::messages::DeclineUrlAuth {
+            url: url.to_string(),
+        })
+        .await
+    }
+
+    /// Whether `match_code` is the code the website of an OAuth link shows
+    /// (pyrofork `check_oauth_request_match_code`).
+    pub async fn check_oauth_request_match_code(
+        &self,
+        url: &str,
+        match_code: &str,
+    ) -> Result<bool, ClientError> {
+        self.invoke(&functions::messages::CheckUrlAuthMatchCode {
+            url: url.to_string(),
+            match_code: match_code.to_string(),
+        })
+        .await
+    }
+
     /// The sessions logged in to the account (pyrofork
     /// `get_active_sessions`).
     pub async fn get_active_sessions(&self) -> Result<ActiveSessions, ClientError> {
@@ -363,6 +443,48 @@ impl Client {
         })
         .await
     }
+}
+
+/// pyrofork `get_oauth_link`: an OAuth link as Telegram takes it, from
+/// `tg:` links (the fragment left out, the first value of each argument).
+pub(crate) fn oauth_link(url: &str) -> Result<String, ClientError> {
+    let link = url.split('#').next().unwrap_or_default();
+    let scheme: String = link.chars().take(3).collect();
+    if let Some(rest) = link.get(3..).filter(|_| scheme.to_lowercase() == "tg:") {
+        let rest = rest.strip_prefix("//").unwrap_or(rest);
+        let rest = rest.strip_prefix('/').unwrap_or(rest);
+        let (path, query) = rest.split_once('?').unwrap_or((rest, ""));
+        let path = unquote(path);
+        let mut path: Vec<&str> = path.split('/').collect();
+        while path.last().is_some_and(|p| p.is_empty()) {
+            path.pop();
+        }
+        let args: Vec<(String, String)> = query
+            .split('&')
+            .map(|arg| {
+                let (key, value) = arg.split_once('=').unwrap_or((arg, ""));
+                (unquote_plus(key), unquote_plus(value))
+            })
+            .collect();
+        // The first value of an argument.
+        let arg = |name: &str| {
+            args.iter()
+                .find(|(k, _)| k == name)
+                .map(|(_, v)| v.as_str())
+                .filter(|v| !v.is_empty())
+        };
+        if path == ["oauth"] {
+            if let Some(token) = arg("token") {
+                return Ok(format!("tg://oauth?token={}", quote(token)));
+            }
+        }
+        if path == ["resolve"] && arg("domain") == Some("oauth") && arg("post").is_none() {
+            if let Some(app) = arg("startapp") {
+                return Ok(format!("tg://resolve?domain=oauth&startapp={}", quote(app)));
+            }
+        }
+    }
+    Err(ClientError::InvalidArgument("Invalid OAuth URL specified"))
 }
 
 /// The code of an `auth.SentCode` answer.

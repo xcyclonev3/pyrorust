@@ -455,19 +455,6 @@ fn upload_source(file: &InputFile) -> Result<crate::methods::files::UploadSource
         .ok_or(ClientError::InvalidArgument("this file can't be uploaded"))
 }
 
-/// Python's `urllib.parse.quote(name, safe="")`.
-fn quote(name: &str) -> String {
-    let mut out = String::with_capacity(name.len());
-    for b in name.bytes() {
-        if b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-' | b'~') {
-            out.push(char::from(b));
-        } else {
-            out.push_str(&format!("%{b:02X}"));
-        }
-    }
-    out
-}
-
 /// pyrofork `write_rich_text` with a text that may be missing: an empty
 /// text for none.
 async fn write_text(
@@ -607,7 +594,7 @@ impl RichText {
                 ..
             } => types::TextUrl {
                 text: write_text(Some(text), w).await?,
-                url: format!("#{}", quote(name)),
+                url: format!("#{}", crate::utils::quote(name)),
                 webpage_id: 0,
             }
             .into(),

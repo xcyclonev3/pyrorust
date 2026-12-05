@@ -1,0 +1,521 @@
+{
+ "links": [
+  "tg://oauth?token=abc",
+  "TG:oauth?token=a b&token=second",
+  "tg:///oauth/?token=x%2By#frag",
+  "tg://oauth?token=",
+  "tg://resolve?domain=oauth&startapp=app+1",
+  "tg://resolve?domain=oauth&startapp=s&post=1",
+  "tg://resolve?domain=oauth&startapp=s&post=",
+  "tg://resolve?domain=other&startapp=s",
+  "tg://resolve/?startapp=%2Fx&domain=oauth",
+  "https://t.me/oauth?token=x",
+  "tg://o%61uth?token=t",
+  "tg://oauth/extra?token=t",
+  "tg://oauth?=v&token=ü&b",
+  "tg:/oauth?token=a%26b",
+  "tg://join?domain=oauth&startapp=s",
+  "tg://oauth?t%6Fken=k",
+  ""
+ ],
+ "cases": [
+  {
+   "case": "link 0",
+   "result": {
+    "url": "tg://oauth?token=abc",
+    "domain": "example.org",
+    "bot": [
+     21,
+     "Auth"
+    ],
+    "user_id": 8,
+    "is_from_app": true,
+    "verified_app_name": "Example",
+    "request_write_access": true,
+    "request_phone_number_access": true,
+    "browser": "Firefox",
+    "platform": "Linux",
+    "ip_address": "1.2.3.4",
+    "location": "Jakarta, ID",
+    "match_code_first": true,
+    "match_codes": [
+     "12",
+     "34"
+    ]
+   },
+   "requests": [
+    "9cc94c89040000001474673a2f2f6f617574683f746f6b656e3d616263000000"
+   ],
+   "answers": [
+    "6761cabdff00000083ccb8b10b4000000000000015000000000000000300000000000000044175746800000008617574685f626f74000000010000000b6578616d706c652e6f72670746697265666f78054c696e7578000007312e322e332e340b4a616b617274612c20494415c4b51c0200000002313200023334000800000000000000074578616d706c65"
+   ]
+  },
+  {
+   "case": "link 1",
+   "result": {
+    "url": "tg://oauth?token=a%20b",
+    "domain": "example.org",
+    "bot": [
+     21,
+     "Auth"
+    ],
+    "user_id": 8,
+    "is_from_app": true,
+    "verified_app_name": "Example",
+    "request_write_access": true,
+    "request_phone_number_access": true,
+    "browser": "Firefox",
+    "platform": "Linux",
+    "ip_address": "1.2.3.4",
+    "location": "Jakarta, ID",
+    "match_code_first": true,
+    "match_codes": [
+     "12",
+     "34"
+    ]
+   },
+   "requests": [
+    "9cc94c89040000001674673a2f2f6f617574683f746f6b656e3d612532306200"
+   ],
+   "answers": [
+    "6761cabdff00000083ccb8b10b4000000000000015000000000000000300000000000000044175746800000008617574685f626f74000000010000000b6578616d706c652e6f72670746697265666f78054c696e7578000007312e322e332e340b4a616b617274612c20494415c4b51c0200000002313200023334000800000000000000074578616d706c65"
+   ]
+  },
+  {
+   "case": "link 2",
+   "result": {
+    "url": "tg://oauth?token=x%2By",
+    "domain": "example.org",
+    "bot": [
+     21,
+     "Auth"
+    ],
+    "user_id": 8,
+    "is_from_app": true,
+    "verified_app_name": "Example",
+    "request_write_access": true,
+    "request_phone_number_access": true,
+    "browser": "Firefox",
+    "platform": "Linux",
+    "ip_address": "1.2.3.4",
+    "location": "Jakarta, ID",
+    "match_code_first": true,
+    "match_codes": [
+     "12",
+     "34"
+    ]
+   },
+   "requests": [
+    "9cc94c89040000001674673a2f2f6f617574683f746f6b656e3d782532427900"
+   ],
+   "answers": [
+    "6761cabdff00000083ccb8b10b4000000000000015000000000000000300000000000000044175746800000008617574685f626f74000000010000000b6578616d706c652e6f72670746697265666f78054c696e7578000007312e322e332e340b4a616b617274612c20494415c4b51c0200000002313200023334000800000000000000074578616d706c65"
+   ]
+  },
+  {
+   "case": "link 3",
+   "result": "ValueError: Invalid OAuth URL specified",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "link 4",
+   "result": {
+    "url": "tg://resolve?domain=oauth&startapp=app%201",
+    "domain": "example.org",
+    "bot": [
+     21,
+     "Auth"
+    ],
+    "user_id": 8,
+    "is_from_app": true,
+    "verified_app_name": "Example",
+    "request_write_access": true,
+    "request_phone_number_access": true,
+    "browser": "Firefox",
+    "platform": "Linux",
+    "ip_address": "1.2.3.4",
+    "location": "Jakarta, ID",
+    "match_code_first": true,
+    "match_codes": [
+     "12",
+     "34"
+    ]
+   },
+   "requests": [
+    "9cc94c89040000002a74673a2f2f7265736f6c76653f646f6d61696e3d6f617574682673746172746170703d6170702532303100"
+   ],
+   "answers": [
+    "6761cabdff00000083ccb8b10b4000000000000015000000000000000300000000000000044175746800000008617574685f626f74000000010000000b6578616d706c652e6f72670746697265666f78054c696e7578000007312e322e332e340b4a616b617274612c20494415c4b51c0200000002313200023334000800000000000000074578616d706c65"
+   ]
+  },
+  {
+   "case": "link 5",
+   "result": "ValueError: Invalid OAuth URL specified",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "link 6",
+   "result": {
+    "url": "tg://resolve?domain=oauth&startapp=s",
+    "domain": "example.org",
+    "bot": [
+     21,
+     "Auth"
+    ],
+    "user_id": 8,
+    "is_from_app": true,
+    "verified_app_name": "Example",
+    "request_write_access": true,
+    "request_phone_number_access": true,
+    "browser": "Firefox",
+    "platform": "Linux",
+    "ip_address": "1.2.3.4",
+    "location": "Jakarta, ID",
+    "match_code_first": true,
+    "match_codes": [
+     "12",
+     "34"
+    ]
+   },
+   "requests": [
+    "9cc94c89040000002474673a2f2f7265736f6c76653f646f6d61696e3d6f617574682673746172746170703d73000000"
+   ],
+   "answers": [
+    "6761cabdff00000083ccb8b10b4000000000000015000000000000000300000000000000044175746800000008617574685f626f74000000010000000b6578616d706c652e6f72670746697265666f78054c696e7578000007312e322e332e340b4a616b617274612c20494415c4b51c0200000002313200023334000800000000000000074578616d706c65"
+   ]
+  },
+  {
+   "case": "link 7",
+   "result": "ValueError: Invalid OAuth URL specified",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "link 8",
+   "result": {
+    "url": "tg://resolve?domain=oauth&startapp=%2Fx",
+    "domain": "example.org",
+    "bot": [
+     21,
+     "Auth"
+    ],
+    "user_id": 8,
+    "is_from_app": true,
+    "verified_app_name": "Example",
+    "request_write_access": true,
+    "request_phone_number_access": true,
+    "browser": "Firefox",
+    "platform": "Linux",
+    "ip_address": "1.2.3.4",
+    "location": "Jakarta, ID",
+    "match_code_first": true,
+    "match_codes": [
+     "12",
+     "34"
+    ]
+   },
+   "requests": [
+    "9cc94c89040000002774673a2f2f7265736f6c76653f646f6d61696e3d6f617574682673746172746170703d25324678"
+   ],
+   "answers": [
+    "6761cabdff00000083ccb8b10b4000000000000015000000000000000300000000000000044175746800000008617574685f626f74000000010000000b6578616d706c652e6f72670746697265666f78054c696e7578000007312e322e332e340b4a616b617274612c20494415c4b51c0200000002313200023334000800000000000000074578616d706c65"
+   ]
+  },
+  {
+   "case": "link 9",
+   "result": "ValueError: Invalid OAuth URL specified",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "link 10",
+   "result": {
+    "url": "tg://oauth?token=t",
+    "domain": "example.org",
+    "bot": [
+     21,
+     "Auth"
+    ],
+    "user_id": 8,
+    "is_from_app": true,
+    "verified_app_name": "Example",
+    "request_write_access": true,
+    "request_phone_number_access": true,
+    "browser": "Firefox",
+    "platform": "Linux",
+    "ip_address": "1.2.3.4",
+    "location": "Jakarta, ID",
+    "match_code_first": true,
+    "match_codes": [
+     "12",
+     "34"
+    ]
+   },
+   "requests": [
+    "9cc94c89040000001274673a2f2f6f617574683f746f6b656e3d7400"
+   ],
+   "answers": [
+    "6761cabdff00000083ccb8b10b4000000000000015000000000000000300000000000000044175746800000008617574685f626f74000000010000000b6578616d706c652e6f72670746697265666f78054c696e7578000007312e322e332e340b4a616b617274612c20494415c4b51c0200000002313200023334000800000000000000074578616d706c65"
+   ]
+  },
+  {
+   "case": "link 11",
+   "result": "ValueError: Invalid OAuth URL specified",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "link 12",
+   "result": {
+    "url": "tg://oauth?token=%C3%BC",
+    "domain": "example.org",
+    "bot": [
+     21,
+     "Auth"
+    ],
+    "user_id": 8,
+    "is_from_app": true,
+    "verified_app_name": "Example",
+    "request_write_access": true,
+    "request_phone_number_access": true,
+    "browser": "Firefox",
+    "platform": "Linux",
+    "ip_address": "1.2.3.4",
+    "location": "Jakarta, ID",
+    "match_code_first": true,
+    "match_codes": [
+     "12",
+     "34"
+    ]
+   },
+   "requests": [
+    "9cc94c89040000001774673a2f2f6f617574683f746f6b656e3d254333254243"
+   ],
+   "answers": [
+    "6761cabdff00000083ccb8b10b4000000000000015000000000000000300000000000000044175746800000008617574685f626f74000000010000000b6578616d706c652e6f72670746697265666f78054c696e7578000007312e322e332e340b4a616b617274612c20494415c4b51c0200000002313200023334000800000000000000074578616d706c65"
+   ]
+  },
+  {
+   "case": "link 13",
+   "result": {
+    "url": "tg://oauth?token=a%26b",
+    "domain": "example.org",
+    "bot": [
+     21,
+     "Auth"
+    ],
+    "user_id": 8,
+    "is_from_app": true,
+    "verified_app_name": "Example",
+    "request_write_access": true,
+    "request_phone_number_access": true,
+    "browser": "Firefox",
+    "platform": "Linux",
+    "ip_address": "1.2.3.4",
+    "location": "Jakarta, ID",
+    "match_code_first": true,
+    "match_codes": [
+     "12",
+     "34"
+    ]
+   },
+   "requests": [
+    "9cc94c89040000001674673a2f2f6f617574683f746f6b656e3d612532366200"
+   ],
+   "answers": [
+    "6761cabdff00000083ccb8b10b4000000000000015000000000000000300000000000000044175746800000008617574685f626f74000000010000000b6578616d706c652e6f72670746697265666f78054c696e7578000007312e322e332e340b4a616b617274612c20494415c4b51c0200000002313200023334000800000000000000074578616d706c65"
+   ]
+  },
+  {
+   "case": "link 14",
+   "result": "ValueError: Invalid OAuth URL specified",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "link 15",
+   "result": {
+    "url": "tg://oauth?token=k",
+    "domain": "example.org",
+    "bot": [
+     21,
+     "Auth"
+    ],
+    "user_id": 8,
+    "is_from_app": true,
+    "verified_app_name": "Example",
+    "request_write_access": true,
+    "request_phone_number_access": true,
+    "browser": "Firefox",
+    "platform": "Linux",
+    "ip_address": "1.2.3.4",
+    "location": "Jakarta, ID",
+    "match_code_first": true,
+    "match_codes": [
+     "12",
+     "34"
+    ]
+   },
+   "requests": [
+    "9cc94c89040000001274673a2f2f6f617574683f746f6b656e3d6b00"
+   ],
+   "answers": [
+    "6761cabdff00000083ccb8b10b4000000000000015000000000000000300000000000000044175746800000008617574685f626f74000000010000000b6578616d706c652e6f72670746697265666f78054c696e7578000007312e322e332e340b4a616b617274612c20494415c4b51c0200000002313200023334000800000000000000074578616d706c65"
+   ]
+  },
+  {
+   "case": "link 16",
+   "result": "ValueError: Invalid OAuth URL specified",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "info",
+   "result": {
+    "url": "tg://oauth?token=t",
+    "domain": "example.org",
+    "bot": [
+     21,
+     "Auth"
+    ],
+    "user_id": 8,
+    "is_from_app": true,
+    "verified_app_name": "Example",
+    "request_write_access": true,
+    "request_phone_number_access": true,
+    "browser": "Firefox",
+    "platform": "Linux",
+    "ip_address": "1.2.3.4",
+    "location": "Jakarta, ID",
+    "match_code_first": true,
+    "match_codes": [
+     "12",
+     "34"
+    ]
+   },
+   "requests": [
+    "9cc94c890c0000001274673a2f2f6f617574683f746f6b656e3d74000f68747470733a2f2f6170702e6f7267"
+   ],
+   "answers": [
+    "6761cabdff00000083ccb8b10b4000000000000015000000000000000300000000000000044175746800000008617574685f626f74000000010000000b6578616d706c652e6f72670746697265666f78054c696e7578000007312e322e332e340b4a616b617274612c20494415c4b51c0200000002313200023334000800000000000000074578616d706c65"
+   ]
+  },
+  {
+   "case": "info plain",
+   "result": {
+    "url": "tg://oauth?token=t",
+    "domain": "plain.org",
+    "bot": null,
+    "user_id": null,
+    "is_from_app": false,
+    "verified_app_name": null,
+    "request_write_access": false,
+    "request_phone_number_access": false,
+    "browser": null,
+    "platform": null,
+    "ip_address": null,
+    "location": null,
+    "match_code_first": false,
+    "match_codes": null
+   },
+   "requests": [
+    "9cc94c89040000001274673a2f2f6f617574683f746f6b656e3d7400"
+   ],
+   "answers": [
+    "6761cabd100000007a4bbcd3050000000000000009706c61696e2e6f726700000000000000000000"
+   ]
+  },
+  {
+   "case": "info accepted",
+   "result": "error:400:URL_EXPIRED",
+   "requests": [
+    "9cc94c89040000001274673a2f2f6f617574683f746f6b656e3d7400"
+   ],
+   "answers": [
+    "a08f3a62010000001868747470733a2f2f6578616d706c652e6f72672f646f6e65000000"
+   ]
+  },
+  {
+   "case": "info default",
+   "result": "error:400:URL_EXPIRED",
+   "requests": [
+    "9cc94c89040000001274673a2f2f6f617574683f746f6b656e3d7400"
+   ],
+   "answers": [
+    "1fdbd6a9"
+   ]
+  },
+  {
+   "case": "accept",
+   "result": "https://example.org/done",
+   "requests": [
+    "924edd181d0000001274673a2f2f6f617574683f746f6b656e3d740002313200"
+   ],
+   "answers": [
+    "a08f3a62010000001868747470733a2f2f6578616d706c652e6f72672f646f6e65000000"
+   ]
+  },
+  {
+   "case": "accept toast",
+   "result": null,
+   "requests": [
+    "924edd18040000001274673a2f2f6f617574683f746f6b656e3d7400"
+   ],
+   "answers": [
+    "a08f3a6200000000"
+   ]
+  },
+  {
+   "case": "accept default",
+   "result": "u",
+   "requests": [
+    "924edd18140000000175000000000000"
+   ],
+   "answers": [
+    "1fdbd6a9"
+   ]
+  },
+  {
+   "case": "accept request",
+   "result": "ValueError: Unexpected authorization request received while accepting the authorization",
+   "requests": [
+    "924edd180400000001750000"
+   ],
+   "answers": [
+    "6761cabd100000007a4bbcd3050000000000000009706c61696e2e6f726700000000000000000000"
+   ]
+  },
+  {
+   "case": "decline",
+   "result": true,
+   "requests": [
+    "bc6b43351274673a2f2f6f617574683f746f6b656e3d7400"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "match code",
+   "result": true,
+   "requests": [
+    "0b7ba4c91274673a2f2f6f617574683f746f6b656e3d740002333400"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "wrong match code",
+   "result": false,
+   "requests": [
+    "0b7ba4c90175000000000000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  }
+ ]
+}
