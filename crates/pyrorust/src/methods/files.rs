@@ -423,6 +423,45 @@ impl Client {
         Ok(out)
     }
 
+    /// Streams a file id, media or message part by part (pyrofork
+    /// `stream_media`): `limit` parts of 1 MiB (0: all), from part `offset`.
+    /// A negative offset counts from the end of the media, which needs its
+    /// size (a message or media; a bare file id is `InvalidArgument`); one
+    /// that stays negative counts from the start, as pyrofork's
+    /// `abs(offset)`. A message without media is `InvalidArgument`.
+    pub async fn stream_media(
+        &self,
+        media: &(impl Downloadable + ?Sized),
+        limit: u32,
+        offset: i64,
+    ) -> Result<FileDownload, ClientError> {
+        let media = media.media_file().ok_or(ClientError::InvalidArgument(
+            "This message doesn't contain any downloadable media",
+        ))?;
+        let file_id = FileId::decode(&media.file_id)
+            .map_err(|_| ClientError::InvalidArgument("invalid file id"))?;
+        let mut offset = offset;
+        if offset < 0 {
+            if media.file_size == 0 {
+                return Err(ClientError::InvalidArgument(
+                    "Negative offsets are not supported for file ids, pass a Message object instead",
+                ));
+            }
+            let chunks = media.file_size.div_ceil(DOWNLOAD_CHUNK as u64);
+            offset = offset.saturating_add(i64::try_from(chunks).unwrap_or(i64::MAX));
+        }
+        self.get_file(
+            &file_id,
+            DownloadOptions {
+                file_size: media.file_size,
+                limit,
+                offset: u32::try_from(offset.unsigned_abs()).unwrap_or(u32::MAX),
+                progress: None,
+            },
+        )
+        .await
+    }
+
     /// Downloads a file id, media or message (pyrofork `download_media`) to
     /// the path [`download_path`] gives for `file_name`: `"downloads/"` (or
     /// `""`) puts it in `downloads/` under its own or a generated name, a

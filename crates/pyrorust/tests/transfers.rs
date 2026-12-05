@@ -757,3 +757,76 @@ async fn download_media_names_files_as_pyrofork() {
     );
     client.stop().await;
 }
+
+/// pyrofork stream_media(message / file id, limit, offset): parts from
+/// `offset` (negative: from the end of the media, as many as its size has;
+/// still negative: `abs`), `limit` of them; a negative offset needs the
+/// media's size, a message needs media.
+#[tokio::test]
+async fn stream_media_reads_parts_as_pyrofork() {
+    let full = data(3 * CHUNK + 5);
+    let store = Shared::default();
+    store.lock().unwrap().files.insert(3, full.clone());
+    let (client, server, _dir) = client(&store).await;
+    let file_id = document(3, 2).encode();
+    let message = Message {
+        document: Some(Document {
+            info: DocumentInfo {
+                file_id: file_id.clone(),
+                file_unique_id: String::new(),
+                mime_type: "application/zip".into(),
+                file_size: full.len() as i64,
+                date: 1_700_000_123,
+                thumbs: vec![],
+            },
+            file_name: None,
+        }),
+        ..Message::default()
+    };
+    let chunk = |i: usize| full[i * CHUNK..((i + 1) * CHUNK).min(full.len())].to_vec();
+    let cases: [(u32, i64, &[usize]); 5] = [
+        (0, -1, &[3]),
+        (2, 1, &[1, 2]),
+        (0, -6, &[2, 3]),
+        (1, -3, &[1]),
+        (0, 0, &[0, 1, 2, 3]),
+    ];
+    for (limit, offset, parts) in cases {
+        let before = get_file_offsets(&server, 3).len();
+        let mut stream = client.stream_media(&message, limit, offset).await.unwrap();
+        let mut got = Vec::new();
+        while let Some(c) = stream.next_chunk().await.unwrap() {
+            got.push(c);
+        }
+        let want: Vec<Vec<u8>> = parts.iter().map(|&i| chunk(i)).collect();
+        assert!(got == want, "limit {limit}, offset {offset}");
+        let offsets: Vec<i64> = parts.iter().map(|&i| (i * CHUNK) as i64).collect();
+        assert_eq!(get_file_offsets(&server, 3)[before..], offsets);
+    }
+
+    // A file id: no size, so the parts go on until a short one.
+    let before = get_file_offsets(&server, 3).len();
+    let mut stream = client.stream_media(file_id.as_str(), 1, 2).await.unwrap();
+    assert!(stream.next_chunk().await.unwrap().unwrap() == chunk(2));
+    assert!(stream.next_chunk().await.unwrap().is_none());
+    assert_eq!(get_file_offsets(&server, 3)[before..], [2 * CHUNK as i64]);
+
+    // pyrofork's ValueErrors.
+    for (error, message) in [
+        (
+            client.stream_media(file_id.as_str(), 0, -1).await,
+            "Negative offsets are not supported for file ids, pass a Message object instead",
+        ),
+        (
+            client.stream_media(&Message::default(), 0, 0).await,
+            "This message doesn't contain any downloadable media",
+        ),
+    ] {
+        let error = error.unwrap_err();
+        assert!(
+            matches!(error, ClientError::InvalidArgument(m) if m == message),
+            "{error:?}"
+        );
+    }
+    client.stop().await;
+}
