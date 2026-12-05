@@ -333,6 +333,11 @@ async def main():
             GROUP, types.ChatPermissions(can_send_messages=False, can_send_media_messages=True,
                                          can_edit_chat_list=True)),
          [GROUP_FULL, GROUP_PINNED, updates(GROUP_RAW)]),
+        # A community without default rights: nothing banned yet.
+        ("permissions community", lambda: client.set_chat_permissions(
+            COMMUNITY, types.ChatPermissions(can_edit_chat_list=False)),
+         [chat_full(raw.types.CommunityFull(id=500, about="", chat_photo=raw.types.PhotoEmpty(id=0),
+                                            linked_peers=[]), [COMMUNITY_RAW]), updates(COMMUNITY_RAW)]),
     ]
 
     data = []

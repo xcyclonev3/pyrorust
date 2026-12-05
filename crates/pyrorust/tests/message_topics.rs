@@ -2,7 +2,8 @@
 //! topics of the answers of the methods that read messages, and the topic
 //! the client reads once for the messages of a topic from updates (kept
 //! until a "topic edited" message, read again after a deleted message, a
-//! failed read kept as none). The requests are byte-identical.
+//! failed read kept as none), and where each message is for the topic
+//! filter, read or not. The requests are byte-identical.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -11,7 +12,7 @@ mod common;
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 
-use pyrorust::{GetMessagesOptions, MessageIds, RawUpdate, SendOptions, Update};
+use pyrorust::{filters, GetMessagesOptions, MessageIds, RawUpdate, SendOptions, Update};
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::testing::{FakeServer, Reply};
 use pyrorust_tl::{enums, functions, types, Deserializable, Identifiable, Serializable};
@@ -87,7 +88,7 @@ async fn topics_match_pyrofork() {
         .unwrap();
 
     let steps = vectors["steps"].as_array().unwrap();
-    assert_eq!(steps.len(), 21);
+    assert_eq!(steps.len(), 22);
     let users: HashMap<i64, enums::User> = [(7, user)].into_iter().collect();
     let chats: HashMap<i64, enums::Chat> = [(500, forum)].into_iter().collect();
     for step in steps {
@@ -137,6 +138,14 @@ async fn topics_match_pyrofork() {
                 panic!("{name}: no message")
             };
             assert_eq!(topic(&m), step["topic"], "{name}");
+            // Where the update says the message is, read or not, and the
+            // topic filter of the general topic, topic 10 and both.
+            let filters: Vec<bool> = [vec![1], vec![10], vec![1, 10]]
+                .into_iter()
+                .map(|t| filters::topic(t).check(&m))
+                .collect();
+            let place = json!([m.is_topic_message, m.message_thread_id, filters]);
+            assert_eq!(place, step["where"], "{name}");
         }
         let answers = answers.lock().unwrap();
         assert_eq!(json!(answers.requests), requests(step), "{name}");
@@ -194,4 +203,33 @@ async fn a_sent_message_reads_no_topic() {
     assert!(m.topic.is_none());
     assert_eq!(*reads.lock().unwrap(), 0, "nothing read");
     client.stop().await;
+}
+
+/// pyrofork test_the_topic_filter_in_a_group_without_topics: a message of a
+/// supergroup without topics is in no topic, not even the general one.
+#[test]
+fn a_group_without_topics_has_no_general_topic() {
+    let vectors: Value =
+        serde_json::from_str(include_str!("vectors/pyrofork_message_topics.json")).unwrap();
+    let enums::Chat::Channel(mut group) = read(vectors["chats"][0].as_str().unwrap()) else {
+        panic!("not a channel")
+    };
+    group.forum = false;
+    let id = group.id;
+    let user: enums::User = read(vectors["users"][0].as_str().unwrap());
+    let step = vectors["steps"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["case"] == "not in a topic")
+        .unwrap();
+    let enums::Update::UpdateNewChannelMessage(u) = read(step["update"].as_str().unwrap()) else {
+        panic!("not a channel message")
+    };
+    let users: HashMap<i64, enums::User> = [(7, user)].into_iter().collect();
+    let chats: HashMap<i64, enums::Chat> =
+        [(id, enums::Chat::Channel(group))].into_iter().collect();
+    let m = pyrorust::types::Message::from_raw(&u.message, &users, &chats);
+    assert!(!m.is_topic_message);
+    assert!(!filters::topic([1]).check(&m));
 }

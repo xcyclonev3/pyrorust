@@ -90,7 +90,7 @@ async fn queries_match_pyrofork() {
     let vectors: Value =
         serde_json::from_str(include_str!("vectors/pyrofork_widget_queries.json")).unwrap();
     let cases = vectors["updates"].as_array().unwrap();
-    assert_eq!(cases.len(), 10);
+    assert_eq!(cases.len(), 11);
     let users = HashMap::from([
         (8, raw_user(8, "Bob", Some("bob"), false)),
         (9, raw_user(9, "Cid", None, false)),

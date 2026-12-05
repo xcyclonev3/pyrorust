@@ -1666,5 +1666,63 @@
    "eae7731d15c4b51c01000000d3b900760000000000000000090000009a01c6362c0100000000000000f153650967726f75702070696e000015c4b51c0000000015c4b51c0100000056f2cb41000004002c010000000000000547726f757000001c01c1370500000000f15365010000001804129f02000a1c0000000015c4b51c00000000",
    "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c0100000056f2cb41000004002c010000000000000547726f757000001c01c1370500000000f15365010000001804129f02000a1c000000000000000000000000"
   ]
+ },
+ {
+  "case": "permissions community",
+  "chat": {
+   "id": -1000000000500,
+   "type": "COMMUNITY",
+   "title": "Club",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": null,
+   "available_reactions": null,
+   "bot_verification": null,
+   "wallpaper": null,
+   "business_info": null,
+   "share_theme": null,
+   "stories": null,
+   "community_chats": null
+  },
+  "requests": [
+   "096a7308fcbbbc27f4010000000000000a00000000000000",
+   "416b86a5fcbbbc27f4010000000000000a000000000000001804129f0000001000000000"
+  ],
+  "answers": [
+   "9cd1d7e5fb02677000000000f401000000000000000000002db23123000000000000000015c4b51c0000000015c4b51c0100000054e9ef650020000000000000f4010000000000000a0000000000000004436c75620000001c01c13700f1536515c4b51c00000000",
+   "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c0100000054e9ef650020000000000000f4010000000000000a0000000000000004436c75620000001c01c13700f153650000000000000000"
+  ]
  }
 ]

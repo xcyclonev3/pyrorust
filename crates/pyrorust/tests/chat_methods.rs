@@ -289,7 +289,22 @@ async fn requests_match_pyrofork() {
     let case = |name: &str| cases.iter().find(|c| c["case"] == name).unwrap();
     // resolve_peer's peers in the generator: users (access hash 7 * id), the
     // supergroup, as its full chat brings it.
-    let chats = answer_chats(case("supergroup"));
+    let mut chats = answer_chats(case("supergroup"));
+    // The community, which fetch_peers doesn't cache, as a channel with its
+    // access hash: its inputPeerChannel (500, 10).
+    let community = chats
+        .iter()
+        .find_map(|c| match c {
+            enums::Chat::Channel(c) => Some(c.clone()),
+            _ => None,
+        })
+        .map(|mut c| {
+            c.id = 500;
+            c.access_hash = Some(10);
+            enums::Chat::Channel(c)
+        })
+        .unwrap();
+    chats.push(community);
     client
         .fetch_peers(
             &[
@@ -437,6 +452,17 @@ async fn requests_match_pyrofork() {
                     )
                     .await,
             ),
+            "permissions community" => chat(
+                client
+                    .set_chat_permissions(
+                        COMMUNITY,
+                        InputChatPermissions {
+                            can_edit_chat_list: Some(false),
+                            ..perms()
+                        },
+                    )
+                    .await,
+            ),
             other => panic!("no Rust call for {other}"),
         };
         let mut want = case.clone();
@@ -458,7 +484,7 @@ async fn requests_match_pyrofork() {
         assert_eq!(sent, expected, "{name}");
         assert!(queue.lock().unwrap().is_empty(), "{name}: answers left");
     }
-    assert_eq!(cases.len(), 25);
+    assert_eq!(cases.len(), 26);
 
     // get_chat with a link to a chat the account isn't in points to
     // get_chat_preview (pyrofork returns the preview, D73).

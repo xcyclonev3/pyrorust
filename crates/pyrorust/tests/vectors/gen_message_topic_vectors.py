@@ -13,7 +13,7 @@ import json
 from io import BytesIO
 from pathlib import Path
 
-from pyrogram import Client, raw, types
+from pyrogram import Client, filters, raw, types
 from pyrogram.errors import ChannelPrivate
 
 OUT = Path(__file__).resolve().parent / "pyrofork_message_topics.json"
@@ -130,6 +130,10 @@ async def main():
          [topic(10, "T")]),
         ("update", "read again after an edit read", message(71, thread=10),
          [answer([message(71, thread=10)], [topic(10, "T3")])]),
+        # A reply to a message of the topic: the topic kept, the replied
+        # message read.
+        ("update", "reply to a message of a topic", message(72, thread=9, top=10),
+         [answer([message(9, thread=10)], [topic(10, "T3")])]),
     ]
     out = {"steps": []}
     for kind, name, value, replies in steps:
@@ -146,7 +150,12 @@ async def main():
             queue[:] = [a if isinstance(a, Exception) else rt(a) for a in replies]
             parsed, _ = await parse(rt(data), {k: rt(v) for k, v in users.items()},
                                     {k: rt(v) for k, v in chats.items()})
-            step.update({"update": data.write().hex(), "topic": described(parsed),
+            # Where the update says the message is, whether its topic was
+            # read or not, and the topic filter of the general topic, the
+            # topic 10 and both.
+            where = [parsed.is_topic_message, parsed.message_thread_id,
+                     [bool(await filters.topic(t)(client, parsed)) for t in (1, 10, [1, 10])]]
+            step.update({"update": data.write().hex(), "topic": described(parsed), "where": where,
                          "answers": [a.write().hex() if not isinstance(a, Exception) else "CHANNEL_PRIVATE"
                                      for a in replies]})
         assert not queue, name

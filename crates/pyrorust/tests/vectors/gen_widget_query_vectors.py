@@ -76,6 +76,7 @@ async def main():
         ("inline data", inline(DATA)),
         ("shared", copy(DATA, wallet_card=CARD)),
         ("shared sign", copy(SIGN)),
+        ("shared sent", copy(SENT)),
     ]
     out = {"updates": [], "answers": []}
     for name, update in updates:
