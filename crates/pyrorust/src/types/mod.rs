@@ -53,7 +53,8 @@ mod widget;
 mod widget_query;
 
 pub use auth::{
-    ActiveSession, ActiveSessions, NextCodeType, OauthLinkInfo, SentCode, SentCodeType,
+    ActiveSession, ActiveSessions, AuthorizationResult, FirebasePnvIntent, NextCodeType,
+    OauthLinkInfo, SentCode, SentCodeType, TermsOfService,
 };
 pub use bot_command::{BotCommand, BotCommandScope};
 pub use bot_info::{

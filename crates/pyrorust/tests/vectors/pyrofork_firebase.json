@@ -1,0 +1,164 @@
+{
+ "cases": [
+  {
+   "case": "intent",
+   "result": {
+    "nonce": "n0nce",
+    "digital_credential_payload": "{\"p\": 1}"
+   },
+   "requests": [
+    "c0154f64000000000100000001780000"
+   ],
+   "answers": [
+    "0cc05adf056e306e63650000087b2270223a20317d000000"
+   ],
+   "stored": [
+    null,
+    null
+   ]
+  },
+  {
+   "case": "intent except",
+   "result": {
+    "nonce": "n0nce",
+    "digital_credential_payload": "{\"p\": 1}"
+   },
+   "requests": [
+    "c0154f640100000015c4b51c020000000100000000000000feffffffffffffff0100000001780000"
+   ],
+   "answers": [
+    "0cc05adf056e306e63650000087b2270223a20317d000000"
+   ],
+   "stored": [
+    null,
+    null
+   ]
+  },
+  {
+   "case": "intent except none",
+   "result": {
+    "nonce": "n0nce",
+    "digital_credential_payload": "{\"p\": 1}"
+   },
+   "requests": [
+    "c0154f64000000000100000001780000"
+   ],
+   "answers": [
+    "0cc05adf056e306e63650000087b2270223a20317d000000"
+   ],
+   "stored": [
+    null,
+    null
+   ]
+  },
+  {
+   "case": "finish",
+   "result": [
+    4242,
+    "New"
+   ],
+   "requests": [
+    "4c09852c07672d746f6b656e"
+   ],
+   "answers": [
+    "d4c0a22e0000000083ccb8b1130400000000000092100000000000000100000000000000034e65770b3135353530303030303030"
+   ],
+   "stored": [
+    4242,
+    0
+   ]
+  },
+  {
+   "case": "finish terms",
+   "result": {
+    "id": "tos-1",
+    "text": "Be nice",
+    "entities": [
+     [
+      "BOLD",
+      0,
+      2
+     ],
+     [
+      "TEXT_LINK",
+      3,
+      4
+     ]
+    ]
+   },
+   "requests": [
+    "4c09852c01670000"
+   ],
+   "answers": [
+    "9a7e74440100000010030a7801000000048d747d05746f732d310000074265206e69636515c4b51c02000000c90b61bd000000000200000027d3a67603000000040000000d68747470733a2f2f742e6f72670000"
+   ],
+   "stored": [
+    null,
+    null
+   ]
+  },
+  {
+   "case": "finish plain terms",
+   "result": {
+    "id": "tos-2",
+    "text": "",
+    "entities": null
+   },
+   "requests": [
+    "4c09852c01670000"
+   ],
+   "answers": [
+    "9a7e74440100000010030a7800000000048d747d05746f732d3200000000000015c4b51c00000000"
+   ],
+   "stored": [
+    null,
+    null
+   ]
+  },
+  {
+   "case": "finish no terms",
+   "result": false,
+   "requests": [
+    "4c09852c00000000"
+   ],
+   "answers": [
+    "9a7e744400000000"
+   ],
+   "stored": [
+    null,
+    null
+   ]
+  },
+  {
+   "case": "sign up",
+   "result": [
+    4242,
+    "New"
+   ],
+   "requests": [
+    "566b3f7801000000034e65770455736572000000"
+   ],
+   "answers": [
+    "d4c0a22e0000000083ccb8b1130400000000000092100000000000000100000000000000034e65770b3135353530303030303030"
+   ],
+   "stored": [
+    4242,
+    0
+   ]
+  },
+  {
+   "case": "sign up short",
+   "result": false,
+   "requests": [
+    "566b3f7800000000034e657700000000"
+   ],
+   "answers": [
+    "9a7e744400000000"
+   ],
+   "stored": [
+    null,
+    null
+   ]
+  }
+ ]
+}

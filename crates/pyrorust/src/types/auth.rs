@@ -1,6 +1,8 @@
 //! Login types (pyrofork `types.SentCode`, `enums.SentCodeType`,
 //! `enums.NextCodeType`) and the account's sessions (`ActiveSession`,
-//! `ActiveSessions`, D148) and OAuth links (`OauthLinkInfo`, D149).
+//! `ActiveSessions`, D148), OAuth links (`OauthLinkInfo`, D149) and Firebase
+//! logins (`FirebasePnvIntent`, `TermsOfService`, `AuthorizationResult`,
+//! D150).
 
 use pyrorust_tl::enums;
 
@@ -276,6 +278,69 @@ impl OauthLinkInfo {
             location: request.region.clone(),
             match_code_first: request.match_codes_first,
             match_codes: request.match_codes.clone().filter(|c| !c.is_empty()),
+        }
+    }
+}
+
+/// Telegram's terms of service, to accept before signing up (pyrofork
+/// `TermsOfService`, D150).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TermsOfService {
+    /// Their id.
+    pub id: String,
+    /// Their text.
+    pub text: String,
+    /// The entities of the text (`None` without any).
+    pub entities: Option<Vec<crate::types::MessageEntity>>,
+}
+
+impl TermsOfService {
+    /// pyrofork `TermsOfService._parse`.
+    pub fn from_raw(terms: &enums::help::TermsOfService) -> TermsOfService {
+        let enums::help::TermsOfService::TermsOfService(t) = terms;
+        let enums::DataJSON::DataJSON(id) = &t.id;
+        TermsOfService {
+            id: id.data.clone(),
+            text: t.text.clone(),
+            entities: Some(
+                t.entities
+                    .iter()
+                    .map(crate::types::MessageEntity::from_raw)
+                    .collect::<Vec<_>>(),
+            )
+            .filter(|e| !e.is_empty()),
+        }
+    }
+}
+
+/// What a login gives (pyrofork's `User`, `TermsOfService` or `False` of
+/// `finish_firebase_pnv_login` and `firebase_pnv_sign_up`, D150).
+#[derive(Debug, Clone, PartialEq)]
+pub enum AuthorizationResult {
+    /// Logged in: the account.
+    Authorized(crate::types::User),
+    /// The number has no account yet: sign up, after accepting the terms of
+    /// service when there are some (pyrofork: the terms, or `False`).
+    SignUpRequired(Option<TermsOfService>),
+}
+
+/// A login with Firebase phone number verification, begun (pyrofork
+/// `FirebasePnvIntent`, D150).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FirebasePnvIntent {
+    /// The nonce, for the verification.
+    pub nonce: String,
+    /// The payload of the digital credential request.
+    pub digital_credential_payload: String,
+}
+
+impl FirebasePnvIntent {
+    /// pyrofork `FirebasePnvIntent._parse`.
+    pub fn from_raw(intent: &enums::auth::FirebasePnvIntent) -> FirebasePnvIntent {
+        let enums::auth::FirebasePnvIntent::FirebasePnvIntent(i) = intent;
+        FirebasePnvIntent {
+            nonce: i.nonce.clone(),
+            digital_credential_payload: i.digital_credential_payload.clone(),
         }
     }
 }

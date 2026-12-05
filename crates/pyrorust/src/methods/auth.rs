@@ -2,9 +2,10 @@
 //! sign_in, check_password, get_password_hint, send_recovery_code,
 //! recover_password, log_out, get_active_sessions, dismiss_web_token,
 //! get_oauth_link_info, accept_oauth_request, decline_oauth_request,
-//! check_oauth_request_match_code) and the login flow of pyrofork's
-//! `Client.authorize`, with the questions asked through [`LoginInput`]
-//! instead of the terminal.
+//! check_oauth_request_match_code, init_firebase_pnv_login,
+//! finish_firebase_pnv_login, firebase_pnv_sign_up) and the login flow of
+//! pyrofork's `Client.authorize`, with the questions asked through
+//! [`LoginInput`] instead of the terminal.
 
 use std::future::Future;
 use std::pin::Pin;
@@ -16,7 +17,10 @@ use pyrorust_session::InvocationError;
 use pyrorust_tl::{enums, functions, types};
 
 use crate::methods::bots::{accepted_url, url_auth_info};
-use crate::types::{ActiveSessions, LoginUrlInfo, OauthLinkInfo, SentCode, User};
+use crate::types::{
+    ActiveSessions, AuthorizationResult, FirebasePnvIntent, LoginUrlInfo, OauthLinkInfo, SentCode,
+    TermsOfService, User,
+};
 use crate::utils::{quote, unquote, unquote_plus};
 use crate::{Client, ClientError};
 
@@ -424,6 +428,89 @@ impl Client {
             match_code: match_code.to_string(),
         })
         .await
+    }
+
+    /// Begins a login with Firebase phone number verification (pyrofork
+    /// `init_firebase_pnv_login`), following PHONE_MIGRATE /
+    /// NETWORK_MIGRATE to the account's data center as
+    /// [`Client::send_code`].
+    pub async fn init_firebase_pnv_login(
+        &self,
+        except_ids: Option<&[i64]>,
+    ) -> Result<FirebasePnvIntent, ClientError> {
+        let mut migrations = 0;
+        loop {
+            let request = functions::auth::InitFirebasePnvLogin {
+                // pyrogram leaves an empty list out.
+                except_ids: except_ids.filter(|e| !e.is_empty()).map(<[i64]>::to_vec),
+                api_id: self.config().api_id,
+                api_hash: self.config().api_hash.clone(),
+            };
+            match self.invoke(&request).await {
+                Ok(intent) => return Ok(FirebasePnvIntent::from_raw(&intent)),
+                Err(e) => match crate::client::migration_dc(
+                    &e,
+                    &[RpcErrorKind::PhoneMigrate, RpcErrorKind::NetworkMigrate],
+                ) {
+                    Some(dc) if migrations < crate::client::MAX_MIGRATIONS => {
+                        migrations += 1;
+                        self.switch_dc(dc).await?;
+                    }
+                    _ => return Err(e),
+                },
+            }
+        }
+    }
+
+    /// Ends a login with Firebase phone number verification with the token
+    /// Google gave (pyrofork `finish_firebase_pnv_login`).
+    pub async fn finish_firebase_pnv_login(
+        &self,
+        google_token: &str,
+    ) -> Result<AuthorizationResult, ClientError> {
+        let answer = self
+            .invoke(&functions::auth::FinishFirebasePnvLogin {
+                google_token: google_token.to_string(),
+            })
+            .await?;
+        self.authorization_result(answer, "auth.FinishFirebasePnvLogin")
+    }
+
+    /// Signs up the number of a Firebase login that has no account yet
+    /// (pyrofork `firebase_pnv_sign_up`).
+    pub async fn firebase_pnv_sign_up(
+        &self,
+        first_name: &str,
+        last_name: &str,
+        disable_notification: bool,
+    ) -> Result<AuthorizationResult, ClientError> {
+        let answer = self
+            .invoke(&functions::auth::FirebasePnvSignUp {
+                no_joined_notifications: disable_notification,
+                first_name: first_name.to_string(),
+                last_name: last_name.to_string(),
+            })
+            .await?;
+        self.authorization_result(answer, "auth.FirebasePnvSignUp")
+    }
+
+    /// pyrofork `parse_authorization`: the account, stored, or the terms of
+    /// service to accept before signing up.
+    fn authorization_result(
+        &self,
+        answer: enums::auth::Authorization,
+        request: &str,
+    ) -> Result<AuthorizationResult, ClientError> {
+        match answer {
+            enums::auth::Authorization::AuthorizationSignUpRequired(s) => {
+                Ok(AuthorizationResult::SignUpRequired(
+                    s.terms_of_service.as_ref().map(TermsOfService::from_raw),
+                ))
+            }
+            answer => Ok(AuthorizationResult::Authorized(
+                self.authorized(answer, request)?,
+            )),
+        }
     }
 
     /// The sessions logged in to the account (pyrofork
