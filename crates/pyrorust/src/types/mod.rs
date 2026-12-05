@@ -48,6 +48,7 @@ mod user_settings;
 mod wallet;
 mod welcome_message;
 mod widget;
+mod widget_query;
 
 pub use auth::{NextCodeType, SentCode, SentCodeType};
 pub use bot_command::{BotCommand, BotCommandScope};
@@ -162,3 +163,7 @@ pub use wallet::{
 };
 pub use welcome_message::WelcomeMessage;
 pub use widget::{decompress_widget_html, Widget, MAX_WIDGET_HTML_SIZE};
+pub use widget_query::{
+    SharedWidgetQuery, WidgetQuery, WidgetQueryType, WidgetQueryTypeData,
+    WidgetQueryTypeSentTransaction, WidgetQueryTypeSignData, WidgetQueryWallet,
+};

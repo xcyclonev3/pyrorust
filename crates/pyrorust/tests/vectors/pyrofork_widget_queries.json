@@ -1,0 +1,320 @@
+{
+ "updates": [
+  {
+   "case": "data",
+   "update": "68fe73b303000000b3ffffffffffffff0bcfd81601000000080000000000000022175159080000000000000028000000eb32a4f8ffffffff07707269766174650568656c6c6f00000300000000000000b143d08e02000000f3fa3d170000000004455162670000000745516f776e65720137000006455163617264000900000000000000",
+   "handler": "WidgetQueryHandler",
+   "result": {
+    "id": "-77",
+    "from_user": [
+     8,
+     "Bob"
+    ],
+    "chat_instance": "-123456789",
+    "type": {
+     "wallet_card": {
+      "address": "EQcard",
+      "amount": "9",
+      "stickers": [],
+      "background_nft_address": "EQbg"
+     }
+    },
+    "data": "hello",
+    "chat": [
+     8,
+     "PRIVATE",
+     null
+    ],
+    "message_id": 40,
+    "inline_message_id": null,
+    "chat_type": null,
+    "widget_id": 3
+   }
+  },
+  {
+   "case": "data without card",
+   "update": "68fe73b300000000b3ffffffffffffff0bcfd81600000000080000000000000022175159080000000000000028000000eb32a4f8ffffffff07707269766174650568656c6c6f0000",
+   "handler": "WidgetQueryHandler",
+   "result": {
+    "id": "-77",
+    "from_user": [
+     8,
+     "Bob"
+    ],
+    "chat_instance": "-123456789",
+    "type": {
+     "wallet_card": null
+    },
+    "data": "hello",
+    "chat": [
+     8,
+     "PRIVATE",
+     null
+    ],
+    "message_id": 40,
+    "inline_message_id": null,
+    "chat_type": null,
+    "widget_id": null
+   }
+  },
+  {
+   "case": "sign",
+   "update": "68fe73b300000000b3ffffffffffffffdc47201937274d4501000000034551772a00000000000000040001feff00000009fbef007374617465ff0000048d747d137b2274657874223a20227369676e206d65227d08000000000000001e37a5a2900100000000000028000000eb32a4f8ffffffff077072697661746501ff0000",
+   "handler": "WidgetQueryHandler",
+   "result": {
+    "id": "-77",
+    "from_user": [
+     8,
+     "Bob"
+    ],
+    "chat_instance": "-123456789",
+    "type": {
+     "wallet": {
+      "address": "EQw",
+      "amount": "42",
+      "public_key": "0001feff",
+      "state_init": "++8Ac3RhdGX/"
+     },
+     "sign_data": "{\"text\": \"sign me\"}"
+    },
+    "data": "ff",
+    "chat": [
+     -1000000000400,
+     "CHANNEL",
+     "Stories"
+    ],
+    "message_id": 40,
+    "inline_message_id": null,
+    "chat_type": null,
+    "widget_id": null
+   }
+  },
+  {
+   "case": "sent",
+   "update": "68fe73b301000000b3ffffffffffffffb4333bff37274d45010000000345517000000000000000000000000002616200046861736800000008000000000000001e37a5a2f40100000000000028000000eb32a4f8ffffffff07707269766174650568656c6c6f00000400000000000000",
+   "handler": "WidgetQueryHandler",
+   "result": {
+    "id": "-77",
+    "from_user": [
+     8,
+     "Bob"
+    ],
+    "chat_instance": "-123456789",
+    "type": {
+     "wallet": {
+      "address": "EQp",
+      "amount": "0",
+      "public_key": "",
+      "state_init": "YWI="
+     },
+     "msg_hash": "hash"
+    },
+    "data": "hello",
+    "chat": [
+     -1000000000500,
+     "SUPERGROUP",
+     null
+    ],
+    "message_id": 40,
+    "inline_message_id": null,
+    "chat_type": null,
+    "widget_id": 4
+   }
+  },
+  {
+   "case": "unknown user",
+   "update": "68fe73b300000000b3ffffffffffffffb4333bff37274d450100000003455170000000000000000000000000026162000468617368000000080000000000000022175159630000000000000028000000eb32a4f8ffffffff07707269766174650568656c6c6f0000",
+   "handler": "WidgetQueryHandler",
+   "result": {
+    "id": "-77",
+    "from_user": [
+     8,
+     "Bob"
+    ],
+    "chat_instance": "-123456789",
+    "type": {
+     "wallet": {
+      "address": "EQp",
+      "amount": "0",
+      "public_key": "",
+      "state_init": "YWI="
+     },
+     "msg_hash": "hash"
+    },
+    "data": "hello",
+    "chat": [
+     99,
+     "PRIVATE",
+     null
+    ],
+    "message_id": 40,
+    "inline_message_id": null,
+    "chat_type": null,
+    "widget_id": null
+   }
+  },
+  {
+   "case": "basic group",
+   "update": "68fe73b300000000b3ffffffffffffffb4333bff37274d45010000000345517000000000000000000000000002616200046861736800000008000000000000009a01c6360c0000000000000028000000eb32a4f8ffffffff07707269766174650568656c6c6f0000",
+   "handler": "WidgetQueryHandler",
+   "result": {
+    "id": "-77",
+    "from_user": [
+     8,
+     "Bob"
+    ],
+    "chat_instance": "-123456789",
+    "type": {
+     "wallet": {
+      "address": "EQp",
+      "amount": "0",
+      "public_key": "",
+      "state_init": "YWI="
+     },
+     "msg_hash": "hash"
+    },
+    "data": "hello",
+    "chat": [
+     -12,
+     "GROUP",
+     null
+    ],
+    "message_id": 40,
+    "inline_message_id": null,
+    "chat_type": null,
+    "widget_id": null
+   }
+  },
+  {
+   "case": "inline",
+   "update": "087ef0a5030000004e00000000000000dc47201937274d4501000000034551772a00000000000000040001feff00000009fbef007374617465ff0000048d747d137b2274657874223a20227369676e206d65227d0900000000000000d715d9b602000000050000000000000006000000f9ffffffffffffff37000000000000000a737570657267726f75700002fffe000600000000000000b143d08e02000000f3fa3d170000000004455162670000000745516f776e65720137000006455163617264000900000000000000",
+   "handler": "WidgetQueryHandler",
+   "result": {
+    "id": "78",
+    "from_user": [
+     9,
+     "Cid"
+    ],
+    "chat_instance": "55",
+    "type": {
+     "wallet": {
+      "address": "EQw",
+      "amount": "42",
+      "public_key": "0001feff",
+      "state_init": "++8Ac3RhdGX/"
+     },
+     "sign_data": "{\"text\": \"sign me\"}"
+    },
+    "data": "fffe",
+    "chat": null,
+    "message_id": null,
+    "inline_message_id": "AgAAAAUAAAAAAAAABgAAAPn_________",
+    "chat_type": "supergroup",
+    "widget_id": 6
+   }
+  },
+  {
+   "case": "inline data",
+   "update": "087ef0a5000000004e000000000000000bcfd816010000000900000000000000d715d9b602000000050000000000000006000000f9ffffffffffffff37000000000000000a737570657267726f75700002fffe00",
+   "handler": "WidgetQueryHandler",
+   "result": {
+    "id": "78",
+    "from_user": [
+     9,
+     "Cid"
+    ],
+    "chat_instance": "55",
+    "type": {
+     "wallet_card": null
+    },
+    "data": "fffe",
+    "chat": null,
+    "message_id": null,
+    "inline_message_id": "AgAAAAUAAAAAAAAABgAAAPn_________",
+    "chat_type": "supergroup",
+    "widget_id": null
+   }
+  },
+  {
+   "case": "shared",
+   "update": "f7be89fa020000004f000000000000000bcfd816010000006300000000000000000000000500000000000000b143d08e02000000f3fa3d170000000004455162670000000745516f776e65720137000006455163617264000900000000000000",
+   "handler": "SharedWidgetQueryHandler",
+   "result": {
+    "id": "79",
+    "from_user": null,
+    "type": {
+     "wallet_card": {
+      "address": "EQcard",
+      "amount": "9",
+      "stickers": [],
+      "background_nft_address": "EQbg"
+     }
+    },
+    "data": "",
+    "widget_id": 5
+   }
+  },
+  {
+   "case": "shared sign",
+   "update": "f7be89fa000000004f00000000000000dc47201937274d4501000000034551772a00000000000000040001feff00000009fbef007374617465ff0000048d747d137b2274657874223a20227369676e206d65227d6300000000000000000000000500000000000000",
+   "handler": "SharedWidgetQueryHandler",
+   "result": {
+    "id": "79",
+    "from_user": null,
+    "type": {
+     "wallet": {
+      "address": "EQw",
+      "amount": "42",
+      "public_key": "0001feff",
+      "state_init": "++8Ac3RhdGX/"
+     },
+     "sign_data": "{\"text\": \"sign me\"}"
+    },
+    "data": "",
+    "widget_id": 5
+   }
+  }
+ ],
+ "answers": [
+  [
+   "6aeccdf801000000b3ffffffffffffff0464617461000000",
+   "6aeccdf800000000b3ffffffffffffff"
+  ],
+  [
+   "6aeccdf801000000b3ffffffffffffff116461746120776974686f757420636172640000",
+   "6aeccdf800000000b3ffffffffffffff"
+  ],
+  [
+   "6aeccdf801000000b3ffffffffffffff047369676e000000",
+   "6aeccdf800000000b3ffffffffffffff"
+  ],
+  [
+   "6aeccdf801000000b3ffffffffffffff0473656e74000000",
+   "6aeccdf800000000b3ffffffffffffff"
+  ],
+  [
+   "6aeccdf801000000b3ffffffffffffff0c756e6b6e6f776e2075736572000000",
+   "6aeccdf800000000b3ffffffffffffff"
+  ],
+  [
+   "6aeccdf801000000b3ffffffffffffff0b62617369632067726f7570",
+   "6aeccdf800000000b3ffffffffffffff"
+  ],
+  [
+   "6aeccdf8010000004e0000000000000006696e6c696e6500",
+   "6aeccdf8000000004e00000000000000"
+  ],
+  [
+   "6aeccdf8010000004e000000000000000b696e6c696e652064617461",
+   "6aeccdf8000000004e00000000000000"
+  ],
+  [
+   "6aeccdf8010000004f000000000000000673686172656400",
+   "6aeccdf8000000004f00000000000000"
+  ],
+  [
+   "6aeccdf8010000004f000000000000000b736861726564207369676e",
+   "6aeccdf8000000004f00000000000000"
+  ]
+ ]
+}

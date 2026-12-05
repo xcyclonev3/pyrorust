@@ -30,7 +30,8 @@ DATE = g.DATE
 
 
 def describe(o):
-    """pyrofork's objects as JSON: users as [id, first name], bytes as hex,
+    """pyrofork's objects as JSON: users as [id, first name], chats as
+    [id, type, title], bytes as hex,
     dates as unix times, enums by name, other objects by attribute."""
     if o is None or isinstance(o, (bool, int, float, str, dict)):
         return o
@@ -44,6 +45,8 @@ def describe(o):
         return [describe(x) for x in o]
     if isinstance(o, types.User):
         return [o.id, o.first_name]
+    if isinstance(o, types.Chat):
+        return [o.id, o.type.name, o.title]
     if isinstance(o, Object):
         return {k: describe(v) for k, v in vars(o).items() if not k.startswith("_")}
     raise TypeError(type(o))

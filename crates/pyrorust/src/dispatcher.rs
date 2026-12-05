@@ -23,8 +23,8 @@ use crate::filters::Filter;
 use crate::types::{
     BotBusinessConnection, BusinessConnectedBot, CallbackQuery, ChatJoinRequest, ChatMemberUpdated,
     ChosenInlineResult, EphemeralMessage, Identifier, InlineQuery, Message, Poll, PreCheckoutQuery,
-    PurchasedPaidMedia, ShippingQuery, StoryItem, TonConnectPendingDisconnect, TonConnectSession,
-    TonWalletGaslessTransfersInfo, TonWalletState, User,
+    PurchasedPaidMedia, SharedWidgetQuery, ShippingQuery, StoryItem, TonConnectPendingDisconnect,
+    TonConnectSession, TonWalletGaslessTransfersInfo, TonWalletState, User, WidgetQuery,
 };
 use crate::utils::get_channel_id;
 use crate::Client;
@@ -112,6 +112,11 @@ pub enum Update {
     /// TON Connect sessions are about to be closed
     /// (`updateWalletTonConnectPendingDisconnect`).
     TonConnectPendingDisconnect(TonConnectPendingDisconnect),
+    /// A query of a widget of a message (`updateBotWidgetQuery`,
+    /// `updateInlineBotWidgetQuery`).
+    WidgetQuery(Box<WidgetQuery>),
+    /// A query of a shared widget (`updateBotWidgetCopyQuery`).
+    SharedWidgetQuery(Box<SharedWidgetQuery>),
     /// Deleted messages.
     DeletedMessages {
         /// Message ids.
@@ -285,6 +290,15 @@ impl Update {
             U::UpdateNewBotConnection(u) => {
                 Update::BusinessConnectedBot(Box::new(BusinessConnectedBot::from_raw(u, users)))
             }
+            U::UpdateBotWidgetQuery(u) => {
+                Update::WidgetQuery(Box::new(WidgetQuery::from_raw(u, users, chats)))
+            }
+            U::UpdateInlineBotWidgetQuery(u) => {
+                Update::WidgetQuery(Box::new(WidgetQuery::from_inline(u, users)))
+            }
+            U::UpdateBotWidgetCopyQuery(u) => {
+                Update::SharedWidgetQuery(Box::new(SharedWidgetQuery::from_raw(u, users)))
+            }
             U::UpdateWalletState(u) => {
                 Update::TonWalletState(Box::new(TonWalletState::from_raw(&u.state)))
             }
@@ -412,6 +426,13 @@ pub enum Handler {
     ),
     /// Stories (`StoryHandler`).
     Story(Callback<StoryItem>, Option<Filter<StoryItem>>),
+    /// Queries of widgets of messages (`WidgetQueryHandler`).
+    WidgetQuery(Callback<WidgetQuery>, Option<Filter<WidgetQuery>>),
+    /// Queries of shared widgets (`SharedWidgetQueryHandler`).
+    SharedWidgetQuery(
+        Callback<SharedWidgetQuery>,
+        Option<Filter<SharedWidgetQuery>>,
+    ),
     /// Changes of the TON wallet (`TonWalletStateHandler`).
     TonWalletState(Callback<TonWalletState>, Option<Filter<TonWalletState>>),
     /// Changes of the gasless transfers
@@ -464,6 +485,8 @@ impl std::fmt::Debug for Handler {
             Handler::PurchasedPaidMedia(..) => "Handler::PurchasedPaidMedia",
             Handler::BusinessConnectedBot(..) => "Handler::BusinessConnectedBot",
             Handler::Story(..) => "Handler::Story",
+            Handler::WidgetQuery(..) => "Handler::WidgetQuery",
+            Handler::SharedWidgetQuery(..) => "Handler::SharedWidgetQuery",
             Handler::TonWalletState(..) => "Handler::TonWalletState",
             Handler::TonWalletGaslessTransfersInfo(..) => "Handler::TonWalletGaslessTransfersInfo",
             Handler::TonConnectSession(..) => "Handler::TonConnectSession",
@@ -654,6 +677,27 @@ impl Handler {
         Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
     {
         Handler::PurchasedPaidMedia(Arc::new(move |c, p| Box::pin(callback(c, p))), filter)
+    }
+
+    /// A handler of queries of widgets of messages.
+    pub fn widget_query<F, Fut>(callback: F, filter: Option<Filter<WidgetQuery>>) -> Handler
+    where
+        F: Fn(Client, WidgetQuery) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::WidgetQuery(Arc::new(move |c, q| Box::pin(callback(c, q))), filter)
+    }
+
+    /// A handler of queries of shared widgets.
+    pub fn shared_widget_query<F, Fut>(
+        callback: F,
+        filter: Option<Filter<SharedWidgetQuery>>,
+    ) -> Handler
+    where
+        F: Fn(Client, SharedWidgetQuery) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::SharedWidgetQuery(Arc::new(move |c, q| Box::pin(callback(c, q))), filter)
     }
 
     /// A handler of the TON wallet's changes.
@@ -914,6 +958,14 @@ impl Handler {
                     .is_none_or(|f| f.check(b))
                     .then(|| cb(client.clone(), (**b).clone()))
             }
+            (Handler::WidgetQuery(cb, filter), Some(Update::WidgetQuery(q))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(q))
+                .then(|| cb(client.clone(), (**q).clone())),
+            (Handler::SharedWidgetQuery(cb, filter), Some(Update::SharedWidgetQuery(q))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(q))
+                .then(|| cb(client.clone(), (**q).clone())),
             (Handler::TonWalletState(cb, filter), Some(Update::TonWalletState(s))) => filter
                 .as_ref()
                 .is_none_or(|f| f.check(s))
