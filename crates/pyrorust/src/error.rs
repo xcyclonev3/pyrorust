@@ -5,6 +5,7 @@ use pyrorust_session::InvocationError;
 use pyrorust_storage::StorageError;
 
 use crate::parser::ParseError;
+use crate::types::User;
 
 /// Why a client operation failed.
 #[derive(Debug, thiserror::Error)]
@@ -46,6 +47,17 @@ pub enum ClientError {
     /// Telegram answered with something this version does not handle.
     #[error("unexpected answer: {0}")]
     UnexpectedAnswer(&'static str),
+    /// join_chat: a guard bot of the chat must approve the join in its Web
+    /// App first (pyrofork `GuardBotApprovalRequired`).
+    #[error("the guard bot {bot_id} must approve the join request {query_id} in its Web App")]
+    GuardBotApprovalRequired {
+        /// The guard bot's id.
+        bot_id: i64,
+        /// The join request's id.
+        query_id: i64,
+        /// The guard bot, if Telegram sent it.
+        bot: Option<Box<User>>,
+    },
 }
 
 impl ClientError {
