@@ -169,3 +169,31 @@ impl ForumTopicCreated {
         }
     }
 }
+
+/// A topic was edited (pyrofork `ForumTopicEdited`): what changed.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ForumTopicEdited {
+    /// Its new title.
+    pub title: Option<String>,
+    /// Never set: the action has no color (as pyrofork's).
+    pub icon_color: Option<i32>,
+    /// Its new custom emoji icon.
+    pub custom_emoji_id: Option<i64>,
+    /// Whether it is closed now.
+    pub is_closed: Option<bool>,
+    /// Whether it is hidden now.
+    pub is_hidden: Option<bool>,
+}
+
+impl ForumTopicEdited {
+    /// pyrofork `ForumTopicEdited._parse`.
+    pub fn from_raw(action: &pyrorust_tl::types::MessageActionTopicEdit) -> Self {
+        ForumTopicEdited {
+            title: action.title.clone(),
+            icon_color: None,
+            custom_emoji_id: action.icon_emoji_id,
+            is_closed: action.closed,
+            is_hidden: action.hidden,
+        }
+    }
+}

@@ -39,6 +39,7 @@ mod reaction;
 mod read_participant;
 mod report;
 pub(crate) mod rich_messages;
+mod service_payloads;
 mod stars;
 mod sticker_set;
 mod story;
@@ -79,7 +80,7 @@ pub use dialog::{Dialog, DraftMessage};
 pub use effects::{AvailableEffect, StakeDiceState};
 pub use ephemeral_message::EphemeralMessage;
 pub use folder::{ExportedFolderLink, Folder, FolderColor, FolderUpdate};
-pub use forum_topic::{ForumTopic, ForumTopicCreated, Peer};
+pub use forum_topic::{ForumTopic, ForumTopicCreated, ForumTopicEdited, Peer};
 pub use game::{Game, GameHighScore};
 pub use gift::{Gift, GiftAttribute, GiftAttributeRarityType, GiftAttributeType};
 pub use gift_extras::{
@@ -142,6 +143,11 @@ pub use rich_messages::{
     PageBlock, PageBlockCaption, PageBlockHorizontalAlignment, PageBlockListItem,
     PageBlockRelatedArticle, PageBlockTableCell, PageBlockVerticalAlignment, RichMedia,
     RichMessage, RichMessageSource, RichText,
+};
+pub use service_payloads::{
+    BotAllowed, BotApp, ChatHasProtectedContentDisableRequested, ChatHasProtectedContentToggled,
+    ChatOwnerChanged, ChatOwnerLeft, ChatTheme, GiveawayLaunched, ManagedBotCreated,
+    VideoChatEnded, VideoChatMembersInvited, VideoChatScheduled, WebAppData,
 };
 pub use stars::{
     ChatBoost, ChatBoostSource, CurrencyExchangeRate, InputStarsTransaction, StarsAmount,

@@ -441,6 +441,12 @@ impl Client {
                             reply.map(|r| Box::new(keep_chat(r, message.chat.clone())));
                     }
                 }
+                // pyrofork: the manager bot of a message the bot receives is itself.
+                enums::MessageAction::MessageActionManagedBotCreated(_) if !m.out => {
+                    if let Some(created) = &mut message.managed_bot_created {
+                        created.manager_bot = self.me();
+                    }
+                }
                 _ => {}
             },
             enums::Message::MessageEmpty(_) => {}

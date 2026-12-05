@@ -34,6 +34,7 @@ r = raw.types
 RAW_USER = r.User(id=7, access_hash=2, first_name="A", username="a7")
 DELETED = r.UserEmpty(id=13)
 CHANNEL = r.Channel(id=400, access_hash=4, title="Chan", photo=r.ChatPhotoEmpty(), date=1, broadcast=True)
+COMMUNITY = r.Community(id=6, access_hash=6, title="Comm", photo=r.ChatPhotoEmpty(), date=1, creator=True)
 PEER = r.PeerUser(user_id=7)
 
 FIELDS = ("new_chat_members", "chat_join_type", "chat_joined_by_request", "left_chat_member", "new_chat_title",
@@ -42,7 +43,33 @@ FIELDS = ("new_chat_members", "chat_join_type", "chat_joined_by_request", "left_
           "general_topic_hidden", "general_topic_unhidden", "forum_topic_closed", "forum_topic_reopened",
           "video_chat_started", "chat_removed_from_community", "sender_tag", "summary_language_code", "effect_id",
           "reply_to_story_id", "reply_to_story_user_id", "reply_to_story_chat_id", "reply_to_chat_id",
-          "reply_to_poll_option_data", "guest_bot_caller", "reply_to_message_id")
+          "reply_to_poll_option_data", "guest_bot_caller", "reply_to_message_id",
+          "forum_topic_created", "forum_topic_edited", "video_chat_scheduled", "video_chat_ended",
+          "video_chat_members_invited", "web_app_data", "chat_theme_updated", "bot_allowed", "giveaway_launched",
+          "poll_option_added", "poll_option_deleted", "chat_added_to_community", "chat_joined_from_community",
+          "managed_bot_created", "chat_owner_left", "chat_owner_changed", "chat_has_protected_content_toggled",
+          "chat_has_protected_content_disable_requested", "game_high_score")
+# The fields of the payload objects, in this order.
+OBJECTS = {
+    "ForumTopicCreated": ("id", "title", "icon_color", "custom_emoji_id"),
+    "ForumTopicEdited": ("title", "icon_color", "custom_emoji_id", "is_closed", "is_hidden"),
+    "VideoChatScheduled": ("start_date",),
+    "VideoChatEnded": ("duration",),
+    "VideoChatMembersInvited": ("users",),
+    "WebAppData": ("data", "button_text"),
+    "ChatTheme": ("emoticon",),
+    "BotAllowed": ("attach_menu", "from_request", "domain", "app", "inviter"),
+    "BotApp": ("id", "short_name", "title", "description", "photo", "document"),
+    "GiveawayLaunched": ("stars",),
+    "PollOption": ("text", "voter_count", "data"),
+    "ManagedBotCreated": ("bot", "manager_bot"),
+    "ChatOwnerLeft": ("new_owner",),
+    "ChatOwnerChanged": ("new_owner",),
+    "ChatHasProtectedContentToggled": ("request_message_id", "old_has_protected_content",
+                                       "new_has_protected_content"),
+    "ChatHasProtectedContentDisableRequested": ("is_expired",),
+    "GameHighScore": ("user", "score", "position"),
+}
 
 
 def read(data):
@@ -55,7 +82,15 @@ def describe(value):
     if isinstance(value, types.User):
         return value.id
     if isinstance(value, types.Chat):
-        return ["chat", value.id]
+        return ["chat", value.id, value.type.name, value.title]
+    if isinstance(value, types.Photo):
+        return value.file_unique_id
+    if isinstance(value, types.Document):
+        return [value.file_unique_id, value.file_name]
+    if hasattr(value, "timestamp"):
+        return int(value.timestamp())
+    if type(value).__name__ in OBJECTS:
+        return [describe(getattr(value, k, None)) for k in OBJECTS[type(value).__name__]]
     if isinstance(value, list):
         return [describe(v) for v in value]
     if isinstance(value, bytes):
@@ -68,7 +103,7 @@ def describe(value):
     return True
 
 
-def parse(message, chats=(CHANNEL,)):
+def parse(message, chats=(CHANNEL, COMMUNITY)):
     data = message.write()
     out = {"raw": data.hex()}
     client = pyrogram.Client("vectors", api_id=1, api_hash="x", in_memory=True)
@@ -86,11 +121,17 @@ def parse(message, chats=(CHANNEL,)):
         value = getattr(parsed, name, None)
         if name == "guest_bot_caller" and isinstance(value, types.User):
             value = ["user", value.id]
+        elif name == "guest_bot_caller" and isinstance(value, types.Chat):
+            value = ["chat", value.id]
         else:
             value = describe(value)
         if value is not None and value is not False:
             fields[name] = value
     out["fields"] = fields
+    # pyrofork reads no emoji from the current chatTheme (D156): what pyrorust reads.
+    theme = getattr(getattr(message, "action", None), "theme", None)
+    if theme is not None:
+        out["theme_emoticon"] = getattr(theme, "emoticon", None)
     return out
 
 
@@ -146,6 +187,69 @@ emit("service reply", service(r.MessageActionPinMessage(),
                               reply_to=r.MessageReplyHeader(reply_to_msg_id=4, poll_option=b"\x01",
                                                             reply_to_peer_id=r.PeerChannel(channel_id=400))))
 
+def answer(text, option):
+    return r.PollAnswer(text=r.TextWithEntities(text=text, entities=[]), option=option)
+
+
+PHOTO = r.Photo(id=1, access_hash=2, file_reference=b"r", date=1, sizes=[r.PhotoSize(type="x", w=2, h=3, size=4)],
+                dc_id=2)
+DOC = r.Document(id=5, access_hash=6, file_reference=b"f", date=1, mime_type="video/mp4", size=10, dc_id=2,
+                 attributes=[r.DocumentAttributeFilename(file_name="a.mp4"), r.DocumentAttributeFilename(file_name="b.mp4")])
+emit("topic created", service(r.MessageActionTopicCreate(title="T", icon_color=0xFF0000, icon_emoji_id=9)))
+emit("topic edited fully", service(r.MessageActionTopicEdit(title="New", icon_emoji_id=3, closed=False, hidden=True)))
+emit("topic edited empty title", service(r.MessageActionTopicEdit(title="", closed=True)))
+emit("call scheduled", service(r.MessageActionGroupCallScheduled(call=r.InputGroupCall(id=1, access_hash=2),
+                                                                  schedule_date=1_700_000_000)))
+emit("call invite", service(r.MessageActionInviteToGroupCall(call=r.InputGroupCall(id=1, access_hash=2),
+                                                              users=[7, 13, 99])))
+emit("web app data", service(r.MessageActionWebViewDataSentMe(text="Open", data="{\"a\":1}")))
+emit("chat theme", service(r.MessageActionSetChatTheme(theme=r.ChatTheme(emoticon="🎄"))))
+emit("bot allowed by domain", service(r.MessageActionBotAllowed(domain="example.org", from_request=True)))
+emit("bot allowed by app", service(r.MessageActionBotAllowed(attach_menu=True, app=r.BotApp(
+    id=11, access_hash=12, short_name="game", title="Game", description="d", photo=PHOTO, document=DOC, hash=1))))
+emit("bot allowed by app without media", service(r.MessageActionBotAllowed(app=r.BotApp(
+    id=11, access_hash=12, short_name="game", title="Game", description="d", photo=r.PhotoEmpty(id=1), hash=1))))
+emit("bot invited", service(r.MessageActionBotInvite(inviter_id=7)))
+emit("bot invited by an unknown user", service(r.MessageActionBotInvite(inviter_id=99)))
+emit("giveaway stars", service(r.MessageActionGiveawayLaunch(stars=500)))
+emit("giveaway", service(r.MessageActionGiveawayLaunch()))
+emit("poll option added", service(r.MessageActionPollAppendAnswer(answer=answer("yes", b"\x01")),
+                                  reply_to=r.MessageReplyHeader(reply_to_msg_id=8)))
+emit("poll option deleted", service(r.MessageActionPollDeleteAnswer(answer=answer("no", b"\x02"))))
+emit("community added known", service(r.MessageActionChangeCommunity(community_id=6)))
+emit("community added unknown", service(r.MessageActionChangeCommunity(community_id=5)))
+emit("community added zero", service(r.MessageActionChangeCommunity(community_id=0)))
+emit("joined via known community", service(r.MessageActionChatJoinedViaCommunity(community_id=6)))
+emit("joined via community zero", service(r.MessageActionChatJoinedViaCommunity(community_id=0)))
+emit("managed bot sent", service(r.MessageActionManagedBotCreated(bot_id=7), out=True))
+emit("managed bot sent unknown", service(r.MessageActionManagedBotCreated(bot_id=99), out=True,
+                                         peer_id=r.PeerUser(user_id=98)))
+emit("managed bot received", service(r.MessageActionManagedBotCreated(bot_id=7)))
+emit("owner pending", service(r.MessageActionNewCreatorPending(new_creator_id=7)))
+emit("owner pending none", service(r.MessageActionNewCreatorPending(new_creator_id=0)))
+emit("owner pending unknown", service(r.MessageActionNewCreatorPending(new_creator_id=99)))
+emit("owner changed", service(r.MessageActionChangeCreator(new_creator_id=7)))
+emit("owner changed unknown", service(r.MessageActionChangeCreator(new_creator_id=99)))
+emit("protection toggled", service(r.MessageActionNoForwardsToggle(prev_value=True, new_value=False),
+                                   reply_to=r.MessageReplyHeader(reply_to_msg_id=3)))
+emit("protection toggled elsewhere", service(r.MessageActionNoForwardsToggle(prev_value=False, new_value=True),
+                                             reply_to=r.MessageReplyHeader(
+                                                 reply_to_msg_id=3, reply_to_peer_id=r.PeerUser(user_id=7))))
+emit("protection toggled alone", service(r.MessageActionNoForwardsToggle(prev_value=False, new_value=True)))
+emit("protection disable request", service(r.MessageActionNoForwardsRequest(prev_value=True, new_value=False,
+                                                                             expired=True)))
+emit("protection disable request live", service(r.MessageActionNoForwardsRequest(prev_value=True, new_value=False)))
+emit("protection enable request", service(r.MessageActionNoForwardsRequest(prev_value=False, new_value=True)))
+emit("protection same request", service(r.MessageActionNoForwardsRequest(prev_value=True, new_value=True)))
+emit("game score", service(r.MessageActionGameScore(game_id=1, score=42)))
+emit("game score in a channel", service(r.MessageActionGameScore(game_id=1, score=45),
+                                        peer_id=r.PeerChannel(channel_id=400)))
+emit("call ended without duration", service(r.MessageActionGroupCall(call=r.InputGroupCall(id=1, access_hash=2),
+                                                                      duration=0)))
+emit("game score of the chat", service(r.MessageActionGameScore(game_id=1, score=43), from_id=None))
+emit("game score of an unknown user", service(r.MessageActionGameScore(game_id=1, score=44),
+                                              from_id=r.PeerUser(user_id=99)))
+
 emit("tag and summary", plain(from_rank="Designer", summary_from_language="en"))
 emit("effect", plain(effect=5_000_000_000_123))
 emit("story reply user", plain(reply_to=r.MessageReplyStoryHeader(peer=r.PeerUser(user_id=7), story_id=3)))
@@ -168,6 +272,6 @@ emit("guest caller unknown user", plain(guestchat_via_from=r.PeerUser(user_id=99
 emit("guest caller channel", plain(guestchat_via_from=r.PeerChannel(channel_id=400)))
 emit("guest caller unknown channel", plain(guestchat_via_from=r.PeerChannel(channel_id=401)))
 
-OUT.write_text(json.dumps({"users": [u.write().hex() for u in (RAW_USER, DELETED)], "chats": [CHANNEL.write().hex()],
+OUT.write_text(json.dumps({"users": [u.write().hex() for u in (RAW_USER, DELETED)], "chats": [c.write().hex() for c in (CHANNEL, COMMUNITY)],
                            "cases": cases}, indent=0, sort_keys=True) + "\n")
 print(f"{len(cases)} cases -> {OUT}")

@@ -7,12 +7,15 @@ use pyrorust_tl::enums;
 
 use crate::parser;
 use crate::types::{
-    Animation, Audio, Chat, ChatType, Contact, Dice, Document, DocumentMedia, Downloadable, Game,
-    Gift, GiftCode, GiftedPremium, Invoice, Location, MediaFile, MessageEntity, MessageReactions,
-    MessageStory, PaidMedia, PaidMessagePriceChanged, PaymentRefunded, Photo, Poll, ReplyMarkup,
-    RichMessage, Sticker, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded,
-    TodoTasksCompleted, TodoTasksIncompleted, TonConnectRequest, TonWalletTransfer, User, Venue,
-    Video, VideoNote, Voice, Widget,
+    Animation, Audio, BotAllowed, Chat, ChatHasProtectedContentDisableRequested,
+    ChatHasProtectedContentToggled, ChatOwnerChanged, ChatOwnerLeft, ChatTheme, ChatType, Contact,
+    Dice, Document, DocumentMedia, Downloadable, ForumTopicCreated, ForumTopicEdited, Game,
+    GameHighScore, Gift, GiftCode, GiftedPremium, GiveawayLaunched, Invoice, Location,
+    ManagedBotCreated, MediaFile, MessageEntity, MessageReactions, MessageStory, PaidMedia,
+    PaidMessagePriceChanged, PaymentRefunded, Photo, Poll, PollOption, ReplyMarkup, RichMessage,
+    Sticker, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted,
+    TodoTasksIncompleted, TonConnectRequest, TonWalletTransfer, User, Venue, Video, VideoChatEnded,
+    VideoChatMembersInvited, VideoChatScheduled, VideoNote, Voice, WebAppData, Widget,
 };
 use crate::utils::{get_channel_id, get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -522,7 +525,7 @@ pub struct Message {
     pub reply_to_poll_option_data: Option<Vec<u8>>,
     /// The user or chat that called the bot in guest mode (pyrofork
     /// `guest_bot_caller`; none when it didn't come along).
-    pub guest_bot_caller: Option<MessageSender>,
+    pub guest_bot_caller: Option<Box<MessageSender>>,
     /// Service message: new members (pyrofork `new_chat_members`; added
     /// users that are deleted are left out).
     pub new_chat_members: Option<Vec<User>>,
@@ -531,8 +534,9 @@ pub struct Message {
     /// Service message: a member was accepted by an administrator (pyrofork
     /// `ChatJoinedByRequest()`).
     pub chat_joined_by_request: bool,
-    /// Service message: a member left or was removed.
-    pub left_chat_member: Option<User>,
+    /// Service message: a member left or was removed (boxed, as the other
+    /// rare payloads: a message stays small).
+    pub left_chat_member: Option<Box<User>>,
     /// Service message: the chat's new title.
     pub new_chat_title: Option<String>,
     /// Service message: the chat's photo was deleted.
@@ -566,6 +570,47 @@ pub struct Message {
     pub video_chat_started: bool,
     /// Service message: the chat was removed from its community.
     pub chat_removed_from_community: bool,
+    /// Service message: a topic was created.
+    pub forum_topic_created: Option<Box<ForumTopicCreated>>,
+    /// Service message: a topic was edited.
+    pub forum_topic_edited: Option<Box<ForumTopicEdited>>,
+    /// Service message: a video chat was scheduled.
+    pub video_chat_scheduled: Option<VideoChatScheduled>,
+    /// Service message: a video chat ended.
+    pub video_chat_ended: Option<VideoChatEnded>,
+    /// Service message: users were invited to a video chat.
+    pub video_chat_members_invited: Option<Box<VideoChatMembersInvited>>,
+    /// Service message: data sent by a web app.
+    pub web_app_data: Option<Box<WebAppData>>,
+    /// Service message: the chat's theme changed.
+    pub chat_theme_updated: Option<Box<ChatTheme>>,
+    /// Service message: the user allowed the bot to message them (boxed:
+    /// it is large and rare).
+    pub bot_allowed: Option<Box<BotAllowed>>,
+    /// Service message: a giveaway was launched.
+    pub giveaway_launched: Option<GiveawayLaunched>,
+    /// Service message: an option was added to the replied poll.
+    pub poll_option_added: Option<Box<PollOption>>,
+    /// Service message: an option was removed from the replied poll.
+    pub poll_option_deleted: Option<Box<PollOption>>,
+    /// Service message: the chat was added to this community.
+    pub chat_added_to_community: Option<Box<Chat>>,
+    /// Service message: the new member joined from this community.
+    pub chat_joined_from_community: Option<Box<Chat>>,
+    /// Service message: a manager bot created a bot for the user.
+    pub managed_bot_created: Option<Box<ManagedBotCreated>>,
+    /// Service message: the chat's owner left.
+    pub chat_owner_left: Option<Box<ChatOwnerLeft>>,
+    /// Service message: the chat's owner changed.
+    pub chat_owner_changed: Option<Box<ChatOwnerChanged>>,
+    /// Service message: the chat's content protection was turned on or off.
+    pub chat_has_protected_content_toggled: Option<ChatHasProtectedContentToggled>,
+    /// Service message: a member asked to turn the content protection off.
+    pub chat_has_protected_content_disable_requested:
+        Option<ChatHasProtectedContentDisableRequested>,
+    /// Service message: a game score (pyrofork `GameHighScore._parse_action`:
+    /// the sender and the score).
+    pub game_high_score: Option<Box<GameHighScore>>,
 }
 
 /// The media kind of a raw media, and whether the message keeps it as media
@@ -689,6 +734,7 @@ impl Message {
                 };
                 Self::set_sender(&mut out, m.from_id.as_ref(), &m.peer_id, users, chats);
                 out.set_service_fields(m, users);
+                out.set_service_objects(message, m, users, chats);
                 match &m.action {
                     enums::MessageAction::MessageActionChatEditPhoto(a) => {
                         out.new_chat_photo = Photo::from_raw(&a.photo, None).map(Box::new);
@@ -813,14 +859,18 @@ impl Message {
                 out.sender_tag = m.from_rank.clone();
                 out.summary_language_code = m.summary_from_language.clone();
                 out.effect_id = m.effect;
-                out.guest_bot_caller = m.guestchat_via_from.as_ref().and_then(|p| match p {
-                    enums::Peer::PeerUser(u) => users
-                        .get(&u.user_id)
-                        .and_then(User::from_raw)
-                        .map(MessageSender::User),
-                    other => Chat::from_peer(other, users, chats)
-                        .map(|c| MessageSender::Chat(Box::new(c))),
-                });
+                out.guest_bot_caller = m
+                    .guestchat_via_from
+                    .as_ref()
+                    .and_then(|p| match p {
+                        enums::Peer::PeerUser(u) => users
+                            .get(&u.user_id)
+                            .and_then(User::from_raw)
+                            .map(MessageSender::User),
+                        other => Chat::from_peer(other, users, chats)
+                            .map(|c| MessageSender::Chat(Box::new(c))),
+                    })
+                    .map(Box::new);
                 if let Some(media) = &m.media {
                     out.set_media_objects(media);
                 }
@@ -927,7 +977,7 @@ impl Message {
                 self.chat_join_type = Some(ChatJoinType::ByCommunity);
             }
             A::MessageActionChatDeleteUser(a) => {
-                self.left_chat_member = User::from_id(users, a.user_id);
+                self.left_chat_member = User::from_id(users, a.user_id).map(Box::new);
             }
             A::MessageActionChatEditTitle(a) => self.new_chat_title = Some(a.title.clone()),
             A::MessageActionChatDeletePhoto => self.delete_chat_photo = true,
@@ -943,7 +993,8 @@ impl Message {
             A::MessageActionContactSignUp => self.contact_registered = true,
             A::MessageActionScreenshotTaken => self.screenshot_taken = true,
             A::MessageActionNoPaidMessagesTokenUsed => self.paid_messages_waived = true,
-            A::MessageActionTopicEdit(a) if a.title.is_none() => {
+            // pyrofork tests truthiness: an empty title is no title.
+            A::MessageActionTopicEdit(a) if a.title.as_deref().is_none_or(str::is_empty) => {
                 if a.hidden == Some(true) {
                     self.general_topic_hidden = true;
                 } else if a.closed == Some(true) {
@@ -959,6 +1010,144 @@ impl Message {
             }
             A::MessageActionChangeCommunity(a) if a.community_id.is_none_or(|c| c == 0) => {
                 self.chat_removed_from_community = true;
+            }
+            _ => {}
+        }
+    }
+
+    /// The service payloads of pyrofork's `Message._parse` that are objects.
+    fn set_service_objects(
+        &mut self,
+        message: &enums::Message,
+        m: &pyrorust_tl::types::MessageService,
+        users: &HashMap<i64, enums::User>,
+        chats: &HashMap<i64, enums::Chat>,
+    ) {
+        use enums::MessageAction as A;
+        match &m.action {
+            A::MessageActionTopicCreate(_) => {
+                self.forum_topic_created = Some(Box::new(ForumTopicCreated::from_raw(message)));
+            }
+            A::MessageActionTopicEdit(a) if a.title.as_ref().is_some_and(|t| !t.is_empty()) => {
+                self.forum_topic_edited = Some(Box::new(ForumTopicEdited::from_raw(a)));
+            }
+            A::MessageActionGroupCallScheduled(a) => {
+                self.video_chat_scheduled = Some(VideoChatScheduled {
+                    start_date: a.schedule_date,
+                });
+            }
+            A::MessageActionGroupCall(a) => {
+                self.video_chat_ended = a
+                    .duration
+                    .filter(|d| *d != 0)
+                    .map(|duration| VideoChatEnded { duration });
+            }
+            A::MessageActionInviteToGroupCall(a) => {
+                self.video_chat_members_invited = Some(Box::new(VideoChatMembersInvited {
+                    users: a
+                        .users
+                        .iter()
+                        .filter_map(|id| User::from_id(users, *id))
+                        .collect(),
+                }));
+            }
+            A::MessageActionWebViewDataSentMe(a) => {
+                self.web_app_data = Some(Box::new(WebAppData {
+                    data: a.data.clone(),
+                    button_text: a.text.clone(),
+                }));
+            }
+            A::MessageActionSetChatTheme(a) => {
+                self.chat_theme_updated = Some(Box::new(ChatTheme {
+                    emoticon: match &a.theme {
+                        enums::ChatTheme::ChatTheme(t) => Some(t.emoticon.clone()),
+                        enums::ChatTheme::ChatThemeUniqueGift(_) => None,
+                    },
+                }));
+            }
+            A::MessageActionBotAllowed(a) => {
+                self.bot_allowed = Some(Box::new(BotAllowed::from_raw(a)));
+            }
+            A::MessageActionBotInvite(a) => {
+                self.bot_allowed = Some(Box::new(BotAllowed {
+                    attach_menu: false,
+                    from_request: false,
+                    domain: None,
+                    app: None,
+                    inviter: User::from_id(users, a.inviter_id),
+                }));
+            }
+            A::MessageActionGiveawayLaunch(a) => {
+                self.giveaway_launched = Some(GiveawayLaunched { stars: a.stars });
+            }
+            A::MessageActionPollAppendAnswer(a) => {
+                self.poll_option_added =
+                    Some(Box::new(PollOption::from_raw(&a.answer, users, chats, 0)));
+            }
+            A::MessageActionPollDeleteAnswer(a) => {
+                self.poll_option_deleted =
+                    Some(Box::new(PollOption::from_raw(&a.answer, users, chats, 0)));
+            }
+            A::MessageActionChangeCommunity(a) => {
+                self.chat_added_to_community = a
+                    .community_id
+                    .and_then(|id| community_chat(id, chats))
+                    .map(Box::new);
+            }
+            A::MessageActionChatJoinedViaCommunity(a) => {
+                self.chat_joined_from_community =
+                    community_chat(a.community_id, chats).map(Box::new);
+            }
+            A::MessageActionManagedBotCreated(a) => {
+                // As TDLib: the chat's bot for the user's messages; for those
+                // the bot receives, the client fills in itself.
+                let manager_bot = if m.out {
+                    User::from_id(users, raw_peer_id(&m.peer_id))
+                } else {
+                    None
+                };
+                self.managed_bot_created =
+                    Some(Box::new(ManagedBotCreated::from_raw(a, users, manager_bot)));
+            }
+            A::MessageActionNewCreatorPending(a) => {
+                self.chat_owner_left = Some(Box::new(ChatOwnerLeft {
+                    new_owner: (a.new_creator_id != 0)
+                        .then(|| users.get(&a.new_creator_id).and_then(User::from_raw))
+                        .flatten(),
+                }));
+            }
+            A::MessageActionChangeCreator(a) => {
+                self.chat_owner_changed = Some(Box::new(ChatOwnerChanged {
+                    new_owner: users.get(&a.new_creator_id).and_then(User::from_raw),
+                }));
+            }
+            A::MessageActionNoForwardsToggle(a) => {
+                // The service message replies to the request, if there was one.
+                let request_message_id = match &m.reply_to {
+                    Some(enums::MessageReplyHeader::MessageReplyHeader(h))
+                        if h.reply_to_peer_id.is_none() =>
+                    {
+                        h.reply_to_msg_id
+                    }
+                    _ => None,
+                };
+                self.chat_has_protected_content_toggled = Some(ChatHasProtectedContentToggled {
+                    request_message_id,
+                    old_has_protected_content: a.prev_value,
+                    new_has_protected_content: a.new_value,
+                });
+            }
+            A::MessageActionNoForwardsRequest(a) => {
+                self.chat_has_protected_content_disable_requested =
+                    ChatHasProtectedContentDisableRequested::from_raw(a);
+            }
+            A::MessageActionGameScore(a) => {
+                let sender = m.from_id.as_ref().unwrap_or(&m.peer_id);
+                self.game_high_score = Some(Box::new(GameHighScore {
+                    user: User::from_id(users, raw_peer_id(sender)),
+                    score: a.score,
+                    position: None,
+                }));
             }
             _ => {}
         }
@@ -1069,5 +1258,19 @@ impl Downloadable for Message {
                 .map(|m| m as &dyn Downloadable),
         ];
         found.into_iter().flatten().find_map(|m| m.media_file())
+    }
+}
+
+/// pyrofork `Chat._parse_community`: the community of `chats`, or one with
+/// only its id.
+fn community_chat(id: i64, chats: &HashMap<i64, enums::Chat>) -> Option<Chat> {
+    if id == 0 {
+        return None;
+    }
+    match chats.get(&id) {
+        Some(c @ (enums::Chat::Community(_) | enums::Chat::CommunityForbidden(_))) => {
+            Chat::from_raw(c)
+        }
+        _ => Some(Chat::new(get_channel_id(id), ChatType::Community)),
     }
 }
