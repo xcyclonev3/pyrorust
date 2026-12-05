@@ -58,7 +58,7 @@ pub use dialog::{Dialog, DraftMessage};
 pub use effects::{AvailableEffect, StakeDiceState};
 pub use ephemeral_message::EphemeralMessage;
 pub use folder::{ExportedFolderLink, Folder, FolderColor, FolderUpdate};
-pub use forum_topic::{ForumTopic, Peer};
+pub use forum_topic::{ForumTopic, ForumTopicCreated, Peer};
 pub use game::{Game, GameHighScore};
 pub use inline_query::{ChosenInlineResult, InlineQuery};
 pub use inline_query_result::{

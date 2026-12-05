@@ -132,3 +132,40 @@ impl ForumTopic {
         }
     }
 }
+
+/// A topic just created (pyrofork `ForumTopicCreated`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ForumTopicCreated {
+    /// Its id (the id of the message that created it).
+    pub id: i32,
+    /// Its title.
+    pub title: Option<String>,
+    /// The color of its icon (RGB).
+    pub icon_color: Option<i32>,
+    /// The custom emoji of its icon.
+    pub custom_emoji_id: Option<i64>,
+}
+
+impl ForumTopicCreated {
+    /// pyrofork `ForumTopicCreated._parse`: the message's id and its
+    /// "topic created" action's fields (none without that action).
+    pub fn from_raw(message: &enums::Message) -> Self {
+        let (id, action) = match message {
+            enums::Message::Message(m) => (m.id, None),
+            enums::Message::MessageService(m) => (m.id, Some(&m.action)),
+            enums::Message::MessageEmpty(m) => (m.id, None),
+        };
+        match action {
+            Some(enums::MessageAction::MessageActionTopicCreate(a)) => ForumTopicCreated {
+                id,
+                title: Some(a.title.clone()),
+                icon_color: Some(a.icon_color),
+                custom_emoji_id: a.icon_emoji_id,
+            },
+            _ => ForumTopicCreated {
+                id,
+                ..ForumTopicCreated::default()
+            },
+        }
+    }
+}

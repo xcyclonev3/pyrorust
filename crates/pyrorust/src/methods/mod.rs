@@ -16,6 +16,7 @@ pub mod effects;
 pub mod ephemeral_messages;
 pub mod files;
 pub mod folders;
+pub mod forums;
 pub mod forward;
 pub mod history;
 pub mod inline_edit;
