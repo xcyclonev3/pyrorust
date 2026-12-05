@@ -1,6 +1,9 @@
-//! Users (pyrofork `types.User`, the fields the client core uses).
+//! Users (pyrofork `types.User`, D180).
 
 use pyrorust_tl::enums;
+
+use super::chat::community_id;
+use super::{ChatColor, ChatPhoto, EmojiStatus, ProfileColor, ReplyColor, Restriction, Username};
 
 /// When a user was last online (pyrofork `enums.UserStatus`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -74,10 +77,10 @@ pub struct User {
     pub first_name: Option<String>,
     /// Last name.
     pub last_name: Option<String>,
-    /// Main username.
+    /// Main username: the editable one, else the first other one.
     pub username: Option<String>,
-    /// Every active username.
-    pub usernames: Vec<String>,
+    /// The other usernames (pyrofork's `None` for none is empty).
+    pub usernames: Vec<Username>,
     /// IETF language tag.
     pub language_code: Option<String>,
     /// Phone number.
@@ -90,6 +93,52 @@ pub struct User {
     pub last_online_date: Option<i32>,
     /// Unix time the online status expires, for online users.
     pub next_offline_date: Option<i32>,
+    /// Frozen: it has a verification icon (pyrofork's `frozen_icon`).
+    pub is_frozen: bool,
+    /// Only contacts or Premium users can write to it.
+    pub is_contacts_only: bool,
+    /// A bot that can be connected to a business account.
+    pub is_bot_business: bool,
+    /// Its emoji status.
+    pub emoji_status: Option<Box<EmojiStatus>>,
+    /// Its profile photo.
+    pub photo: Option<Box<ChatPhoto>>,
+    /// Why it's restricted.
+    pub restrictions: Vec<Restriction>,
+    /// The color of its name and replies.
+    pub reply_color: Option<ChatColor<ReplyColor>>,
+    /// The color of its profile.
+    pub profile_color: Option<ChatColor<ProfileColor>>,
+    /// A bot's monthly users.
+    pub active_users: Option<i32>,
+    /// The custom emoji of its verification icon.
+    pub frozen_icon: Option<i64>,
+    /// The community it's linked to.
+    pub community_id: Option<i64>,
+    /// A bot with topics (none for users, as the following).
+    pub has_topics: Option<bool>,
+    /// A bot with topics that lets users create them.
+    pub allows_users_to_create_topics: Option<bool>,
+    /// A bot that can manage other bots.
+    pub can_manage_bots: Option<bool>,
+    /// A bot that answers guest queries.
+    pub supports_guest_queries: Option<bool>,
+    /// A guard bot.
+    pub is_guard_bot: Option<bool>,
+    /// A bot that can be added to groups.
+    pub can_join_groups: Option<bool>,
+    /// A bot that reads every message of its groups.
+    pub can_read_all_group_messages: Option<bool>,
+    /// A bot with inline mode (it has a placeholder, even an empty one).
+    pub supports_inline_queries: Option<bool>,
+    /// The placeholder of a bot's inline queries (none for an empty one).
+    pub inline_query_placeholder: Option<String>,
+    /// A bot that asks for the location of inline queries.
+    pub needs_inline_query_location: Option<bool>,
+    /// A bot with a main web app.
+    pub has_main_web_app: Option<bool>,
+    /// A bot whose topics are in a sidebar.
+    pub has_topic_sidebar: Option<bool>,
 }
 
 impl User {
@@ -113,17 +162,27 @@ impl User {
         let enums::User::User(u) = user else {
             return None;
         };
-        let usernames: Vec<String> = u
-            .usernames
-            .iter()
-            .flatten()
-            .map(|enums::Username::Username(n)| n.username.clone())
-            .collect();
+        // The editable username is the username; the others follow it
+        // (the first becomes the username when none is editable).
+        let mut username = u.username.clone();
+        let mut usernames = Vec::new();
+        for n in u.usernames.iter().flatten() {
+            let n = Username::from_raw(n);
+            if n.editable {
+                username = Some(n.username);
+            } else {
+                usernames.push(n);
+            }
+        }
+        if username.is_none() && !usernames.is_empty() {
+            username = Some(usernames.remove(0).username);
+        }
         let dc_id = match &u.photo {
             Some(enums::UserProfilePhoto::UserProfilePhoto(p)) => Some(p.dc_id),
             _ => None,
         };
         let (status, last_online_date, next_offline_date) = parse_status(u.status.as_ref(), u.bot);
+        let bot = |flag: bool| u.bot.then_some(flag);
         Some(User {
             id: u.id,
             is_self: u.is_self,
@@ -139,7 +198,7 @@ impl User {
             is_premium: u.premium,
             first_name: u.first_name.clone(),
             last_name: u.last_name.clone(),
-            username: u.username.clone().or_else(|| usernames.first().cloned()),
+            username,
             usernames,
             language_code: u.lang_code.clone(),
             phone_number: u.phone.clone(),
@@ -147,6 +206,46 @@ impl User {
             status,
             last_online_date,
             next_offline_date,
+            is_frozen: u.bot_verification_icon.is_some_and(|i| i != 0),
+            is_contacts_only: u.contact_require_premium,
+            is_bot_business: u.bot_business,
+            emoji_status: u
+                .emoji_status
+                .as_ref()
+                .and_then(EmojiStatus::from_raw)
+                .map(Box::new),
+            photo: u
+                .photo
+                .as_ref()
+                .and_then(|p| ChatPhoto::from_user_photo(p, u.id, u.access_hash.unwrap_or(0))),
+            restrictions: u
+                .restriction_reason
+                .iter()
+                .flatten()
+                .map(Restriction::from_raw)
+                .collect(),
+            reply_color: u.color.as_ref().map(ChatColor::reply),
+            profile_color: u.profile_color.as_ref().map(ChatColor::profile),
+            active_users: u.bot_active_users,
+            frozen_icon: u.bot_verification_icon,
+            community_id: community_id(u.linked_community_id),
+            // As TDLib's userTypeBot: users manage the topics of bots
+            // that have topics and allow it.
+            has_topics: bot(u.bot_forum_view),
+            allows_users_to_create_topics: bot(u.bot_forum_view && u.bot_forum_can_manage_topics),
+            can_manage_bots: bot(u.bot_can_manage_bots),
+            supports_guest_queries: bot(u.bot_guestchat),
+            is_guard_bot: bot(u.bot_guard),
+            can_join_groups: bot(!u.bot_nochats),
+            can_read_all_group_messages: bot(u.bot_chat_history),
+            supports_inline_queries: bot(u.bot_inline_placeholder.is_some()),
+            inline_query_placeholder: u
+                .bot_inline_placeholder
+                .clone()
+                .filter(|p| u.bot && !p.is_empty()),
+            needs_inline_query_location: bot(u.bot_inline_geo),
+            has_main_web_app: bot(u.bot_has_main_app),
+            has_topic_sidebar: bot(u.bot_forum_sidebar),
         })
     }
 

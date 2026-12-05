@@ -15,6 +15,16 @@ fn vectors() -> Value {
     serde_json::from_str(include_str!("vectors/pyrofork_filter_sets.json")).unwrap()
 }
 
+fn username(n: &Value) -> Username {
+    Username {
+        username: n.as_str().unwrap().to_string(),
+        editable: false,
+        active: false,
+        deletable: false,
+        expired: false,
+    }
+}
+
 fn user(v: &Value) -> Option<User> {
     if v.is_null() {
         return None;
@@ -25,7 +35,7 @@ fn user(v: &Value) -> Option<User> {
         is_self: v["is_self"].as_bool().unwrap_or(false),
         usernames: v["usernames"]
             .as_array()
-            .map(|a| a.iter().map(|n| n.as_str().unwrap().to_string()).collect())
+            .map(|a| a.iter().map(username).collect())
             .unwrap_or_default(),
         ..User::default()
     })
@@ -39,17 +49,7 @@ fn chat(v: &Value) -> Option<Box<Chat>> {
         username: v["username"].as_str().map(Into::into),
         usernames: v["usernames"]
             .as_array()
-            .map(|a| {
-                a.iter()
-                    .map(|n| Username {
-                        username: n.as_str().unwrap().to_string(),
-                        editable: false,
-                        active: false,
-                        deletable: false,
-                        expired: false,
-                    })
-                    .collect()
-            })
+            .map(|a| a.iter().map(username).collect())
             .unwrap_or_default(),
         ..Chat::new(v["id"].as_i64().unwrap(), ChatType::Supergroup)
     }))

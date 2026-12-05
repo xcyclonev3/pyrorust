@@ -268,7 +268,7 @@ fn sender_and_flag_filters() {
     flag(
         filters::via_bot(),
         Message {
-            via_bot: Some(bot.clone()),
+            via_bot: Some(Box::new(bot.clone())),
             ..Message::default()
         },
     );

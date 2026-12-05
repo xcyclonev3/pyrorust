@@ -70,7 +70,7 @@ pub struct TodoTask {
     pub is_completed: bool,
     /// The user who marked it as done (`None` for a channel, or without
     /// the user).
-    pub completed_by: Option<User>,
+    pub completed_by: Option<Box<User>>,
     /// When it was marked as done (Unix time).
     pub complete_date: Option<i32>,
 }
@@ -95,7 +95,8 @@ impl TodoTask {
                     enums::Peer::PeerUser(p) => users.get(&p.user_id),
                     _ => None,
                 })
-                .and_then(User::from_raw),
+                .and_then(User::from_raw)
+                .map(Box::new),
             complete_date: completion.map(|c| c.date),
         }
     }

@@ -470,7 +470,7 @@ pub struct Chat {
 }
 
 /// pyrofork `Chat._parse_community_id`.
-fn community_id(raw: Option<i64>) -> Option<i64> {
+pub(crate) fn community_id(raw: Option<i64>) -> Option<i64> {
     raw.filter(|id| *id != 0).map(get_channel_id)
 }
 

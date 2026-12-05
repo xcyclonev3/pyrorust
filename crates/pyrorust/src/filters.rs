@@ -204,7 +204,10 @@ impl PeerSet {
                 .as_deref()
                 .is_some_and(|u| !u.is_empty() && self.has_name(&u.to_lowercase()))
             || (user.is_self && self.has_name("me"))
-            || user.usernames.iter().any(|u| self.has_name_or_lower(u))
+            || user
+                .usernames
+                .iter()
+                .any(|u| self.has_name_or_lower(&u.username))
     }
 
     /// pyrofork's check of a chat's id and username.

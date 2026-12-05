@@ -349,7 +349,7 @@ pub enum ChatJoinType {
 #[derive(Debug, Clone, PartialEq)]
 pub enum MessageSender {
     /// A user.
-    User(User),
+    User(Box<User>),
     /// A chat.
     Chat(Box<Chat>),
 }
@@ -431,12 +431,12 @@ pub struct Message {
     /// The album it belongs to.
     pub media_group_id: Option<i64>,
     /// The bot it was sent through (inline mode).
-    pub via_bot: Option<User>,
+    pub via_bot: Option<Box<User>>,
     /// The business connection it came through or was sent through (bots).
     pub business_connection_id: Option<String>,
     /// The business bot that sent it on behalf of the account (pyrofork
     /// `sender_business_bot`), when the bot came along.
-    pub sender_business_bot: Option<User>,
+    pub sender_business_bot: Option<Box<User>>,
     /// Views (channel posts).
     pub views: Option<i32>,
     /// Forwards (channel posts).
@@ -886,11 +886,13 @@ impl Message {
                     via_bot: m
                         .via_bot_id
                         .and_then(|id| users.get(&id))
-                        .and_then(User::from_raw),
+                        .and_then(User::from_raw)
+                        .map(Box::new),
                     sender_business_bot: m
                         .via_business_bot_id
                         .and_then(|id| users.get(&id))
-                        .and_then(User::from_raw),
+                        .and_then(User::from_raw)
+                        .map(Box::new),
                     views: m.views,
                     forwards: m.forwards,
                     author_signature: m.post_author.clone(),
@@ -928,7 +930,7 @@ impl Message {
                         enums::Peer::PeerUser(u) => users
                             .get(&u.user_id)
                             .and_then(User::from_raw)
-                            .map(MessageSender::User),
+                            .map(|u| MessageSender::User(Box::new(u))),
                         other => Chat::from_peer(other, users, chats)
                             .map(|c| MessageSender::Chat(Box::new(c))),
                     })

@@ -318,7 +318,7 @@ impl TermsOfService {
 #[derive(Debug, Clone, PartialEq)]
 pub enum AuthorizationResult {
     /// Logged in: the account.
-    Authorized(crate::types::User),
+    Authorized(Box<crate::types::User>),
     /// The number has no account yet: sign up, after accepting the terms of
     /// service when there are some (pyrofork: the terms, or `False`).
     SignUpRequired(Option<TermsOfService>),
@@ -382,5 +382,5 @@ pub enum QrCodeLogin {
     /// call `sign_in_qrcode` again.
     Token(LoginToken),
     /// Logged in: the account.
-    Authorized(crate::types::User),
+    Authorized(Box<crate::types::User>),
 }

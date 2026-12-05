@@ -507,9 +507,9 @@ impl Client {
                     s.terms_of_service.as_ref().map(TermsOfService::from_raw),
                 ))
             }
-            answer => Ok(AuthorizationResult::Authorized(
+            answer => Ok(AuthorizationResult::Authorized(Box::new(
                 self.authorized(answer, request)?,
-            )),
+            ))),
         }
     }
 
@@ -545,10 +545,10 @@ impl Client {
                 }
             }
         };
-        Ok(QrCodeLogin::Authorized(self.authorized(
+        Ok(QrCodeLogin::Authorized(Box::new(self.authorized(
             success.authorization,
             "auth.ExportLoginToken",
-        )?))
+        )?)))
     }
 
     /// The sessions logged in to the account (pyrofork

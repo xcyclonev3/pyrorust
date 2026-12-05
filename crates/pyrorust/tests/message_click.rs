@@ -187,7 +187,7 @@ async fn clicks_match_pyrofork() {
 
     let plain = message(Some(inline()));
     let via = Message {
-        via_bot: Some(bot(77)),
+        via_bot: Some(Box::new(bot(77))),
         ..message(Some(inline()))
     };
     let sent_by_bot = Message {
