@@ -20,6 +20,7 @@ pub mod invite_links;
 pub mod media;
 pub mod media_group;
 pub mod media_misc;
+pub mod message_edits;
 pub mod messages;
 pub mod polls;
 pub mod rich_messages;

@@ -1,6 +1,8 @@
 //! Edits of messages sent via the bot in inline mode (port of pyrofork
-//! `edit_inline_text`, `edit_inline_caption`, `edit_inline_reply_markup` and
-//! `edit_inline_media`). They run on the data center of the inline message.
+//! `edit_inline_text`, `edit_inline_caption`, `edit_inline_reply_markup`,
+//! `edit_inline_media`, and of `edit_message_live_location` and
+//! `stop_message_live_location` with an inline message id). They run on the
+//! data center of the inline message.
 
 use std::time::Duration;
 
@@ -9,6 +11,9 @@ use pyrorust_session::InvocationError;
 use pyrorust_tl::{enums, functions, RemoteCall};
 
 use crate::methods::input_media::Target;
+use crate::methods::message_edits::{
+    live_location_media, stopped_live_location, EditLiveLocationOptions,
+};
 use crate::types::{unpack_inline_message_id, InlineKeyboardMarkup, InputMedia, ReplyMarkup};
 use crate::{Client, ClientError, SendOptions};
 
@@ -183,5 +188,58 @@ impl Client {
                 other => return other,
             }
         }
+    }
+
+    /// pyrofork `edit_raw_media` for an inline message: on its data center.
+    async fn edit_inline_raw_media(
+        &self,
+        inline_message_id: &str,
+        media: enums::InputMedia,
+        reply_markup: Option<InlineKeyboardMarkup>,
+    ) -> Result<bool, ClientError> {
+        let id = unpack(inline_message_id)?;
+        let markup = reply_markup.map(ReplyMarkup::InlineKeyboard);
+        let request = functions::messages::EditInlineBotMessage {
+            no_webpage: false,
+            invert_media: false,
+            id: id.clone(),
+            message: None,
+            media: Some(media),
+            reply_markup: self.reply_markup_to_raw(markup.as_ref()).await?,
+            entities: None,
+            rich_message: None,
+        };
+        self.invoke_on_dc(dc_id(&id), &request).await
+    }
+
+    /// Moves the live location of an inline message (pyrofork
+    /// `edit_message_live_location` with `inline_message_id`; a business
+    /// connection is `InvalidArgument`, as pyrofork's ValueError).
+    pub async fn edit_inline_live_location(
+        &self,
+        inline_message_id: &str,
+        latitude: f64,
+        longitude: f64,
+        options: EditLiveLocationOptions,
+    ) -> Result<bool, ClientError> {
+        if options.business_connection_id.is_some() {
+            return Err(ClientError::InvalidArgument(
+                "Inline messages can't be edited on behalf of a business connection",
+            ));
+        }
+        let media = live_location_media(latitude, longitude, &options);
+        self.edit_inline_raw_media(inline_message_id, media, options.reply_markup)
+            .await
+    }
+
+    /// Stops the live location of an inline message (pyrofork
+    /// `stop_message_live_location` with `inline_message_id`).
+    pub async fn stop_inline_live_location(
+        &self,
+        inline_message_id: &str,
+        reply_markup: Option<InlineKeyboardMarkup>,
+    ) -> Result<bool, ClientError> {
+        self.edit_inline_raw_media(inline_message_id, stopped_live_location(), reply_markup)
+            .await
     }
 }
