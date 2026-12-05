@@ -23,7 +23,7 @@ pub struct GetChatMembersOptions {
     pub filter: ChatMembersFilter,
 }
 
-fn users_by_id(users: Vec<enums::User>) -> HashMap<i64, enums::User> {
+pub(crate) fn users_by_id(users: Vec<enums::User>) -> HashMap<i64, enums::User> {
     users
         .into_iter()
         .map(|u| match &u {

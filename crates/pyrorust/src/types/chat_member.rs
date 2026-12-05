@@ -1,6 +1,6 @@
 //! Chat members and their changes (pyrofork `types.ChatMember`,
-//! `ChatPermissions`, `ChatInviteLink`,
-//! `ChatMemberUpdated` and `ChatJoinRequest`).
+//! `ChatPermissions`, `ChatInviteLink`, `ChatJoiner`,
+//! `ChatAdminWithInviteLinks`, `ChatMemberUpdated` and `ChatJoinRequest`).
 
 use std::collections::HashMap;
 
@@ -389,6 +389,68 @@ impl ChatInviteLink {
             subscription_period: pricing.map(|p| p.0),
             subscription_price: pricing.map(|p| p.1),
         })
+    }
+}
+
+/// A user who joined by an invite link, or asks to (pyrofork `ChatJoiner`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChatJoiner {
+    /// The user.
+    pub user: User,
+    /// When the user joined or asked (unix time).
+    pub date: Option<i32>,
+    /// The bio the user asked with.
+    pub bio: Option<String>,
+    /// Whether the user still waits to be approved.
+    pub pending: bool,
+    /// The administrator who approved the user.
+    pub approved_by: Option<User>,
+}
+
+impl ChatJoiner {
+    /// pyrofork `ChatJoiner._parse`.
+    pub fn from_raw(
+        joiner: &enums::ChatInviteImporter,
+        users: &HashMap<i64, enums::User>,
+    ) -> ChatJoiner {
+        let enums::ChatInviteImporter::ChatInviteImporter(j) = joiner;
+        ChatJoiner {
+            user: user_of(users, j.user_id),
+            date: time(Some(j.date)),
+            bio: j.about.clone(),
+            pending: j.requested,
+            approved_by: j
+                .approved_by
+                .filter(|id| *id != 0)
+                .map(|id| user_of(users, id)),
+        }
+    }
+}
+
+/// An administrator and how many invite links it made (pyrofork
+/// `ChatAdminWithInviteLinks`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChatAdminWithInviteLinks {
+    /// The administrator.
+    pub admin: User,
+    /// How many of its links work.
+    pub chat_invite_links_count: i32,
+    /// How many of its links were revoked.
+    pub revoked_chat_invite_links_count: i32,
+}
+
+impl ChatAdminWithInviteLinks {
+    /// pyrofork `ChatAdminWithInviteLinks._parse`.
+    pub fn from_raw(
+        admin: &enums::ChatAdminWithInvites,
+        users: &HashMap<i64, enums::User>,
+    ) -> ChatAdminWithInviteLinks {
+        let enums::ChatAdminWithInvites::ChatAdminWithInvites(a) = admin;
+        ChatAdminWithInviteLinks {
+            admin: user_of(users, a.admin_id),
+            chat_invite_links_count: a.invites_count,
+            revoked_chat_invite_links_count: a.revoked_invites_count,
+        }
     }
 }
 
