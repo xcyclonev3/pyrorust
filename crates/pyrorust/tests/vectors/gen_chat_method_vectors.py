@@ -39,7 +39,8 @@ BOB = raw.types.User(id=8, access_hash=56, first_name="Bob", bot=True, bot_info_
 ME = raw.types.User(id=BOT_ID, access_hash=1, first_name="Test bot", is_self=True, bot=True,
                     bot_info_version=1)
 RIGHTS = raw.types.ChatBannedRights(until_date=0, send_messages=True, send_photos=True,
-                                    pin_messages=True, manage_linked_peers=True)
+                                    pin_messages=True, manage_linked_peers=True, send_reactions=True,
+                                    edit_rank=True)
 
 
 def channel(id, hash, title, **kwargs):
