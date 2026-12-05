@@ -39,6 +39,7 @@ pub mod pyromod;
 pub mod rich_messages;
 pub mod search;
 pub mod stickers;
+pub mod stories;
 pub mod text_composition;
 pub mod threads;
 pub mod todo;

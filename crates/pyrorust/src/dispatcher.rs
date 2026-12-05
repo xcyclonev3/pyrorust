@@ -23,7 +23,7 @@ use crate::filters::Filter;
 use crate::types::{
     BotBusinessConnection, BusinessConnectedBot, CallbackQuery, ChatJoinRequest, ChatMemberUpdated,
     ChosenInlineResult, EphemeralMessage, Identifier, InlineQuery, Message, Poll, PreCheckoutQuery,
-    PurchasedPaidMedia, ShippingQuery, User,
+    PurchasedPaidMedia, ShippingQuery, StoryItem, User,
 };
 use crate::utils::get_channel_id;
 use crate::Client;
@@ -95,6 +95,9 @@ pub enum Update {
     PreCheckoutQuery(Box<PreCheckoutQuery>),
     /// Paid media of the bot was bought (`updateBotPurchasedPaidMedia`).
     PurchasedPaidMedia(Box<PurchasedPaidMedia>),
+    /// A story was posted, edited or deleted (`updateStory`, pyrofork's
+    /// `StoryHandler`): read with requests, by [`Client::parse_update`].
+    Story(Box<StoryItem>),
     /// A business bot was connected to the account
     /// (`updateNewBotConnection`).
     BusinessConnectedBot(Box<BusinessConnectedBot>),
@@ -382,6 +385,8 @@ pub enum Handler {
         Callback<BusinessConnectedBot>,
         Option<Filter<BusinessConnectedBot>>,
     ),
+    /// Stories (`StoryHandler`).
+    Story(Callback<StoryItem>, Option<Filter<StoryItem>>),
     /// Every update, raw (`RawUpdateHandler`).
     RawUpdate(Callback<RawUpdate>),
     /// Errors of the other handlers (`ErrorHandler`): returns whether it handled the error.
@@ -414,6 +419,7 @@ impl std::fmt::Debug for Handler {
             Handler::PreCheckoutQuery(..) => "Handler::PreCheckoutQuery",
             Handler::PurchasedPaidMedia(..) => "Handler::PurchasedPaidMedia",
             Handler::BusinessConnectedBot(..) => "Handler::BusinessConnectedBot",
+            Handler::Story(..) => "Handler::Story",
             Handler::RawUpdate(..) => "Handler::RawUpdate",
             Handler::Error(..) => "Handler::Error",
             Handler::Disconnect(..) => "Handler::Disconnect",
@@ -579,6 +585,15 @@ impl Handler {
         Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
     {
         Handler::PreCheckoutQuery(Arc::new(move |c, q| Box::pin(callback(c, q))), filter)
+    }
+
+    /// A story handler.
+    pub fn story<F, Fut>(callback: F, filter: Option<Filter<StoryItem>>) -> Handler
+    where
+        F: Fn(Client, StoryItem) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::Story(Arc::new(move |c, s| Box::pin(callback(c, s))), filter)
     }
 
     /// A handler of bought paid media.
@@ -787,6 +802,10 @@ impl Handler {
                 .as_ref()
                 .is_none_or(|f| f.check(q))
                 .then(|| cb(client.clone(), (**q).clone())),
+            (Handler::Story(cb, filter), Some(Update::Story(s))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(s))
+                .then(|| cb(client.clone(), (**s).clone())),
             (Handler::PurchasedPaidMedia(cb, filter), Some(Update::PurchasedPaidMedia(p))) => {
                 filter
                     .as_ref()

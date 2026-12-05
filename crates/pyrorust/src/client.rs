@@ -544,6 +544,19 @@ impl Client {
     /// Parses a raw update for the typed handlers, reading what messages need
     /// (pyrofork's update parsers, run in its handler workers).
     pub async fn parse_update(&self, raw: &RawUpdate) -> Option<Update> {
+        // pyrofork's story_parser: the story's poster and the rest are read
+        // with requests; an update that fails to read is dropped, as
+        // pyrofork's (logged).
+        if let enums::Update::UpdateStory(u) = &raw.update {
+            let owner = crate::methods::stories::Owner::of_peer(&u.peer);
+            return match self.parse_story(&u.story, owner).await {
+                Ok(story) => Some(Update::Story(Box::new(story))),
+                Err(error) => {
+                    tracing::error!(%error, "failed to read a story update");
+                    None
+                }
+            };
+        }
         let mut parsed = Update::parse(raw)?;
         // Queries through the connection go to its data center
         // (Client::invoke_with_business_connection).

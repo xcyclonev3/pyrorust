@@ -39,6 +39,7 @@ mod report;
 pub(crate) mod rich_messages;
 mod stars;
 mod sticker_set;
+mod story;
 mod text_composition;
 mod todo;
 mod translation;
@@ -133,6 +134,10 @@ pub use stars::{
     StarsStatus, StarsTransaction,
 };
 pub use sticker_set::{MaskPoint, MaskPosition, StickerFormat, StickerSet};
+pub use story::{
+    ExportedStoryLink, MediaArea, MediaAreaChannelPost, MediaAreaCoordinates, Story, StoryDeleted,
+    StoryForwardHeader, StoryItem, StoryPrivacy, StorySkipped, StoryViews,
+};
 pub use text_composition::{
     FixedText, TextCompositionStyle, TextCompositionStyleExample, TextCompositionStyleRef,
 };
