@@ -22,7 +22,8 @@ use pyrorust_tl::enums;
 use crate::filters::Filter;
 use crate::types::{
     BotBusinessConnection, BusinessConnectedBot, CallbackQuery, ChatJoinRequest, ChatMemberUpdated,
-    ChosenInlineResult, EphemeralMessage, Identifier, InlineQuery, Message, Poll, PreCheckoutQuery,
+    ChosenInlineResult, EphemeralMessage, Identifier, InlineQuery, Message,
+    MessageReactionCountUpdated, MessageReactionUpdated, Poll, PreCheckoutQuery,
     PurchasedPaidMedia, SharedWidgetQuery, ShippingQuery, StoryItem, TonConnectPendingDisconnect,
     TonConnectSession, TonWalletGaslessTransfersInfo, TonWalletState, User, WidgetQuery,
 };
@@ -117,6 +118,12 @@ pub enum Update {
     WidgetQuery(Box<WidgetQuery>),
     /// A query of a shared widget (`updateBotWidgetCopyQuery`).
     SharedWidgetQuery(Box<SharedWidgetQuery>),
+    /// A user changed its reactions to a message
+    /// (`updateBotMessageReaction`).
+    MessageReactionUpdated(Box<MessageReactionUpdated>),
+    /// The anonymous reactions to a message changed
+    /// (`updateBotMessageReactions`).
+    MessageReactionCountUpdated(Box<MessageReactionCountUpdated>),
     /// Deleted messages.
     DeletedMessages {
         /// Message ids.
@@ -299,6 +306,12 @@ impl Update {
             U::UpdateBotWidgetCopyQuery(u) => {
                 Update::SharedWidgetQuery(Box::new(SharedWidgetQuery::from_raw(u, users)))
             }
+            U::UpdateBotMessageReaction(u) => Update::MessageReactionUpdated(Box::new(
+                MessageReactionUpdated::from_raw(u, users, chats)?,
+            )),
+            U::UpdateBotMessageReactions(u) => Update::MessageReactionCountUpdated(Box::new(
+                MessageReactionCountUpdated::from_raw(u, users, chats)?,
+            )),
             U::UpdateWalletState(u) => {
                 Update::TonWalletState(Box::new(TonWalletState::from_raw(&u.state)))
             }
@@ -433,6 +446,17 @@ pub enum Handler {
         Callback<SharedWidgetQuery>,
         Option<Filter<SharedWidgetQuery>>,
     ),
+    /// Changes of a user's reactions (`MessageReactionUpdatedHandler`).
+    MessageReactionUpdated(
+        Callback<MessageReactionUpdated>,
+        Option<Filter<MessageReactionUpdated>>,
+    ),
+    /// Changes of anonymous reactions
+    /// (`MessageReactionCountUpdatedHandler`).
+    MessageReactionCountUpdated(
+        Callback<MessageReactionCountUpdated>,
+        Option<Filter<MessageReactionCountUpdated>>,
+    ),
     /// Changes of the TON wallet (`TonWalletStateHandler`).
     TonWalletState(Callback<TonWalletState>, Option<Filter<TonWalletState>>),
     /// Changes of the gasless transfers
@@ -487,6 +511,8 @@ impl std::fmt::Debug for Handler {
             Handler::Story(..) => "Handler::Story",
             Handler::WidgetQuery(..) => "Handler::WidgetQuery",
             Handler::SharedWidgetQuery(..) => "Handler::SharedWidgetQuery",
+            Handler::MessageReactionUpdated(..) => "Handler::MessageReactionUpdated",
+            Handler::MessageReactionCountUpdated(..) => "Handler::MessageReactionCountUpdated",
             Handler::TonWalletState(..) => "Handler::TonWalletState",
             Handler::TonWalletGaslessTransfersInfo(..) => "Handler::TonWalletGaslessTransfersInfo",
             Handler::TonConnectSession(..) => "Handler::TonConnectSession",
@@ -698,6 +724,30 @@ impl Handler {
         Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
     {
         Handler::SharedWidgetQuery(Arc::new(move |c, q| Box::pin(callback(c, q))), filter)
+    }
+
+    /// A handler of changes of a user's reactions to messages.
+    pub fn message_reaction_updated<F, Fut>(
+        callback: F,
+        filter: Option<Filter<MessageReactionUpdated>>,
+    ) -> Handler
+    where
+        F: Fn(Client, MessageReactionUpdated) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::MessageReactionUpdated(Arc::new(move |c, u| Box::pin(callback(c, u))), filter)
+    }
+
+    /// A handler of changes of anonymous reactions to messages.
+    pub fn message_reaction_count_updated<F, Fut>(
+        callback: F,
+        filter: Option<Filter<MessageReactionCountUpdated>>,
+    ) -> Handler
+    where
+        F: Fn(Client, MessageReactionCountUpdated) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::MessageReactionCountUpdated(Arc::new(move |c, u| Box::pin(callback(c, u))), filter)
     }
 
     /// A handler of the TON wallet's changes.
@@ -966,6 +1016,20 @@ impl Handler {
                 .as_ref()
                 .is_none_or(|f| f.check(q))
                 .then(|| cb(client.clone(), (**q).clone())),
+            (
+                Handler::MessageReactionUpdated(cb, filter),
+                Some(Update::MessageReactionUpdated(u)),
+            ) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(u))
+                .then(|| cb(client.clone(), (**u).clone())),
+            (
+                Handler::MessageReactionCountUpdated(cb, filter),
+                Some(Update::MessageReactionCountUpdated(u)),
+            ) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(u))
+                .then(|| cb(client.clone(), (**u).clone())),
             (Handler::TonWalletState(cb, filter), Some(Update::TonWalletState(s))) => filter
                 .as_ref()
                 .is_none_or(|f| f.check(s))

@@ -1,0 +1,376 @@
+{
+ "users": [
+  "83ccb8b10b000000000000000800000000000000380000000000000003426f6203626f62",
+  "83ccb8b1030000000000000009000000000000003f0000000000000003436964",
+  "7a4bbcd30d00000000000000"
+ ],
+ "chats": [
+  "4052d17a2020000000000000900100000000000004000000000000000753746f726965731c01c13700f15365",
+  "4052d17a0021000000000000f40100000000000005000000000000000547726f757000001c01c13700f15365",
+  "56f2cb41000000000c0000000000000005426173696300001c01c1370300000000f1536501000000"
+ ],
+ "updates": [
+  {
+   "case": "private",
+   "update": "ced321ac2217515908000000000000002800000000f1536522175159080000000000000015c4b51c01000000b886221b04f09f918d00000015c4b51c0200000073fc35890500000000000000eba43d5201000000",
+   "parsed": {
+    "handler": "MessageReactionUpdatedHandler",
+    "result": {
+     "id": 40,
+     "from_user": [
+      8,
+      "Bob"
+     ],
+     "actor_chat": null,
+     "date": 1700000000,
+     "chat": [
+      8,
+      "PRIVATE",
+      null
+     ],
+     "old_reaction": [
+      {
+       "type": "EMOJI",
+       "emoji": "👍",
+       "custom_emoji_id": null,
+       "count": null,
+       "chosen_order": null
+      }
+     ],
+     "new_reaction": [
+      {
+       "type": "CUSTOM_EMOJI",
+       "emoji": null,
+       "custom_emoji_id": 5,
+       "count": null,
+       "chosen_order": null
+      },
+      {
+       "type": "PAID",
+       "emoji": null,
+       "custom_emoji_id": null,
+       "count": null,
+       "chosen_order": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "removed",
+   "update": "ced321ac2217515908000000000000002800000000f1536522175159080000000000000015c4b51c0100000073fc3589050000000000000015c4b51c0000000001000000",
+   "parsed": {
+    "handler": "MessageReactionUpdatedHandler",
+    "result": {
+     "id": 40,
+     "from_user": [
+      8,
+      "Bob"
+     ],
+     "actor_chat": null,
+     "date": 1700000000,
+     "chat": [
+      8,
+      "PRIVATE",
+      null
+     ],
+     "old_reaction": [
+      {
+       "type": "CUSTOM_EMOJI",
+       "emoji": null,
+       "custom_emoji_id": 5,
+       "count": null,
+       "chosen_order": null
+      }
+     ],
+     "new_reaction": []
+    }
+   }
+  },
+  {
+   "case": "group by unknown user",
+   "update": "ced321ac1e37a5a2f4010000000000002800000000f1536522175159630000000000000015c4b51c0000000015c4b51c01000000b886221b04f09f918d00000001000000",
+   "parsed": {
+    "handler": "MessageReactionUpdatedHandler",
+    "result": {
+     "id": 40,
+     "from_user": [
+      99,
+      null
+     ],
+     "actor_chat": null,
+     "date": 1700000000,
+     "chat": [
+      -1000000000500,
+      "SUPERGROUP",
+      "Group"
+     ],
+     "old_reaction": [],
+     "new_reaction": [
+      {
+       "type": "EMOJI",
+       "emoji": "👍",
+       "custom_emoji_id": null,
+       "count": null,
+       "chosen_order": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "group by deleted user",
+   "update": "ced321ac1e37a5a2f4010000000000002800000000f15365221751590d0000000000000015c4b51c0000000015c4b51c01000000b886221b04f09f918d00000001000000",
+   "parsed": {
+    "handler": "MessageReactionUpdatedHandler",
+    "result": {
+     "id": 40,
+     "from_user": null,
+     "actor_chat": null,
+     "date": 1700000000,
+     "chat": [
+      -1000000000500,
+      "SUPERGROUP",
+      "Group"
+     ],
+     "old_reaction": [],
+     "new_reaction": [
+      {
+       "type": "EMOJI",
+       "emoji": "👍",
+       "custom_emoji_id": null,
+       "count": null,
+       "chosen_order": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "anonymous admin",
+   "update": "ced321ac1e37a5a2f4010000000000002800000000f153651e37a5a2f40100000000000015c4b51c0000000015c4b51c01000000eba43d5201000000",
+   "parsed": {
+    "handler": "MessageReactionUpdatedHandler",
+    "result": {
+     "id": 40,
+     "from_user": null,
+     "actor_chat": [
+      -1000000000500,
+      "SUPERGROUP",
+      "Group"
+     ],
+     "date": 1700000000,
+     "chat": [
+      -1000000000500,
+      "SUPERGROUP",
+      "Group"
+     ],
+     "old_reaction": [],
+     "new_reaction": [
+      {
+       "type": "PAID",
+       "emoji": null,
+       "custom_emoji_id": null,
+       "count": null,
+       "chosen_order": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "channel by another chat",
+   "update": "ced321ac1e37a5a2900100000000000028000000000000001e37a5a2f40100000000000015c4b51c0000000015c4b51c01000000b886221b04f09f918d00000001000000",
+   "parsed": {
+    "handler": "MessageReactionUpdatedHandler",
+    "result": {
+     "id": 40,
+     "from_user": null,
+     "actor_chat": [
+      -1000000000500,
+      "SUPERGROUP",
+      "Group"
+     ],
+     "date": null,
+     "chat": [
+      -1000000000400,
+      "CHANNEL",
+      "Stories"
+     ],
+     "old_reaction": [],
+     "new_reaction": [
+      {
+       "type": "EMOJI",
+       "emoji": "👍",
+       "custom_emoji_id": null,
+       "count": null,
+       "chosen_order": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "basic group",
+   "update": "ced321ac9a01c6360c000000000000002800000000f1536522175159090000000000000015c4b51c0000000015c4b51c01000000b886221b04f09f918d00000001000000",
+   "parsed": {
+    "handler": "MessageReactionUpdatedHandler",
+    "result": {
+     "id": 40,
+     "from_user": [
+      9,
+      "Cid"
+     ],
+     "actor_chat": null,
+     "date": 1700000000,
+     "chat": [
+      -12,
+      "GROUP",
+      "Basic"
+     ],
+     "old_reaction": [],
+     "new_reaction": [
+      {
+       "type": "EMOJI",
+       "emoji": "👍",
+       "custom_emoji_id": null,
+       "count": null,
+       "chosen_order": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "unknown chat",
+   "update": "ced321ac1e37a5a258020000000000002800000000f1536522175159080000000000000015c4b51c0000000015c4b51c01000000b886221b04f09f918d00000001000000",
+   "parsed": null
+  },
+  {
+   "case": "unknown actor chat",
+   "update": "ced321ac1e37a5a2f4010000000000002800000000f153651e37a5a2580200000000000015c4b51c0000000015c4b51c01000000b886221b04f09f918d00000001000000",
+   "parsed": null
+  },
+  {
+   "case": "unknown private chat",
+   "update": "ced321ac2217515963000000000000002800000000f1536522175159080000000000000015c4b51c0000000015c4b51c01000000b886221b04f09f918d00000001000000",
+   "parsed": null
+  },
+  {
+   "case": "count",
+   "update": "5977cb091e37a5a290010000000000002900000000f1536515c4b51c0300000080cbd1a30100000001000000b886221b04f09f918d0000000300000080cbd1a30000000073fc358905000000000000000200000080cbd1a30100000002000000eba43d520500000002000000",
+   "parsed": {
+    "handler": "MessageReactionCountUpdatedHandler",
+    "result": {
+     "chat": [
+      -1000000000400,
+      "CHANNEL",
+      "Stories"
+     ],
+     "message_id": 41,
+     "date": 1700000000,
+     "reactions": [
+      {
+       "type": "EMOJI",
+       "emoji": "👍",
+       "custom_emoji_id": null,
+       "count": 3,
+       "chosen_order": 1
+      },
+      {
+       "type": "CUSTOM_EMOJI",
+       "emoji": null,
+       "custom_emoji_id": 5,
+       "count": 2,
+       "chosen_order": null
+      },
+      {
+       "type": "PAID",
+       "emoji": null,
+       "custom_emoji_id": null,
+       "count": 5,
+       "chosen_order": 2
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "count of a group",
+   "update": "5977cb091e37a5a2f401000000000000290000000000000015c4b51c0000000002000000",
+   "parsed": {
+    "handler": "MessageReactionCountUpdatedHandler",
+    "result": {
+     "chat": [
+      -1000000000500,
+      "SUPERGROUP",
+      "Group"
+     ],
+     "message_id": 41,
+     "date": null,
+     "reactions": []
+    }
+   }
+  },
+  {
+   "case": "count of a basic group",
+   "update": "5977cb099a01c6360c000000000000002900000000f1536515c4b51c0100000080cbd1a30000000073fc358905000000000000000100000002000000",
+   "parsed": {
+    "handler": "MessageReactionCountUpdatedHandler",
+    "result": {
+     "chat": [
+      -12,
+      "GROUP",
+      "Basic"
+     ],
+     "message_id": 41,
+     "date": 1700000000,
+     "reactions": [
+      {
+       "type": "CUSTOM_EMOJI",
+       "emoji": null,
+       "custom_emoji_id": 5,
+       "count": 1,
+       "chosen_order": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "count private",
+   "update": "5977cb092217515908000000000000002900000000f1536515c4b51c0100000080cbd1a300000000b886221b04f09f918d0000000100000002000000",
+   "parsed": {
+    "handler": "MessageReactionCountUpdatedHandler",
+    "result": {
+     "chat": [
+      8,
+      "PRIVATE",
+      null
+     ],
+     "message_id": 41,
+     "date": 1700000000,
+     "reactions": [
+      {
+       "type": "EMOJI",
+       "emoji": "👍",
+       "custom_emoji_id": null,
+       "count": 1,
+       "chosen_order": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "count of an unknown chat",
+   "update": "5977cb091e37a5a258020000000000002900000000f1536515c4b51c0100000080cbd1a300000000b886221b04f09f918d0000000100000002000000",
+   "parsed": null
+  },
+  {
+   "case": "count of an empty reaction",
+   "update": "5977cb091e37a5a290010000000000002900000000f1536515c4b51c0200000080cbd1a300000000b886221b04f09f918d0000000100000080cbd1a30000000019d4f5790100000002000000",
+   "parsed": null
+  }
+ ]
+}

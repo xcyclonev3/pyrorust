@@ -121,7 +121,10 @@ pub use poll::{
     InputPollOption, Poll, PollMedia, PollOption, PollVoteStatistics, StatisticalGraph,
 };
 pub use pyromod::{ClickAlert, Identifier, Listenable, Listener, ListenerInfo, ListenerType};
-pub use reaction::{MessageReactions, MessageReactor, Reaction, ReactionEmoji, ReactionType};
+pub use reaction::{
+    MessageReactionCountUpdated, MessageReactionUpdated, MessageReactions, MessageReactor,
+    Reaction, ReactionEmoji, ReactionType,
+};
 pub use read_participant::ReadParticipant;
 pub use report::{ReportOption, ReportResult, ReportResultType};
 pub(crate) use rich_messages::RichMessageCopy;
