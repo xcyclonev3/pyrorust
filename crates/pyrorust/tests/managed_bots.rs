@@ -12,12 +12,13 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
 use pyrorust::types::User;
+use pyrorust::ClientError;
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
-use pyrorust_tl::{functions, Identifiable};
+use pyrorust_tl::{enums, functions, Deserializable, Identifiable};
 use serde_json::{json, Value};
 
-use common::{raw_user, responder, started, WorkDir};
+use common::{golden, raw_user, responder, started, WorkDir};
 
 const REQUESTS: [u32; 7] = [
     functions::bots::GetAdminedBots::CONSTRUCTOR_ID,
@@ -161,4 +162,26 @@ async fn requests_match_pyrofork() {
         assert_eq!(requests, expected, "{name}");
         assert!(queue.lock().unwrap().is_empty(), "{name}: answers left");
     }
+    // pyrofork test_feature_bot_api_10_5 `test_invite_users_to_bot_refuses_a_chat`:
+    // ValueError, and nothing sent.
+    let enums::Chat::Channel(mut channel) =
+        enums::Chat::from_bytes(&golden("types.channel unset")).unwrap()
+    else {
+        panic!("not a channel")
+    };
+    channel.id = 400;
+    channel.access_hash = Some(4);
+    client
+        .fetch_peers(&[], &[enums::Chat::Channel(channel)])
+        .unwrap();
+    let before = server.requests().len();
+    assert!(matches!(
+        client
+            .invite_users_to_bot(7, [-1_000_000_000_400_i64])
+            .await,
+        Err(ClientError::InvalidArgument(_))
+    ));
+    assert!(server.requests()[before..]
+        .iter()
+        .all(|r| !REQUESTS.contains(&r.constructor_id())));
 }

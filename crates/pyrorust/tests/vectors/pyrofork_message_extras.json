@@ -84,7 +84,7 @@
    "case": "view metrics",
    "value": true,
    "requests": [
-    "e6c56740fcbbbc279001000000000000040000000000000015c4b51c0100000095442b4028000000488ee5b1f31a3767dc050000b00400002c010000e8030000"
+    "e6c56740fcbbbc279001000000000000040000000000000015c4b51c0100000095442b402800000057b16e9f2628d523dc050000b00400002c010000e8030000"
    ],
    "answers": [
     "b5757299"
@@ -94,7 +94,7 @@
    "case": "view metrics limits",
    "value": false,
    "requests": [
-    "e6c567404ca5e8dd0800000000000000380000000000000015c4b51c0100000095442b4029000000b2c7ede8cfcfef420000000000ca9a3b0000000000000000"
+    "e6c567404ca5e8dd0800000000000000380000000000000015c4b51c0100000095442b4029000000ad781ac4a33136710000000000ca9a3b0000000000000000"
    ],
    "answers": [
     "379779bc"
@@ -126,6 +126,12 @@
   },
   {
    "case": "view metrics negative time",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "view metrics negative range",
    "error": "ValueError",
    "requests": [],
    "answers": []

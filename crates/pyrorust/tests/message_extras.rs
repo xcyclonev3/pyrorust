@@ -142,7 +142,7 @@ async fn requests_match_pyrofork() {
     let vectors: Value =
         serde_json::from_str(include_str!("vectors/pyrofork_message_extras.json")).unwrap();
     let cases = vectors["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 20);
+    assert_eq!(cases.len(), 21);
     for case in cases {
         let name = case["case"].as_str().unwrap();
         *queue.lock().unwrap() = case["answers"]
@@ -218,6 +218,11 @@ async fn requests_match_pyrofork() {
             "view metrics negative time" => value(
                 client
                     .send_message_view_metrics(8, 41, metrics(-1, 0, 0, 0))
+                    .await,
+            ),
+            "view metrics negative range" => value(
+                client
+                    .send_message_view_metrics(8, 41, metrics(0, 0, 0, -1))
                     .await,
             ),
             "stop pending" => value(client.stop_pending_message(8, 99, None).await),

@@ -85,6 +85,7 @@ async def main():
         ("view metrics height", lambda: client.send_message_view_metrics(8, 41, 0, 0, -1, 0), []),
         ("view metrics range", lambda: client.send_message_view_metrics(8, 41, 0, 0, 0, 1001), []),
         ("view metrics negative time", lambda: client.send_message_view_metrics(8, 41, -1, 0, 0, 0), []),
+        ("view metrics negative range", lambda: client.send_message_view_metrics(8, 41, 0, 0, 0, -1), []),
         ("stop pending", lambda: client.stop_pending_message(8, 99), [True]),
         ("stop pending thread", lambda: client.stop_pending_message(CHANNEL, -3, message_thread_id=5), [True]),
         ("personal history", lambda: client.get_personal_chat_history(8), [posts]),

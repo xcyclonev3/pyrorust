@@ -34,6 +34,7 @@ struct Store {
     parts: HashMap<i32, (u32, Vec<u8>)>,
     exports: usize,
     slow_starts: bool,
+    imports_fail: bool,
 }
 
 type Shared = Arc<Mutex<Store>>;
@@ -99,6 +100,9 @@ fn serve(store: Shared, starts: Arc<AtomicUsize>) -> pyrorust_session::testing::
                 }
                 .into();
                 Some(vec![Reply::Result(e.to_bytes())])
+            }
+            functions::auth::ImportAuthorization::CONSTRUCTOR_ID if s.imports_fail => {
+                Some(vec![Reply::Error(400, "AUTH_BYTES_INVALID".into())])
             }
             functions::auth::ImportAuthorization::CONSTRUCTOR_ID => {
                 let a: enums::auth::Authorization = types::auth::Authorization {
@@ -219,6 +223,35 @@ async fn downloads_reuse_the_media_session() {
         assert_eq!(store.lock().unwrap().exports, keys);
         client.stop().await;
     }
+}
+
+/// pyrofork test_feature_wallet `test_sessions_on_other_data_centers`: a
+/// session whose authorization can't be imported (three tries) is stopped
+/// and not kept, so the next transfer starts another.
+#[tokio::test]
+async fn a_session_that_cant_be_authorized_is_not_kept() {
+    let store = Shared::default();
+    store.lock().unwrap().files.insert(1, data(1000));
+    store.lock().unwrap().imports_fail = true;
+    let (client, server, _dir) = client(&store).await;
+    let options = || DownloadOptions {
+        file_size: 1000,
+        ..Default::default()
+    };
+    let (_, error) = download(&client, &document(1, 5), options())
+        .await
+        .unwrap_err();
+    assert!(
+        format!("{error:?}").contains("AUTH_BYTES_INVALID"),
+        "{error:?}"
+    );
+    assert_eq!(store.lock().unwrap().exports, 3);
+    store.lock().unwrap().imports_fail = false;
+    let got = download(&client, &document(1, 5), options()).await.unwrap();
+    assert_eq!(got.concat(), data(1000));
+    assert_eq!(store.lock().unwrap().exports, 4);
+    assert_eq!(server.key_exchanges(), 2);
+    client.stop().await;
 }
 
 #[tokio::test]
