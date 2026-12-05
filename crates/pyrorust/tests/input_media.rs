@@ -219,8 +219,26 @@ enum Outcome {
     Inline(bool),
 }
 
-#[tokio::test]
-async fn requests_match_pyrofork() {
+/// The test's future is large (every method of the file in one match):
+/// with Rust 1.89's debug builds it overflows a test thread's 2 MiB stack,
+/// so it runs, boxed, on a thread with more room.
+#[test]
+fn requests_match_pyrofork() {
+    std::thread::Builder::new()
+        .stack_size(32 * 1024 * 1024)
+        .spawn(|| {
+            tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap()
+                .block_on(Box::pin(requests_match()))
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+async fn requests_match() {
     let (client, server, dir, uploads) = setup("input-media-golden").await;
     let v = vectors();
     let id = |k: &str| InputFile::FileId(v["file_ids"][k].as_str().unwrap().to_string());
