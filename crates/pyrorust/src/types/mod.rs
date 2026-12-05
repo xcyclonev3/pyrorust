@@ -50,6 +50,7 @@ mod translation;
 mod user;
 mod user_settings;
 mod wallet;
+mod web_page;
 mod welcome_message;
 mod widget;
 mod widget_query;
@@ -183,6 +184,7 @@ pub use wallet::{
     TonWalletTransaction, TonWalletTransactionType, TonWalletTransfer, TonWalletTransferResult,
     UserTonWalletAddress, WalletBotBalance, WebDocument,
 };
+pub use web_page::{AlternativeVideo, AnyWebPage, WebPage, WebPageEmpty, WebPagePreview};
 pub use welcome_message::WelcomeMessage;
 pub use widget::{decompress_widget_html, Widget, MAX_WIDGET_HTML_SIZE};
 pub use widget_query::{

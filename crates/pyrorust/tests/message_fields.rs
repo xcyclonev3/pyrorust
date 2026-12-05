@@ -11,8 +11,9 @@ mod common;
 use std::collections::HashMap;
 
 use pyrorust::types::{
-    BotAllowed, Chat, ChatJoinType, ChatType, Document, Giveaway, GiveawayResult, Message,
-    MessageSender, PollOption, RequestedChats, TextQuote, User,
+    AlternativeVideo, AnyWebPage, BotAllowed, Chat, ChatJoinType, ChatType, Document, Giveaway,
+    GiveawayResult, Message, MessageSender, PollOption, RequestedChats, TextQuote, User,
+    WebPagePreview,
 };
 use pyrorust::{RawUpdate, Update};
 use pyrorust_mtproto::transport::TransportKind;
@@ -83,6 +84,75 @@ fn bot_allowed(b: &BotAllowed) -> Value {
 
 fn photo(p: &Option<pyrorust::types::Photo>) -> Value {
     json!(p.as_ref().map(|p| p.file_unique_id.clone()))
+}
+
+/// gen_message_field_vectors.py's WebPagePreview: the page field by field,
+/// its media by kind, unique id and file name.
+fn web_page_preview(p: &WebPagePreview) -> Value {
+    let media = |kind: &str, info: &pyrorust::types::DocumentInfo, name: &Option<String>| {
+        json!([kind, info.file_unique_id, name])
+    };
+    let page = match &p.webpage {
+        AnyWebPage::WebPage(w) => json!([
+            w.id,
+            w.url,
+            w.display_url,
+            w.r#type,
+            w.site_name,
+            w.title,
+            w.description,
+            w.audio
+                .as_ref()
+                .map(|a| media("Audio", &a.info, &a.file_name)),
+            document(&w.document),
+            photo(&w.photo),
+            w.animation
+                .as_ref()
+                .map(|a| media("Animation", &a.info, &a.file_name)),
+            w.video
+                .as_ref()
+                .map(|v| media("Video", &v.info, &v.file_name)),
+            w.embed_url,
+            w.embed_type,
+            w.embed_width,
+            w.embed_height,
+            w.duration,
+            w.author,
+            w.custom_emoji_id,
+        ]),
+        AnyWebPage::Empty(e) => json!([e.id, e.url]),
+    };
+    json!([
+        page,
+        p.force_large_media,
+        p.force_small_media,
+        p.invert_media,
+        p.is_safe,
+        p.is_manual
+    ])
+}
+
+fn alternative_video(v: &AlternativeVideo) -> Value {
+    let thumbs: Vec<Value> = v
+        .info
+        .thumbs
+        .iter()
+        .map(|t| json!([t.file_unique_id, t.width, t.height]))
+        .collect();
+    json!([
+        v.info.file_id,
+        v.info.file_unique_id,
+        v.width,
+        v.height,
+        v.codec,
+        v.duration,
+        v.file_name,
+        v.info.mime_type,
+        v.info.file_size,
+        v.supports_streaming,
+        v.info.date,
+        (!thumbs.is_empty()).then_some(thumbs),
+    ])
 }
 
 fn quote(q: &TextQuote) -> Value {
@@ -335,6 +405,17 @@ fn describe(m: &Message) -> Value {
         "giveaway_result",
         json!(m.giveaway_result.as_deref().map(giveaway_result)),
     );
+    put(
+        "web_page_preview",
+        json!(m.web_page_preview.as_deref().map(web_page_preview)),
+    );
+    put(
+        "alternative_videos",
+        json!(m
+            .alternative_videos
+            .as_ref()
+            .map(|v| v.iter().map(alternative_video).collect::<Vec<_>>())),
+    );
     Value::Object(out)
 }
 
@@ -460,7 +541,7 @@ fn message_fields_parse_like_pyrofork() {
         })
         .collect();
     let cases = vectors["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 244);
+    assert_eq!(cases.len(), 255);
     let mut compared = 0;
     for case in cases {
         let name = case["case"].as_str().unwrap();

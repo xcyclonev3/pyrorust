@@ -7,7 +7,7 @@ use pyrorust_tl::enums;
 
 use crate::parser;
 use crate::types::{
-    Animation, Audio, BotAllowed, Chat, ChatHasProtectedContentDisableRequested,
+    AlternativeVideo, Animation, Audio, BotAllowed, Chat, ChatHasProtectedContentDisableRequested,
     ChatHasProtectedContentToggled, ChatOwnerChanged, ChatOwnerLeft, ChatTheme, ChatType, Contact,
     Dice, Document, DocumentMedia, Downloadable, ForumTopicCreated, ForumTopicEdited, Game,
     GameHighScore, Gift, GiftCode, GiftedPremium, Giveaway, GiveawayLaunched, GiveawayResult,
@@ -16,7 +16,7 @@ use crate::types::{
     RequestedChats, RichMessage, Sticker, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded,
     TodoTasksCompleted, TodoTasksIncompleted, TonConnectRequest, TonWalletTransfer, User, Venue,
     Video, VideoChatEnded, VideoChatMembersInvited, VideoChatScheduled, VideoNote, Voice,
-    WebAppData, Widget,
+    WebAppData, WebPagePreview, Widget,
 };
 use crate::utils::{get_channel_id, get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -622,6 +622,10 @@ pub struct Message {
     /// Service message: a member asked to turn the content protection off.
     pub chat_has_protected_content_disable_requested:
         Option<ChatHasProtectedContentDisableRequested>,
+    /// The link preview (pyrofork `web_page_preview`; boxed: it is large).
+    pub web_page_preview: Option<Box<WebPagePreview>>,
+    /// The other qualities of the video.
+    pub alternative_videos: Option<Vec<AlternativeVideo>>,
     /// The giveaway (boxed: it is large and rare).
     pub giveaway: Option<Box<Giveaway>>,
     /// The result of a giveaway: the message with its winners, or the
@@ -899,6 +903,18 @@ impl Message {
                 }
                 if let Some(enums::MessageMedia::MessageMediaStory(s)) = &m.media {
                     out.story = Some(Box::new(MessageStory::from_raw(s, users, chats)));
+                }
+                if let Some(enums::MessageMedia::MessageMediaWebPage(w)) = &m.media {
+                    out.web_page_preview =
+                        WebPagePreview::from_raw(w, m.invert_media).map(Box::new);
+                }
+                if let Some(enums::MessageMedia::MessageMediaDocument(d)) = &m.media {
+                    if out.video.is_some() {
+                        let alternatives = AlternativeVideo::from_alt_documents(
+                            d.alt_documents.as_deref().unwrap_or_default(),
+                        );
+                        out.alternative_videos = (!alternatives.is_empty()).then_some(alternatives);
+                    }
                 }
                 if let Some(enums::MessageMedia::MessageMediaGiveaway(g)) = &m.media {
                     out.giveaway = Some(Box::new(Giveaway::from_raw(g, chats)));

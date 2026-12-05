@@ -49,7 +49,7 @@ FIELDS = ("new_chat_members", "chat_join_type", "chat_joined_by_request", "left_
           "poll_option_added", "poll_option_deleted", "chat_added_to_community", "chat_joined_from_community",
           "managed_bot_created", "chat_owner_left", "chat_owner_changed", "chat_has_protected_content_toggled",
           "chat_has_protected_content_disable_requested", "game_high_score", "quote", "chats_shared", "giveaway",
-          "giveaway_result")
+          "giveaway_result", "web_page_preview", "alternative_videos")
 # The fields of the payload objects, in this order.
 OBJECTS = {
     "ForumTopicCreated": ("id", "title", "icon_color", "custom_emoji_id"),
@@ -74,6 +74,14 @@ OBJECTS = {
                  "allowed_countries", "is_winners_hidden"),
     "GiveawayResult": ("chat", "giveaway_message", "quantity", "unclaimed_quantity", "winners", "months", "stars",
                        "expire_date", "new_subscribers", "is_refunded", "is_star_giveaway", "is_winners_hidden"),
+    "WebPagePreview": ("webpage", "force_large_media", "force_small_media", "invert_media", "is_safe", "is_manual"),
+    "WebPage": ("id", "url", "display_url", "type", "site_name", "title", "description", "audio", "document", "photo",
+                "animation", "video", "embed_url", "embed_type", "embed_width", "embed_height", "duration", "author",
+                "custom_emoji_id"),
+    "WebPageEmpty": ("id", "url"),
+    "AlternativeVideo": ("file_id", "file_unique_id", "width", "height", "codec", "duration", "file_name",
+                         "mime_type", "file_size", "supports_streaming", "date", "thumbs"),
+    "Thumbnail": ("file_unique_id", "width", "height"),
     "TextQuote": ("text", "entities", "position", "is_manual"),
     "RequestedChats": ("button_id", "chats", "users"),
     "RequestedChat": ("chat_id", "chat_type", "name", "username", "photo"),
@@ -94,6 +102,8 @@ def describe(value):
         return ["chat", value.id, value.type.name, value.title]
     if isinstance(value, types.MessageEntity):
         return [value.type.name, value.offset, value.length]
+    if isinstance(value, (types.Audio, types.Animation, types.Video)):
+        return [type(value).__name__, value.file_unique_id, value.file_name]
     if isinstance(value, types.Photo):
         return value.file_unique_id
     if isinstance(value, types.Document):
@@ -108,7 +118,7 @@ def describe(value):
         return value.hex()
     if hasattr(value, "name") and hasattr(value, "value"):
         return value.name
-    if isinstance(value, (bool, int, str)):
+    if isinstance(value, (bool, int, float, str)):
         return value
     # The marker objects (ChatJoinedByRequest(), ScreenshotTaken(), ...)
     return True
@@ -293,6 +303,49 @@ emit("giveaway results of an unknown channel", plain(media=r.MessageMediaGiveawa
 emit("giveaway results service", service(r.MessageActionGiveawayResults(winners_count=4, unclaimed_count=2)))
 emit("stars giveaway results service", service(r.MessageActionGiveawayResults(winners_count=4, unclaimed_count=0,
                                                                               stars=True)))
+
+def document(id, *attributes, mime="application/octet-stream"):
+    return r.Document(id=id, access_hash=6, file_reference=b"f", date=1, mime_type=mime, size=10, dc_id=2,
+                      attributes=list(attributes),
+                      thumbs=[r.PhotoSize(type="m", w=90, h=60, size=100)])
+
+
+VIDEO_ATTR = r.DocumentAttributeVideo(duration=2.5, w=640, h=360, supports_streaming=True, video_codec="h265")
+
+
+def page(**kw):
+    base = dict(id=77, url="https://example.org/a", display_url="example.org/a", hash=1)
+    base.update(kw)
+    return r.WebPage(**base)
+
+
+emit("web page full", plain(media=r.MessageMediaWebPage(
+    webpage=page(type="video", site_name="Ex", title="T", description="D", photo=PHOTO, embed_url="https://e/p",
+                 embed_type="text/html", embed_width=640, embed_height=360, duration=30, author="Au",
+                 document=document(21, VIDEO_ATTR, r.DocumentAttributeFilename(file_name="v.mp4"), mime="video/mp4"),
+                 attributes=[r.WebPageAttributeAiComposeTone(emoji_id=5), r.WebPageAttributeAiComposeTone(emoji_id=6)]),
+    force_large_media=True, manual=True, safe=True), invert_media=True))
+emit("web page voice", plain(media=r.MessageMediaWebPage(webpage=page(document=document(
+    22, r.DocumentAttributeAudio(duration=3, voice=True), mime="audio/ogg")), force_small_media=True)))
+emit("web page animation", plain(media=r.MessageMediaWebPage(webpage=page(document=document(
+    23, r.DocumentAttributeAnimated(), VIDEO_ATTR, mime="video/mp4")))))
+emit("web page file", plain(media=r.MessageMediaWebPage(webpage=page(document=document(
+    24, r.DocumentAttributeFilename(file_name="a.pdf"))))))
+emit("web page bare", plain(media=r.MessageMediaWebPage(webpage=page())))
+emit("web page empty", plain(media=r.MessageMediaWebPage(webpage=r.WebPageEmpty(id=78, url="https://x"))))
+emit("web page empty without url", plain(media=r.MessageMediaWebPage(webpage=r.WebPageEmpty(id=79))))
+emit("web page pending", plain(media=r.MessageMediaWebPage(webpage=r.WebPagePending(id=80, date=1))))
+emit("video with alternatives", plain(media=r.MessageMediaDocument(
+    document=document(30, VIDEO_ATTR, mime="video/mp4"),
+    alt_documents=[document(31, r.DocumentAttributeVideo(duration=2.5, w=320, h=180), mime="video/mp4"),
+                   document(32, r.DocumentAttributeFilename(file_name="x.bin")),
+                   r.DocumentEmpty(id=33),
+                   document(34, r.DocumentAttributeFilename(file_name="hd.mp4"), VIDEO_ATTR, mime="video/mp4")])))
+emit("video with unusable alternatives", plain(media=r.MessageMediaDocument(
+    document=document(35, VIDEO_ATTR, mime="video/mp4"), alt_documents=[r.DocumentEmpty(id=36)])))
+emit("round video with alternatives", plain(media=r.MessageMediaDocument(
+    document=document(37, r.DocumentAttributeVideo(duration=2.5, w=240, h=240, round_message=True)),
+    alt_documents=[document(38, VIDEO_ATTR, mime="video/mp4")])))
 
 emit("tag and summary", plain(from_rank="Designer", summary_from_language="en"))
 emit("effect", plain(effect=5_000_000_000_123))
