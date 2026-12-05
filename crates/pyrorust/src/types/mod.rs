@@ -21,6 +21,7 @@ mod inline_query;
 mod inline_query_result;
 mod input_media;
 mod input_phone_contact;
+mod invoice;
 mod keyboards;
 mod media;
 mod message;
@@ -82,6 +83,7 @@ pub use input_media::{
     InputMediaVideo,
 };
 pub use input_phone_contact::InputPhoneContact;
+pub use invoice::{ExtendedMedia, InputInvoice, Invoice, LabeledPrice, PaymentForm};
 pub use keyboards::{
     ButtonStyle, ChatPrivileges, InlineButtonAction, InlineKeyboardButton, InlineKeyboardMarkup,
     KeyboardButton, KeyboardButtonKind, LoginUrl, PollType, ReplyKeyboardMarkup, ReplyMarkup,

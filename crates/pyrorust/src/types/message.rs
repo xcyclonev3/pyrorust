@@ -8,9 +8,9 @@ use pyrorust_tl::enums;
 use crate::parser;
 use crate::types::{
     Animation, Audio, Chat, ChatType, Contact, Dice, Document, DocumentMedia, Downloadable, Game,
-    Location, MediaFile, MessageEntity, MessageReactions, Photo, Poll, ReplyMarkup, RichMessage,
-    Sticker, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted, TodoTasksIncompleted, User,
-    Venue, Video, VideoNote, Voice, Widget,
+    Invoice, Location, MediaFile, MessageEntity, MessageReactions, Photo, Poll, ReplyMarkup,
+    RichMessage, Sticker, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted,
+    TodoTasksIncompleted, User, Venue, Video, VideoNote, Voice, Widget,
 };
 use crate::utils::{get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -431,6 +431,8 @@ pub struct Message {
     pub dice: Option<Dice>,
     /// The game.
     pub game: Option<Game>,
+    /// The invoice (boxed: it is large and rare).
+    pub invoice: Option<Box<Invoice>>,
     /// The reactions to it.
     pub reactions: Option<MessageReactions>,
     /// The poll (boxed: it is large and rare).
@@ -699,6 +701,7 @@ impl Message {
             M::MessageMediaContact(c) => self.contact = Some(Contact::from_raw(c)),
             M::MessageMediaVenue(v) => self.venue = Some(Venue::from_raw(v)),
             M::MessageMediaGame(g) => self.game = Some(Game::from_raw(g)),
+            M::MessageMediaInvoice(i) => self.invoice = Some(Box::new(Invoice::from_raw(i))),
             M::MessageMediaWidget(w) => self.widget = Widget::from_raw(w).map(Box::new),
             M::MessageMediaDice(d) => {
                 self.dice = Some(Dice {
