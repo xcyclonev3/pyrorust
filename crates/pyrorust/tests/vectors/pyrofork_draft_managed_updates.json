@@ -1,0 +1,200 @@
+{
+ "users": [
+  "83ccb8b10b000000000000000800000000000000380000000000000003426f6203626f62",
+  "83ccb8b1030000000000000009000000000000003f0000000000000003436964",
+  "7a4bbcd30d00000000000000",
+  "83ccb8b10b4000000000000015000000000000000300000000000000074d616e616765640b6d616e616765645f626f7401000000"
+ ],
+ "updates": [
+  {
+   "case": "text draft",
+   "update": "5cbf172a010000000800000000000000040000005ab83036010000004d0000000000000046311f750c686920746865726520796f7500000015c4b51c02000000c90b61bd000000000200000040117bdc03000000050000000900000000000000",
+   "parsed": {
+    "handler": "PendingMessageHandler",
+    "result": {
+     "chat": [
+      8,
+      "PRIVATE",
+      "bob"
+     ],
+     "draft_id": 77,
+     "text": "hi there you",
+     "entities": [
+      [
+       "BOLD",
+       0,
+       2,
+       null
+      ],
+      [
+       "TEXT_MENTION",
+       3,
+       5,
+       9
+      ]
+     ],
+     "message_thread_id": 4,
+     "can_stop": true,
+     "keep_on_stop": false,
+     "rich_message": null
+    }
+   }
+  },
+  {
+   "case": "empty text draft",
+   "update": "5cbf172a0000000063000000000000005ab8303602000000ffffffffffffffff46311f750000000015c4b51c00000000",
+   "parsed": {
+    "handler": "PendingMessageHandler",
+    "result": {
+     "chat": [
+      99,
+      "PRIVATE",
+      null
+     ],
+     "draft_id": -1,
+     "text": "",
+     "entities": null,
+     "message_thread_id": null,
+     "can_stop": false,
+     "keep_on_stop": true,
+     "rich_message": null
+    }
+   }
+  },
+  {
+   "case": "rich draft",
+   "update": "5cbf172a00000000090000000000000093485652010000004e000000000000008b9df3ba0100000015c4b51c0200000066077a46e09446740161000066077a46e09446740162000015c4b51c0000000015c4b51c00000000",
+   "parsed": {
+    "handler": "PendingMessageHandler",
+    "result": {
+     "chat": [
+      9,
+      "PRIVATE",
+      null
+     ],
+     "draft_id": 78,
+     "text": "",
+     "entities": null,
+     "message_thread_id": null,
+     "can_stop": true,
+     "keep_on_stop": false,
+     "rich_message": [
+      2,
+      true,
+      true
+     ]
+    }
+   }
+  },
+  {
+   "case": "draft of a deleted user",
+   "update": "5cbf172a000000000d000000000000005ab8303600000000010000000000000046311f750c686920746865726520796f7500000015c4b51c02000000c90b61bd000000000200000040117bdc03000000050000000900000000000000",
+   "parsed": {
+    "handler": "PendingMessageHandler",
+    "result": {
+     "chat": [
+      13,
+      "PRIVATE",
+      null
+     ],
+     "draft_id": 1,
+     "text": "hi there you",
+     "entities": [
+      [
+       "BOLD",
+       0,
+       2,
+       null
+      ],
+      [
+       "TEXT_MENTION",
+       3,
+       5,
+       9
+      ]
+     ],
+     "message_thread_id": null,
+     "can_stop": false,
+     "keep_on_stop": false,
+     "rich_message": null
+    }
+   }
+  },
+  {
+   "case": "stopped",
+   "update": "5cbf172a01000000080000000000000006000000b002f9fb4d00000000000000",
+   "parsed": {
+    "handler": "MessageDraftStoppedHandler",
+    "result": {
+     "chat": [
+      8,
+      "PRIVATE",
+      "bob"
+     ],
+     "draft_id": 77,
+     "message_thread_id": 6
+    }
+   }
+  },
+  {
+   "case": "stopped of an unknown user",
+   "update": "5cbf172a000000006300000000000000b002f9fbfdffffffffffffff",
+   "parsed": {
+    "handler": "MessageDraftStoppedHandler",
+    "result": {
+     "chat": [
+      99,
+      "PRIVATE",
+      null
+     ],
+     "draft_id": -3,
+     "message_thread_id": null
+    }
+   }
+  },
+  {
+   "case": "stopped without draft",
+   "update": "5cbf172a000000000800000000000000b002f9fb0000000000000000",
+   "parsed": null
+  },
+  {
+   "case": "typing",
+   "update": "5cbf172a0000000008000000000000004e74bf16",
+   "parsed": null
+  },
+  {
+   "case": "managed bot",
+   "update": "9aed80480800000000000000150000000000000001000000",
+   "parsed": {
+    "handler": "ManagedBotUpdatedHandler",
+    "result": {
+     "user": [
+      8,
+      "Bob"
+     ],
+     "bot": [
+      21,
+      "Managed"
+     ]
+    }
+   }
+  },
+  {
+   "case": "managed bot of unknown users",
+   "update": "9aed804863000000000000000d0000000000000002000000",
+   "parsed": {
+    "handler": "ManagedBotUpdatedHandler",
+    "result": {
+     "user": [
+      99,
+      null
+     ],
+     "bot": [
+      13,
+      null
+     ]
+    }
+   }
+  }
+ ]
+}

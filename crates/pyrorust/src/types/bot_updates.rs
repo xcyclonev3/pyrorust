@@ -1,5 +1,6 @@
 //! Updates of the decisions of guard bots and of subscriptions to bots
-//! (pyrofork `ChatJoinResult` and `UserSubscriptionUpdated`, D144).
+//! (pyrofork `ChatJoinResult` and `UserSubscriptionUpdated`, D144), and of
+//! managed bots (`ManagedBotUpdated`, D145).
 
 use std::collections::HashMap;
 
@@ -78,13 +79,7 @@ impl UserSubscriptionUpdated {
         users: &HashMap<i64, enums::User>,
     ) -> UserSubscriptionUpdated {
         UserSubscriptionUpdated {
-            user: users
-                .get(&update.user_id)
-                .and_then(User::from_raw)
-                .unwrap_or_else(|| User {
-                    id: update.user_id,
-                    ..User::default()
-                }),
+            user: user_or_id(users, update.user_id),
             payload: update.payload.clone(),
             is_canceled: update.canceled,
             is_restored: update.restored,
@@ -97,4 +92,41 @@ impl UserSubscriptionUpdated {
     pub fn payload_str(&self) -> Option<&str> {
         std::str::from_utf8(&self.payload).ok()
     }
+}
+
+/// A bot managed by the bot was created or changed (pyrofork
+/// `ManagedBotUpdated`, of updateManagedBot); `get_managed_bot_token` gives
+/// its token.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ManagedBotUpdated {
+    /// The user who created and owns the bot (one with only its id when it
+    /// didn't come along or was deleted).
+    pub user: User,
+    /// The managed bot (the same).
+    pub bot: User,
+}
+
+impl ManagedBotUpdated {
+    /// pyrofork `ManagedBotUpdated._parse`.
+    pub fn from_raw(
+        update: &types::UpdateManagedBot,
+        users: &HashMap<i64, enums::User>,
+    ) -> ManagedBotUpdated {
+        ManagedBotUpdated {
+            user: user_or_id(users, update.user_id),
+            bot: user_or_id(users, update.bot_id),
+        }
+    }
+}
+
+/// The user, or one with only its id when it didn't come along or was
+/// deleted (pyrofork `User._parse(...) or User(id=...)`).
+fn user_or_id(users: &HashMap<i64, enums::User>, id: i64) -> User {
+    users
+        .get(&id)
+        .and_then(User::from_raw)
+        .unwrap_or_else(|| User {
+            id,
+            ..User::default()
+        })
 }

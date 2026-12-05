@@ -32,6 +32,7 @@ mod message_entity;
 mod messages_filter;
 mod paid_media;
 mod payment_queries;
+mod pending_message;
 mod poll;
 pub(crate) mod pyromod;
 mod reaction;
@@ -57,7 +58,7 @@ pub use bot_info::{
     BotAccessSettings, BotInfo, ChatJoinResultType, CollectibleItemInfo, LoginUrlInfo, MenuButton,
     PreparedInlineMessage, SentWebAppMessage, WebAppInfo,
 };
-pub use bot_updates::{ChatJoinResult, UserSubscriptionUpdated};
+pub use bot_updates::{ChatJoinResult, ManagedBotUpdated, UserSubscriptionUpdated};
 pub use business::{AcceptedGiftTypes, BotBusinessConnection, BusinessBotRights};
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};
 pub use chat::{
@@ -119,6 +120,7 @@ pub use paid_media::{
 pub use payment_queries::{
     BusinessConnectedBot, PreCheckoutQuery, PurchasedPaidMedia, ShippingOption, ShippingQuery,
 };
+pub use pending_message::{MessageDraftStopped, PendingMessage};
 pub use poll::{
     InputPollOption, Poll, PollMedia, PollOption, PollVoteStatistics, StatisticalGraph,
 };

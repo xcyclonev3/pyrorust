@@ -22,11 +22,11 @@ use pyrorust_tl::enums;
 use crate::filters::Filter;
 use crate::types::{
     BotBusinessConnection, BusinessConnectedBot, CallbackQuery, ChatJoinRequest, ChatJoinResult,
-    ChatMemberUpdated, ChosenInlineResult, EphemeralMessage, Identifier, InlineQuery, Message,
-    MessageReactionCountUpdated, MessageReactionUpdated, Poll, PreCheckoutQuery,
-    PurchasedPaidMedia, SharedWidgetQuery, ShippingQuery, StoryItem, TonConnectPendingDisconnect,
-    TonConnectSession, TonWalletGaslessTransfersInfo, TonWalletState, User,
-    UserSubscriptionUpdated, WidgetQuery,
+    ChatMemberUpdated, ChosenInlineResult, EphemeralMessage, Identifier, InlineQuery,
+    ManagedBotUpdated, Message, MessageDraftStopped, MessageReactionCountUpdated,
+    MessageReactionUpdated, PendingMessage, Poll, PreCheckoutQuery, PurchasedPaidMedia,
+    SharedWidgetQuery, ShippingQuery, StoryItem, TonConnectPendingDisconnect, TonConnectSession,
+    TonWalletGaslessTransfersInfo, TonWalletState, User, UserSubscriptionUpdated, WidgetQuery,
 };
 use crate::utils::get_channel_id;
 use crate::Client;
@@ -131,6 +131,14 @@ pub enum Update {
     /// A user's subscription to the bot changed
     /// (`updateBotStarsSubscription`).
     UserSubscriptionUpdated(Box<UserSubscriptionUpdated>),
+    /// A bot managed by the bot was created or changed
+    /// (`updateManagedBot`).
+    ManagedBotUpdated(Box<ManagedBotUpdated>),
+    /// A user writes a message draft to the bot (`updateUserTyping` with a
+    /// draft action; the other actions reach raw handlers only).
+    PendingMessage(Box<PendingMessage>),
+    /// A user stopped a message draft (`updateUserTyping`).
+    MessageDraftStopped(Box<MessageDraftStopped>),
     /// Deleted messages.
     DeletedMessages {
         /// Message ids.
@@ -325,6 +333,15 @@ impl Update {
             U::UpdateBotStarsSubscription(u) => Update::UserSubscriptionUpdated(Box::new(
                 UserSubscriptionUpdated::from_raw(u, users),
             )),
+            U::UpdateManagedBot(u) => {
+                Update::ManagedBotUpdated(Box::new(ManagedBotUpdated::from_raw(u, users)))
+            }
+            U::UpdateUserTyping(u) => match PendingMessage::from_raw(u, users) {
+                Some(m) => Update::PendingMessage(Box::new(m)),
+                None => {
+                    Update::MessageDraftStopped(Box::new(MessageDraftStopped::from_raw(u, users)?))
+                }
+            },
             U::UpdateWalletState(u) => {
                 Update::TonWalletState(Box::new(TonWalletState::from_raw(&u.state)))
             }
@@ -477,6 +494,18 @@ pub enum Handler {
         Callback<UserSubscriptionUpdated>,
         Option<Filter<UserSubscriptionUpdated>>,
     ),
+    /// Created or changed managed bots (`ManagedBotUpdatedHandler`).
+    ManagedBotUpdated(
+        Callback<ManagedBotUpdated>,
+        Option<Filter<ManagedBotUpdated>>,
+    ),
+    /// Message drafts (`PendingMessageHandler`).
+    PendingMessage(Callback<PendingMessage>, Option<Filter<PendingMessage>>),
+    /// Stopped message drafts (`MessageDraftStoppedHandler`).
+    MessageDraftStopped(
+        Callback<MessageDraftStopped>,
+        Option<Filter<MessageDraftStopped>>,
+    ),
     /// Changes of the TON wallet (`TonWalletStateHandler`).
     TonWalletState(Callback<TonWalletState>, Option<Filter<TonWalletState>>),
     /// Changes of the gasless transfers
@@ -535,6 +564,9 @@ impl std::fmt::Debug for Handler {
             Handler::MessageReactionCountUpdated(..) => "Handler::MessageReactionCountUpdated",
             Handler::ChatJoinResult(..) => "Handler::ChatJoinResult",
             Handler::UserSubscriptionUpdated(..) => "Handler::UserSubscriptionUpdated",
+            Handler::ManagedBotUpdated(..) => "Handler::ManagedBotUpdated",
+            Handler::PendingMessage(..) => "Handler::PendingMessage",
+            Handler::MessageDraftStopped(..) => "Handler::MessageDraftStopped",
             Handler::TonWalletState(..) => "Handler::TonWalletState",
             Handler::TonWalletGaslessTransfersInfo(..) => "Handler::TonWalletGaslessTransfersInfo",
             Handler::TonConnectSession(..) => "Handler::TonConnectSession",
@@ -791,6 +823,39 @@ impl Handler {
         Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
     {
         Handler::UserSubscriptionUpdated(Arc::new(move |c, u| Box::pin(callback(c, u))), filter)
+    }
+
+    /// A handler of created or changed managed bots.
+    pub fn managed_bot_updated<F, Fut>(
+        callback: F,
+        filter: Option<Filter<ManagedBotUpdated>>,
+    ) -> Handler
+    where
+        F: Fn(Client, ManagedBotUpdated) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::ManagedBotUpdated(Arc::new(move |c, u| Box::pin(callback(c, u))), filter)
+    }
+
+    /// A handler of message drafts users write to the bot.
+    pub fn pending_message<F, Fut>(callback: F, filter: Option<Filter<PendingMessage>>) -> Handler
+    where
+        F: Fn(Client, PendingMessage) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::PendingMessage(Arc::new(move |c, m| Box::pin(callback(c, m))), filter)
+    }
+
+    /// A handler of stopped message drafts.
+    pub fn message_draft_stopped<F, Fut>(
+        callback: F,
+        filter: Option<Filter<MessageDraftStopped>>,
+    ) -> Handler
+    where
+        F: Fn(Client, MessageDraftStopped) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::MessageDraftStopped(Arc::new(move |c, s| Box::pin(callback(c, s))), filter)
     }
 
     /// A handler of the TON wallet's changes.
@@ -1084,6 +1149,20 @@ impl Handler {
                 .as_ref()
                 .is_none_or(|f| f.check(u))
                 .then(|| cb(client.clone(), (**u).clone())),
+            (Handler::ManagedBotUpdated(cb, filter), Some(Update::ManagedBotUpdated(u))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(u))
+                .then(|| cb(client.clone(), (**u).clone())),
+            (Handler::PendingMessage(cb, filter), Some(Update::PendingMessage(m))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(m))
+                .then(|| cb(client.clone(), (**m).clone())),
+            (Handler::MessageDraftStopped(cb, filter), Some(Update::MessageDraftStopped(s))) => {
+                filter
+                    .as_ref()
+                    .is_none_or(|f| f.check(s))
+                    .then(|| cb(client.clone(), (**s).clone()))
+            }
             (Handler::TonWalletState(cb, filter), Some(Update::TonWalletState(s))) => filter
                 .as_ref()
                 .is_none_or(|f| f.check(s))
