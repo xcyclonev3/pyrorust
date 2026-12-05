@@ -419,7 +419,7 @@ pub fn linked_channel() -> Filter {
     Filter::new(|m: &Message| {
         m.from_user.is_none()
             && matches!(
-                &m.forward_origin,
+                m.forward_origin.as_deref(),
                 Some(MessageOrigin::Channel { chat: Some(_), .. })
             )
     })

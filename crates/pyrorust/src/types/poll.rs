@@ -160,10 +160,7 @@ fn peer_chat(
     chats: &HashMap<i64, enums::Chat>,
 ) -> Option<Chat> {
     match peer {
-        enums::Peer::PeerUser(p) => users
-            .get(&p.user_id)
-            .and_then(User::from_raw)
-            .map(|u| Chat::from_user(&u)),
+        enums::Peer::PeerUser(p) => users.get(&p.user_id).and_then(Chat::from_raw_user),
         enums::Peer::PeerChat(p) => chats
             .get(&p.chat_id)
             .filter(|c| matches!(c, enums::Chat::Chat(_) | enums::Chat::ChatForbidden(_)))
