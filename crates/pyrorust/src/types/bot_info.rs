@@ -229,3 +229,24 @@ impl LoginUrlInfo {
         }
     }
 }
+
+/// An inline message a bot prepared for a Mini App to send (pyrofork
+/// `PreparedInlineMessage`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PreparedInlineMessage {
+    /// Its id.
+    pub id: String,
+    /// When it can't be used anymore (unix time).
+    pub expiration_date: i32,
+}
+
+impl PreparedInlineMessage {
+    /// pyrofork `PreparedInlineMessage._parse`.
+    pub fn from_raw(prepared: &enums::messages::BotPreparedInlineMessage) -> Self {
+        let enums::messages::BotPreparedInlineMessage::BotPreparedInlineMessage(p) = prepared;
+        PreparedInlineMessage {
+            id: p.id.clone(),
+            expiration_date: p.expire_date,
+        }
+    }
+}

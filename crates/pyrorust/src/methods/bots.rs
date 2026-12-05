@@ -16,8 +16,9 @@ use crate::reply::ReplyParams;
 use crate::types::{
     pack_inline_message_id, BotAccessSettings, BotCommand, BotCommandScope, BotInfo,
     ChatJoinResultType, ChatPrivileges, CollectibleItemInfo, GameHighScore, InlineButtonAction,
-    InlineKeyboardMarkup, InlineQueryResult, InputMessageContent, LoginUrlInfo, MenuButton,
-    Message, MessageEntity, ReplyMarkup, SentWebAppMessage, User,
+    InlineKeyboardMarkup, InlineQueryResult, InputMessageContent, KeyboardButton, LoginUrlInfo,
+    MenuButton, Message, MessageEntity, PreparedInlineMessage, ReplyMarkup, SentWebAppMessage,
+    User,
 };
 use crate::utils::input_user;
 use crate::{Client, ClientError, PeerRef, SendOptions};
@@ -1815,6 +1816,85 @@ impl Client {
             })
             .await?;
         accepted_url(result, url)
+    }
+
+    /// Saves an inline message for a Mini App of the bot to send for
+    /// `user`, to chats of the allowed types: at least one, else
+    /// `InvalidArgument` (pyrofork `save_prepared_inline_message`).
+    pub async fn save_prepared_inline_message(
+        &self,
+        user: impl Into<PeerRef>,
+        result: &InlineQueryResult,
+        allow_user_chats: bool,
+        allow_bot_chats: bool,
+        allow_group_chats: bool,
+        allow_channel_chats: bool,
+    ) -> Result<PreparedInlineMessage, ClientError> {
+        let mut peer_types: Vec<enums::InlineQueryPeerType> = Vec::new();
+        if allow_user_chats {
+            peer_types.push(enums::InlineQueryPeerType::InlineQueryPeerTypePM);
+        }
+        if allow_bot_chats {
+            peer_types.push(enums::InlineQueryPeerType::InlineQueryPeerTypeBotPM);
+        }
+        if allow_group_chats {
+            peer_types.push(enums::InlineQueryPeerType::InlineQueryPeerTypeChat);
+            peer_types.push(enums::InlineQueryPeerType::InlineQueryPeerTypeMegagroup);
+        }
+        if allow_channel_chats {
+            peer_types.push(enums::InlineQueryPeerType::InlineQueryPeerTypeBroadcast);
+        }
+        if peer_types.is_empty() {
+            return Err(ClientError::InvalidArgument(
+                "At least one type of chat must be allowed",
+            ));
+        }
+        let every = allow_user_chats && allow_bot_chats && allow_group_chats && allow_channel_chats;
+        let result = self.inline_result_to_raw(result).await?;
+        let user_id = input_bot(self, user.into()).await?;
+        let prepared = self
+            .invoke(&functions::messages::SavePreparedInlineMessage {
+                result,
+                user_id,
+                peer_types: (!every).then_some(peer_types),
+            })
+            .await?;
+        Ok(PreparedInlineMessage::from_raw(&prepared))
+    }
+
+    /// Saves a keyboard button for a Mini App of the bot to show `user`;
+    /// its id, for the Mini App (pyrofork `save_prepared_keyboard_button`).
+    pub async fn save_prepared_keyboard_button(
+        &self,
+        user: impl Into<PeerRef>,
+        button: &KeyboardButton,
+    ) -> Result<String, ClientError> {
+        let user_id = input_bot(self, user.into()).await?;
+        let enums::bots::RequestedButton::RequestedButton(r) = self
+            .invoke(&functions::bots::RequestWebViewButton {
+                user_id,
+                button: button.to_raw(),
+            })
+            .await?;
+        Ok(r.webapp_req_id)
+    }
+
+    /// The keyboard button a bot prepared with
+    /// [`Client::save_prepared_keyboard_button`] (pyrofork
+    /// `get_prepared_keyboard_button`).
+    pub async fn get_prepared_keyboard_button(
+        &self,
+        bot: impl Into<PeerRef>,
+        prepared_button_id: &str,
+    ) -> Result<KeyboardButton, ClientError> {
+        let bot = input_bot(self, bot.into()).await?;
+        let button = self
+            .invoke(&functions::bots::GetRequestedWebViewButton {
+                bot,
+                webapp_req_id: prepared_button_id.to_string(),
+            })
+            .await?;
+        Ok(KeyboardButton::from_raw(&button))
     }
 }
 

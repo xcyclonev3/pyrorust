@@ -30,7 +30,7 @@ pub use auth::{NextCodeType, SentCode, SentCodeType};
 pub use bot_command::{BotCommand, BotCommandScope};
 pub use bot_info::{
     BotAccessSettings, BotInfo, ChatJoinResultType, CollectibleItemInfo, LoginUrlInfo, MenuButton,
-    SentWebAppMessage, WebAppInfo,
+    PreparedInlineMessage, SentWebAppMessage, WebAppInfo,
 };
 pub use business::{BotBusinessConnection, BusinessBotRights};
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};
