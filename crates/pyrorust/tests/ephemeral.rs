@@ -658,3 +658,48 @@ async fn requests_match_pyrofork() {
         assert!(queue.lock().unwrap().is_empty(), "{name}: answers left");
     }
 }
+
+/// pyrofork test_messages_replying_to_ephemeral_messages: the replied id of
+/// a reply to an ephemeral message is not taken for a message of the chat.
+#[test]
+fn messages_replying_to_ephemeral_messages() {
+    let parse = |reply_to_ephemeral: bool| {
+        let enums::Message::Message(mut m) =
+            common::raw_message(8, common::peer_user(7), "hi", false)
+        else {
+            panic!("not a message")
+        };
+        m.reply_to = Some(
+            types::MessageReplyHeader {
+                reply_to_scheduled: false,
+                forum_topic: false,
+                quote: false,
+                reply_to_ephemeral,
+                reply_to_msg_id: Some(5),
+                reply_to_peer_id: None,
+                reply_from: None,
+                reply_media: None,
+                reply_to_top_id: None,
+                quote_text: None,
+                quote_entities: None,
+                quote_offset: None,
+                todo_item_id: None,
+                poll_option: None,
+                quote_rich: None,
+            }
+            .into(),
+        );
+        let users = HashMap::from([(7, raw_user(7, "A", None, false))]);
+        let message = pyrorust::types::Message::from_raw(
+            &enums::Message::Message(m),
+            &users,
+            &HashMap::new(),
+        );
+        (
+            message.reply_to_message_id,
+            message.reply_to_ephemeral_message_id,
+        )
+    };
+    assert_eq!(parse(true), (None, Some(5)));
+    assert_eq!(parse(false), (Some(5), None));
+}

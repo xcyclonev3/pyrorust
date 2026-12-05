@@ -355,6 +355,9 @@ pub struct Message {
     pub reply_to_message_id: Option<i32>,
     /// The first message of the thread it replies in (not in forums).
     pub reply_to_top_message_id: Option<i32>,
+    /// The ephemeral message it replies to (pyrofork
+    /// `reply_to_ephemeral_message_id`).
+    pub reply_to_ephemeral_message_id: Option<i32>,
     /// The forum topic (thread) it belongs to; 1 for the general topic.
     pub message_thread_id: Option<i32>,
     /// A message of a forum topic.
@@ -684,7 +687,7 @@ impl Message {
             }
             if h.reply_to_ephemeral {
                 // The replied message is an ephemeral one, not a message of the chat.
-                out.reply_to_message_id = None;
+                out.reply_to_ephemeral_message_id = out.reply_to_message_id.take();
             }
         }
         if out.message_thread_id.is_none()
