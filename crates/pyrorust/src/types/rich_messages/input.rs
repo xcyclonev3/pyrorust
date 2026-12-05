@@ -107,6 +107,62 @@ enum Uploaded {
     Document(enums::InputDocument),
 }
 
+/// The media of a welcome or ephemeral message (pyrofork
+/// `utils.get_input_message_content`): uploaded to `chat` (or Saved
+/// Messages) as a rich message's media are, then sent by id; a photo with a
+/// live video becomes a live photo.
+pub(crate) async fn upload_input_media(
+    client: &Client,
+    chat: Option<PeerRef>,
+    media: &InputMedia,
+) -> Result<enums::InputMedia, ClientError> {
+    let (kind, spoiler) = match media {
+        InputMedia::Photo(m) => (Kind::Photo, m.has_spoiler),
+        InputMedia::Video(m) => (Kind::Video, m.has_spoiler),
+        InputMedia::Animation(m) => (Kind::Animation, m.has_spoiler),
+        InputMedia::Audio(_) => (Kind::Audio, false),
+        InputMedia::Document(_) => (Kind::Document, false),
+    };
+    let writer = RichMessageWriter::new(client, chat.clone(), None);
+    let uploaded = writer
+        .upload(kind, &RichMedia::Media(media.clone()), 0)
+        .await?;
+    let input_media: enums::InputMedia = match uploaded {
+        Uploaded::Photo(id) => types::InputMediaPhoto {
+            spoiler,
+            live_photo: false,
+            id,
+            ttl_seconds: None,
+            video: None,
+        }
+        .into(),
+        Uploaded::Document(id) => types::InputMediaDocument {
+            spoiler,
+            id,
+            video_cover: None,
+            video_timestamp: None,
+            ttl_seconds: None,
+            query: None,
+        }
+        .into(),
+    };
+    match media {
+        InputMedia::Photo(InputMediaPhoto {
+            live_video: Some(video),
+            ..
+        }) => {
+            let peer = match chat {
+                Some(chat) => client.resolve_peer(chat).await?,
+                None => enums::InputPeer::InputPeerSelf,
+            };
+            client
+                .add_live_photo_video(&peer, input_media, video, None)
+                .await
+        }
+        _ => Ok(input_media),
+    }
+}
+
 /// pyrofork `get_input_user`.
 pub(crate) fn input_user(peer: enums::InputPeer) -> Result<enums::InputUser, ClientError> {
     match peer {

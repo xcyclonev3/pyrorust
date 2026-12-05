@@ -11,6 +11,7 @@ use std::collections::HashMap;
 use pyrorust_tl::{enums, types};
 
 pub(crate) use copy::RichMessageCopy;
+pub(crate) use input::upload_input_media;
 pub use input::{
     InputPageBlock, InputPageBlockListItem, InputRichMessage, InputRichMessageMedia, RichMedia,
     RichMessageSource,

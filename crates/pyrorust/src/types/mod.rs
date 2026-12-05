@@ -15,8 +15,9 @@ mod media;
 mod message;
 mod message_entity;
 mod poll;
-mod rich_messages;
+pub(crate) mod rich_messages;
 mod user;
+mod welcome_message;
 
 pub use auth::{NextCodeType, SentCode, SentCodeType};
 pub use business::{BotBusinessConnection, BusinessBotRights};
@@ -67,3 +68,4 @@ pub use rich_messages::{
     RichMessage, RichMessageSource, RichText,
 };
 pub use user::{User, UserStatus};
+pub use welcome_message::WelcomeMessage;

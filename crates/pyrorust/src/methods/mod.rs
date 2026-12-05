@@ -20,3 +20,4 @@ pub mod messages;
 pub mod polls;
 pub mod rich_messages;
 mod utilities;
+pub mod welcome_messages;
