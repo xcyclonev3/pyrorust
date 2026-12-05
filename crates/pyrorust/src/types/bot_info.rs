@@ -141,3 +141,36 @@ pub enum ChatJoinResultType {
     /// The user is sent to a web app first.
     WebApp,
 }
+
+/// What a collectible username or phone number was bought for on Fragment
+/// (pyrofork `CollectibleItemInfo`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CollectibleItemInfo {
+    /// When it was bought (unix time).
+    pub purchase_date: i32,
+    /// The fiat currency of `amount`.
+    pub currency: String,
+    /// The price in the fiat currency's smallest unit.
+    pub amount: i64,
+    /// The cryptocurrency paid.
+    pub cryptocurrency: String,
+    /// The price in the cryptocurrency's smallest unit.
+    pub cryptocurrency_amount: i64,
+    /// Its page on Fragment.
+    pub url: String,
+}
+
+impl CollectibleItemInfo {
+    /// pyrofork `CollectibleItemInfo._parse`.
+    pub fn from_raw(info: &enums::fragment::CollectibleInfo) -> Self {
+        let enums::fragment::CollectibleInfo::CollectibleInfo(i) = info;
+        CollectibleItemInfo {
+            purchase_date: i.purchase_date,
+            currency: i.currency.clone(),
+            amount: i.amount,
+            cryptocurrency: i.crypto_currency.clone(),
+            cryptocurrency_amount: i.crypto_amount,
+            url: i.url.clone(),
+        }
+    }
+}

@@ -1,0 +1,130 @@
+{
+ "cases": [
+  {
+   "case": "share chat",
+   "value": true,
+   "requests": [
+    "a7f25c6c010000004ca5e8dd070000000000000031000000000000000a0000000200000015c4b51c01000000fcbbbc27d2029649000000006300000000000000"
+   ],
+   "answers": [
+    "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c000000000100000000000000"
+   ]
+  },
+  {
+   "case": "share chat prepared",
+   "value": true,
+   "requests": [
+    "a7f25c6c020000004ca5e8dd07000000000000003100000000000000027031000300000015c4b51c01000000fcbbbc27d2029649000000006300000000000000"
+   ],
+   "answers": [
+    "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c000000000100000000000000"
+   ]
+  },
+  {
+   "case": "share chat both",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "share chat neither",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "share user",
+   "value": true,
+   "requests": [
+    "a7f25c6c010000004ca5e8dd070000000000000031000000000000000b0000000400000015c4b51c010000004ca5e8dd09000000000000003f00000000000000"
+   ],
+   "answers": [
+    "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c000000000100000000000000"
+   ]
+  },
+  {
+   "case": "share users",
+   "value": true,
+   "requests": [
+    "a7f25c6c020000004ca5e8dd07000000000000003100000000000000027032000500000015c4b51c020000004ca5e8dd09000000000000003f000000000000004ca5e8dd0a000000000000004600000000000000"
+   ],
+   "answers": [
+    "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c000000000100000000000000"
+   ]
+  },
+  {
+   "case": "collectible username",
+   "info": [
+    1700000000,
+    "USD",
+    150000,
+    "TON",
+    25000000000,
+    "https://fragment.com/x"
+   ],
+   "requests": [
+    "ba851ebea96094e3056475726f760000"
+   ],
+   "answers": [
+    "91ffbd6e00f1536503555344f04902000000000003544f4e00ba1dd2050000001668747470733a2f2f667261676d656e742e636f6d2f7800"
+   ]
+  },
+  {
+   "case": "collectible phone",
+   "info": [
+    1700000000,
+    "USD",
+    150000,
+    "TON",
+    25000000000,
+    "https://fragment.com/x"
+   ],
+   "requests": [
+    "ba851ebea414e2a2072b383838313233"
+   ],
+   "answers": [
+    "91ffbd6e00f1536503555344f04902000000000003544f4e00ba1dd2050000001668747470733a2f2f667261676d656e742e636f6d2f7800"
+   ]
+  },
+  {
+   "case": "collectible both",
+   "info": [
+    1700000000,
+    "USD",
+    150000,
+    "TON",
+    25000000000,
+    "https://fragment.com/x"
+   ],
+   "requests": [
+    "ba851ebea96094e3056475726f760000"
+   ],
+   "answers": [
+    "91ffbd6e00f1536503555344f04902000000000003544f4e00ba1dd2050000001668747470733a2f2f667261676d656e742e636f6d2f7800"
+   ]
+  },
+  {
+   "case": "collectible empty username",
+   "info": [
+    1700000000,
+    "USD",
+    150000,
+    "TON",
+    25000000000,
+    "https://fragment.com/x"
+   ],
+   "requests": [
+    "ba851ebea414e2a2072b383838313233"
+   ],
+   "answers": [
+    "91ffbd6e00f1536503555344f04902000000000003544f4e00ba1dd2050000001668747470733a2f2f667261676d656e742e636f6d2f7800"
+   ]
+  },
+  {
+   "case": "collectible neither",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  }
+ ]
+}

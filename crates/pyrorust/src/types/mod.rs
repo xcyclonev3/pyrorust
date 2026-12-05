@@ -29,7 +29,8 @@ mod welcome_message;
 pub use auth::{NextCodeType, SentCode, SentCodeType};
 pub use bot_command::{BotCommand, BotCommandScope};
 pub use bot_info::{
-    BotAccessSettings, BotInfo, ChatJoinResultType, MenuButton, SentWebAppMessage, WebAppInfo,
+    BotAccessSettings, BotInfo, ChatJoinResultType, CollectibleItemInfo, MenuButton,
+    SentWebAppMessage, WebAppInfo,
 };
 pub use business::{BotBusinessConnection, BusinessBotRights};
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};

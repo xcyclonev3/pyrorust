@@ -2,7 +2,8 @@
 //! inline queries, bot commands, the bot's info, menu button and default
 //! administrator rights, bot usernames, verifications and emoji statuses,
 //! the bots a user manages, answers to web app, guest and join request
-//! queries, callback answers, inline bot results, games.
+//! queries, callback answers, inline bot results, games, chats and users
+//! shared with bots, collectibles.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -13,8 +14,9 @@ use crate::parser::ParseMode;
 use crate::reply::ReplyParams;
 use crate::types::{
     pack_inline_message_id, BotAccessSettings, BotCommand, BotCommandScope, BotInfo,
-    ChatJoinResultType, ChatPrivileges, GameHighScore, InlineKeyboardMarkup, InlineQueryResult,
-    InputMessageContent, MenuButton, Message, MessageEntity, ReplyMarkup, SentWebAppMessage, User,
+    ChatJoinResultType, ChatPrivileges, CollectibleItemInfo, GameHighScore, InlineKeyboardMarkup,
+    InlineQueryResult, InputMessageContent, MenuButton, Message, MessageEntity, ReplyMarkup,
+    SentWebAppMessage, User,
 };
 use crate::utils::input_user;
 use crate::{Client, ClientError, PeerRef, SendOptions};
@@ -1606,6 +1608,112 @@ impl Client {
             .iter()
             .map(|s| GameHighScore::from_raw(s, &users))
             .collect())
+    }
+
+    /// pyrofork `send_bot_requested_peers`: shares peers with a bot through
+    /// a button of a bot's message, or one the bot prepared for a Mini App.
+    async fn send_bot_requested_peers(
+        &self,
+        chat: PeerRef,
+        button_id: i32,
+        peers: Vec<PeerRef>,
+        message_id: Option<i32>,
+        prepared_button_id: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        if message_id.is_none() == prepared_button_id.is_none() {
+            return Err(ClientError::InvalidArgument(
+                "Pass either message_id or prepared_button_id",
+            ));
+        }
+        let peer = self.resolve_peer(chat).await?;
+        let mut requested_peers = Vec::with_capacity(peers.len());
+        for p in peers {
+            requested_peers.push(self.resolve_peer(p).await?);
+        }
+        self.invoke(&functions::messages::SendBotRequestedPeer {
+            peer,
+            msg_id: message_id,
+            webapp_req_id: prepared_button_id.map(str::to_string),
+            button_id,
+            requested_peers,
+        })
+        .await?;
+        Ok(true)
+    }
+
+    /// Shares a chat with a bot through a button asking for one, of a bot's
+    /// message (`message_id`) or prepared by the bot for a Mini App
+    /// (`prepared_button_id`): exactly one of them (pyrofork
+    /// `share_chat_with_bot`).
+    pub async fn share_chat_with_bot(
+        &self,
+        chat: impl Into<PeerRef>,
+        button_id: i32,
+        shared_chat: impl Into<PeerRef>,
+        message_id: Option<i32>,
+        prepared_button_id: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        self.send_bot_requested_peers(
+            chat.into(),
+            button_id,
+            vec![shared_chat.into()],
+            message_id,
+            prepared_button_id,
+        )
+        .await
+    }
+
+    /// Shares users with a bot through a button asking for them, as
+    /// [`Client::share_chat_with_bot`] (pyrofork `share_users_with_bot`).
+    pub async fn share_users_with_bot<P: Into<PeerRef>>(
+        &self,
+        chat: impl Into<PeerRef>,
+        button_id: i32,
+        user_ids: impl IntoIterator<Item = P>,
+        message_id: Option<i32>,
+        prepared_button_id: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        let users = user_ids.into_iter().map(Into::into).collect();
+        self.send_bot_requested_peers(
+            chat.into(),
+            button_id,
+            users,
+            message_id,
+            prepared_button_id,
+        )
+        .await
+    }
+
+    /// What a collectible username, or else phone number, was bought for
+    /// (pyrofork `get_collectible_item_info`); neither is
+    /// `InvalidArgument`, as pyrofork's ValueError.
+    pub async fn get_collectible_item_info(
+        &self,
+        username: Option<&str>,
+        phone_number: Option<&str>,
+    ) -> Result<CollectibleItemInfo, ClientError> {
+        let collectible = match (
+            username.filter(|v| !v.is_empty()),
+            phone_number.filter(|v| !v.is_empty()),
+        ) {
+            (Some(username), _) => types::InputCollectibleUsername {
+                username: username.to_string(),
+            }
+            .into(),
+            (None, Some(phone)) => types::InputCollectiblePhone {
+                phone: phone.to_string(),
+            }
+            .into(),
+            (None, None) => {
+                return Err(ClientError::InvalidArgument(
+                    "No argument supplied. Either pass username OR phone_number",
+                ))
+            }
+        };
+        let info = self
+            .invoke(&functions::fragment::GetCollectibleInfo { collectible })
+            .await?;
+        Ok(CollectibleItemInfo::from_raw(&info))
     }
 }
 
