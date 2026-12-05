@@ -50,6 +50,13 @@ impl<K: Hash + Eq + Clone, V> Cache<K, V> {
         }
     }
 
+    /// Removes `key` (pyrofork `store.pop(key, None)`).
+    pub fn remove(&mut self, key: &K) -> Option<V> {
+        let (stamp, value) = self.entries.remove(key)?;
+        self.order.remove(&stamp);
+        Some(value)
+    }
+
     /// The keys, oldest first.
     pub fn keys(&self) -> impl Iterator<Item = &K> {
         self.order.values()

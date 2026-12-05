@@ -236,6 +236,13 @@ pub struct SendOptions {
 /// A raw update, queued for the handler workers (which parse it, as pyrofork's do).
 type Packet = RawUpdate;
 
+/// Topics kept for the messages of updates (pyrofork `MAX_TOPIC_CACHE_SIZE`).
+const MAX_TOPIC_CACHE_SIZE: usize = 1000;
+
+/// A topic read for the messages of updates (none when it couldn't be),
+/// and when it expires.
+pub(crate) type TopicEntry = (std::time::Instant, Option<crate::types::ForumTopic>);
+
 pub(crate) struct Inner {
     pub(crate) config: ClientConfig,
     storage: Mutex<Option<Box<dyn Storage>>>,
@@ -268,6 +275,9 @@ pub(crate) struct Inner {
     pub(crate) message_cache: Mutex<crate::cache::Cache<(i64, i32), Message>>,
     /// Related messages are not read before this (pyrofork `reads_flood_until`).
     pub(crate) reads_flood_until: Mutex<Option<std::time::Instant>>,
+    /// The topics read for the messages of updates, by (chat id, thread id),
+    /// with when they expire (pyrofork `topic_cache`).
+    pub(crate) topic_cache: Mutex<crate::cache::Cache<(i64, i32), TopicEntry>>,
     /// Sessions for file transfers by data center, kept for the next ones
     /// (pyrofork `media_sessions`).
     pub(crate) media_sessions: tokio::sync::Mutex<HashMap<i32, Session>>,
@@ -338,6 +348,7 @@ impl Client {
                 last_update: Mutex::new(std::time::Instant::now()),
                 message_cache: Mutex::new(crate::cache::Cache::new(cache_size)),
                 reads_flood_until: Mutex::new(None),
+                topic_cache: Mutex::new(crate::cache::Cache::new(MAX_TOPIC_CACHE_SIZE)),
                 media_sessions: tokio::sync::Mutex::new(HashMap::new()),
                 dc_sessions: tokio::sync::Mutex::new(HashMap::new()),
                 business_connections: Mutex::new(crate::cache::Cache::new(business_cache_size)),
@@ -654,8 +665,9 @@ impl Client {
         ) = (raw_message, &mut parsed)
         {
             let message = std::mem::take(m);
+            // pyrofork's fetch_topic: updates come without the topics.
             *m = self
-                .complete_message(raw_message, message, &raw.users, &raw.chats)
+                .complete_message_with(raw_message, message, &raw.users, &raw.chats, true)
                 .await;
         }
         Some(parsed)

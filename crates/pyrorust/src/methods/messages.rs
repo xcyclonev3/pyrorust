@@ -8,9 +8,17 @@ use std::pin::Pin;
 use pyrorust_tl::{enums, functions, types};
 
 use crate::client::lock;
-use crate::types::{Chat, Message, MessageMediaType, MessageServiceType};
+use crate::types::{Chat, ForumTopic, Message, MessageMediaType, MessageServiceType};
 use crate::utils::{get_channel_id, get_peer_type, input_peer_id, peer_id, PeerType};
 use crate::{Client, ClientError, PeerRef};
+
+/// How long a topic read for the messages of updates is kept (pyrofork
+/// `TOPIC_CACHE_SECONDS`).
+const TOPIC_CACHE_SECONDS: u64 = 300;
+
+/// How long a topic that couldn't be read is not read again (pyrofork
+/// `TOPIC_RETRY_SECONDS`).
+const TOPIC_RETRY_SECONDS: u64 = 30;
 
 /// Which messages [`Client::get_messages`] reads.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -44,6 +52,7 @@ impl Default for GetMessagesOptions {
 /// The raw messages, users and chats of a `messages.Messages` answer.
 pub(crate) struct RawMessages {
     pub(crate) messages: Vec<enums::Message>,
+    pub(crate) topics: Vec<enums::ForumTopic>,
     pub(crate) users: Vec<enums::User>,
     pub(crate) chats: Vec<enums::Chat>,
 }
@@ -51,14 +60,15 @@ pub(crate) struct RawMessages {
 impl From<enums::messages::Messages> for RawMessages {
     fn from(answer: enums::messages::Messages) -> Self {
         use enums::messages::Messages as M;
-        let (messages, users, chats) = match answer {
-            M::Messages(m) => (m.messages, m.users, m.chats),
-            M::MessagesSlice(m) => (m.messages, m.users, m.chats),
-            M::ChannelMessages(m) => (m.messages, m.users, m.chats),
-            M::MessagesNotModified(_) => (Vec::new(), Vec::new(), Vec::new()),
+        let (messages, topics, users, chats) = match answer {
+            M::Messages(m) => (m.messages, m.topics, m.users, m.chats),
+            M::MessagesSlice(m) => (m.messages, m.topics, m.users, m.chats),
+            M::ChannelMessages(m) => (m.messages, m.topics, m.users, m.chats),
+            M::MessagesNotModified(_) => (Vec::new(), Vec::new(), Vec::new(), Vec::new()),
         };
         RawMessages {
             messages,
+            topics,
             users,
             chats,
         }
@@ -96,6 +106,27 @@ fn reply_header(message: &enums::Message) -> Option<&types::MessageReplyHeader> 
     match reply {
         Some(enums::MessageReplyHeader::MessageReplyHeader(h)) => Some(h),
         _ => None,
+    }
+}
+
+/// The thread of a regular message right in a forum topic: the topic
+/// pyrofork looks up for it (its `thread_id`).
+fn topic_thread(raw: &enums::Message, message: &Message) -> Option<i32> {
+    let enums::Message::Message(m) = raw else {
+        return None;
+    };
+    match &m.reply_to {
+        Some(enums::MessageReplyHeader::MessageReplyHeader(h)) if h.forum_topic => {
+            message.message_thread_id
+        }
+        _ => None,
+    }
+}
+
+fn topic_id(topic: &enums::ForumTopic) -> i32 {
+    match topic {
+        enums::ForumTopic::ForumTopic(t) => t.id,
+        enums::ForumTopic::ForumTopicDeleted(t) => t.id,
     }
 }
 
@@ -277,7 +308,16 @@ impl Client {
             .iter()
             .map(|m| Message::from_raw(m, &users, &chats))
             .collect();
+        // pyrofork: the topics of the answer, none read.
+        let topics: HashMap<i32, &enums::ForumTopic> =
+            raw.topics.iter().map(|t| (topic_id(t), t)).collect();
         for (raw, message) in raw.messages.iter().zip(parsed.iter_mut()) {
+            if let Some(thread) = topic_thread(raw, message) {
+                message.topic = topics
+                    .get(&thread)
+                    .map(|t| Box::new(ForumTopic::from_raw(t)));
+            }
+            self.forget_edited_topic(raw, message);
             self.complete_message_story(raw, message).await;
         }
         for message in &parsed {
@@ -338,6 +378,20 @@ impl Client {
         ids: MessageIds,
         replies: i32,
     ) -> Option<Message> {
+        let threshold = self.config().sleep_threshold;
+        self.read_related_message_waiting(chat_id, ids, replies, threshold)
+            .await
+    }
+
+    /// `read_related_message`, waiting out the flood waits up to
+    /// `sleep_threshold` seconds (pyrofork's `sleep_threshold` argument).
+    async fn read_related_message_waiting(
+        &self,
+        chat_id: i64,
+        ids: MessageIds,
+        replies: i32,
+        sleep_threshold: i64,
+    ) -> Option<Message> {
         let now = std::time::Instant::now();
         if lock(&self.inner.reads_flood_until).is_some_and(|until| now < until) {
             return None;
@@ -345,7 +399,7 @@ impl Client {
         let threshold = self.config().sleep_threshold;
         let options = GetMessagesOptions {
             replies,
-            sleep_threshold: threshold,
+            sleep_threshold,
         };
         match self.get_messages(chat_id, ids, options).await {
             Ok(messages) => messages.into_iter().next(),
@@ -370,6 +424,56 @@ impl Client {
         }
     }
 
+    /// pyrofork `utils.read_message_topic`: the topic of a message of an
+    /// update, read with the message (no flood wait waited out) and kept 5
+    /// minutes, or 30 seconds when there is none, unless a "topic edited"
+    /// message comes; a message deleted before it is read says nothing.
+    pub(crate) async fn read_message_topic(
+        &self,
+        chat_id: i64,
+        message_id: i32,
+        thread_id: i32,
+    ) -> Option<ForumTopic> {
+        let key = (chat_id, thread_id);
+        if let Some((until, topic)) = lock(&self.inner.topic_cache).get(&key) {
+            if std::time::Instant::now() < *until {
+                return topic.clone();
+            }
+        }
+        let message = self
+            .read_related_message_waiting(chat_id, MessageIds::Ids(vec![message_id]), 0, 0)
+            .await;
+        if message.as_ref().is_some_and(|m| m.empty) {
+            return None;
+        }
+        let topic = message.and_then(|m| m.topic).map(|t| *t);
+        let keep = if topic.is_some() {
+            TOPIC_CACHE_SECONDS
+        } else {
+            TOPIC_RETRY_SECONDS
+        };
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(keep);
+        lock(&self.inner.topic_cache).insert(key, (until, topic.clone()));
+        topic
+    }
+
+    /// pyrofork: a "topic edited" message drops the topic kept for its
+    /// thread.
+    pub(crate) fn forget_edited_topic(&self, raw: &enums::Message, message: &Message) {
+        let enums::Message::MessageService(m) = raw else {
+            return;
+        };
+        let in_topic = matches!(
+            &m.reply_to,
+            Some(enums::MessageReplyHeader::MessageReplyHeader(h)) if h.forum_topic
+        );
+        if in_topic && matches!(m.action, enums::MessageAction::MessageActionTopicEdit(_)) {
+            if let (Some(chat), Some(thread)) = (&message.chat, message.message_thread_id) {
+                lock(&self.inner.topic_cache).remove(&(chat.id, thread));
+            }
+        }
+    }
+
     /// The message that launched a giveaway (pyrofork `GiveawayResult._parse`'s
     /// read_related_message), none when it can't be read.
     async fn giveaway_message(&self, g: &types::MessageMediaGiveawayResults) -> Option<Message> {
@@ -387,10 +491,26 @@ impl Client {
     pub(crate) async fn complete_message(
         &self,
         raw: &enums::Message,
-        mut message: Message,
+        message: Message,
         users: &HashMap<i64, enums::User>,
         chats: &HashMap<i64, enums::Chat>,
     ) -> Message {
+        self.complete_message_with(raw, message, users, chats, false)
+            .await
+    }
+
+    /// `complete_message`; with `fetch_topic`, for the messages of updates,
+    /// the topic is read too (pyrofork's `fetch_topic`), after the reads of
+    /// the media and before the replied message, as pyrofork.
+    pub(crate) async fn complete_message_with(
+        &self,
+        raw: &enums::Message,
+        mut message: Message,
+        users: &HashMap<i64, enums::User>,
+        chats: &HashMap<i64, enums::Chat>,
+        fetch_topic: bool,
+    ) -> Message {
+        self.forget_edited_topic(raw, &message);
         self.complete_message_story(raw, &mut message).await;
         let Some(chat_id) = message.chat.as_ref().map(|c| c.id) else {
             return message;
@@ -418,6 +538,12 @@ impl Client {
                             result.giveaway_message = launch.map(Box::new);
                         }
                     }
+                }
+                if let Some(thread) = topic_thread(raw, &message).filter(|_| fetch_topic) {
+                    message.topic = self
+                        .read_message_topic(chat_id, message.id, thread)
+                        .await
+                        .map(Box::new);
                 }
                 if let Some(reply_id) = message.reply_to_message_id {
                     let reply = match self.cached_message(chat_id, reply_id) {

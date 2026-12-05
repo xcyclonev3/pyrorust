@@ -34,6 +34,7 @@ r = raw.types
 RAW_USER = r.User(id=7, access_hash=2, first_name="A", username="a7")
 DELETED = r.UserEmpty(id=13)
 CHANNEL = r.Channel(id=400, access_hash=4, title="Chan", photo=r.ChatPhotoEmpty(), date=1, broadcast=True)
+FORUM = r.Channel(id=402, access_hash=4, title="Forum", photo=r.ChatPhotoEmpty(), date=1, megagroup=True, forum=True)
 COMMUNITY = r.Community(id=6, access_hash=6, title="Comm", photo=r.ChatPhotoEmpty(), date=1, creator=True)
 PEER = r.PeerUser(user_id=7)
 
@@ -50,7 +51,8 @@ FIELDS = ("new_chat_members", "chat_join_type", "chat_joined_by_request", "left_
           "managed_bot_created", "chat_owner_left", "chat_owner_changed", "chat_has_protected_content_toggled",
           "chat_has_protected_content_disable_requested", "game_high_score", "quote", "chats_shared", "giveaway",
           "giveaway_result", "web_page_preview", "alternative_videos",
-          "video", "external_reply", "chat_wallpaper_updated")
+          "video", "external_reply", "chat_wallpaper_updated",
+          "message_thread_id", "is_topic_message")
 # The fields of the payload objects, in this order.
 OBJECTS = {
     "ForumTopicCreated": ("id", "title", "icon_color", "custom_emoji_id"),
@@ -147,7 +149,7 @@ def describe(value):
     return True
 
 
-def parse(message, chats=(CHANNEL, COMMUNITY)):
+def parse(message, chats=(CHANNEL, COMMUNITY, FORUM)):
     data = message.write()
     out = {"raw": data.hex()}
     client = pyrogram.Client("vectors", api_id=1, api_hash="x", in_memory=True)
@@ -447,6 +449,22 @@ emit("wallpaper without document", service(r.MessageActionSetChatWallPaper(wallp
 emit("wallpaper without file", service(r.MessageActionSetChatWallPaper(wallpaper=r.WallPaperNoFile(
     id=8, default=True, dark=True, settings=SETTINGS))))
 
+IN_FORUM = r.PeerChannel(channel_id=402)
+emit("service in a topic", service(r.MessageActionTopicEdit(title="New"), peer_id=IN_FORUM,
+                                   reply_to=r.MessageReplyHeader(forum_topic=True, reply_to_msg_id=10)))
+emit("service in a topic thread", service(r.MessageActionPinMessage(), peer_id=IN_FORUM,
+                                          reply_to=r.MessageReplyHeader(forum_topic=True, reply_to_msg_id=11,
+                                                                        reply_to_top_id=10)))
+emit("service in the general topic", service(r.MessageActionChatEditTitle(title="F"), peer_id=IN_FORUM))
+emit("service replying in a forum", service(r.MessageActionPinMessage(), peer_id=IN_FORUM,
+                                            reply_to=r.MessageReplyHeader(reply_to_msg_id=11)))
+emit("service in a topic of a channel", service(r.MessageActionPinMessage(),
+                                                reply_to=r.MessageReplyHeader(forum_topic=True, reply_to_msg_id=12)))
+emit("message in a topic", plain(peer_id=IN_FORUM, reply_to=r.MessageReplyHeader(forum_topic=True,
+                                                                                 reply_to_msg_id=10)))
+emit("message in the general topic", plain(peer_id=IN_FORUM))
+emit("message replying in a forum", plain(peer_id=IN_FORUM, reply_to=r.MessageReplyHeader(reply_to_msg_id=11)))
+
 emit("tag and summary", plain(from_rank="Designer", summary_from_language="en"))
 emit("effect", plain(effect=5_000_000_000_123))
 emit("story reply user", plain(reply_to=r.MessageReplyStoryHeader(peer=r.PeerUser(user_id=7), story_id=3)))
@@ -469,6 +487,6 @@ emit("guest caller unknown user", plain(guestchat_via_from=r.PeerUser(user_id=99
 emit("guest caller channel", plain(guestchat_via_from=r.PeerChannel(channel_id=400)))
 emit("guest caller unknown channel", plain(guestchat_via_from=r.PeerChannel(channel_id=401)))
 
-OUT.write_text(json.dumps({"users": [u.write().hex() for u in (RAW_USER, DELETED)], "chats": [c.write().hex() for c in (CHANNEL, COMMUNITY)],
+OUT.write_text(json.dumps({"users": [u.write().hex() for u in (RAW_USER, DELETED)], "chats": [c.write().hex() for c in (CHANNEL, COMMUNITY, FORUM)],
                            "cases": cases}, indent=0, sort_keys=True) + "\n")
 print(f"{len(cases)} cases -> {OUT}")

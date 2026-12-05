@@ -10,14 +10,14 @@ use crate::types::{
     AlternativeVideo, Animation, Audio, BotAllowed, Chat, ChatHasProtectedContentDisableRequested,
     ChatHasProtectedContentToggled, ChatOwnerChanged, ChatOwnerLeft, ChatTheme, ChatType,
     ChatWallpaper, Contact, Dice, Document, DocumentMedia, Downloadable, ExternalReplyInfo,
-    ForumTopicCreated, ForumTopicEdited, Game, GameHighScore, Gift, GiftCode, GiftedPremium,
-    Giveaway, GiveawayLaunched, GiveawayResult, Invoice, Location, ManagedBotCreated, MediaFile,
-    MessageEntity, MessageReactions, MessageStory, PaidMedia, PaidMessagePriceChanged,
-    PaymentRefunded, Photo, Poll, PollOption, ReplyMarkup, RequestedChats, RichMessage, Sticker,
-    SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted,
-    TodoTasksIncompleted, TonConnectRequest, TonWalletTransfer, User, Venue, Video, VideoChatEnded,
-    VideoChatMembersInvited, VideoChatScheduled, VideoNote, Voice, WebAppData, WebPagePreview,
-    Widget,
+    ForumTopic, ForumTopicCreated, ForumTopicEdited, Game, GameHighScore, Gift, GiftCode,
+    GiftedPremium, Giveaway, GiveawayLaunched, GiveawayResult, Invoice, Location,
+    ManagedBotCreated, MediaFile, MessageEntity, MessageReactions, MessageStory, PaidMedia,
+    PaidMessagePriceChanged, PaymentRefunded, Photo, Poll, PollOption, ReplyMarkup, RequestedChats,
+    RichMessage, Sticker, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded,
+    TodoTasksCompleted, TodoTasksIncompleted, TonConnectRequest, TonWalletTransfer, User, Venue,
+    Video, VideoChatEnded, VideoChatMembersInvited, VideoChatScheduled, VideoNote, Voice,
+    WebAppData, WebPagePreview, Widget,
 };
 use crate::utils::{get_channel_id, get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -405,6 +405,10 @@ pub struct Message {
     pub reply_to_ephemeral_message_id: Option<i32>,
     /// The forum topic (thread) it belongs to; 1 for the general topic.
     pub message_thread_id: Option<i32>,
+    /// The topic the message belongs to: from the answer of the methods that
+    /// read messages, and read once for the messages of a topic from updates
+    /// (pyrofork `topic`, D163). Not set for sent or edited messages.
+    pub topic: Option<Box<ForumTopic>>,
     /// A message of a forum topic.
     pub is_topic_message: bool,
     /// The message it replies to, when read (`Client::get_messages`, updates).
@@ -766,6 +770,24 @@ impl Message {
                     ..Message::default()
                 };
                 Self::set_sender(&mut out, m.from_id.as_ref(), &m.peer_id, users, chats);
+                // pyrofork: the topic of a service message; the general topic
+                // of a forum only without a replied message.
+                match &m.reply_to {
+                    Some(enums::MessageReplyHeader::MessageReplyHeader(h)) => {
+                        if h.forum_topic {
+                            out.message_thread_id =
+                                h.reply_to_top_id.filter(|t| *t != 0).or(h.reply_to_msg_id);
+                            out.is_topic_message = true;
+                        }
+                    }
+                    Some(_) => {}
+                    None => {
+                        if out.chat.as_ref().is_some_and(|c| c.kind == ChatType::Forum) {
+                            out.message_thread_id = Some(1);
+                            out.is_topic_message = true;
+                        }
+                    }
+                }
                 out.set_service_fields(m, users);
                 out.set_service_objects(message, m, users, chats);
                 match &m.action {

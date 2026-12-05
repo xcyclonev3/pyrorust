@@ -316,6 +316,7 @@ impl Client {
             .collect();
         let raw = RawMessages {
             messages,
+            topics: Vec::new(),
             users,
             chats,
         };

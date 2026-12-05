@@ -544,6 +544,8 @@ fn describe(m: &Message) -> Value {
         json!(m.web_page_preview.as_deref().map(web_page_preview)),
     );
     put("video", json!(m.video.as_ref().map(video)));
+    put("message_thread_id", json!(m.message_thread_id));
+    put("is_topic_message", json!(m.is_topic_message));
     put(
         "chat_wallpaper_updated",
         json!(m.chat_wallpaper_updated.as_deref().map(chat_wallpaper)),
@@ -753,7 +755,7 @@ fn message_fields_parse_like_pyrofork() {
         })
         .collect();
     let cases = vectors["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 292);
+    assert_eq!(cases.len(), 300);
     let mut compared = 0;
     for case in cases {
         let name = case["case"].as_str().unwrap();
