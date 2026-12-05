@@ -1,0 +1,979 @@
+{
+ "cases": [
+  {
+   "case": "state empty",
+   "result": {
+    "is_being_created": true,
+    "is_backup_enabled": false,
+    "can_enable_backup": false,
+    "can_export_phrase": false,
+    "address": null,
+    "public_key": null,
+    "balance": null
+   },
+   "requests": [
+    "3ab383ab"
+   ],
+   "answers": [
+    "ecb2b99c01000000"
+   ]
+  },
+  {
+   "case": "state",
+   "result": {
+    "is_being_created": false,
+    "is_backup_enabled": true,
+    "can_enable_backup": false,
+    "can_export_phrase": true,
+    "address": "EQme",
+    "public_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "balance": 123456789
+   },
+   "requests": [
+    "3ab383ab"
+   ],
+   "answers": [
+    "6b34c595030000000445516d6500000020000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f00000015cd5b0700000000"
+   ]
+  },
+  {
+   "case": "state no backup",
+   "result": {
+    "is_being_created": false,
+    "is_backup_enabled": false,
+    "can_enable_backup": true,
+    "can_export_phrase": false,
+    "address": "EQme",
+    "public_key": "6b",
+    "balance": 0
+   },
+   "requests": [
+    "3ab383ab"
+   ],
+   "answers": [
+    "6b34c595040000000445516d65000000016b00000000000000000000"
+   ]
+  },
+  {
+   "case": "transactions",
+   "result": [
+    {
+     "id": "in",
+     "type": "TRANSFER",
+     "amount": 1000,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": false,
+     "is_gasless": false,
+     "is_failed": false,
+     "is_comment_encrypted": false,
+     "peer_address": "EQbob",
+     "peer_domain": "bob.ton",
+     "peer_user": [
+      8,
+      "Bob"
+     ],
+     "on_ramp_provider_name": null,
+     "comment": "hi",
+     "tx_hash": "h1",
+     "nft": null
+    },
+    {
+     "id": "out",
+     "type": "TRANSFER",
+     "amount": -2000,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": true,
+     "is_gasless": true,
+     "is_failed": false,
+     "is_comment_encrypted": true,
+     "peer_address": "EQghost",
+     "peer_domain": null,
+     "peer_user": null,
+     "on_ramp_provider_name": null,
+     "comment": null,
+     "tx_hash": null,
+     "nft": null
+    },
+    {
+     "id": "neg",
+     "type": "TRANSFER",
+     "amount": -300,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": true,
+     "is_gasless": false,
+     "is_failed": true,
+     "is_comment_encrypted": false,
+     "peer_address": "EQa",
+     "peer_domain": "a.ton",
+     "peer_user": null,
+     "on_ramp_provider_name": null,
+     "comment": null,
+     "tx_hash": null,
+     "nft": null
+    },
+    {
+     "id": "ramp",
+     "type": "ON_RAMP_DEPOSIT",
+     "amount": 400,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": false,
+     "is_gasless": false,
+     "is_failed": false,
+     "is_comment_encrypted": false,
+     "peer_address": "EQr",
+     "peer_domain": null,
+     "peer_user": null,
+     "on_ramp_provider_name": "Ramp",
+     "comment": null,
+     "tx_hash": null,
+     "nft": null
+    },
+    {
+     "id": "ramp empty",
+     "type": "KEY_CHANGE",
+     "amount": 0,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": true,
+     "is_gasless": false,
+     "is_failed": false,
+     "is_comment_encrypted": false,
+     "peer_address": "EQr",
+     "peer_domain": null,
+     "peer_user": null,
+     "on_ramp_provider_name": "",
+     "comment": null,
+     "tx_hash": null,
+     "nft": null
+    },
+    {
+     "id": "channel",
+     "type": "TRANSFER",
+     "amount": 5,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": false,
+     "is_gasless": false,
+     "is_failed": false,
+     "is_comment_encrypted": false,
+     "peer_address": "EQch",
+     "peer_domain": "ch.ton",
+     "peer_user": null,
+     "on_ramp_provider_name": null,
+     "comment": null,
+     "tx_hash": null,
+     "nft": null
+    },
+    {
+     "id": "gift",
+     "type": "NFT_TRANSFER",
+     "amount": -6,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": true,
+     "is_gasless": false,
+     "is_failed": false,
+     "is_comment_encrypted": false,
+     "peer_address": null,
+     "peer_domain": null,
+     "peer_user": null,
+     "on_ramp_provider_name": null,
+     "comment": null,
+     "tx_hash": null,
+     "nft": {
+      "address": "EQnft",
+      "owner_address": "EQowner",
+      "index": "7",
+      "collection_address": null,
+      "name": null,
+      "description": null,
+      "image": null,
+      "thumbnail": null,
+      "content": null,
+      "sticker": null,
+      "attributes": null,
+      "extra": null
+     }
+    },
+    {
+     "id": "unsupported",
+     "type": "KEY_CHANGE",
+     "amount": -7,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": true,
+     "is_gasless": false,
+     "is_failed": false,
+     "is_comment_encrypted": false,
+     "peer_address": null,
+     "peer_domain": null,
+     "peer_user": null,
+     "on_ramp_provider_name": null,
+     "comment": null,
+     "tx_hash": null,
+     "nft": null
+    }
+   ],
+   "requests": [
+    "830a83a8000000000000000064000000",
+    "830a83a800000000026e310064000000"
+   ],
+   "answers": [
+    "a5d52243010000000a0000000000000015c4b51c0500000043c12d951900000002696e00e803000000000000050000000000000000f153656d70ead4010000000800000000000000054551626f62000007626f622e746f6e026869000268310043c12d9542000000036f7574d007000000000000050000000000000000f153656d70ead400000000630000000000000007455167686f737443c12d9504000000036e6567d4feffffffffffff050000000000000000f15365bcc12c06010000000345516105612e746f6e000043c12d95010000000472616d700000009001000000000000050000000000000000f153656e1895e500000000034551720452616d7000000043c12d95200000000a72616d7020656d707479000000000000000000050000000000000000f153656e1895e5000000000345517200000000026e310015c4b51c0000000015c4b51c0100000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f62",
+    "a5d52243000000000a0000000000000015c4b51c0300000043c12d9501000000076368616e6e656c0500000000000000050000000000000000f15365310ce75401000000900100000000000004455163680000000663682e746f6e0043c12d958000000004676966740000000600000000000000050000000000000000f15365999472f401000000f3fa3d17000000000545516e667400000745516f776e65720137000043c12d95200000000b756e737570706f727465640700000000000000050000000000000000f153655aed8b7215c4b51c0000000015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "transactions limit",
+   "result": [
+    {
+     "id": "in",
+     "type": "TRANSFER",
+     "amount": 1000,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": false,
+     "is_gasless": false,
+     "is_failed": false,
+     "is_comment_encrypted": false,
+     "peer_address": "EQbob",
+     "peer_domain": "bob.ton",
+     "peer_user": [
+      8,
+      "Bob"
+     ],
+     "on_ramp_provider_name": null,
+     "comment": "hi",
+     "tx_hash": "h1",
+     "nft": null
+    },
+    {
+     "id": "out",
+     "type": "TRANSFER",
+     "amount": -2000,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": true,
+     "is_gasless": true,
+     "is_failed": false,
+     "is_comment_encrypted": true,
+     "peer_address": "EQghost",
+     "peer_domain": null,
+     "peer_user": null,
+     "on_ramp_provider_name": null,
+     "comment": null,
+     "tx_hash": null,
+     "nft": null
+    },
+    {
+     "id": "neg",
+     "type": "TRANSFER",
+     "amount": -300,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": true,
+     "is_gasless": false,
+     "is_failed": true,
+     "is_comment_encrypted": false,
+     "peer_address": "EQa",
+     "peer_domain": "a.ton",
+     "peer_user": null,
+     "on_ramp_provider_name": null,
+     "comment": null,
+     "tx_hash": null,
+     "nft": null
+    }
+   ],
+   "requests": [
+    "830a83a801000000016f000003000000"
+   ],
+   "answers": [
+    "a5d52243010000000a0000000000000015c4b51c0500000043c12d951900000002696e00e803000000000000050000000000000000f153656d70ead4010000000800000000000000054551626f62000007626f622e746f6e026869000268310043c12d9542000000036f7574d007000000000000050000000000000000f153656d70ead400000000630000000000000007455167686f737443c12d9504000000036e6567d4feffffffffffff050000000000000000f15365bcc12c06010000000345516105612e746f6e000043c12d95010000000472616d700000009001000000000000050000000000000000f153656e1895e500000000034551720452616d7000000043c12d95200000000a72616d7020656d707479000000000000000000050000000000000000f153656e1895e5000000000345517200000000026e310015c4b51c0000000015c4b51c0100000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f62"
+   ]
+  },
+  {
+   "case": "transactions pages",
+   "result": [
+    {
+     "id": "in",
+     "type": "TRANSFER",
+     "amount": 1000,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": false,
+     "is_gasless": false,
+     "is_failed": false,
+     "is_comment_encrypted": false,
+     "peer_address": "EQbob",
+     "peer_domain": "bob.ton",
+     "peer_user": [
+      8,
+      "Bob"
+     ],
+     "on_ramp_provider_name": null,
+     "comment": "hi",
+     "tx_hash": "h1",
+     "nft": null
+    },
+    {
+     "id": "out",
+     "type": "TRANSFER",
+     "amount": -2000,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": true,
+     "is_gasless": true,
+     "is_failed": false,
+     "is_comment_encrypted": true,
+     "peer_address": "EQghost",
+     "peer_domain": null,
+     "peer_user": null,
+     "on_ramp_provider_name": null,
+     "comment": null,
+     "tx_hash": null,
+     "nft": null
+    }
+   ],
+   "requests": [
+    "830a83a8020000000000000064000000",
+    "830a83a802000000026e310064000000"
+   ],
+   "answers": [
+    "a5d52243010000000a0000000000000015c4b51c0100000043c12d951900000002696e00e803000000000000050000000000000000f153656d70ead4010000000800000000000000054551626f62000007626f622e746f6e0268690002683100026e310015c4b51c0000000015c4b51c0100000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f62",
+    "a5d52243010000000a0000000000000015c4b51c0100000043c12d9542000000036f7574d007000000000000050000000000000000f153656d70ead400000000630000000000000007455167686f73740000000015c4b51c0000000015c4b51c0100000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f62"
+   ]
+  },
+  {
+   "case": "transactions empty",
+   "result": [],
+   "requests": [
+    "830a83a8000000000000000064000000"
+   ],
+   "answers": [
+    "a5d52243010000000a0000000000000015c4b51c00000000026e310015c4b51c0000000015c4b51c0100000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f62"
+   ]
+  },
+  {
+   "case": "transaction",
+   "result": [
+    {
+     "id": "in",
+     "type": "TRANSFER",
+     "amount": 1000,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": false,
+     "is_gasless": false,
+     "is_failed": false,
+     "is_comment_encrypted": false,
+     "peer_address": "EQbob",
+     "peer_domain": "bob.ton",
+     "peer_user": [
+      8,
+      "Bob"
+     ],
+     "on_ramp_provider_name": null,
+     "comment": "hi",
+     "tx_hash": "h1",
+     "nft": null
+    },
+    {
+     "id": "out",
+     "type": "TRANSFER",
+     "amount": -2000,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": true,
+     "is_gasless": true,
+     "is_failed": false,
+     "is_comment_encrypted": true,
+     "peer_address": "EQghost",
+     "peer_domain": null,
+     "peer_user": null,
+     "on_ramp_provider_name": null,
+     "comment": null,
+     "tx_hash": null,
+     "nft": null
+    }
+   ],
+   "requests": [
+    "b6ea1c8115c4b51c0200000002696e00036f7574"
+   ],
+   "answers": [
+    "a5d52243000000000a0000000000000015c4b51c0200000043c12d951900000002696e00e803000000000000050000000000000000f153656d70ead4010000000800000000000000054551626f62000007626f622e746f6e026869000268310043c12d9542000000036f7574d007000000000000050000000000000000f153656d70ead400000000630000000000000007455167686f737415c4b51c0000000015c4b51c0100000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f62"
+   ]
+  },
+  {
+   "case": "transaction by hash",
+   "result": [
+    {
+     "id": "in",
+     "type": "TRANSFER",
+     "amount": 1000,
+     "fee_amount": 5,
+     "date": 1700000000,
+     "is_outgoing": false,
+     "is_gasless": false,
+     "is_failed": false,
+     "is_comment_encrypted": false,
+     "peer_address": "EQbob",
+     "peer_domain": "bob.ton",
+     "peer_user": [
+      8,
+      "Bob"
+     ],
+     "on_ramp_provider_name": null,
+     "comment": "hi",
+     "tx_hash": "h1",
+     "nft": null
+    }
+   ],
+   "requests": [
+    "5d79bba615c4b51c0100000002683100"
+   ],
+   "answers": [
+    "a5d52243000000000a0000000000000015c4b51c0100000043c12d951900000002696e00e803000000000000050000000000000000f153656d70ead4010000000800000000000000054551626f62000007626f622e746f6e026869000268310015c4b51c0000000015c4b51c0100000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f62"
+   ]
+  },
+  {
+   "case": "nfts",
+   "result": [
+    {
+     "address": "EQfull",
+     "owner_address": "EQowner",
+     "index": "7",
+     "collection_address": "EQcoll",
+     "name": "Cat",
+     "description": "A cat",
+     "image": {
+      "url": "https://e.org/a.png",
+      "mime_type": "image/png",
+      "size": 1234,
+      "access_hash": 77,
+      "width": 10,
+      "height": 20,
+      "file_name": "a.png"
+     },
+     "thumbnail": {
+      "url": "https://e.org/s.mp4",
+      "mime_type": "video/mp4",
+      "size": 99,
+      "access_hash": null,
+      "width": 5,
+      "height": 6,
+      "file_name": "s.mp4"
+     },
+     "content": {
+      "url": "https://e.org/c",
+      "mime_type": "image/png",
+      "size": 1234,
+      "access_hash": 77,
+      "width": 30,
+      "height": 40,
+      "file_name": null
+     },
+     "sticker": {
+      "url": "https://e.org/l.json",
+      "mime_type": "video/mp4",
+      "size": 99,
+      "access_hash": null,
+      "width": null,
+      "height": null,
+      "file_name": null
+     },
+     "attributes": [
+      {
+       "trait_type": "Fur",
+       "value": "Black"
+      },
+      {
+       "trait_type": "Eyes",
+       "value": "Green"
+      }
+     ],
+     "extra": {
+      "a": [
+       1,
+       2
+      ],
+      "b": "c"
+     }
+    },
+    {
+     "address": "EQnft",
+     "owner_address": "EQowner",
+     "index": "7",
+     "collection_address": null,
+     "name": null,
+     "description": null,
+     "image": null,
+     "thumbnail": null,
+     "content": null,
+     "sticker": null,
+     "attributes": null,
+     "extra": null
+    },
+    {
+     "address": "EQlast",
+     "owner_address": "EQowner",
+     "index": "7",
+     "collection_address": null,
+     "name": null,
+     "description": null,
+     "image": null,
+     "thumbnail": null,
+     "content": null,
+     "sticker": null,
+     "attributes": null,
+     "extra": [
+      1
+     ]
+    }
+   ],
+   "requests": [
+    "a4f3128c0000000014000000",
+    "a4f3128c026e320014000000",
+    "a4f3128c026e330014000000"
+   ],
+   "answers": [
+    "6f484d790100000015c4b51c02000000f3fa3d17ff010000064551636f6c6c0006455166756c6c000745516f776e657201370000034361740541206361740000d10e571c1368747470733a2f2f652e6f72672f612e706e674d00000000000000d204000009696d6167652f706e67000015c4b51c020000005cc1376c0a000000140000006800591505612e706e670000c6bcc8f91368747470733a2f2f652e6f72672f732e6d70346300000009766964656f2f6d7034000015c4b51c04000000487cc54300000000000000000000f83f03000000040000005cc1376c050000000600000068005915017800006800591505732e6d70340000d10e571c0f68747470733a2f2f652e6f72672f634d00000000000000d204000009696d6167652f706e67000015c4b51c01000000487cc5430000000000000000000000401e00000028000000c6bcc8f91468747470733a2f2f652e6f72672f6c2e6a736f6e0000006300000009766964656f2f6d7034000015c4b51c010000003989b51115c4b51c020000000ef11e4c0346757205426c61636b00000ef11e4c044579657300000005477265656e0000048d747d177b2261223a205b312c20325d2c202262223a202263227df3fa3d17000100000545516e667400000745516f776e657201370000048d747d086e6f74206a736f6e000000026e3200",
+    "6f484d790100000015c4b51c01000000f3fa3d17000100000645516c617374000745516f776e657201370000048d747d035b315d026e3300",
+    "6f484d790100000015c4b51c00000000026e3400"
+   ]
+  },
+  {
+   "case": "nfts limit",
+   "result": [
+    {
+     "address": "EQfull",
+     "owner_address": "EQowner",
+     "index": "7",
+     "collection_address": "EQcoll",
+     "name": "Cat",
+     "description": "A cat",
+     "image": {
+      "url": "https://e.org/a.png",
+      "mime_type": "image/png",
+      "size": 1234,
+      "access_hash": 77,
+      "width": 10,
+      "height": 20,
+      "file_name": "a.png"
+     },
+     "thumbnail": {
+      "url": "https://e.org/s.mp4",
+      "mime_type": "video/mp4",
+      "size": 99,
+      "access_hash": null,
+      "width": 5,
+      "height": 6,
+      "file_name": "s.mp4"
+     },
+     "content": {
+      "url": "https://e.org/c",
+      "mime_type": "image/png",
+      "size": 1234,
+      "access_hash": 77,
+      "width": 30,
+      "height": 40,
+      "file_name": null
+     },
+     "sticker": {
+      "url": "https://e.org/l.json",
+      "mime_type": "video/mp4",
+      "size": 99,
+      "access_hash": null,
+      "width": null,
+      "height": null,
+      "file_name": null
+     },
+     "attributes": [
+      {
+       "trait_type": "Fur",
+       "value": "Black"
+      },
+      {
+       "trait_type": "Eyes",
+       "value": "Green"
+      }
+     ],
+     "extra": {
+      "a": [
+       1,
+       2
+      ],
+      "b": "c"
+     }
+    }
+   ],
+   "requests": [
+    "a4f3128c0178000014000000"
+   ],
+   "answers": [
+    "6f484d790000000015c4b51c01000000f3fa3d17ff010000064551636f6c6c0006455166756c6c000745516f776e657201370000034361740541206361740000d10e571c1368747470733a2f2f652e6f72672f612e706e674d00000000000000d204000009696d6167652f706e67000015c4b51c020000005cc1376c0a000000140000006800591505612e706e670000c6bcc8f91368747470733a2f2f652e6f72672f732e6d70346300000009766964656f2f6d7034000015c4b51c04000000487cc54300000000000000000000f83f03000000040000005cc1376c050000000600000068005915017800006800591505732e6d70340000d10e571c0f68747470733a2f2f652e6f72672f634d00000000000000d204000009696d6167652f706e67000015c4b51c01000000487cc5430000000000000000000000401e00000028000000c6bcc8f91468747470733a2f2f652e6f72672f6c2e6a736f6e0000006300000009766964656f2f6d7034000015c4b51c010000003989b51115c4b51c020000000ef11e4c0346757205426c61636b00000ef11e4c044579657300000005477265656e0000048d747d177b2261223a205b312c20325d2c202262223a202263227d"
+   ]
+  },
+  {
+   "case": "nfts one",
+   "result": [
+    {
+     "address": "EQfull",
+     "owner_address": "EQowner",
+     "index": "7",
+     "collection_address": "EQcoll",
+     "name": "Cat",
+     "description": "A cat",
+     "image": {
+      "url": "https://e.org/a.png",
+      "mime_type": "image/png",
+      "size": 1234,
+      "access_hash": 77,
+      "width": 10,
+      "height": 20,
+      "file_name": "a.png"
+     },
+     "thumbnail": {
+      "url": "https://e.org/s.mp4",
+      "mime_type": "video/mp4",
+      "size": 99,
+      "access_hash": null,
+      "width": 5,
+      "height": 6,
+      "file_name": "s.mp4"
+     },
+     "content": {
+      "url": "https://e.org/c",
+      "mime_type": "image/png",
+      "size": 1234,
+      "access_hash": 77,
+      "width": 30,
+      "height": 40,
+      "file_name": null
+     },
+     "sticker": {
+      "url": "https://e.org/l.json",
+      "mime_type": "video/mp4",
+      "size": 99,
+      "access_hash": null,
+      "width": null,
+      "height": null,
+      "file_name": null
+     },
+     "attributes": [
+      {
+       "trait_type": "Fur",
+       "value": "Black"
+      },
+      {
+       "trait_type": "Eyes",
+       "value": "Green"
+      }
+     ],
+     "extra": {
+      "a": [
+       1,
+       2
+      ],
+      "b": "c"
+     }
+    }
+   ],
+   "requests": [
+    "a4f3128c0000000001000000"
+   ],
+   "answers": [
+    "6f484d790100000015c4b51c02000000f3fa3d17ff010000064551636f6c6c0006455166756c6c000745516f776e657201370000034361740541206361740000d10e571c1368747470733a2f2f652e6f72672f612e706e674d00000000000000d204000009696d6167652f706e67000015c4b51c020000005cc1376c0a000000140000006800591505612e706e670000c6bcc8f91368747470733a2f2f652e6f72672f732e6d70346300000009766964656f2f6d7034000015c4b51c04000000487cc54300000000000000000000f83f03000000040000005cc1376c050000000600000068005915017800006800591505732e6d70340000d10e571c0f68747470733a2f2f652e6f72672f634d00000000000000d204000009696d6167652f706e67000015c4b51c01000000487cc5430000000000000000000000401e00000028000000c6bcc8f91468747470733a2f2f652e6f72672f6c2e6a736f6e0000006300000009766964656f2f6d7034000015c4b51c010000003989b51115c4b51c020000000ef11e4c0346757205426c61636b00000ef11e4c044579657300000005477265656e0000048d747d177b2261223a205b312c20325d2c202262223a202263227df3fa3d17000000000545516e667400000745516f776e657201370000016e0000"
+   ]
+  },
+  {
+   "case": "user addresses",
+   "result": [
+    {
+     "wallet_address": "EQbob",
+     "public_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+     "user": [
+      8,
+      "Bob"
+     ]
+    },
+    {
+     "wallet_address": "EQnone",
+     "public_key": "6b",
+     "user": null
+    },
+    {
+     "wallet_address": "EQzero",
+     "public_key": "6b",
+     "user": null
+    },
+    {
+     "wallet_address": "EQgone",
+     "public_key": "6b",
+     "user": null
+    }
+   ],
+   "requests": [
+    "dddf75520000000015c4b51c03000000c65811f208000000000000003800000000000000c65811f209000000000000003f000000000000003fb1c1f715c4b51c00000000"
+   ],
+   "answers": [
+    "557b8e9215c4b51c04000000ccee78fe010000000800000000000000054551626f62000020000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f000000ccee78fe000000000645516e6f6e6500016b0000ccee78fe0100000000000000000000000645517a65726f00016b0000ccee78fe010000003700000000000000064551676f6e6500016b000015c4b51c0200000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f6283ccb8b1030000000000000009000000000000003f0000000000000003436964"
+   ]
+  },
+  {
+   "case": "address",
+   "result": {
+    "wallet_address": "EQcid",
+    "public_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "user": [
+     9,
+     "Cid"
+    ]
+   },
+   "requests": [
+    "dddf75520000000015c4b51c0000000015c4b51c010000000545516369640000"
+   ],
+   "answers": [
+    "557b8e9215c4b51c02000000ccee78fe010000000900000000000000054551636964000020000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f000000ccee78fe000000000345517820000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f00000015c4b51c0200000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f6283ccb8b1030000000000000009000000000000003f0000000000000003436964"
+   ]
+  },
+  {
+   "case": "address unknown",
+   "result": null,
+   "requests": [
+    "dddf75520000000015c4b51c0000000015c4b51c010000000345513f"
+   ],
+   "answers": [
+    "557b8e9215c4b51c0000000015c4b51c0200000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f6283ccb8b1030000000000000009000000000000003f0000000000000003436964"
+   ]
+  },
+  {
+   "case": "create",
+   "result": {
+    "wallet_address": "EQnew",
+    "public_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "user": [
+     8,
+     "Bob"
+    ]
+   },
+   "requests": [
+    "dddf75520100000015c4b51c01000000c65811f20800000000000000380000000000000015c4b51c00000000"
+   ],
+   "answers": [
+    "557b8e9215c4b51c01000000ccee78fe000000000545516e6577000020000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f00000015c4b51c0200000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f6283ccb8b1030000000000000009000000000000003f0000000000000003436964"
+   ]
+  },
+  {
+   "case": "create named",
+   "result": {
+    "wallet_address": "EQnew",
+    "public_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "user": [
+     8,
+     "Bob"
+    ]
+   },
+   "requests": [
+    "dddf75520100000015c4b51c01000000c65811f209000000000000003f0000000000000015c4b51c00000000"
+   ],
+   "answers": [
+    "557b8e9215c4b51c01000000ccee78fe0100000008000000000000000545516e6577000020000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f00000015c4b51c0200000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f6283ccb8b1030000000000000009000000000000003f0000000000000003436964"
+   ]
+  },
+  {
+   "case": "create zero",
+   "result": {
+    "wallet_address": "EQnew",
+    "public_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "user": [
+     9,
+     "Cid"
+    ]
+   },
+   "requests": [
+    "dddf75520100000015c4b51c01000000c65811f209000000000000003f0000000000000015c4b51c00000000"
+   ],
+   "answers": [
+    "557b8e9215c4b51c01000000ccee78fe0100000000000000000000000545516e6577000020000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f00000015c4b51c0200000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f6283ccb8b1030000000000000009000000000000003f0000000000000003436964"
+   ]
+  },
+  {
+   "case": "create mine",
+   "result": {
+    "wallet_address": "EQme",
+    "public_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "user": null
+   },
+   "requests": [
+    "dddf75520100000015c4b51c010000003fb1c1f715c4b51c00000000"
+   ],
+   "answers": [
+    "557b8e9215c4b51c01000000ccee78fe000000000445516d6500000020000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f00000015c4b51c0200000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f6283ccb8b1030000000000000009000000000000003f0000000000000003436964"
+   ]
+  },
+  {
+   "case": "create none",
+   "result": null,
+   "requests": [
+    "dddf75520100000015c4b51c01000000c65811f20800000000000000380000000000000015c4b51c00000000"
+   ],
+   "answers": [
+    "557b8e9215c4b51c0000000015c4b51c0200000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f6283ccb8b1030000000000000009000000000000003f0000000000000003436964"
+   ]
+  },
+  {
+   "case": "create channel",
+   "result": "ValueError: The peer is not a user",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "holder dcs",
+   "result": [
+    {
+     "dc_id": 1,
+     "public_key": "6f6e65"
+    },
+    {
+     "dc_id": 4,
+     "public_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    }
+   ],
+   "requests": [
+    "94d479d1"
+   ],
+   "answers": [
+    "15c4b51c02000000ef12d6f901000000036f6e65ef12d6f90400000020000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f000000"
+   ]
+  },
+  {
+   "case": "gasless",
+   "result": {
+    "is_available": true,
+    "left_count": 3,
+    "min_amount": 500,
+    "relayer_address": "EQrelay",
+    "reset_date": 1700000000
+   },
+   "requests": [
+    "a1f02d74"
+   ],
+   "answers": [
+    "4042ae7415c4b51c0300000006dd29a2ac1caea8010000000300000000f15365f40100000000000007455172656c6179ac1caea8010000000900000000f15365f40100000000000007455172656c617915c4b51c0000000015c4b51c0000000000f1536500000000"
+   ]
+  },
+  {
+   "case": "gasless short",
+   "result": {
+    "is_available": false,
+    "left_count": 0,
+    "min_amount": 500,
+    "relayer_address": null,
+    "reset_date": null
+   },
+   "requests": [
+    "a1f02d74"
+   ],
+   "answers": [
+    "c1ded478ac1caea8000000000400000000000000f4010000000000000445516e6f00000000f15365"
+   ]
+  },
+  {
+   "case": "gasless no relayer",
+   "result": {
+    "is_available": true,
+    "left_count": 3,
+    "min_amount": 500,
+    "relayer_address": null,
+    "reset_date": 1700000000
+   },
+   "requests": [
+    "a1f02d74"
+   ],
+   "answers": [
+    "4042ae7415c4b51c01000000ac1caea8010000000300000000f15365f4010000000000000000000015c4b51c0000000015c4b51c0000000000f1536500000000"
+   ]
+  },
+  {
+   "case": "gasless none",
+   "result": null,
+   "requests": [
+    "a1f02d74"
+   ],
+   "answers": [
+    "4042ae7415c4b51c0100000006dd29a215c4b51c0000000015c4b51c0000000000f1536500000000"
+   ]
+  },
+  {
+   "case": "challenge",
+   "result": {
+    "payload": "p",
+    "domain": "d.org",
+    "expiration_date": 1700000000
+   },
+   "requests": [
+    "97e62520"
+   ],
+   "answers": [
+    "0717e4990170000000f1536505642e6f72670000"
+   ]
+  },
+  {
+   "case": "challenge no expiry",
+   "result": {
+    "payload": "p",
+    "domain": "d.org",
+    "expiration_date": null
+   },
+   "requests": [
+    "97e62520"
+   ],
+   "answers": [
+    "0717e499017000000000000005642e6f72670000"
+   ]
+  },
+  {
+   "case": "bot balance",
+   "result": {
+    "has_balance": true,
+    "url": "https://t.me/wallet"
+   },
+   "requests": [
+    "60431f69"
+   ],
+   "answers": [
+    "8d0ae9bd010000001368747470733a2f2f742e6d652f77616c6c6574"
+   ]
+  },
+  {
+   "case": "bot balance none",
+   "result": {
+    "has_balance": false,
+    "url": null
+   },
+   "requests": [
+    "60431f69"
+   ],
+   "answers": [
+    "8d0ae9bd0000000000000000"
+   ]
+  },
+  {
+   "case": "streaming url",
+   "result": {
+    "url": "wss://s",
+    "expiration_date": 1700000000
+   },
+   "requests": [
+    "c763afcd"
+   ],
+   "answers": [
+    "01768819077773733a2f2f7300f15365"
+   ]
+  }
+ ]
+}

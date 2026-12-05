@@ -47,6 +47,7 @@ pub mod todo;
 pub mod translations;
 pub mod users;
 mod utilities;
+pub mod wallet;
 pub mod web_page;
 pub mod welcome_messages;
 pub mod widgets;

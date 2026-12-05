@@ -45,6 +45,7 @@ mod todo;
 mod translation;
 mod user;
 mod user_settings;
+mod wallet;
 mod welcome_message;
 mod widget;
 
@@ -149,5 +150,15 @@ pub use todo::{
 pub use translation::{FormattedText, TranscribedAudio, TranslatedText};
 pub use user::{User, UserStatus};
 pub use user_settings::{EmojiStatus, WebBrowserSettings, WebDomainException};
+pub use wallet::{
+    OnRampPaymentAvailability, OnRampPaymentLimits, OnRampPaymentMethod, OnRampPaymentQuote,
+    OnRampPaymentSession, OnRampProvider, TonCenterStreamingApiUrl, TonConnectChallenge,
+    TonConnectManifest, TonConnectPendingDisconnect, TonConnectRequest, TonConnectRequests,
+    TonConnectSession, TonConnectSessionState, TonNft, TonNftAttribute, TonWalletBackupHolderDc,
+    TonWalletCard, TonWalletCardSticker, TonWalletGaslessTransfersInfo, TonWalletOwnershipProof,
+    TonWalletOwnershipProofChallenge, TonWalletSecretPhraseParts, TonWalletState,
+    TonWalletTransaction, TonWalletTransactionType, TonWalletTransfer, TonWalletTransferResult,
+    UserTonWalletAddress, WalletBotBalance, WebDocument,
+};
 pub use welcome_message::WelcomeMessage;
 pub use widget::{decompress_widget_html, Widget, MAX_WIDGET_HTML_SIZE};
