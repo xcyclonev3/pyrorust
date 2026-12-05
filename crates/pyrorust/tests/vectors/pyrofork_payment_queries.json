@@ -1,0 +1,303 @@
+{
+ "cases": [
+  {
+   "case": "shipping ok",
+   "value": true,
+   "requests": [
+    "fa72f6e5020000007b0000000000000015c4b51c02000000df3c21b60466617374000000044661737400000015c4b51c02000000f86b29cb07436f7572696572f401000000000000f86b29cb035461783200000000000000df3c21b604736c6f7700000004536c6f7700000015c4b51c00000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "shipping ok with error",
+   "value": true,
+   "requests": [
+    "fa72f6e502000000800000000000000015c4b51c01000000df3c21b604736c6f7700000004536c6f7700000015c4b51c00000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "shipping ok no options",
+   "value": true,
+   "requests": [
+    "fa72f6e5000000007c00000000000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "shipping error",
+   "value": true,
+   "requests": [
+    "fa72f6e5010000007d0000000000000007546f6f20666172"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "shipping empty error",
+   "value": true,
+   "requests": [
+    "fa72f6e50000000082ffffffffffffff"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "shipping no error",
+   "value": false,
+   "requests": [
+    "fa72f6e5000000007f00000000000000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "pre-checkout ok",
+   "value": true,
+   "requests": [
+    "95ddc20902000000c800000000000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "pre-checkout error",
+   "value": true,
+   "requests": [
+    "95ddc20901000000c90000000000000008536f6c64206f7574000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "pre-checkout empty error",
+   "value": true,
+   "requests": [
+    "95ddc2090000000036ffffffffffffff"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "pre-checkout both",
+   "value": false,
+   "requests": [
+    "95ddc20903000000cb0000000000000001780000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "confirm bot",
+   "value": true,
+   "requests": [
+    "681fed674ca5e8dd4d000000000000001b02000000000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  }
+ ],
+ "updates": [
+  {
+   "case": "shipping",
+   "update": "7dfdaeb57b000000000000000800000000000000076f726465722d31ebaa8c1e063120526f61640006466c617420320004546f776e00000002535400024944000531323334350000",
+   "shipping_query": [
+    123,
+    [
+     8,
+     "Bob"
+    ],
+    [
+     "str",
+     "order-1"
+    ],
+    [
+     "1 Road",
+     "Flat 2",
+     "Town",
+     "ST",
+     "12345",
+     "ID"
+    ]
+   ]
+  },
+  {
+   "case": "shipping bytes unknown user",
+   "update": "7dfdaeb5fbffffffffffffff630000000000000001ff0000ebaa8c1e063120526f61640006466c617420320004546f776e00000002535400024944000531323334350000",
+   "shipping_query": [
+    -5,
+    null,
+    [
+     "bytes",
+     "ff"
+    ],
+    [
+     "1 Road",
+     "Flat 2",
+     "Town",
+     "ST",
+     "12345",
+     "ID"
+    ]
+   ]
+  },
+  {
+   "case": "shipping empty payload",
+   "update": "7dfdaeb50600000000000000080000000000000000000000ebaa8c1e063120526f61640006466c617420320004546f776e00000002535400024944000531323334350000",
+   "shipping_query": [
+    6,
+    [
+     8,
+     "Bob"
+    ],
+    [
+     "str",
+     ""
+    ],
+    [
+     "1 Road",
+     "Flat 2",
+     "Town",
+     "ST",
+     "12345",
+     "ID"
+    ]
+   ]
+  },
+  {
+   "case": "pre-checkout",
+   "update": "969aaa8c03000000c8000000000000000800000000000000076f726465722d32943f9c900f00000005426f6220420000033132330d62406578616d706c652e636f6d0000ebaa8c1e063120526f61640006466c617420320004546f776e00000002535400024944000531323334350000046661737400000003555344e703000000000000",
+   "pre_checkout_query": [
+    200,
+    [
+     8,
+     "Bob"
+    ],
+    "USD",
+    999,
+    [
+     "str",
+     "order-2"
+    ],
+    "fast",
+    [
+     "Bob B",
+     "123",
+     "b@example.com",
+     [
+      "1 Road",
+      "Flat 2",
+      "Town",
+      "ST",
+      "12345",
+      "ID"
+     ]
+    ]
+   ]
+  },
+  {
+   "case": "pre-checkout plain",
+   "update": "969aaa8c0000000037ffffffffffffff630000000000000002fe0000035854520500000000000000",
+   "pre_checkout_query": [
+    -201,
+    [
+     99,
+     null
+    ],
+    "XTR",
+    5,
+    [
+     "bytes",
+     "fe00"
+    ],
+    null,
+    null
+   ]
+  },
+  {
+   "case": "pre-checkout partial info",
+   "update": "969aaa8c01000000ca00000000000000080000000000000000000000943f9c900200000001390000035854520500000000000000",
+   "pre_checkout_query": [
+    202,
+    [
+     8,
+     "Bob"
+    ],
+    "XTR",
+    5,
+    [
+     "str",
+     ""
+    ],
+    null,
+    [
+     null,
+     "9",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "case": "purchased",
+   "update": "12d33b2808000000000000000270310001000000",
+   "purchased_paid_media": [
+    [
+     8,
+     "Bob"
+    ],
+    "p1"
+   ]
+  },
+  {
+   "case": "purchased unknown user",
+   "update": "12d33b2863000000000000000000000002000000",
+   "purchased_paid_media": [
+    null,
+    ""
+   ]
+  },
+  {
+   "case": "connected bot",
+   "update": "a68320b2030000004d0000000000000000f153650550686f6e650000074a616b61727461",
+   "business_connected_bot": [
+    [
+     77,
+     "Helper"
+    ],
+    true,
+    1700000000,
+    "Phone",
+    "Jakarta"
+   ]
+  },
+  {
+   "case": "connected bot plain",
+   "update": "a68320b2020000006300000000000000000000000000000000000000",
+   "business_connected_bot": [
+    [
+     99,
+     null
+    ],
+    false,
+    null,
+    "",
+    ""
+   ]
+  }
+ ]
+}

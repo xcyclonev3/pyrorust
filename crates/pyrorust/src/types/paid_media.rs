@@ -138,6 +138,35 @@ pub struct PaymentInfo {
     pub shipping_address: Option<ShippingAddress>,
 }
 
+impl ShippingAddress {
+    /// pyrofork `ShippingAddress._parse` (its country is `country_iso2`:
+    /// pyrofork reads a `country_code` Telegram doesn't send and fails).
+    pub fn from_raw(address: &enums::PostAddress) -> ShippingAddress {
+        let enums::PostAddress::PostAddress(a) = address;
+        ShippingAddress {
+            street_line1: a.street_line1.clone(),
+            street_line2: a.street_line2.clone(),
+            city: a.city.clone(),
+            state: a.state.clone(),
+            post_code: a.post_code.clone(),
+            country_code: a.country_iso2.clone(),
+        }
+    }
+}
+
+impl PaymentInfo {
+    /// pyrofork's `PaymentInfo` of a payment or a pre-checkout query.
+    pub fn from_raw(info: &enums::PaymentRequestedInfo) -> PaymentInfo {
+        let enums::PaymentRequestedInfo::PaymentRequestedInfo(i) = info;
+        PaymentInfo {
+            name: i.name.clone(),
+            phone_number: i.phone.clone(),
+            email: i.email.clone(),
+            shipping_address: i.shipping_address.as_ref().map(ShippingAddress::from_raw),
+        }
+    }
+}
+
 /// A successful payment (the service message of a payment).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SuccessfulPayment {
@@ -181,23 +210,7 @@ impl SuccessfulPayment {
             telegram_payment_charge_id: Some(charge.id.clone()),
             provider_payment_charge_id: Some(charge.provider_charge_id.clone()),
             shipping_option_id: action.shipping_option_id.clone(),
-            payment_info: action.info.as_ref().map(
-                |enums::PaymentRequestedInfo::PaymentRequestedInfo(i)| PaymentInfo {
-                    name: i.name.clone(),
-                    phone_number: i.phone.clone(),
-                    email: i.email.clone(),
-                    shipping_address: i.shipping_address.as_ref().map(
-                        |enums::PostAddress::PostAddress(a)| ShippingAddress {
-                            street_line1: a.street_line1.clone(),
-                            street_line2: a.street_line2.clone(),
-                            city: a.city.clone(),
-                            state: a.state.clone(),
-                            post_code: a.post_code.clone(),
-                            country_code: a.country_iso2.clone(),
-                        },
-                    ),
-                },
-            ),
+            payment_info: action.info.as_ref().map(PaymentInfo::from_raw),
         }
     }
 }

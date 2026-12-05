@@ -10,7 +10,8 @@ use pyrorust_session::{InvocationError, Session};
 use pyrorust_tl::{enums, functions, types, RemoteCall};
 
 use crate::client::lock;
-use crate::types::BotBusinessConnection;
+use crate::types::rich_messages::input_user;
+use crate::types::{BotBusinessConnection, PreCheckoutQuery, ShippingOption, ShippingQuery};
 use crate::{Client, ClientError, PeerRef};
 
 /// A connection that can't be read is not asked for again before this
@@ -458,5 +459,96 @@ impl Client {
                 "Telegram didn't make a file of the media to send",
             )),
         }
+    }
+}
+
+impl Client {
+    /// Answers a shipping query (pyrofork `answer_shipping_query`): the
+    /// options when delivery is possible, else the error shown to the user.
+    pub async fn answer_shipping_query(
+        &self,
+        shipping_query_id: i64,
+        ok: bool,
+        shipping_options: &[ShippingOption],
+        error_message: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        let request = if ok {
+            functions::messages::SetBotShippingResults {
+                query_id: shipping_query_id,
+                error: None,
+                // pyrofork sends no empty list.
+                shipping_options: Some(
+                    shipping_options
+                        .iter()
+                        .map(ShippingOption::to_raw)
+                        .collect::<Vec<_>>(),
+                )
+                .filter(|o| !o.is_empty()),
+            }
+        } else {
+            functions::messages::SetBotShippingResults {
+                query_id: shipping_query_id,
+                error: error_message.filter(|e| !e.is_empty()).map(str::to_string),
+                shipping_options: None,
+            }
+        };
+        self.invoke(&request).await
+    }
+
+    /// Answers a pre-checkout query (pyrofork `answer_pre_checkout_query`):
+    /// `success` to go on with the payment, else the error shown to the
+    /// user.
+    pub async fn answer_pre_checkout_query(
+        &self,
+        pre_checkout_query_id: i64,
+        success: bool,
+        error: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        self.invoke(&functions::messages::SetBotPrecheckoutResults {
+            success,
+            query_id: pre_checkout_query_id,
+            error: error.filter(|e| !e.is_empty()).map(str::to_string),
+        })
+        .await
+    }
+
+    /// Confirms a business bot connected to the account from another device
+    /// (pyrofork `confirm_business_connected_bot`).
+    pub async fn confirm_business_connected_bot(
+        &self,
+        bot: impl Into<PeerRef>,
+    ) -> Result<bool, ClientError> {
+        let bot_id = input_user(self.resolve_peer(bot).await?)?;
+        self.invoke(&functions::account::ConfirmBotConnection { bot_id })
+            .await
+    }
+}
+
+impl ShippingQuery {
+    /// Answers the query (pyrofork `ShippingQuery.answer`).
+    pub async fn answer(
+        &self,
+        client: &Client,
+        ok: bool,
+        shipping_options: &[ShippingOption],
+        error_message: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        client
+            .answer_shipping_query(self.id, ok, shipping_options, error_message)
+            .await
+    }
+}
+
+impl PreCheckoutQuery {
+    /// Answers the query (pyrofork `PreCheckoutQuery.answer`).
+    pub async fn answer(
+        &self,
+        client: &Client,
+        success: bool,
+        error: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        client
+            .answer_pre_checkout_query(self.id, success, error)
+            .await
     }
 }

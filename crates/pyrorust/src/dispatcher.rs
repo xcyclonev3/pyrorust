@@ -21,8 +21,9 @@ use pyrorust_tl::enums;
 
 use crate::filters::Filter;
 use crate::types::{
-    BotBusinessConnection, CallbackQuery, ChatJoinRequest, ChatMemberUpdated, ChosenInlineResult,
-    EphemeralMessage, Identifier, InlineQuery, Message, Poll, User,
+    BotBusinessConnection, BusinessConnectedBot, CallbackQuery, ChatJoinRequest, ChatMemberUpdated,
+    ChosenInlineResult, EphemeralMessage, Identifier, InlineQuery, Message, Poll, PreCheckoutQuery,
+    PurchasedPaidMedia, ShippingQuery, User,
 };
 use crate::utils::get_channel_id;
 use crate::Client;
@@ -88,6 +89,15 @@ pub enum Update {
     /// Deleted ephemeral (or welcome) messages of a chat, with only their id
     /// and chat (`updateDeleteEphemeralMessages`).
     DeletedEphemeralMessages(Vec<EphemeralMessage>),
+    /// A shipping query of an invoice (`updateBotShippingQuery`).
+    ShippingQuery(Box<ShippingQuery>),
+    /// A pre-checkout query of an invoice (`updateBotPrecheckoutQuery`).
+    PreCheckoutQuery(Box<PreCheckoutQuery>),
+    /// Paid media of the bot was bought (`updateBotPurchasedPaidMedia`).
+    PurchasedPaidMedia(Box<PurchasedPaidMedia>),
+    /// A business bot was connected to the account
+    /// (`updateNewBotConnection`).
+    BusinessConnectedBot(Box<BusinessConnectedBot>),
     /// Deleted messages.
     DeletedMessages {
         /// Message ids.
@@ -249,6 +259,18 @@ impl Update {
                         .collect(),
                 )
             }
+            U::UpdateBotShippingQuery(q) => {
+                Update::ShippingQuery(Box::new(ShippingQuery::from_raw(q, users)))
+            }
+            U::UpdateBotPrecheckoutQuery(q) => {
+                Update::PreCheckoutQuery(Box::new(PreCheckoutQuery::from_raw(q, users)))
+            }
+            U::UpdateBotPurchasedPaidMedia(u) => {
+                Update::PurchasedPaidMedia(Box::new(PurchasedPaidMedia::from_raw(u, users)))
+            }
+            U::UpdateNewBotConnection(u) => {
+                Update::BusinessConnectedBot(Box::new(BusinessConnectedBot::from_raw(u, users)))
+            }
             _ => return None,
         })
     }
@@ -345,6 +367,21 @@ pub enum Handler {
         Callback<BotBusinessConnection>,
         Option<Filter<BotBusinessConnection>>,
     ),
+    /// Shipping queries (`ShippingQueryHandler`).
+    ShippingQuery(Callback<ShippingQuery>, Option<Filter<ShippingQuery>>),
+    /// Pre-checkout queries (`PreCheckoutQueryHandler`).
+    PreCheckoutQuery(Callback<PreCheckoutQuery>, Option<Filter<PreCheckoutQuery>>),
+    /// Bought paid media (`PurchasedPaidMediaHandler`).
+    PurchasedPaidMedia(
+        Callback<PurchasedPaidMedia>,
+        Option<Filter<PurchasedPaidMedia>>,
+    ),
+    /// Business bots connected to the account
+    /// (`BusinessConnectedBotHandler`).
+    BusinessConnectedBot(
+        Callback<BusinessConnectedBot>,
+        Option<Filter<BusinessConnectedBot>>,
+    ),
     /// Every update, raw (`RawUpdateHandler`).
     RawUpdate(Callback<RawUpdate>),
     /// Errors of the other handlers (`ErrorHandler`): returns whether it handled the error.
@@ -373,6 +410,10 @@ impl std::fmt::Debug for Handler {
             Handler::EditedEphemeralMessage(..) => "Handler::EditedEphemeralMessage",
             Handler::DeletedEphemeralMessages(..) => "Handler::DeletedEphemeralMessages",
             Handler::BotBusinessConnect(..) => "Handler::BotBusinessConnect",
+            Handler::ShippingQuery(..) => "Handler::ShippingQuery",
+            Handler::PreCheckoutQuery(..) => "Handler::PreCheckoutQuery",
+            Handler::PurchasedPaidMedia(..) => "Handler::PurchasedPaidMedia",
+            Handler::BusinessConnectedBot(..) => "Handler::BusinessConnectedBot",
             Handler::RawUpdate(..) => "Handler::RawUpdate",
             Handler::Error(..) => "Handler::Error",
             Handler::Disconnect(..) => "Handler::Disconnect",
@@ -517,6 +558,51 @@ impl Handler {
         Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
     {
         Handler::BotBusinessConnect(Arc::new(move |c, b| Box::pin(callback(c, b))), filter)
+    }
+
+    /// A shipping query handler.
+    pub fn shipping_query<F, Fut>(callback: F, filter: Option<Filter<ShippingQuery>>) -> Handler
+    where
+        F: Fn(Client, ShippingQuery) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::ShippingQuery(Arc::new(move |c, q| Box::pin(callback(c, q))), filter)
+    }
+
+    /// A pre-checkout query handler.
+    pub fn pre_checkout_query<F, Fut>(
+        callback: F,
+        filter: Option<Filter<PreCheckoutQuery>>,
+    ) -> Handler
+    where
+        F: Fn(Client, PreCheckoutQuery) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::PreCheckoutQuery(Arc::new(move |c, q| Box::pin(callback(c, q))), filter)
+    }
+
+    /// A handler of bought paid media.
+    pub fn purchased_paid_media<F, Fut>(
+        callback: F,
+        filter: Option<Filter<PurchasedPaidMedia>>,
+    ) -> Handler
+    where
+        F: Fn(Client, PurchasedPaidMedia) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::PurchasedPaidMedia(Arc::new(move |c, p| Box::pin(callback(c, p))), filter)
+    }
+
+    /// A handler of business bots connected to the account.
+    pub fn business_connected_bot<F, Fut>(
+        callback: F,
+        filter: Option<Filter<BusinessConnectedBot>>,
+    ) -> Handler
+    where
+        F: Fn(Client, BusinessConnectedBot) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::BusinessConnectedBot(Arc::new(move |c, b| Box::pin(callback(c, b))), filter)
     }
 
     /// A new ephemeral message handler.
@@ -693,6 +779,26 @@ impl Handler {
                 Handler::DeletedBotBusinessMessages(cb),
                 Some(Update::DeletedBotBusinessMessages(d)),
             ) => Some(cb(client.clone(), d.clone())),
+            (Handler::ShippingQuery(cb, filter), Some(Update::ShippingQuery(q))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(q))
+                .then(|| cb(client.clone(), (**q).clone())),
+            (Handler::PreCheckoutQuery(cb, filter), Some(Update::PreCheckoutQuery(q))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(q))
+                .then(|| cb(client.clone(), (**q).clone())),
+            (Handler::PurchasedPaidMedia(cb, filter), Some(Update::PurchasedPaidMedia(p))) => {
+                filter
+                    .as_ref()
+                    .is_none_or(|f| f.check(p))
+                    .then(|| cb(client.clone(), (**p).clone()))
+            }
+            (Handler::BusinessConnectedBot(cb, filter), Some(Update::BusinessConnectedBot(b))) => {
+                filter
+                    .as_ref()
+                    .is_none_or(|f| f.check(b))
+                    .then(|| cb(client.clone(), (**b).clone()))
+            }
             (Handler::RawUpdate(cb), _) => Some(cb(client.clone(), raw.clone())),
             _ => None,
         }
