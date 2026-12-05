@@ -63,6 +63,11 @@ pub struct ClientConfig {
     pub sleep_threshold: i64,
     /// Do not receive updates.
     pub no_updates: bool,
+    /// Use a takeout session (pyrofork `takeout`): a user account starts
+    /// one at [`Client::start`] and every request goes through it
+    /// (`invokeWithTakeout`), with lower flood limits for data exports; it
+    /// ends with [`Client::terminate`] / [`Client::stop`]. Bots ignore it.
+    pub takeout: bool,
     /// Concurrent update handlers (pyrofork `workers`: min(32, CPUs + 4)).
     pub workers: usize,
     /// Do not handle the updates missed while offline (pyrofork `skip_updates`,
@@ -103,6 +108,7 @@ impl std::fmt::Debug for ClientConfig {
             .field("parse_mode", &self.parse_mode)
             .field("sleep_threshold", &self.sleep_threshold)
             .field("no_updates", &self.no_updates)
+            .field("takeout", &self.takeout)
             .field("workers", &self.workers)
             .field("skip_updates", &self.skip_updates)
             .field("updates_watchdog_interval", &self.updates_watchdog_interval)
@@ -135,6 +141,7 @@ impl ClientConfig {
             parse_mode: ParseMode::Default,
             sleep_threshold: 10,
             no_updates: false,
+            takeout: false,
             workers: std::thread::available_parallelism()
                 .map_or(1, std::num::NonZeroUsize::get)
                 .saturating_add(4)
@@ -245,6 +252,8 @@ pub(crate) struct Inner {
     workers: Mutex<Vec<JoinHandle<()>>>,
     /// The updates watchdog.
     watchdog: Mutex<Option<JoinHandle<()>>>,
+    /// The takeout session in use (pyrofork `takeout_id`).
+    takeout_id: Mutex<Option<i64>>,
     /// Whether the client is initialized (pyrofork `is_initialized`).
     initialized: std::sync::atomic::AtomicBool,
     /// Calls the disconnect handler when the session's connection drops.
@@ -317,6 +326,7 @@ impl Client {
                 idle_queue: Mutex::new(None),
                 workers: Mutex::new(Vec::new()),
                 watchdog: Mutex::new(None),
+                takeout_id: Mutex::new(None),
                 initialized: std::sync::atomic::AtomicBool::new(false),
                 disconnect_task: Mutex::new(None),
                 last_update: Mutex::new(std::time::Instant::now()),
@@ -687,6 +697,22 @@ impl Client {
                     )),
                 }
             }
+            let is_bot = self.with_storage(|s| s.is_bot())??;
+            if is_bot != Some(true) && self.inner.config.takeout {
+                let enums::account::Takeout::Takeout(takeout) = self
+                    .invoke(&functions::account::InitTakeoutSession {
+                        contacts: false,
+                        message_users: false,
+                        message_chats: false,
+                        message_megagroups: false,
+                        message_channels: false,
+                        files: false,
+                        file_max_size: None,
+                    })
+                    .await?;
+                *lock(&self.inner.takeout_id) = Some(takeout.id);
+                tracing::info!(id = takeout.id, "takeout session initiated");
+            }
             // Independent requests, sent together (pyrofork gathers them):
             // getState also makes Telegram start sending updates to this session.
             let (state, me) =
@@ -780,6 +806,7 @@ impl Client {
         if !self.is_initialized() {
             return Err(ClientError::NotInitialized);
         }
+        self.finish_takeout().await?;
         if let Some(storage) = lock(&self.inner.storage).as_mut() {
             storage.save()?;
         }
@@ -814,6 +841,24 @@ impl Client {
             return Err(ClientError::AlreadyInitialized);
         }
         self.shutdown(false).await;
+        Ok(())
+    }
+
+    /// The takeout session in use (pyrofork `takeout_id`): see
+    /// [`ClientConfig::takeout`].
+    pub fn takeout_id(&self) -> Option<i64> {
+        *lock(&self.inner.takeout_id)
+    }
+
+    /// Finishes the takeout session, if any (pyrofork's `terminate`).
+    async fn finish_takeout(&self) -> Result<(), ClientError> {
+        let Some(id) = self.takeout_id() else {
+            return Ok(());
+        };
+        self.invoke(&functions::account::FinishTakeoutSession { success: false })
+            .await?;
+        lock(&self.inner.takeout_id).take();
+        tracing::info!(id, "takeout session finished");
         Ok(())
     }
 
@@ -861,6 +906,13 @@ impl Client {
     /// is pyrofork's `terminate()` (stop) as opposed to `disconnect()` alone
     /// (a failed start or connect, which keeps the handlers).
     pub(crate) async fn shutdown(&self, drop_handlers: bool) {
+        if drop_handlers {
+            // pyrofork's terminate, here without failing.
+            if let Err(e) = self.finish_takeout().await {
+                tracing::warn!(error = %e, "unable to finish the takeout session");
+            }
+        }
+        lock(&self.inner.takeout_id).take();
         if let Some(task) = lock(&self.inner.watchdog).take() {
             if Some(task.id()) != tokio::task::try_id() {
                 task.abort();
@@ -958,16 +1010,44 @@ impl Client {
         policy: &RetryPolicy,
         timeout: Duration,
     ) -> Result<R::Return, ClientError> {
-        let result = if self.inner.config.no_updates {
-            session
-                .invoke_with(
-                    &functions::InvokeWithoutUpdates { query: request },
-                    policy,
-                    timeout,
-                )
-                .await?
-        } else {
-            session.invoke_with(request, policy, timeout).await?
+        // pyrofork wraps the request in invokeWithoutUpdates, then in invokeWithTakeout.
+        let takeout = self.takeout_id();
+        let result = match (self.inner.config.no_updates, takeout) {
+            (true, None) => {
+                session
+                    .invoke_with(
+                        &functions::InvokeWithoutUpdates { query: request },
+                        policy,
+                        timeout,
+                    )
+                    .await?
+            }
+            (true, Some(takeout_id)) => {
+                let query = functions::InvokeWithoutUpdates { query: request };
+                session
+                    .invoke_with(
+                        &functions::InvokeWithTakeout {
+                            takeout_id,
+                            query: &query,
+                        },
+                        policy,
+                        timeout,
+                    )
+                    .await?
+            }
+            (false, Some(takeout_id)) => {
+                session
+                    .invoke_with(
+                        &functions::InvokeWithTakeout {
+                            takeout_id,
+                            query: request,
+                        },
+                        policy,
+                        timeout,
+                    )
+                    .await?
+            }
+            (false, None) => session.invoke_with(request, policy, timeout).await?,
         };
         let (mut users, mut chats) = (Vec::new(), Vec::new());
         result.collect_peers(&mut users, &mut chats);
