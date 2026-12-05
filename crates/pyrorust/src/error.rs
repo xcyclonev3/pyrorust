@@ -29,6 +29,15 @@ pub enum ClientError {
     /// The client is already connected.
     #[error("client is already connected")]
     AlreadyConnected,
+    /// The client is already initialized: `initialize` was called twice, or
+    /// `disconnect` before `terminate` (pyrofork's "Client is already
+    /// initialized" / "Can't disconnect an initialized client").
+    #[error("client is already initialized")]
+    AlreadyInitialized,
+    /// The client is not initialized: `terminate` without `initialize`
+    /// (pyrofork's "Client is already terminated").
+    #[error("client is not initialized")]
+    NotInitialized,
     /// The peer is not in the cache and could not be resolved.
     #[error("peer not found: {0}")]
     PeerNotFound(String),

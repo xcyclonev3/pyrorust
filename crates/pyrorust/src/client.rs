@@ -238,10 +238,15 @@ pub(crate) struct Inner {
     updates_task: Mutex<Option<JoinHandle<()>>>,
     /// The handler workers' queue, while connected with updates on.
     queue: Mutex<Option<mpsc::UnboundedSender<Packet>>>,
+    /// The queue's receiving end until the workers start (pyrofork queues the
+    /// updates from connect on and handles them from initialize on).
+    idle_queue: Mutex<Option<mpsc::UnboundedReceiver<Packet>>>,
     /// The handler workers.
     workers: Mutex<Vec<JoinHandle<()>>>,
     /// The updates watchdog.
     watchdog: Mutex<Option<JoinHandle<()>>>,
+    /// Whether the client is initialized (pyrofork `is_initialized`).
+    initialized: std::sync::atomic::AtomicBool,
     /// Calls the disconnect handler when the session's connection drops.
     disconnect_task: Mutex<Option<JoinHandle<()>>>,
     /// When the last updates came (pyrofork `last_update_time`).
@@ -309,8 +314,10 @@ impl Client {
                 dispatcher: std::sync::RwLock::new(Dispatcher::default()),
                 updates_task: Mutex::new(None),
                 queue: Mutex::new(None),
+                idle_queue: Mutex::new(None),
                 workers: Mutex::new(Vec::new()),
                 watchdog: Mutex::new(None),
+                initialized: std::sync::atomic::AtomicBool::new(false),
                 disconnect_task: Mutex::new(None),
                 last_update: Mutex::new(std::time::Instant::now()),
                 message_cache: Mutex::new(crate::cache::Cache::new(cache_size)),
@@ -452,7 +459,7 @@ impl Client {
         let key = storage.auth_key()?;
         *lock(&self.inner.storage) = Some(storage);
         if !self.inner.config.no_updates {
-            self.start_workers();
+            self.open_queue();
         }
         let started = async {
             let (auth_key, salt) = match key {
@@ -534,9 +541,19 @@ impl Client {
         }
     }
 
-    /// Starts the handler workers (pyrofork `Dispatcher.start`).
-    fn start_workers(&self) {
+    /// Opens the updates queue (pyrofork's `updates_queue`): the updates wait
+    /// there for the handler workers.
+    fn open_queue(&self) {
         let (tx, rx) = mpsc::unbounded_channel::<Packet>();
+        *lock(&self.inner.idle_queue) = Some(rx);
+        *lock(&self.inner.queue) = Some(tx);
+    }
+
+    /// Starts the handler workers on the queue (pyrofork `Dispatcher.start`).
+    fn start_workers(&self) {
+        let Some(rx) = lock(&self.inner.idle_queue).take() else {
+            return;
+        };
         let rx = Arc::new(tokio::sync::Mutex::new(rx));
         let mut workers = lock(&self.inner.workers);
         for _ in 0..self.inner.config.workers.max(1) {
@@ -555,7 +572,6 @@ impl Client {
                 }
             }));
         }
-        *lock(&self.inner.queue) = Some(tx);
     }
 
     /// Parses a raw update for the typed handlers, reading what messages need
@@ -686,20 +702,8 @@ impl Client {
             Ok(me)
         }
         .await;
-        if result.is_ok() && !self.inner.config.no_updates {
-            // pyrofork initialize(): dispatcher start (gap recovery) and the watchdog.
-            if !self.inner.config.skip_updates {
-                match self.recover_gaps().await {
-                    Ok((messages, others)) => tracing::info!(
-                        messages,
-                        others,
-                        "recovered the updates missed while offline"
-                    ),
-                    // Best effort: the client works without them.
-                    Err(e) => tracing::warn!(error = %e, "unable to recover the missed updates"),
-                }
-            }
-            self.start_watchdog();
+        if result.is_ok() {
+            self.initialize_now().await;
         }
         if result.is_err() {
             // pyrofork: a failing start disconnects (keeping the handlers), so
@@ -713,9 +717,144 @@ impl Client {
     ///
     /// Updates already queued are handled first, with the session still
     /// connected, as in pyrofork. A handler may call `stop` itself. As in
-    /// pyrofork, the handlers are removed: add them again before restarting.
+    /// pyrofork, the handlers are removed (but the disconnect handler, and
+    /// all of them on a `no_updates` client): add them again before restarting.
     pub async fn stop(&self) {
         self.shutdown(true).await;
+    }
+
+    /// Initializes a connected client (pyrofork `initialize`): handles the
+    /// updates missed while offline (unless skipped) and starts the updates
+    /// watchdog. [`Client::start`] does it after logging in; call it after
+    /// [`Client::connect`] and a manual login.
+    ///
+    /// Fails with [`ClientError::NotConnected`] on a disconnected client and
+    /// [`ClientError::AlreadyInitialized`] on an initialized one.
+    pub async fn initialize(&self) -> Result<(), ClientError> {
+        if self.inner.session.read().await.is_none() {
+            return Err(ClientError::NotConnected);
+        }
+        if self.is_initialized() {
+            return Err(ClientError::AlreadyInitialized);
+        }
+        self.initialize_now().await;
+        Ok(())
+    }
+
+    async fn initialize_now(&self) {
+        if !self.inner.config.no_updates {
+            // pyrofork's Dispatcher.start: the workers, then the gaps recovered.
+            self.start_workers();
+            if !self.inner.config.skip_updates {
+                match self.recover_gaps().await {
+                    Ok((messages, others)) => tracing::info!(
+                        messages,
+                        others,
+                        "recovered the updates missed while offline"
+                    ),
+                    // Best effort: the client works without them.
+                    Err(e) => tracing::warn!(error = %e, "unable to recover the missed updates"),
+                }
+            }
+            self.start_watchdog();
+        }
+        self.inner
+            .initialized
+            .store(true, std::sync::atomic::Ordering::SeqCst);
+    }
+
+    /// Whether the client is initialized (pyrofork `is_initialized`).
+    pub fn is_initialized(&self) -> bool {
+        self.inner
+            .initialized
+            .load(std::sync::atomic::Ordering::SeqCst)
+    }
+
+    /// Terminates an initialized client, keeping it connected (pyrofork
+    /// `terminate`): saves the session, handles the updates already queued,
+    /// removes the handlers (as [`Client::stop`]), stops the file transfer
+    /// and other data center sessions and the updates watchdog.
+    ///
+    /// Fails with [`ClientError::NotInitialized`] if it is not initialized.
+    pub async fn terminate(&self) -> Result<(), ClientError> {
+        if !self.is_initialized() {
+            return Err(ClientError::NotInitialized);
+        }
+        if let Some(storage) = lock(&self.inner.storage).as_mut() {
+            storage.save()?;
+        }
+        self.stop_workers(true).await;
+        self.stop_other_sessions().await;
+        if let Some(task) = lock(&self.inner.watchdog).take() {
+            if Some(task.id()) != tokio::task::try_id() {
+                task.abort();
+            }
+        }
+        if !self.inner.config.no_updates && self.inner.session.read().await.is_some() {
+            // Updates keep coming while connected: queued until the next initialize.
+            self.open_queue();
+        }
+        self.inner
+            .initialized
+            .store(false, std::sync::atomic::Ordering::SeqCst);
+        Ok(())
+    }
+
+    /// Disconnects a client that is not initialized (pyrofork `disconnect`):
+    /// stops the session and saves the storage; the handlers are kept.
+    ///
+    /// Fails with [`ClientError::NotConnected`] on a disconnected client and
+    /// [`ClientError::AlreadyInitialized`] on an initialized one (terminate
+    /// it first, or use [`Client::stop`]).
+    pub async fn disconnect(&self) -> Result<(), ClientError> {
+        if self.inner.session.read().await.is_none() {
+            return Err(ClientError::NotConnected);
+        }
+        if self.is_initialized() {
+            return Err(ClientError::AlreadyInitialized);
+        }
+        self.shutdown(false).await;
+        Ok(())
+    }
+
+    /// Ends the handler workers once the updates already queued are handled;
+    /// `drop_handlers` then removes the handlers (pyrofork `Dispatcher.stop`).
+    async fn stop_workers(&self, drop_handlers: bool) {
+        // Closing the queue ends the workers once it is drained.
+        lock(&self.inner.queue).take();
+        lock(&self.inner.idle_queue).take();
+        let workers: Vec<JoinHandle<()>> = lock(&self.inner.workers).drain(..).collect();
+        let current = tokio::task::try_id();
+        for worker in workers {
+            if Some(worker.id()) != current {
+                let _ = worker.await;
+            }
+        }
+        if drop_handlers && !self.inner.config.no_updates {
+            // pyrofork's Dispatcher.stop() drops the handlers (those of a client
+            // with updates): they are added again before a restart.
+            self.inner
+                .dispatcher
+                .write()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .reset();
+        }
+    }
+
+    /// Stops the file transfer and other data center sessions.
+    async fn stop_other_sessions(&self) {
+        let mut media: Vec<Session> = self
+            .inner
+            .media_sessions
+            .lock()
+            .await
+            .drain()
+            .map(|(_, s)| s)
+            .collect();
+        media.extend(self.inner.dc_sessions.lock().await.drain().map(|(_, s)| s));
+        for session in media {
+            session.stop().await;
+        }
     }
 
     /// Stops the tasks and the session and saves the storage; `drop_handlers`
@@ -730,40 +869,13 @@ impl Client {
         if let Some(task) = lock(&self.inner.updates_task).take() {
             task.abort();
         }
-        // Closing the queue ends the workers once it is drained.
-        lock(&self.inner.queue).take();
-        let workers: Vec<JoinHandle<()>> = lock(&self.inner.workers).drain(..).collect();
-        let current = tokio::task::try_id();
-        for worker in workers {
-            if Some(worker.id()) != current {
-                let _ = worker.await;
-            }
-        }
-        if drop_handlers {
-            // pyrofork's Dispatcher.stop() drops the handlers: they are added again before a restart.
-            self.inner
-                .dispatcher
-                .write()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .reset();
-        }
+        self.stop_workers(drop_handlers).await;
         if let Some(task) = lock(&self.inner.disconnect_task).take() {
             if Some(task.id()) != tokio::task::try_id() {
                 task.abort();
             }
         }
-        let mut media: Vec<Session> = self
-            .inner
-            .media_sessions
-            .lock()
-            .await
-            .drain()
-            .map(|(_, s)| s)
-            .collect();
-        media.extend(self.inner.dc_sessions.lock().await.drain().map(|(_, s)| s));
-        for session in media {
-            session.stop().await;
-        }
+        self.stop_other_sessions().await;
         let session = self.inner.session.write().await.take();
         if let Some(session) = session {
             let was_started = session.is_started();
@@ -777,6 +889,9 @@ impl Client {
                 tracing::warn!(error = %e, "unable to save the session");
             }
         }
+        self.inner
+            .initialized
+            .store(false, std::sync::atomic::Ordering::SeqCst);
     }
 
     /// Sends a raw request (pyrofork `invoke`).
