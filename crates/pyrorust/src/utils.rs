@@ -176,6 +176,27 @@ pub fn get_first_url(text: &str) -> Option<String> {
         .map(|c| format!("{}://{}{}", &c[1], &c[2], &c[3]))
 }
 
+/// Python's `int(text)`: blanks around, a sign, digits with single
+/// underscores between them.
+pub fn python_int(text: &str) -> Option<i64> {
+    let text = text.trim();
+    let (negative, digits) = match text.as_bytes().first()? {
+        b'-' => (true, &text[1..]),
+        b'+' => (false, &text[1..]),
+        _ => (false, text),
+    };
+    // An empty text is refused by `parse`.
+    if digits.starts_with('_')
+        || digits.ends_with('_')
+        || digits.contains("__")
+        || !digits.chars().all(|c| c.is_ascii_digit() || c == '_')
+    {
+        return None;
+    }
+    let value: i64 = digits.replace('_', "").parse().ok()?;
+    Some(if negative { -value } else { value })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

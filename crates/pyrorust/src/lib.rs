@@ -57,6 +57,7 @@ pub use methods::ephemeral_messages::{
 pub use methods::files::{download_path, DownloadOptions, FileDownload, Progress, UploadSource};
 pub use methods::folders::UpdateFolderOptions;
 pub use methods::forward::ForwardOptions;
+pub use methods::gifts::{ChatGiftsFilter, GetChatGiftsOptions, SendGiftOptions};
 pub use methods::history::{
     DeleteChatHistoryOptions, GetChatHistoryOptions, SearchMessagesOptions,
 };
