@@ -32,6 +32,7 @@ mod reaction;
 mod read_participant;
 mod report;
 pub(crate) mod rich_messages;
+mod stars;
 mod sticker_set;
 mod text_composition;
 mod todo;
@@ -108,6 +109,10 @@ pub use rich_messages::{
     PageBlock, PageBlockCaption, PageBlockHorizontalAlignment, PageBlockListItem,
     PageBlockRelatedArticle, PageBlockTableCell, PageBlockVerticalAlignment, RichMedia,
     RichMessage, RichMessageSource, RichText,
+};
+pub use stars::{
+    ChatBoost, ChatBoostSource, CurrencyExchangeRate, InputStarsTransaction, StarsAmount,
+    StarsStatus, StarsTransaction,
 };
 pub use sticker_set::{MaskPoint, MaskPosition, StickerFormat, StickerSet};
 pub use text_composition::{

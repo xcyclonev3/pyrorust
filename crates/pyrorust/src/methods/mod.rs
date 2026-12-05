@@ -29,6 +29,7 @@ pub mod media_misc;
 pub mod message_edits;
 pub mod messages;
 pub mod password;
+pub mod payments;
 pub mod phone;
 pub mod polls;
 pub mod posts;

@@ -73,6 +73,7 @@ pub use methods::media_misc::{
 };
 pub use methods::message_edits::EditLiveLocationOptions;
 pub use methods::messages::{GetMessagesOptions, MessageIds};
+pub use methods::payments::GetStarsTransactionsOptions;
 pub use methods::polls::SendPollOptions;
 pub use methods::posts::MessageViewMetrics;
 pub use methods::pyromod::{
