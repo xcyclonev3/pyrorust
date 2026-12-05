@@ -18,6 +18,7 @@ mod game;
 mod inline_query;
 mod inline_query_result;
 mod input_media;
+mod input_phone_contact;
 mod keyboards;
 mod media;
 mod message;
@@ -72,6 +73,7 @@ pub use input_media::{
     InputMedia, InputMediaAnimation, InputMediaAudio, InputMediaDocument, InputMediaPhoto,
     InputMediaVideo,
 };
+pub use input_phone_contact::InputPhoneContact;
 pub use keyboards::{
     ButtonStyle, ChatPrivileges, InlineButtonAction, InlineKeyboardButton, InlineKeyboardMarkup,
     KeyboardButton, KeyboardButtonKind, LoginUrl, PollType, ReplyKeyboardMarkup, ReplyMarkup,

@@ -46,6 +46,7 @@ pub use methods::chat_extras::GetChatEventLogOptions;
 pub use methods::chat_members::GetChatMembersOptions;
 pub use methods::chat_photos::{ChatPhotoMedia, SetProfilePhotoOptions};
 pub use methods::chats::InputChatPermissions;
+pub use methods::contacts::AddContactOptions;
 pub use methods::copy::{CopyOptions, CopyReplyMarkup};
 pub use methods::drafts::{SendTextMessageDraftOptions, SetChatDraftOptions};
 pub use methods::effects::SendStakeDiceOptions;
