@@ -20,7 +20,7 @@ from io import BytesIO
 from pathlib import Path
 
 from pyrogram import Client, enums, raw, types, utils
-from pyrogram.errors import MessageIdInvalid
+from pyrogram.errors import InputTextEmpty, MessageIdInvalid, ToLangInvalid
 from pyrogram.file_id import FileId, FileType, ThumbnailSource
 from pyrogram.raw.core import TLObject
 
@@ -263,6 +263,34 @@ async def main():
         ("full none", lambda: client.get_full_rich_message(7, 12), [raw.types.messages.Messages(
             messages=[raw.types.Message(id=12, peer_id=raw.types.PeerUser(user_id=7), date=1, message="x")],
             chats=[], users=[], topics=[])]),
+        ("draft", lambda: client.send_rich_message_draft(7, 99, types.InputRichMessage(types.RichMessageSourceBlocks([
+            types.InputPageBlockThinking("Thinking..."), types.InputPageBlockPhoto(p("photo.jpg"))])),
+            message_thread_id=3, can_stop=True, keep_on_stop=True), [True]),
+        ("draft plain", lambda: client.send_rich_message_draft(7, 1, types.InputRichMessage(
+            types.RichMessageSourceBlocks([types.InputPageBlockDivider()]))), [False]),
+        ("translate", lambda: client.translate_rich_message(types.InputRichMessage(types.RichMessageSourceBlocks([
+            types.InputPageBlockParagraph("Ciao"), types.InputPageBlockPhoto(p("photo.jpg"))])), "en", tone="formal"),
+         [raw.types.messages.TranslatedRichMessage(result=[rich_message([
+             raw.types.PageBlockParagraph(text=raw.types.TextPlain(text="Hello"))]),
+             rich_message([raw.types.PageBlockDivider()])])]),
+        ("translate neutral", lambda: client.translate_rich_message(types.InputRichMessage(
+            types.RichMessageSourceBlocks([types.InputPageBlockDivider()]), is_rtl=True), "en", tone="neutral"),
+         [raw.types.messages.TranslatedRichMessage(result=[])]),
+        ("translate empty", lambda: client.translate_rich_message(types.InputRichMessage(
+            types.RichMessageSourceBlocks([types.InputPageBlockDivider()])), "en", tone=""), [InputTextEmpty()]),
+        ("translate refused", lambda: client.translate_rich_message(types.InputRichMessage(
+            types.RichMessageSourceBlocks([types.InputPageBlockDivider()])), "en"), [ToLangInvalid()]),
+        ("translate bad tone", lambda: client.translate_rich_message(types.InputRichMessage(
+            types.RichMessageSourceBlocks([types.InputPageBlockDivider()])), "en", tone="angry"), []),
+        ("translate message", lambda: client.translate_message_rich_message(7, 12, "de", tone="casual"),
+         [raw.types.messages.TranslatedRichMessage(result=[rich_message([raw.types.PageBlockDivider()])])]),
+        ("create ai", lambda: client.create_rich_message_with_ai("write", language_code="en", add_emojis=True),
+         [raw.types.messages.ComposedRichMessageWithAI(result=rich_message())]),
+        ("create ai plain", lambda: client.create_rich_message_with_ai("p", language_code=""),
+         [raw.types.messages.ComposedRichMessageWithAI(result=rich_message([raw.types.PageBlockDivider()]))]),
+        ("fix ai", lambda: client.fix_rich_message_with_ai(types.InputRichMessage(types.RichMessageSourceBlocks([
+            types.InputPageBlockParagraph("teh"), types.InputPageBlockPhoto(p("photo.jpg"))]))),
+         [raw.types.messages.ComposedRichMessageWithAI(result=rich_message())]),
         ("heading size", invalid(types.InputPageBlockPhoto(p("photo.jpg")),
                                  types.InputPageBlockSectionHeading("h", size=7)), []),
         ("icon", invalid(types.InputPageBlockParagraph(types.RichTextIcon(document=None, width=1, height=1))), []),

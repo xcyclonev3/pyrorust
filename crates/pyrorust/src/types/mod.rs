@@ -59,6 +59,7 @@ pub use message_entity::{MessageEntity, MessageEntityType};
 pub use poll::{
     InputPollOption, Poll, PollMedia, PollOption, PollVoteStatistics, StatisticalGraph,
 };
+pub(crate) use rich_messages::RichMessageCopy;
 pub use rich_messages::{
     InlineButton, InputPageBlock, InputPageBlockListItem, InputRichMessage, InputRichMessageMedia,
     PageBlock, PageBlockCaption, PageBlockHorizontalAlignment, PageBlockListItem,

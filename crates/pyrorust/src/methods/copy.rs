@@ -3,12 +3,19 @@
 
 use crate::methods::media::SendMediaOptions;
 use crate::methods::media_misc::{ContactAttributes, LocationAttributes, VenueAttributes};
-use crate::methods::messages::{GetMessagesOptions, MessageIds};
+use pyrorust_tl::{enums, functions, types};
+
+use crate::client::random_id;
+use crate::methods::messages::{GetMessagesOptions, MessageIds, RawMessages};
+use crate::methods::rich_messages::RichSource;
 use crate::parser::ParseMode;
+use crate::reply::ReplyParams;
 use crate::types::{
     InlineButtonAction, InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton,
     KeyboardButtonKind, Message, MessageEntity, MessageMediaType, ReplyKeyboardMarkup, ReplyMarkup,
+    RichMessageCopy,
 };
+use crate::SendRichMessageOptions;
 use crate::{Client, ClientError, PeerRef, SendOptions};
 
 /// The keyboard of a copy (pyrofork's `reply_markup` of `copy_message`:
@@ -191,6 +198,9 @@ impl Message {
             ));
         }
         let invert_media = options.invert_media.unwrap_or(self.invert_media);
+        // Only the original keyboard may be lost to a copy made on the
+        // server (rich messages).
+        let keeps_reply_markup = options.reply_markup == CopyReplyMarkup::Keep;
         let reply_markup = match options.reply_markup {
             CopyReplyMarkup::Keep => match self.reply_markup.clone() {
                 Some(m) if !self.sent_by_this_account(client) => {
@@ -230,6 +240,21 @@ impl Message {
             return client.send_message(chat, text, send).await;
         }
         let Some(media) = self.media else {
+            if self.rich_message.is_some() {
+                let options = CopyOptions {
+                    reply_markup: CopyReplyMarkup::Remove,
+                    ..options
+                };
+                return self
+                    .copy_rich_message(
+                        client,
+                        chat.into(),
+                        options,
+                        reply_markup,
+                        keeps_reply_markup,
+                    )
+                    .await;
+            }
             return Err(ClientError::InvalidArgument(
                 "this message cannot be copied",
             ));
@@ -345,6 +370,175 @@ impl Message {
         client.send_cached_media(chat, file_id, media_options).await
     }
 }
+
+impl Message {
+    /// pyrofork `Message._copy_rich_message`: the rich message sent again
+    /// with its blocks, media, mentions and buttons, and the reply markup,
+    /// as TDLib copies it. If Telegram refuses what its blocks became, the
+    /// message is copied on the server instead, as a forward without the
+    /// author, which keeps the content but not its buttons: unless the
+    /// caller gave the reply markup, which the forward would lose.
+    async fn copy_rich_message(
+        &self,
+        client: &Client,
+        chat: PeerRef,
+        options: CopyOptions,
+        reply_markup: Option<ReplyMarkup>,
+        keeps_reply_markup: bool,
+    ) -> Result<Message, ClientError> {
+        let mut rich = self.rich_message.as_ref().and_then(|r| r.raw.clone());
+        // Bots keep the buttons of the blocks of their own messages: those
+        // of others act on behalf of another bot.
+        let keeps_bot_buttons = is_bot(client) && self.sent_by_this_account(client);
+        let send = SendRichMessageOptions {
+            disable_notification: options.disable_notification,
+            message_thread_id: options.message_thread_id,
+            reply_to_message_id: options.reply_to_message_id,
+            reply_to_chat_id: options.reply_to_chat_id.clone(),
+            quote_text: options.quote_text.clone(),
+            quote_entities: options.quote_entities.clone(),
+            parse_mode: Some(options.parse_mode.unwrap_or(client.config().parse_mode)),
+            schedule_date: options.schedule_date,
+            protect_content: options.protect_content,
+            allow_paid_broadcast: options.allow_paid_broadcast,
+            reply_markup,
+            ..SendRichMessageOptions::default()
+        };
+        for attempt in 0..2 {
+            // The full message: only part of it came along, or the
+            // references to its files are too old.
+            if attempt > 0 || rich.as_ref().is_none_or(|r| r.part) {
+                rich = self.read_rich_message(client).await?;
+            }
+            let Some(rich_message) = rich.as_deref() else {
+                break;
+            };
+            let copy = RichMessageCopy {
+                rich_message,
+                keeps_bot_buttons,
+            };
+            match client
+                .send_rich(chat.clone(), RichSource::Copy(copy), send.clone())
+                .await
+            {
+                Ok(message) => return Ok(message),
+                Err(e)
+                    if e.rpc().is_some_and(|r| {
+                        r.id == "FILE_REFERENCE_EXPIRED" || r.id == "FILE_REFERENCE_INVALID"
+                    }) => {}
+                Err(e) if e.rpc().is_some_and(|r| r.code == 400) => {
+                    if !keeps_reply_markup {
+                        return Err(e);
+                    }
+                    tracing::warn!(
+                        error = %e,
+                        message_id = self.id,
+                        "the rich message can't be sent again: it's copied on the server, without its buttons"
+                    );
+                    break;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        self.forward_rich_message(client, chat, &options).await
+    }
+
+    /// pyrofork `Message._read_rich_message`: the full rich message of this
+    /// message as Telegram has it now, or `None` if it can't be read.
+    async fn read_rich_message(
+        &self,
+        client: &Client,
+    ) -> Result<Option<Box<types::RichMessage>>, ClientError> {
+        let chat = self.chat.as_ref().ok_or(NO_CHAT)?;
+        let request = async {
+            let peer = client.resolve_peer(chat.id).await?;
+            client
+                .invoke(&functions::messages::GetRichMessage { peer, id: self.id })
+                .await
+        };
+        let answer = match request.await {
+            Ok(answer) => answer,
+            Err(e) if e.rpc().is_some_and(|r| r.code == 400) => return Ok(None),
+            Err(e) => return Err(e),
+        };
+        Ok(RawMessages::from(answer)
+            .messages
+            .into_iter()
+            .find_map(|m| match m {
+                enums::Message::Message(m) if m.id == self.id => {
+                    m.rich_message.map(|enums::RichMessage::RichMessage(r)| r)
+                }
+                _ => None,
+            }))
+    }
+
+    /// pyrofork `Message._forward_rich_message`: the rich message copied on
+    /// the server, as a forward without the author.
+    async fn forward_rich_message(
+        &self,
+        client: &Client,
+        chat: PeerRef,
+        options: &CopyOptions,
+    ) -> Result<Message, ClientError> {
+        let to_peer = client.resolve_peer(chat).await?;
+        let reply_to = match options.reply_to_message_id.filter(|id| *id != 0) {
+            Some(id) => {
+                client
+                    .reply_to(
+                        &to_peer,
+                        ReplyParams {
+                            reply_to_message_id: Some(id),
+                            message_thread_id: options.message_thread_id,
+                            reply_to_chat_id: options.reply_to_chat_id.as_ref(),
+                            quote_text: options.quote_text.as_deref(),
+                            quote_entities: options.quote_entities.as_deref(),
+                            parse_mode: options.parse_mode,
+                            ..ReplyParams::default()
+                        },
+                    )
+                    .await?
+            }
+            None => None,
+        };
+        let chat_id = self.chat.as_ref().ok_or(NO_CHAT)?.id;
+        let request = functions::messages::ForwardMessages {
+            silent: options.disable_notification,
+            background: false,
+            with_my_score: false,
+            drop_author: true,
+            drop_media_captions: false,
+            noforwards: options.protect_content,
+            allow_paid_floodskip: options.allow_paid_broadcast,
+            from_ephemeral: false,
+            from_peer: client.resolve_peer(chat_id).await?,
+            id: vec![self.id],
+            random_id: vec![random_id()],
+            to_peer,
+            top_msg_id: if reply_to.is_some() {
+                None
+            } else {
+                options.message_thread_id
+            },
+            reply_to,
+            schedule_date: options.schedule_date,
+            schedule_repeat_period: None,
+            send_as: None,
+            quick_reply_shortcut: None,
+            effect: None,
+            video_timestamp: None,
+            allow_paid_stars: None,
+            suggested_post: None,
+        };
+        let answer = client.invoke(&request).await?;
+        client
+            .message_from_updates(&answer, false)
+            .await?
+            .ok_or(ClientError::UnexpectedAnswer("no message in the answer"))
+    }
+}
+
+/// A message without its chat (not made by pyrorust's parser).
+const NO_CHAT: ClientError = ClientError::InvalidArgument("the message has no chat");
 
 /// The account is a bot (pyrofork `storage.is_bot()`; unknown is a user).
 fn is_bot(client: &Client) -> bool {

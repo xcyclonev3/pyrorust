@@ -3,7 +3,7 @@
 //! and `get_full_rich_message.py`; `edit_inline_rich_message` is with the
 //! other inline edits).
 
-use pyrorust_tl::{enums, functions};
+use pyrorust_tl::{enums, functions, types};
 
 use super::messages::{MessageIds, RawMessages};
 use crate::client::random_id;
@@ -11,7 +11,7 @@ use crate::parser::ParseMode;
 use crate::reply::ReplyParams;
 use crate::types::{
     Chat, ChatType, InlineKeyboardMarkup, InputRichMessage, Message, MessageEntity, ReplyMarkup,
-    RichMessage,
+    RichMessage, RichMessageCopy,
 };
 use crate::utils::input_peer_id;
 use crate::{Client, ClientError, PeerRef};
@@ -54,6 +54,13 @@ pub struct SendRichMessageOptions {
     pub reply_markup: Option<ReplyMarkup>,
 }
 
+/// What [`Client::send_rich`] writes: a rich message to send, or a received
+/// one copied (pyrofork's `InputRichMessage` or `RichMessageCopy`).
+pub(crate) enum RichSource<'a> {
+    Input(&'a InputRichMessage),
+    Copy(RichMessageCopy<'a>),
+}
+
 impl Client {
     /// Sends a rich message (pyrofork `send_rich_message`).
     pub async fn send_rich_message(
@@ -62,7 +69,17 @@ impl Client {
         rich_message: &InputRichMessage,
         options: SendRichMessageOptions,
     ) -> Result<Message, ClientError> {
-        let chat = chat.into();
+        self.send_rich(chat.into(), RichSource::Input(rich_message), options)
+            .await
+    }
+
+    /// pyrofork `send_rich_message` with a rich message to send or a copy.
+    pub(crate) async fn send_rich(
+        &self,
+        chat: PeerRef,
+        rich_message: RichSource<'_>,
+        options: SendRichMessageOptions,
+    ) -> Result<Message, ClientError> {
         let peer = self.resolve_peer(chat.clone()).await?;
         let reply_to = self
             .reply_to(
@@ -84,13 +101,17 @@ impl Client {
         let reply_markup = self
             .reply_markup_to_raw(options.reply_markup.as_ref())
             .await?;
-        let rich = rich_message
-            .write(
-                self,
-                Some(chat.clone()),
-                options.business_connection_id.clone(),
-            )
-            .await?;
+        let rich = match rich_message {
+            RichSource::Input(r) => {
+                r.write(
+                    self,
+                    Some(chat.clone()),
+                    options.business_connection_id.clone(),
+                )
+                .await?
+            }
+            RichSource::Copy(c) => c.write(self).await?,
+        };
         let request = functions::messages::SendMessage {
             no_webpage: false,
             silent: options.disable_notification,
@@ -226,5 +247,164 @@ impl Client {
                 _ => None,
             })
             .map(RichMessage::from_raw))
+    }
+}
+
+/// What [`Client::send_rich_message_draft`] takes besides the draft
+/// (pyrofork's optional arguments).
+#[derive(Debug, Clone, Default)]
+pub struct SendRichMessageDraftOptions {
+    /// The forum topic in which the message will be sent.
+    pub message_thread_id: Option<i32>,
+    /// Show the user a button to stop further drafts.
+    pub can_stop: bool,
+    /// Keep the current draft when the user stops further generation.
+    pub keep_on_stop: bool,
+}
+
+/// pyrofork `get_translation_tone`: none for the neutral tone.
+fn translation_tone(tone: Option<&str>) -> Result<Option<String>, ClientError> {
+    match tone {
+        None | Some("" | "neutral") => Ok(None),
+        Some(t @ ("formal" | "casual")) => Ok(Some(t.to_owned())),
+        Some(_) => Err(ClientError::InvalidArgument(
+            "Invalid tone: must be formal, neutral or casual",
+        )),
+    }
+}
+
+impl Client {
+    /// Sends a draft of a rich message being generated, shown to the user as
+    /// a pending message (pyrofork `send_rich_message_draft`). Drafts with
+    /// the same `draft_id` update the pending message.
+    pub async fn send_rich_message_draft(
+        &self,
+        chat: impl Into<PeerRef>,
+        draft_id: i64,
+        rich_message: &InputRichMessage,
+        options: SendRichMessageDraftOptions,
+    ) -> Result<bool, ClientError> {
+        let chat = chat.into();
+        let peer = self.resolve_peer(chat.clone()).await?;
+        let rich_message = rich_message.write(self, Some(chat), None).await?;
+        self.invoke(&functions::messages::SetTyping {
+            peer,
+            top_msg_id: options.message_thread_id,
+            action: types::InputSendMessageRichMessageDraftAction {
+                can_stop: options.can_stop,
+                keep_on_stop: options.keep_on_stop,
+                random_id: draft_id,
+                rich_message,
+            }
+            .into(),
+        })
+        .await
+    }
+
+    /// Translates a rich message (pyrofork `translate_rich_message`); the
+    /// tone is "formal", "neutral" (the default) or "casual". `None` if
+    /// Telegram gives no translation.
+    pub async fn translate_rich_message(
+        &self,
+        rich_message: &InputRichMessage,
+        to_language_code: &str,
+        tone: Option<&str>,
+    ) -> Result<Option<RichMessage>, ClientError> {
+        let text = rich_message.write(self, None, None).await?;
+        self.translate_rich_messages(functions::messages::TranslateRichMessage {
+            peer: None,
+            id: None,
+            text: Some(vec![text]),
+            to_lang: to_language_code.to_owned(),
+            tone: translation_tone(tone)?,
+        })
+        .await
+    }
+
+    /// Translates the rich message of a message (pyrofork
+    /// `translate_message_rich_message`).
+    pub async fn translate_message_rich_message(
+        &self,
+        chat: impl Into<PeerRef>,
+        message_id: i32,
+        to_language_code: &str,
+        tone: Option<&str>,
+    ) -> Result<Option<RichMessage>, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        self.translate_rich_messages(functions::messages::TranslateRichMessage {
+            peer: Some(peer),
+            id: Some(vec![message_id]),
+            text: None,
+            to_lang: to_language_code.to_owned(),
+            tone: translation_tone(tone)?,
+        })
+        .await
+    }
+
+    /// pyrofork `translate_rich_messages`: an empty rich message for an
+    /// empty text.
+    async fn translate_rich_messages(
+        &self,
+        request: functions::messages::TranslateRichMessage,
+    ) -> Result<Option<RichMessage>, ClientError> {
+        match self.invoke(&request).await {
+            Ok(enums::messages::TranslatedRichMessage::TranslatedRichMessage(r)) => {
+                Ok(r.result.first().map(RichMessage::from_raw))
+            }
+            Err(e) if e.rpc().is_some_and(|r| r.id == "INPUT_TEXT_EMPTY") => {
+                Ok(Some(RichMessage::empty()))
+            }
+            Err(e) => Err(e),
+        }
+    }
+
+    /// Writes a rich message from a prompt with AI (pyrofork
+    /// `create_rich_message_with_ai`), in `language_code` if given.
+    pub async fn create_rich_message_with_ai(
+        &self,
+        prompt: &str,
+        language_code: Option<&str>,
+        add_emojis: bool,
+    ) -> Result<RichMessage, ClientError> {
+        self.compose_rich_message(functions::messages::ComposeRichMessageWithAI {
+            proofread: false,
+            emojify: add_emojis,
+            text: None,
+            translate_to_lang: language_code.filter(|l| !l.is_empty()).map(str::to_owned),
+            tone: Some(
+                types::InputAiComposeToneSingleUse {
+                    custom_prompt: prompt.to_owned(),
+                }
+                .into(),
+            ),
+        })
+        .await
+    }
+
+    /// Fixes the spelling and grammar of a rich message with AI (pyrofork
+    /// `fix_rich_message_with_ai`).
+    pub async fn fix_rich_message_with_ai(
+        &self,
+        rich_message: &InputRichMessage,
+    ) -> Result<RichMessage, ClientError> {
+        let text = rich_message.write(self, None, None).await?;
+        self.compose_rich_message(functions::messages::ComposeRichMessageWithAI {
+            proofread: true,
+            emojify: false,
+            text: Some(text),
+            translate_to_lang: None,
+            tone: None,
+        })
+        .await
+    }
+
+    /// pyrofork `compose_rich_message`.
+    async fn compose_rich_message(
+        &self,
+        request: functions::messages::ComposeRichMessageWithAI,
+    ) -> Result<RichMessage, ClientError> {
+        let enums::messages::ComposedRichMessageWithAI::ComposedRichMessageWithAI(r) =
+            self.invoke(&request).await?;
+        Ok(RichMessage::from_raw(&r.result))
     }
 }

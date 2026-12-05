@@ -108,7 +108,7 @@ enum Uploaded {
 }
 
 /// pyrofork `get_input_user`.
-fn input_user(peer: enums::InputPeer) -> Result<enums::InputUser, ClientError> {
+pub(crate) fn input_user(peer: enums::InputPeer) -> Result<enums::InputUser, ClientError> {
     match peer {
         enums::InputPeer::InputPeerSelf => Ok(enums::InputUser::InputUserSelf),
         enums::InputPeer::InputPeerUser(p) => Ok(types::InputUser {

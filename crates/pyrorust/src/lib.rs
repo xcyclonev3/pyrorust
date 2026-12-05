@@ -57,5 +57,5 @@ pub use methods::media_misc::{
 };
 pub use methods::messages::{GetMessagesOptions, MessageIds};
 pub use methods::polls::SendPollOptions;
-pub use methods::rich_messages::SendRichMessageOptions;
+pub use methods::rich_messages::{SendRichMessageDraftOptions, SendRichMessageOptions};
 pub use types::{Downloadable, MediaFile};

@@ -1043,6 +1043,65 @@ impl Client {
             ))
     }
 
+    /// pyrofork `parser.utils.get_reachable_users`: the users that can be
+    /// mentioned, the ones the session knows and the ones Telegram tells
+    /// about now. The unknown ones are asked for in one users.getUsers (in
+    /// increasing id order); if Telegram refuses it, up to five are asked
+    /// for one by one, more are left unreachable.
+    pub(crate) async fn reachable_users(
+        &self,
+        user_ids: std::collections::BTreeSet<i64>,
+    ) -> Result<std::collections::HashSet<i64>, ClientError> {
+        /// pyrofork `USERS_ASKED_ONE_BY_ONE`.
+        const ONE_BY_ONE: usize = 5;
+        let known = |ids: &mut dyn Iterator<Item = i64>| -> std::collections::HashSet<i64> {
+            ids.filter(|id| matches!(self.with_storage(|s| s.get_peer_by_id(*id)), Ok(Ok(_))))
+                .collect()
+        };
+        let user_ids: Vec<i64> = user_ids.into_iter().filter(|id| *id > 0).collect();
+        let mut reachable = known(&mut user_ids.iter().copied());
+        let unknown: Vec<i64> = user_ids
+            .into_iter()
+            .filter(|id| !reachable.contains(id))
+            .collect();
+        if unknown.is_empty() {
+            return Ok(reachable);
+        }
+        let ask = |ids: &[i64]| {
+            let id = ids
+                .iter()
+                .map(|&user_id| {
+                    types::InputUser {
+                        user_id,
+                        access_hash: 0,
+                    }
+                    .into()
+                })
+                .collect();
+            async move {
+                let users = self.invoke(&functions::users::GetUsers { id }).await?;
+                self.fetch_peers(&users, &[])
+            }
+        };
+        match ask(&unknown).await {
+            Ok(_) => {}
+            Err(e) if e.rpc().is_some_and(|r| r.code == 400) => {
+                if 1 < unknown.len() && unknown.len() <= ONE_BY_ONE {
+                    for id in &unknown {
+                        match ask(std::slice::from_ref(id)).await {
+                            Ok(_) => {}
+                            Err(e) if e.rpc().is_some_and(|r| r.code == 400) => {}
+                            Err(e) => return Err(e),
+                        }
+                    }
+                }
+            }
+            Err(e) => return Err(e),
+        }
+        reachable.extend(known(&mut unknown.into_iter()));
+        Ok(reachable)
+    }
+
     pub(crate) fn parse_text(
         &self,
         text: &str,

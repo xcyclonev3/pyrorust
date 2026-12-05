@@ -1,14 +1,16 @@
 //! Rich messages (pyrofork `types/rich_messages`): as received, and to
 //! send.
 
+mod copy;
 mod input;
 mod page_block;
 mod rich_text;
 
 use std::collections::HashMap;
 
-use pyrorust_tl::enums;
+use pyrorust_tl::{enums, types};
 
+pub(crate) use copy::RichMessageCopy;
 pub use input::{
     InputPageBlock, InputPageBlockListItem, InputRichMessage, InputRichMessageMedia, RichMedia,
     RichMessageSource,
@@ -30,9 +32,22 @@ pub struct RichMessage {
     /// Whether it is complete; when not, `get_full_rich_message` reads it
     /// all.
     pub is_full: bool,
+    /// The rich message as received, sent again when the message is copied
+    /// (pyrofork `_raw`).
+    pub(crate) raw: Option<Box<types::RichMessage>>,
 }
 
 impl RichMessage {
+    /// A rich message without blocks (pyrofork `RichMessage(blocks=[])`).
+    pub(crate) fn empty() -> RichMessage {
+        RichMessage {
+            blocks: Vec::new(),
+            is_rtl: false,
+            is_full: true,
+            raw: None,
+        }
+    }
+
     /// pyrofork `RichMessage._parse`.
     pub fn from_raw(rich_message: &enums::RichMessage) -> RichMessage {
         let enums::RichMessage::RichMessage(r) = rich_message;
@@ -63,6 +78,7 @@ impl RichMessage {
             blocks: PageBlock::parse_all(&r.blocks, &cx),
             is_rtl: r.rtl,
             is_full: !r.part,
+            raw: Some(r.clone()),
         }
     }
 }

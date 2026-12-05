@@ -20,9 +20,10 @@ use pyrorust::types::{
     InputMediaDocument, InputMediaPhoto, InputMediaVideo, InputPageBlock, InputPageBlockListItem,
     InputRichMessage, InputRichMessageMedia, Location, LoginUrl, Message, PageBlock,
     PageBlockCaption, PageBlockHorizontalAlignment as HA, PageBlockTableCell,
-    PageBlockVerticalAlignment as VA, ReplyMarkup, RichMedia, RichMessageSource, RichText,
+    PageBlockVerticalAlignment as VA, ReplyMarkup, RichMedia, RichMessage, RichMessageSource,
+    RichText,
 };
-use pyrorust::{ClientError, PeerRef, SendRichMessageOptions};
+use pyrorust::{ClientError, PeerRef, SendRichMessageDraftOptions, SendRichMessageOptions};
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
 use pyrorust_tl::{enums, functions, types, Deserializable, Identifiable, Serializable};
@@ -36,8 +37,11 @@ const WRAP: u32 =
     functions::InvokeWithBusinessConnection::<functions::help::GetConfig>::CONSTRUCTOR_ID;
 
 /// The requests of these methods, answered from the vectors.
-const REQUESTS: [u32; 7] = [
+const REQUESTS: [u32; 10] = [
     functions::messages::SendMessage::CONSTRUCTOR_ID,
+    functions::messages::SetTyping::CONSTRUCTOR_ID,
+    functions::messages::TranslateRichMessage::CONSTRUCTOR_ID,
+    functions::messages::ComposeRichMessageWithAI::CONSTRUCTOR_ID,
     functions::messages::EditMessage::CONSTRUCTOR_ID,
     functions::messages::EditInlineBotMessage::CONSTRUCTOR_ID,
     functions::messages::GetRichMessage::CONSTRUCTOR_ID,
@@ -157,10 +161,34 @@ fn described(r: Result<Message, ClientError>) -> Value {
     }
 }
 
+/// A rich message as the generator describes it.
+fn rich(r: Result<Option<RichMessage>, ClientError>) -> Value {
+    match r {
+        Err(e) => error(e),
+        Ok(None) => json!({"value": null}),
+        Ok(Some(rich)) => json!({
+            "rich": rich.blocks.iter().map(|b| match b {
+                PageBlock::Paragraph { .. } => "PageBlockParagraph",
+                PageBlock::Divider => "PageBlockDivider",
+                other => panic!("{other:?}"),
+            }).collect::<Vec<_>>(),
+            "is_full": rich.is_full,
+        }),
+    }
+}
+
 fn error(e: ClientError) -> Value {
     match e {
         ClientError::InvalidArgument(_) => json!({"error": "ValueError"}),
-        other => panic!("unexpected error {other:?}"),
+        // pyrofork's class of the error: TO_LANG_INVALID is ToLangInvalid.
+        other => match other.rpc() {
+            Some(rpc) => json!({"error": rpc
+                .id
+                .split('_')
+                .map(|w| w[..1].to_owned() + &w[1..].to_lowercase())
+                .collect::<String>()}),
+            None => panic!("unexpected error {other:?}"),
+        },
     }
 }
 
@@ -741,7 +769,7 @@ async fn requests_match_pyrofork() {
     );
     let invalid = |list: Vec<InputPageBlock>| blocks(list);
     let cases = vectors["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 38);
+    assert_eq!(cases.len(), 49);
     for case in cases {
         let name = case["case"].as_str().unwrap();
         *queue.lock().unwrap() = case["answers"]
@@ -916,17 +944,89 @@ async fn requests_match_pyrofork() {
                 )
                 .await
                 .unwrap()}),
-            "full" | "full none" => match client.get_full_rich_message(7, 12).await.unwrap() {
-                None => json!({"value": null}),
-                Some(rich) => json!({
-                    "rich": rich.blocks.iter().map(|b| match b {
-                        PageBlock::Paragraph { .. } => "PageBlockParagraph",
-                        PageBlock::Divider => "PageBlockDivider",
-                        other => panic!("{other:?}"),
-                    }).collect::<Vec<_>>(),
-                    "is_full": rich.is_full,
-                }),
-            },
+            "full" | "full none" => rich(client.get_full_rich_message(7, 12).await),
+            "draft" => json!({"value": client
+                .send_rich_message_draft(
+                    7,
+                    99,
+                    &blocks(vec![
+                        InputPageBlock::Thinking {
+                            text: plain("Thinking..."),
+                        },
+                        photo(f("photo.jpg")),
+                    ]),
+                    SendRichMessageDraftOptions {
+                        message_thread_id: Some(3),
+                        can_stop: true,
+                        keep_on_stop: true,
+                    },
+                )
+                .await
+                .unwrap()}),
+            "draft plain" => json!({"value": client
+                .send_rich_message_draft(7, 1, &divider(), SendRichMessageDraftOptions::default())
+                .await
+                .unwrap()}),
+            "translate" => rich(
+                client
+                    .translate_rich_message(
+                        &blocks(vec![paragraph("Ciao"), photo(f("photo.jpg"))]),
+                        "en",
+                        Some("formal"),
+                    )
+                    .await,
+            ),
+            "translate neutral" => rich(
+                client
+                    .translate_rich_message(
+                        &InputRichMessage {
+                            is_rtl: true,
+                            ..divider()
+                        },
+                        "en",
+                        Some("neutral"),
+                    )
+                    .await,
+            ),
+            "translate empty" => rich(
+                client
+                    .translate_rich_message(&divider(), "en", Some(""))
+                    .await,
+            ),
+            "translate refused" => {
+                rich(client.translate_rich_message(&divider(), "en", None).await)
+            }
+            "translate bad tone" => rich(
+                client
+                    .translate_rich_message(&divider(), "en", Some("angry"))
+                    .await,
+            ),
+            "translate message" => rich(
+                client
+                    .translate_message_rich_message(7, 12, "de", Some("casual"))
+                    .await,
+            ),
+            "create ai" => rich(
+                client
+                    .create_rich_message_with_ai("write", Some("en"), true)
+                    .await
+                    .map(Some),
+            ),
+            "create ai plain" => rich(
+                client
+                    .create_rich_message_with_ai("p", Some(""), false)
+                    .await
+                    .map(Some),
+            ),
+            "fix ai" => rich(
+                client
+                    .fix_rich_message_with_ai(&blocks(vec![
+                        paragraph("teh"),
+                        photo(f("photo.jpg")),
+                    ]))
+                    .await
+                    .map(Some),
+            ),
             "heading size" => {
                 send(
                     invalid(vec![
