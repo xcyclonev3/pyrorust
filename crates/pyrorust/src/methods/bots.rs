@@ -1,5 +1,6 @@
 //! Bot methods (port of pyrogram/methods/bots): answering callback and
-//! inline queries, bot commands.
+//! inline queries, bot commands, the bot's info, menu button and default
+//! administrator rights.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -7,11 +8,34 @@ use crate::file_id::{FileId, FileLocation};
 use crate::methods::media_misc::accuracy_radius;
 use crate::parser::ParseMode;
 use crate::types::{
-    BotCommand, BotCommandScope, InlineKeyboardMarkup, InlineQueryResult, InputMessageContent,
-    MessageEntity, ReplyMarkup,
+    BotCommand, BotCommandScope, BotInfo, ChatPrivileges, InlineKeyboardMarkup, InlineQueryResult,
+    InputMessageContent, MenuButton, MessageEntity, ReplyMarkup,
 };
 use crate::utils::input_user;
-use crate::{Client, ClientError};
+use crate::{Client, ClientError, PeerRef};
+
+/// What [`Client::set_bot_info`] changes, as pyrofork's keyword
+/// arguments: what is `None` stays.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SetBotInfoOptions {
+    /// A bot the user owns, instead of this bot.
+    pub bot: Option<PeerRef>,
+    /// The name.
+    pub name: Option<String>,
+    /// The short description, on the bot's profile.
+    pub about: Option<String>,
+    /// The description, in empty chats with the bot.
+    pub description: Option<String>,
+}
+
+/// The bot of `bot` as an InputUser (pyrofork sends `resolve_peer`'s
+/// InputPeer).
+async fn input_bot(client: &Client, bot: PeerRef) -> Result<enums::InputUser, ClientError> {
+    let peer = client.resolve_peer(bot).await?;
+    input_user(&peer).ok_or(ClientError::InvalidArgument(
+        "the bot id must belong to a bot",
+    ))
+}
 
 /// Options of [`Client::answer_callback_query`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -747,5 +771,165 @@ impl Client {
             lang_code: language_code.to_string(),
         })
         .await
+    }
+
+    /// The name and descriptions of this bot, or of a bot the user owns, in
+    /// a language (pyrofork `get_bot_info`).
+    pub async fn get_bot_info(
+        &self,
+        lang_code: &str,
+        bot: Option<PeerRef>,
+    ) -> Result<BotInfo, ClientError> {
+        let bot = match bot {
+            Some(bot) => Some(input_bot(self, bot).await?),
+            None => None,
+        };
+        let info = self
+            .invoke(&functions::bots::GetBotInfo {
+                bot,
+                lang_code: lang_code.to_string(),
+            })
+            .await?;
+        Ok(BotInfo::from_raw(&info))
+    }
+
+    /// Changes the name and descriptions of this bot, or of a bot the user
+    /// owns, in a language (pyrofork `set_bot_info`).
+    pub async fn set_bot_info(
+        &self,
+        lang_code: &str,
+        options: SetBotInfoOptions,
+    ) -> Result<bool, ClientError> {
+        let bot = match options.bot {
+            Some(bot) => Some(input_bot(self, bot).await?),
+            None => None,
+        };
+        self.invoke(&functions::bots::SetBotInfo {
+            bot,
+            lang_code: lang_code.to_string(),
+            name: options.name,
+            about: options.about,
+            description: options.description,
+        })
+        .await
+    }
+
+    /// The administrator rights the bot asks for when added to groups, or
+    /// with `for_channels` to channels; `None` when it asks for none
+    /// (pyrofork `get_bot_default_privileges`).
+    pub async fn get_bot_default_privileges(
+        &self,
+        for_channels: bool,
+    ) -> Result<Option<ChatPrivileges>, ClientError> {
+        let full = self
+            .invoke(&functions::users::GetFullUser {
+                id: enums::InputUser::InputUserSelf,
+            })
+            .await?;
+        let enums::users::UserFull::UserFull(r) = &full;
+        let enums::UserFull::UserFull(f) = &r.full_user;
+        let rights = if for_channels {
+            &f.bot_broadcast_admin_rights
+        } else {
+            &f.bot_group_admin_rights
+        };
+        Ok(rights.as_ref().map(ChatPrivileges::from_raw))
+    }
+
+    /// Sets the administrator rights the bot asks for when added to groups,
+    /// or with `for_channels` to channels; `None` for none (pyrofork
+    /// `set_bot_default_privileges`, which leaves out the rights of topics
+    /// and stories).
+    pub async fn set_bot_default_privileges(
+        &self,
+        privileges: Option<&ChatPrivileges>,
+        for_channels: bool,
+    ) -> Result<bool, ClientError> {
+        // None: no rights at all.
+        let has = |right: fn(&ChatPrivileges) -> bool| privileges.is_some_and(right);
+        let admin_rights: enums::ChatAdminRights = types::ChatAdminRights {
+            change_info: has(|p| p.can_change_info),
+            post_messages: has(|p| p.can_post_messages),
+            edit_messages: has(|p| p.can_edit_messages),
+            delete_messages: has(|p| p.can_delete_messages),
+            ban_users: has(|p| p.can_restrict_members),
+            invite_users: has(|p| p.can_invite_users),
+            pin_messages: has(|p| p.can_pin_messages),
+            add_admins: has(|p| p.can_promote_members),
+            anonymous: has(|p| p.is_anonymous),
+            manage_call: has(|p| p.can_manage_video_chats),
+            other: has(|p| p.can_manage_chat),
+            manage_topics: false,
+            post_stories: false,
+            edit_stories: false,
+            delete_stories: false,
+            manage_direct_messages: has(|p| p.can_manage_direct_messages),
+            manage_ranks: has(|p| p.can_manage_tags),
+            manage_welcome_messages: has(|p| p.can_send_welcome_messages),
+            manage_linked_peers: has(|p| p.can_edit_chat_list),
+        }
+        .into();
+        if for_channels {
+            self.invoke(&functions::bots::SetBotBroadcastDefaultAdminRights { admin_rights })
+                .await
+        } else {
+            self.invoke(&functions::bots::SetBotGroupDefaultAdminRights { admin_rights })
+                .await
+        }
+    }
+
+    /// The menu button of the bot in a private chat, or by default with
+    /// `None` (pyrofork `get_chat_menu_button`); `None` when Telegram gives
+    /// none.
+    pub async fn get_chat_menu_button(
+        &self,
+        chat: Option<PeerRef>,
+    ) -> Result<Option<MenuButton>, ClientError> {
+        let button = match chat {
+            Some(chat) => {
+                let peer = self.resolve_peer(chat).await?;
+                let user_id = input_user(&peer).ok_or(ClientError::InvalidArgument(
+                    "the chat id must belong to a user",
+                ))?;
+                Some(
+                    self.invoke(&functions::bots::GetBotMenuButton { user_id })
+                        .await?,
+                )
+            }
+            None => {
+                let full = self
+                    .invoke(&functions::users::GetFullUser {
+                        id: enums::InputUser::InputUserSelf,
+                    })
+                    .await?;
+                let enums::users::UserFull::UserFull(r) = full;
+                let enums::UserFull::UserFull(f) = r.full_user;
+                f.bot_info
+                    .and_then(|enums::BotInfo::BotInfo(i)| i.menu_button)
+            }
+        };
+        Ok(button.as_ref().map(MenuButton::from_raw))
+    }
+
+    /// Sets the menu button of the bot in a private chat, or by default with
+    /// `None`; `MenuButton::Default` without a button (pyrofork
+    /// `set_chat_menu_button`, which returns True whatever Telegram says).
+    pub async fn set_chat_menu_button(
+        &self,
+        chat: Option<PeerRef>,
+        menu_button: Option<&MenuButton>,
+    ) -> Result<bool, ClientError> {
+        let peer = self
+            .resolve_peer(chat.unwrap_or_else(|| PeerRef::from("me")))
+            .await?;
+        let user_id = input_user(&peer).ok_or(ClientError::InvalidArgument(
+            "the chat id must belong to a user",
+        ))?;
+        self.invoke(&functions::bots::SetBotMenuButton {
+            user_id,
+            button: menu_button.unwrap_or(&MenuButton::Default).to_raw(),
+        })
+        .await?;
+        Ok(true)
     }
 }

@@ -1,0 +1,296 @@
+{
+ "cases": [
+  {
+   "case": "info",
+   "info": [
+    "Bot",
+    "About",
+    "Does things",
+    null
+   ],
+   "requests": [
+    "fd14d9dc0000000002656e00"
+   ],
+   "answers": [
+    "b075a7e803426f740541626f757400000b446f6573207468696e6773"
+   ]
+  },
+  {
+   "case": "info of a bot",
+   "info": [
+    "Bot",
+    "About",
+    "Does things",
+    null
+   ],
+   "requests": [
+    "fd14d9dc010000004ca5e8dd0700000000000000310000000000000000000000"
+   ],
+   "answers": [
+    "b075a7e803426f740541626f757400000b446f6573207468696e6773"
+   ]
+  },
+  {
+   "case": "set name",
+   "value": true,
+   "requests": [
+    "2331cf100800000002656e0003426f74"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "set every field",
+   "value": true,
+   "requests": [
+    "2331cf100f0000004ca5e8dd0700000000000000310000000000000000000000014e00000141000001440000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "set empty about",
+   "value": false,
+   "requests": [
+    "2331cf10010000000264650000000000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "group privileges",
+   "privileges": {
+    "can_manage_chat": true,
+    "can_delete_messages": true,
+    "can_manage_video_chats": false,
+    "can_restrict_members": true,
+    "can_promote_members": false,
+    "can_change_info": false,
+    "can_post_messages": false,
+    "can_edit_messages": false,
+    "can_invite_users": false,
+    "can_pin_messages": true,
+    "can_manage_topics": false,
+    "can_post_stories": false,
+    "can_edit_stories": false,
+    "can_delete_stories": false,
+    "is_anonymous": false,
+    "can_manage_direct_messages": false,
+    "can_manage_tags": false,
+    "can_send_welcome_messages": false,
+    "can_edit_chat_list": false
+   },
+   "requests": [
+    "18590fb63fb1c1f7"
+   ],
+   "answers": [
+    "2e156d3bfd2a0cb9000006000000000001f2052a010000004bc84124000000000c2c62990000000000000000d524b25f98100000d524b25f0620000015c4b51c0000000015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "channel privileges",
+   "privileges": {
+    "can_manage_chat": false,
+    "can_delete_messages": false,
+    "can_manage_video_chats": false,
+    "can_restrict_members": false,
+    "can_promote_members": false,
+    "can_change_info": false,
+    "can_post_messages": true,
+    "can_edit_messages": true,
+    "can_invite_users": false,
+    "can_pin_messages": false,
+    "can_manage_topics": true,
+    "can_post_stories": false,
+    "can_edit_stories": false,
+    "can_delete_stories": false,
+    "is_anonymous": false,
+    "can_manage_direct_messages": false,
+    "can_manage_tags": false,
+    "can_send_welcome_messages": false,
+    "can_edit_chat_list": false
+   },
+   "requests": [
+    "18590fb63fb1c1f7"
+   ],
+   "answers": [
+    "2e156d3bfd2a0cb9000006000000000001f2052a010000004bc84124000000000c2c62990000000000000000d524b25f98100000d524b25f0620000015c4b51c0000000015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "no channel privileges",
+   "none": true,
+   "requests": [
+    "18590fb63fb1c1f7"
+   ],
+   "answers": [
+    "2e156d3bfd2a0cb9000002000000000001f2052a010000004bc84124000000000c2c62990000000000000000d524b25f9810000015c4b51c0000000015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "no group privileges",
+   "none": true,
+   "requests": [
+    "18590fb63fb1c1f7"
+   ],
+   "answers": [
+    "2e156d3bfd2a0cb9000000000000000001f2052a010000004bc84124000000000c2c6299000000000000000015c4b51c0000000015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "set every privilege",
+   "value": true,
+   "requests": [
+    "eac95e92d524b25fbf1e1e00"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "set some channel privileges",
+   "value": true,
+   "requests": [
+    "e1648478d524b25f28000c00"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "set no privileges",
+   "value": false,
+   "requests": [
+    "eac95e92d524b25f00000000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "set no channel privileges",
+   "value": true,
+   "requests": [
+    "e1648478d524b25f00000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "menu button web app",
+   "menu_button": [
+    "web_app",
+    "Open",
+    "https://app.org/x"
+   ],
+   "requests": [
+    "28eb609c4ca5e8dd07000000000000003100000000000000"
+   ],
+   "answers": [
+    "e67cb5c7044f70656e0000001168747470733a2f2f6170702e6f72672f780000"
+   ]
+  },
+  {
+   "case": "menu button commands",
+   "menu_button": [
+    "commands"
+   ],
+   "requests": [
+    "28eb609c4ca5e8dd09000000000000003f00000000000000"
+   ],
+   "answers": [
+    "05c25842"
+   ]
+  },
+  {
+   "case": "default menu button",
+   "menu_button": [
+    "default"
+   ],
+   "requests": [
+    "18590fb63fb1c1f7"
+   ],
+   "answers": [
+    "2e156d3bfd2a0cb9080000000000000001f2052a010000004bc84124000000000c2c62990000000099028a4d0800000088a533750000000015c4b51c0000000015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "default menu button web app",
+   "menu_button": [
+    "web_app",
+    "Go",
+    "https://g.org"
+   ],
+   "requests": [
+    "18590fb63fb1c1f7"
+   ],
+   "answers": [
+    "2e156d3bfd2a0cb9080000000000000001f2052a010000004bc84124000000000c2c62990000000099028a4d0900000001f2052a01000000e67cb5c702476f000d68747470733a2f2f672e6f726700000000000015c4b51c0000000015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "no default menu button",
+   "none": true,
+   "requests": [
+    "18590fb63fb1c1f7"
+   ],
+   "answers": [
+    "2e156d3bfd2a0cb9080000000000000001f2052a010000004bc84124000000000c2c62990000000099028a4d000000000000000015c4b51c0000000015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "set default menu button",
+   "value": true,
+   "requests": [
+    "4fd50445c97ea07d88a53375"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "set web app",
+   "value": true,
+   "requests": [
+    "4fd504454ca5e8dd07000000000000003100000000000000e67cb5c7044f70656e0000001168747470733a2f2f6170702e6f72672f780000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "set commands",
+   "value": true,
+   "requests": [
+    "4fd504454ca5e8dd09000000000000003f0000000000000005c25842"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "set default web app",
+   "value": true,
+   "requests": [
+    "4fd50445c97ea07de67cb5c7044f70656e0000001168747470733a2f2f6170702e6f72672f780000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "set default",
+   "value": true,
+   "requests": [
+    "4fd504454ca5e8dd0700000000000000310000000000000088a53375"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  }
+ ]
+}
