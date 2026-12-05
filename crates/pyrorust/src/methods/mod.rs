@@ -9,6 +9,7 @@ pub mod chat_members;
 pub mod chats;
 pub mod copy;
 pub mod dialogs;
+pub mod drafts;
 pub mod ephemeral_messages;
 pub mod files;
 pub mod folders;

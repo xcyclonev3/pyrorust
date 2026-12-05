@@ -1,0 +1,130 @@
+{
+ "cases": [
+  {
+   "case": "draft",
+   "value": true,
+   "requests": [
+    "5ca10fad080000004ca5e8dd0800000000000000380000000000000008686920746865726500000015c4b51c01000000c90b61bd0000000002000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "draft every option",
+   "value": true,
+   "requests": [
+    "5ca10fadda00000070adc17505000000040000000300000000000000fcbbbc27900100000000000004000000000000000778202a2a792a2a15c4b51c01000000c90b61bd00000000010000004d00000000000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "draft entities",
+   "value": false,
+   "requests": [
+    "5ca10fad080000004ca5e8dd08000000000000003800000000000000062a2a68692a2a0015c4b51c01000000c90b61bd0000000002000000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "draft empty entities",
+   "value": true,
+   "requests": [
+    "5ca10fad080000004ca5e8dd080000000000000038000000000000000268690015c4b51c01000000c90b61bd0000000002000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "draft thread",
+   "value": true,
+   "requests": [
+    "5ca10fad1000000070adc17505000000030000000300000000000000fcbbbc279001000000000000040000000000000001740000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "clear draft",
+   "value": true,
+   "requests": [
+    "5ca10fad000000004ca5e8dd0800000000000000380000000000000000000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "rich draft",
+   "value": true,
+   "requests": [
+    "5ca10fad1002000070adc1750400000005000000000000004ca5e8dd0800000000000000380000000000000000000000fc49c4e40200000015c4b51c0100000088b120db"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "rich draft empty text",
+   "value": true,
+   "requests": [
+    "5ca10fad000200004ca5e8dd0800000000000000380000000000000000000000fc49c4e40200000015c4b51c0100000088b120db"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "text and rich draft",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "text draft",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd080000000000000038000000000000005ab8303600000000630000000000000046311f750b5468696e6b696e672e2e2e15c4b51c01000000c90b61bd0000000008000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "text draft every option",
+   "value": true,
+   "requests": [
+    "e23e945801000000fcbbbc2790010000000000000400000000000000030000005ab8303603000000fbffffffffffffff46311f750761202a2a622a2a15c4b51c01000000608b6f820000000001000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "text draft entities",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd080000000000000038000000000000005ab8303600000000010000000000000046311f750261620015c4b51c01000000c90b61bd0000000002000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "text draft empty",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd080000000000000038000000000000005ab8303600000000020000000000000046311f750000000015c4b51c00000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  }
+ ]
+}
