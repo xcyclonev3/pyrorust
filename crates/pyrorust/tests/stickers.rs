@@ -265,3 +265,69 @@ fn mask_positions_read_as_pyrofork() {
     assert_eq!(MaskPosition::from_raw(&coords(4)), None);
     assert_eq!(MaskPosition::from_raw(&coords(-1)), None);
 }
+
+#[test]
+fn stickers_have_their_custom_emoji_id_and_mask_position() {
+    let document = |attribute: enums::DocumentAttribute| types::Document {
+        id: 77,
+        access_hash: 1,
+        file_reference: Vec::new(),
+        date: 1,
+        mime_type: "image/webp".into(),
+        size: 1,
+        thumbs: None,
+        video_thumbs: None,
+        dc_id: 2,
+        attributes: vec![attribute],
+    };
+    let custom = Sticker::from_document(&document(
+        types::DocumentAttributeCustomEmoji {
+            free: false,
+            text_color: false,
+            alt: "🙂".into(),
+            stickerset: enums::InputStickerSet::InputStickerSetEmpty,
+        }
+        .into(),
+    ))
+    .unwrap();
+    assert_eq!(
+        (custom.custom_emoji_id, custom.mask_position),
+        (Some(77), None)
+    );
+    let coords = |n| {
+        Some(
+            types::MaskCoords {
+                n,
+                x: 0.5,
+                y: -0.5,
+                zoom: 1.5,
+            }
+            .into(),
+        )
+    };
+    let mask = |n| {
+        Sticker::from_document(&document(
+            types::DocumentAttributeSticker {
+                mask: true,
+                alt: "😷".into(),
+                stickerset: enums::InputStickerSet::InputStickerSetEmpty,
+                mask_coords: coords(n),
+            }
+            .into(),
+        ))
+        .unwrap()
+    };
+    let masked = mask(2);
+    assert_eq!(masked.custom_emoji_id, None);
+    assert_eq!(
+        masked.mask_position,
+        Some(MaskPosition {
+            point: MaskPoint::Mouth,
+            x_shift: 0.5,
+            y_shift: -0.5,
+            scale: 1.5,
+        })
+    );
+    // A part of the face this version doesn't know.
+    assert_eq!(mask(9).mask_position, None);
+}

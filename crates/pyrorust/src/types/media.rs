@@ -6,6 +6,7 @@
 use pyrorust_tl::{enums, types};
 
 use crate::file_id::{FileId, FileLocation, FileType, FileUniqueId, PhotoSource, MAJOR, MINOR};
+use crate::types::MaskPosition;
 
 /// A photo size or document thumbnail (pyrofork `types.Thumbnail`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -144,7 +145,7 @@ pub struct Voice {
 
 /// A sticker (pyrofork `types.Sticker`, without the set name pyrofork reads
 /// from Telegram: see `set_id`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Sticker {
     /// Ids, type, size, date, thumbnails.
     pub info: DocumentInfo,
@@ -162,6 +163,8 @@ pub struct Sticker {
     pub custom_emoji_id: Option<i64>,
     /// Takes the text color, for custom emoji.
     pub needs_repainting: Option<bool>,
+    /// Where it is placed, for a mask.
+    pub mask_position: Option<MaskPosition>,
     /// Original file name.
     pub file_name: Option<String>,
     /// The id and access hash of its set (pyrofork reads its name from them).
@@ -555,23 +558,29 @@ pub enum DocumentMedia {
 impl Sticker {
     /// pyrofork `Sticker._parse` of a document: its sticker attribute, else
     /// its custom emoji attribute (whose `text_color` is
-    /// `needs_repainting`, and the document id `custom_emoji_id`); `None`
+    /// `needs_repainting`, and the document id `custom_emoji_id`; a
+    /// sticker's mask coordinates are its `mask_position`); `None`
     /// with neither (pyrofork: KeyError).
     pub fn from_document(doc: &types::Document) -> Option<Sticker> {
         use enums::DocumentAttribute as D;
         let sticker = doc.attributes.iter().rev().find_map(|a| match a {
-            D::DocumentAttributeSticker(s) => Some((s.alt.clone(), &s.stickerset, None)),
+            D::DocumentAttributeSticker(s) => Some((
+                s.alt.clone(),
+                &s.stickerset,
+                None,
+                s.mask_coords.as_ref().and_then(MaskPosition::from_raw),
+            )),
             _ => None,
         });
         let emoji = || {
             doc.attributes.iter().rev().find_map(|a| match a {
                 D::DocumentAttributeCustomEmoji(e) => {
-                    Some((e.alt.clone(), &e.stickerset, Some(e.text_color)))
+                    Some((e.alt.clone(), &e.stickerset, Some(e.text_color), None))
                 }
                 _ => None,
             })
         };
-        let (alt, set, repaint) = sticker.or_else(emoji)?;
+        let (alt, set, repaint, mask_position) = sticker.or_else(emoji)?;
         let video = doc.attributes.iter().rev().find_map(|a| match a {
             D::DocumentAttributeVideo(v) => Some((v.w, v.h)),
             _ => None,
@@ -594,6 +603,7 @@ impl Sticker {
             emoji: Some(alt).filter(|a| !a.is_empty()),
             custom_emoji_id: repaint.map(|_| doc.id),
             needs_repainting: repaint,
+            mask_position,
             file_name: document_file_name(doc),
             set_id,
         })

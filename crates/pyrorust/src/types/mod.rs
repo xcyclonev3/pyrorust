@@ -83,6 +83,7 @@ pub use keyboards::{
     RequestPeerTypeChannel, RequestPeerTypeChat, RequestPeerTypeManagedBot, RequestPeerTypeUser,
     RequestedFields,
 };
+pub(crate) use media::document_file_name;
 pub use media::{
     Animation, Audio, Contact, Dice, Document, DocumentInfo, DocumentMedia, Downloadable, Location,
     MediaFile, Photo, Sticker, Thumbnail, Venue, Video, VideoNote, Voice,
@@ -103,7 +104,7 @@ pub use rich_messages::{
     PageBlockRelatedArticle, PageBlockTableCell, PageBlockVerticalAlignment, RichMedia,
     RichMessage, RichMessageSource, RichText,
 };
-pub use sticker_set::{MaskPoint, MaskPosition, StickerSet};
+pub use sticker_set::{MaskPoint, MaskPosition, StickerFormat, StickerSet};
 pub use text_composition::{
     FixedText, TextCompositionStyle, TextCompositionStyleExample, TextCompositionStyleRef,
 };

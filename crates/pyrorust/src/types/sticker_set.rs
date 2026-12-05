@@ -100,3 +100,26 @@ impl MaskPosition {
         .into()
     }
 }
+
+/// What kind of sticker a file is (pyrofork `enums.StickerFormat`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum StickerFormat {
+    /// A static sticker: a WEBP or PNG image.
+    Static,
+    /// An animated sticker: a TGS animation.
+    Animated,
+    /// A video sticker: a WEBM video.
+    Video,
+}
+
+impl StickerFormat {
+    /// The format a MIME type tells: a TGS animation or a WEBM video, else a
+    /// static image (pyrofork `sticker_inputs.STICKER_FORMATS`).
+    pub fn from_mime_type(mime_type: Option<&str>) -> StickerFormat {
+        match mime_type {
+            Some("application/x-tgsticker") => StickerFormat::Animated,
+            Some("video/webm") => StickerFormat::Video,
+            _ => StickerFormat::Static,
+        }
+    }
+}
