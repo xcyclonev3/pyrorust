@@ -12,10 +12,11 @@ use crate::types::{
     Dice, Document, DocumentMedia, Downloadable, ForumTopicCreated, ForumTopicEdited, Game,
     GameHighScore, Gift, GiftCode, GiftedPremium, GiveawayLaunched, Invoice, Location,
     ManagedBotCreated, MediaFile, MessageEntity, MessageReactions, MessageStory, PaidMedia,
-    PaidMessagePriceChanged, PaymentRefunded, Photo, Poll, PollOption, ReplyMarkup, RichMessage,
-    Sticker, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted,
-    TodoTasksIncompleted, TonConnectRequest, TonWalletTransfer, User, Venue, Video, VideoChatEnded,
-    VideoChatMembersInvited, VideoChatScheduled, VideoNote, Voice, WebAppData, Widget,
+    PaidMessagePriceChanged, PaymentRefunded, Photo, Poll, PollOption, ReplyMarkup, RequestedChats,
+    RichMessage, Sticker, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded,
+    TodoTasksCompleted, TodoTasksIncompleted, TonConnectRequest, TonWalletTransfer, User, Venue,
+    Video, VideoChatEnded, VideoChatMembersInvited, VideoChatScheduled, VideoNote, Voice,
+    WebAppData, Widget,
 };
 use crate::utils::{get_channel_id, get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -352,6 +353,19 @@ pub enum MessageSender {
     Chat(Box<Chat>),
 }
 
+/// The quoted part of a replied message (pyrofork `TextQuote`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TextQuote {
+    /// The quoted text.
+    pub text: Option<String>,
+    /// Its entities (none for none).
+    pub entities: Option<Vec<MessageEntity>>,
+    /// Where it starts in the replied message (UTF-16 units).
+    pub position: i32,
+    /// It was chosen by the sender.
+    pub is_manual: bool,
+}
+
 /// A message.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Message {
@@ -608,6 +622,10 @@ pub struct Message {
     /// Service message: a member asked to turn the content protection off.
     pub chat_has_protected_content_disable_requested:
         Option<ChatHasProtectedContentDisableRequested>,
+    /// The quoted part of the replied message (pyrofork `quote`).
+    pub quote: Option<Box<TextQuote>>,
+    /// Service message: chats or users shared with the bot.
+    pub chats_shared: Option<Box<RequestedChats>>,
     /// Service message: a game score (pyrofork `GameHighScore._parse_action`:
     /// the sender and the score).
     pub game_high_score: Option<Box<GameHighScore>>,
@@ -1077,6 +1095,16 @@ impl Message {
                     inviter: User::from_id(users, a.inviter_id),
                 }));
             }
+            A::MessageActionRequestedPeer(a) => {
+                self.chats_shared =
+                    Some(Box::new(RequestedChats::from_peers(a.button_id, &a.peers)));
+            }
+            A::MessageActionRequestedPeerSentMe(a) => {
+                self.chats_shared = Some(Box::new(RequestedChats::from_requested(
+                    a.button_id,
+                    &a.peers,
+                )));
+            }
             A::MessageActionGiveawayLaunch(a) => {
                 self.giveaway_launched = Some(GiveawayLaunched { stars: a.stars });
             }
@@ -1165,6 +1193,20 @@ impl Message {
         }
         if let Some(enums::MessageReplyHeader::MessageReplyHeader(h)) = reply {
             out.reply_to_poll_option_data = h.poll_option.clone();
+            if h.quote {
+                let entities: Vec<MessageEntity> = h
+                    .quote_entities
+                    .iter()
+                    .flatten()
+                    .map(MessageEntity::from_raw)
+                    .collect();
+                out.quote = Some(Box::new(TextQuote {
+                    text: h.quote_text.clone().filter(|t| !t.is_empty()),
+                    entities: (!entities.is_empty()).then_some(entities),
+                    position: h.quote_offset.unwrap_or(0),
+                    is_manual: true,
+                }));
+            }
             if let Some(peer) = &h.reply_to_peer_id {
                 // pyrofork: get_channel_id of the raw id, whatever the peer's kind.
                 let id = get_channel_id(raw_peer_id(peer));

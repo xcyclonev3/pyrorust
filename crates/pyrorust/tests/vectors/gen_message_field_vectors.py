@@ -48,7 +48,7 @@ FIELDS = ("new_chat_members", "chat_join_type", "chat_joined_by_request", "left_
           "video_chat_members_invited", "web_app_data", "chat_theme_updated", "bot_allowed", "giveaway_launched",
           "poll_option_added", "poll_option_deleted", "chat_added_to_community", "chat_joined_from_community",
           "managed_bot_created", "chat_owner_left", "chat_owner_changed", "chat_has_protected_content_toggled",
-          "chat_has_protected_content_disable_requested", "game_high_score")
+          "chat_has_protected_content_disable_requested", "game_high_score", "quote", "chats_shared")
 # The fields of the payload objects, in this order.
 OBJECTS = {
     "ForumTopicCreated": ("id", "title", "icon_color", "custom_emoji_id"),
@@ -69,6 +69,10 @@ OBJECTS = {
                                        "new_has_protected_content"),
     "ChatHasProtectedContentDisableRequested": ("is_expired",),
     "GameHighScore": ("user", "score", "position"),
+    "TextQuote": ("text", "entities", "position", "is_manual"),
+    "RequestedChats": ("button_id", "chats", "users"),
+    "RequestedChat": ("chat_id", "chat_type", "name", "username", "photo"),
+    "RequestedUser": ("user_id", "first_name", "last_name", "username", "photo"),
 }
 
 
@@ -83,6 +87,8 @@ def describe(value):
         return value.id
     if isinstance(value, types.Chat):
         return ["chat", value.id, value.type.name, value.title]
+    if isinstance(value, types.MessageEntity):
+        return [value.type.name, value.offset, value.length]
     if isinstance(value, types.Photo):
         return value.file_unique_id
     if isinstance(value, types.Document):
@@ -249,6 +255,23 @@ emit("call ended without duration", service(r.MessageActionGroupCall(call=r.Inpu
 emit("game score of the chat", service(r.MessageActionGameScore(game_id=1, score=43), from_id=None))
 emit("game score of an unknown user", service(r.MessageActionGameScore(game_id=1, score=44),
                                               from_id=r.PeerUser(user_id=99)))
+
+emit("quote", plain(reply_to=r.MessageReplyHeader(
+    reply_to_msg_id=4, quote=True, quote_text="quoted text", quote_offset=5,
+    quote_entities=[r.MessageEntityBold(offset=0, length=6)])))
+emit("quote without offset and text", plain(reply_to=r.MessageReplyHeader(reply_to_msg_id=4, quote=True)))
+emit("quote not manual", plain(reply_to=r.MessageReplyHeader(reply_to_msg_id=4, quote_text="t", quote_offset=1)))
+emit("shared peers", service(r.MessageActionRequestedPeer(button_id=3, peers=[
+    r.PeerUser(user_id=7), r.PeerChat(chat_id=12), r.PeerChannel(channel_id=400)])))
+emit("shared users", service(r.MessageActionRequestedPeer(button_id=4, peers=[r.PeerUser(user_id=7)])))
+emit("shared nothing", service(r.MessageActionRequestedPeer(button_id=5, peers=[])))
+emit("shared with the bot", service(r.MessageActionRequestedPeerSentMe(button_id=6, peers=[
+    r.RequestedPeerUser(user_id=7, first_name="A", last_name="B", username="ab", photo=PHOTO),
+    r.RequestedPeerChat(chat_id=12, title="Group", photo=r.PhotoEmpty(id=1)),
+    r.RequestedPeerChannel(channel_id=400, title="Chan", username="chan"),
+    r.RequestedPeerUser(user_id=8)])))
+emit("chats shared with the bot", service(r.MessageActionRequestedPeerSentMe(button_id=7, peers=[
+    r.RequestedPeerChannel(channel_id=401)])))
 
 emit("tag and summary", plain(from_rank="Designer", summary_from_language="en"))
 emit("effect", plain(effect=5_000_000_000_123))

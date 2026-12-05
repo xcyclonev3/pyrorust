@@ -116,6 +116,7 @@ pub use media::{
 };
 pub use message::{
     ChatJoinType, Message, MessageMediaType, MessageOrigin, MessageSender, MessageServiceType,
+    TextQuote,
 };
 pub use message_entity::{MessageEntity, MessageEntityType};
 pub use messages_filter::MessagesFilter;
@@ -146,8 +147,9 @@ pub use rich_messages::{
 };
 pub use service_payloads::{
     BotAllowed, BotApp, ChatHasProtectedContentDisableRequested, ChatHasProtectedContentToggled,
-    ChatOwnerChanged, ChatOwnerLeft, ChatTheme, GiveawayLaunched, ManagedBotCreated,
-    VideoChatEnded, VideoChatMembersInvited, VideoChatScheduled, WebAppData,
+    ChatOwnerChanged, ChatOwnerLeft, ChatTheme, GiveawayLaunched, ManagedBotCreated, RequestedChat,
+    RequestedChats, RequestedUser, VideoChatEnded, VideoChatMembersInvited, VideoChatScheduled,
+    WebAppData,
 };
 pub use stars::{
     ChatBoost, ChatBoostSource, CurrencyExchangeRate, InputStarsTransaction, StarsAmount,

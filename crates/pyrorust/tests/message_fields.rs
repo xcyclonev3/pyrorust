@@ -11,7 +11,8 @@ mod common;
 use std::collections::HashMap;
 
 use pyrorust::types::{
-    BotAllowed, Chat, ChatJoinType, ChatType, Document, Message, MessageSender, PollOption, User,
+    BotAllowed, Chat, ChatJoinType, ChatType, Document, Message, MessageSender, PollOption,
+    RequestedChats, TextQuote, User,
 };
 use pyrorust::{RawUpdate, Update};
 use pyrorust_mtproto::transport::TransportKind;
@@ -39,11 +40,17 @@ fn user(u: &Option<User>) -> Value {
     json!(u.as_ref().map(|u| u.id))
 }
 
-fn chat(c: &Chat) -> Value {
-    let kind = match c.kind {
+fn chat_type(t: ChatType) -> &'static str {
+    match t {
         ChatType::Community => "COMMUNITY",
+        ChatType::Group => "GROUP",
+        ChatType::Channel => "CHANNEL",
         other => panic!("unexpected chat type {other:?}"),
-    };
+    }
+}
+
+fn chat(c: &Chat) -> Value {
+    let kind = chat_type(c.kind);
     json!(["chat", c.id, kind, c.title])
 }
 
@@ -71,6 +78,48 @@ fn bot_allowed(b: &BotAllowed) -> Value {
             document(&a.document),
         ])),
         user(&b.inviter),
+    ])
+}
+
+fn photo(p: &Option<pyrorust::types::Photo>) -> Value {
+    json!(p.as_ref().map(|p| p.file_unique_id.clone()))
+}
+
+fn quote(q: &TextQuote) -> Value {
+    json!([
+        q.text,
+        q.entities.as_ref().map(|e| e
+            .iter()
+            .map(|e| json!([format!("{:?}", e.kind).to_uppercase(), e.offset, e.length]))
+            .collect::<Vec<_>>()),
+        q.position,
+        q.is_manual,
+    ])
+}
+
+fn shared(r: &RequestedChats) -> Value {
+    json!([
+        r.button_id,
+        r.chats.as_ref().map(|c| c
+            .iter()
+            .map(|c| json!([
+                c.chat_id,
+                chat_type(c.chat_type),
+                c.name,
+                c.username,
+                photo(&c.photo)
+            ]))
+            .collect::<Vec<_>>()),
+        r.users.as_ref().map(|u| u
+            .iter()
+            .map(|u| json!([
+                u.user_id,
+                u.first_name,
+                u.last_name,
+                u.username,
+                photo(&u.photo)
+            ]))
+            .collect::<Vec<_>>()),
     ])
 }
 
@@ -246,6 +295,8 @@ fn describe(m: &Message) -> Value {
             .as_deref()
             .map(|g| json!([user(&g.user), g.score, g.position]))),
     );
+    put("quote", json!(m.quote.as_deref().map(quote)));
+    put("chats_shared", json!(m.chats_shared.as_deref().map(shared)));
     Value::Object(out)
 }
 
@@ -273,6 +324,10 @@ fn expected_difference(case: &str) -> Option<Value> {
         // pyrofork's [None]: a user that isn't there is left out.
         "joined by link without sender" => {
             Some(json!({"chat_join_type": "BY_LINK", "new_chat_members": []}))
+        }
+        // pyrofork's Str(None): the text "None" (D157).
+        "quote without offset and text" => {
+            Some(json!({"quote": [null, null, 0, true], "reply_to_message_id": 4}))
         }
         _ => None,
     }
@@ -354,7 +409,7 @@ fn message_fields_parse_like_pyrofork() {
         })
         .collect();
     let cases = vectors["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 228);
+    assert_eq!(cases.len(), 236);
     let mut compared = 0;
     for case in cases {
         let name = case["case"].as_str().unwrap();
@@ -377,4 +432,24 @@ fn message_fields_parse_like_pyrofork() {
 fn a_message_stays_small() {
     let size = std::mem::size_of::<Message>();
     assert!(size <= 4000, "Message is {size} bytes");
+}
+
+/// pyrofork `RequestedUser.full_name`: the names that are set, or none.
+#[test]
+fn requested_users_have_full_names() {
+    let user = |first: Option<&str>, last: Option<&str>| pyrorust::types::RequestedUser {
+        user_id: 7,
+        first_name: first.map(str::to_string),
+        last_name: last.map(str::to_string),
+        username: None,
+        photo: None,
+    };
+    assert_eq!(
+        user(Some("A"), Some("B")).full_name().as_deref(),
+        Some("A B")
+    );
+    assert_eq!(user(None, Some("B")).full_name().as_deref(), Some("B"));
+    assert_eq!(user(Some(""), Some("B")).full_name().as_deref(), Some("B"));
+    assert_eq!(user(Some("A"), None).full_name().as_deref(), Some("A"));
+    assert_eq!(user(None, None).full_name(), None);
 }

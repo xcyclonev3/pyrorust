@@ -2,13 +2,15 @@
 //! `VideoChatEnded`, `VideoChatMembersInvited`, `WebAppData`, `ChatTheme`,
 //! `BotAllowed`, `BotApp`, `GiveawayLaunched`, `ManagedBotCreated`,
 //! `ChatOwnerLeft`, `ChatOwnerChanged`, `ChatHasProtectedContentToggled`
-//! and `ChatHasProtectedContentDisableRequested`, D156).
+//! and `ChatHasProtectedContentDisableRequested`, D156; `RequestedChats`,
+//! `RequestedChat` and `RequestedUser`, D157).
 
 use std::collections::HashMap;
 
 use pyrorust_tl::{enums, types};
 
-use crate::types::{Document, Photo, User};
+use crate::types::{ChatType, Document, Photo, User};
+use crate::utils::{get_channel_id, raw_peer_id};
 
 /// A video chat was scheduled (pyrofork `VideoChatScheduled`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -195,5 +197,136 @@ impl ChatHasProtectedContentDisableRequested {
         (action.prev_value && !action.new_value).then_some(Self {
             is_expired: action.expired,
         })
+    }
+}
+
+/// Chats and users shared with the bot through a request button (pyrofork
+/// `RequestedChats`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct RequestedChats {
+    /// The id of the button.
+    pub button_id: i32,
+    /// The chats shared (none for none).
+    pub chats: Option<Vec<RequestedChat>>,
+    /// The users shared (none for none).
+    pub users: Option<Vec<RequestedUser>>,
+}
+
+/// A chat shared with the bot (pyrofork `RequestedChat`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct RequestedChat {
+    /// Its id (pyrofork's `get_channel_id` of the raw id, a basic group's too).
+    pub chat_id: i64,
+    /// `Channel` for a supergroup or channel, else `Group` (as pyrofork).
+    pub chat_type: ChatType,
+    /// Its title, when the bot asked for it.
+    pub name: Option<String>,
+    /// Its username, when the bot asked for it.
+    pub username: Option<String>,
+    /// Its photo, when the bot asked for it.
+    pub photo: Option<Photo>,
+}
+
+/// A user shared with the bot (pyrofork `RequestedUser`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct RequestedUser {
+    /// Their id.
+    pub user_id: i64,
+    /// Their first name, when the bot asked for it.
+    pub first_name: Option<String>,
+    /// Their last name, when the bot asked for it.
+    pub last_name: Option<String>,
+    /// Their username, when the bot asked for it.
+    pub username: Option<String>,
+    /// Their photo, when the bot asked for it.
+    pub photo: Option<Photo>,
+}
+
+impl RequestedUser {
+    /// The first and last names (pyrofork `full_name`).
+    pub fn full_name(&self) -> Option<String> {
+        let name = [&self.first_name, &self.last_name]
+            .into_iter()
+            .flatten()
+            .filter(|n| !n.is_empty())
+            .map(String::as_str)
+            .collect::<Vec<_>>()
+            .join(" ");
+        (!name.is_empty()).then_some(name)
+    }
+}
+
+impl RequestedChats {
+    /// pyrofork `RequestedChats._parse` of messageActionRequestedPeer (what
+    /// the user sent).
+    pub fn from_peers(button_id: i32, peers: &[enums::Peer]) -> Self {
+        let mut chats = Vec::new();
+        let mut users = Vec::new();
+        for peer in peers {
+            match peer {
+                enums::Peer::PeerUser(p) => users.push(RequestedUser {
+                    user_id: p.user_id,
+                    first_name: None,
+                    last_name: None,
+                    username: None,
+                    photo: None,
+                }),
+                other => chats.push(RequestedChat {
+                    chat_id: get_channel_id(raw_peer_id(other)),
+                    chat_type: if matches!(other, enums::Peer::PeerChannel(_)) {
+                        ChatType::Channel
+                    } else {
+                        ChatType::Group
+                    },
+                    name: None,
+                    username: None,
+                    photo: None,
+                }),
+            }
+        }
+        Self::new(button_id, chats, users)
+    }
+
+    /// pyrofork `RequestedChats._parse` of messageActionRequestedPeerSentMe
+    /// (what the bot received).
+    pub fn from_requested(button_id: i32, peers: &[enums::RequestedPeer]) -> Self {
+        // pyrofork: Photo._parse(photo, 0), for a photo that is truthy.
+        let photo = |p: &Option<enums::Photo>| p.as_ref().and_then(|p| Photo::from_raw(p, Some(0)));
+        let mut chats = Vec::new();
+        let mut users = Vec::new();
+        for peer in peers {
+            match peer {
+                enums::RequestedPeer::RequestedPeerUser(u) => users.push(RequestedUser {
+                    user_id: u.user_id,
+                    first_name: u.first_name.clone(),
+                    last_name: u.last_name.clone(),
+                    username: u.username.clone(),
+                    photo: photo(&u.photo),
+                }),
+                enums::RequestedPeer::RequestedPeerChat(c) => chats.push(RequestedChat {
+                    chat_id: get_channel_id(c.chat_id),
+                    chat_type: ChatType::Group,
+                    name: c.title.clone(),
+                    username: None,
+                    photo: photo(&c.photo),
+                }),
+                enums::RequestedPeer::RequestedPeerChannel(c) => chats.push(RequestedChat {
+                    chat_id: get_channel_id(c.channel_id),
+                    chat_type: ChatType::Channel,
+                    name: c.title.clone(),
+                    username: c.username.clone(),
+                    photo: photo(&c.photo),
+                }),
+            }
+        }
+        Self::new(button_id, chats, users)
+    }
+
+    fn new(button_id: i32, chats: Vec<RequestedChat>, users: Vec<RequestedUser>) -> Self {
+        RequestedChats {
+            button_id,
+            chats: (!chats.is_empty()).then_some(chats),
+            users: (!users.is_empty()).then_some(users),
+        }
     }
 }
