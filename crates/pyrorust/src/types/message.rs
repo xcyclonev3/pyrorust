@@ -231,7 +231,7 @@ impl MessageServiceType {
 }
 
 /// Where a forwarded message comes from (pyrofork `types.MessageOrigin`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum MessageOrigin {
     /// Sent by a user.
@@ -328,7 +328,7 @@ pub struct Message {
     /// Identifier in its chat.
     pub id: i32,
     /// The chat it belongs to (when known).
-    pub chat: Option<Chat>,
+    pub chat: Option<Box<Chat>>,
     /// The sender, for messages sent by users.
     pub from_user: Option<User>,
     /// The sender chat, for messages sent on behalf of a chat.
@@ -526,7 +526,8 @@ impl Message {
                 chat: m
                     .peer_id
                     .as_ref()
-                    .and_then(|p| Chat::from_peer(p, users, chats)),
+                    .and_then(|p| Chat::from_peer(p, users, chats))
+                    .map(Box::new),
                 ..Message::default()
             },
             enums::Message::MessageService(m) => {
@@ -537,7 +538,7 @@ impl Message {
                     outgoing: m.out,
                     mentioned: m.mentioned,
                     silent: m.silent,
-                    chat: Chat::from_peer(&m.peer_id, users, chats),
+                    chat: Chat::from_peer(&m.peer_id, users, chats).map(Box::new),
                     service,
                     reply_to_message_id: service
                         .filter(|s| s.keeps_reply_id())
@@ -560,7 +561,7 @@ impl Message {
                 let content = Some(m.message.clone()).filter(|t| !t.is_empty());
                 let mut out = Message {
                     id: m.id,
-                    chat: Chat::from_peer(&m.peer_id, users, chats),
+                    chat: Chat::from_peer(&m.peer_id, users, chats).map(Box::new),
                     date: m.date,
                     edit_date: m.edit_date,
                     edit_hide: m.edit_hide,

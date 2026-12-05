@@ -4,6 +4,7 @@ pub mod auth;
 pub mod bots;
 pub mod business;
 pub mod chat_members;
+pub mod chats;
 pub mod copy;
 pub mod files;
 pub mod forward;

@@ -318,7 +318,7 @@ fn linked_channel_and_created_chats() {
 
     let created = |kind| Message {
         service: Some(S::ChannelChatCreated),
-        chat: chat(kind),
+        chat: chat(kind).map(Box::new),
         ..Message::default()
     };
     assert!(filters::supergroup_chat_created().check(&created(ChatType::Supergroup)));

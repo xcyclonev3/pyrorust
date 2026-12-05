@@ -1,13 +1,14 @@
 //! Chats (pyrofork `types.Chat` as its `_parse_*_chat` make it, `enums.ChatType`,
-//! `ChatPhoto`, `Username`, `Restriction`, `ChatColor`, `enums.ReplyColor` and
-//! `enums.ProfileColor`).
+//! `ChatPhoto`, `Username`, `Restriction`, `ChatColor`, `enums.ReplyColor`,
+//! `enums.ProfileColor`, `Birthday` and `ChatPreview`), and the full chat of
+//! pyrofork's `Chat._parse_full`.
 
 use std::collections::HashMap;
 
 use pyrorust_tl::enums;
 
 use crate::file_id::{FileId, FileLocation, FileType, FileUniqueId, PhotoSource, MAJOR, MINOR};
-use crate::types::{ChatPermissions, User};
+use crate::types::{ChatPermissions, Message, Photo, User};
 use crate::utils::get_channel_id;
 
 /// The kind of a chat (pyrofork `enums.ChatType`).
@@ -330,8 +331,9 @@ impl ChatColor<ProfileColor> {
 
 /// A chat: a private chat, a group, a supergroup or a channel, with the
 /// fields of pyrofork's `_parse_user_chat`, `_parse_chat_chat`,
-/// `_parse_channel_chat` and `_parse_community_chat`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// `_parse_channel_chat` and `_parse_community_chat`, and those `get_chat`
+/// adds (pyrofork `_parse_full`).
+#[derive(Debug, Clone, PartialEq)]
 pub struct Chat {
     /// Bot API style id (users > 0, groups < 0, channels < -10^12).
     pub id: i64,
@@ -389,6 +391,61 @@ pub struct Chat {
     pub subscription_until_date: Option<i32>,
     /// The id of the community the chat belongs to.
     pub community_id: Option<i64>,
+    /// The members' list is hidden (get_chat).
+    pub is_participants_hidden: bool,
+    /// Aggressive anti-spam is on (get_chat).
+    pub is_antispam: bool,
+    /// Paid reactions can be sent (get_chat).
+    pub is_paid_reactions_available: bool,
+    /// Gifts can be sent to the channel (get_chat).
+    pub is_gifts_available: bool,
+    /// Messages are translated automatically (get_chat; Telegram's full
+    /// channel doesn't say, so pyrofork never sets it).
+    pub is_auto_translation_enabled: bool,
+    /// The user's bio (get_chat).
+    pub bio: Option<String>,
+    /// The group's or channel's description (get_chat).
+    pub description: Option<String>,
+    /// The chat folder (get_chat).
+    pub folder_id: Option<i32>,
+    /// The primary invite link (get_chat).
+    pub invite_link: Option<String>,
+    /// The pinned message (get_chat).
+    pub pinned_message: Option<Box<Message>>,
+    /// The sticker set's short name (get_chat).
+    pub sticker_set_name: Option<String>,
+    /// The sticker set can be changed (get_chat).
+    pub can_set_sticker_set: bool,
+    /// Seconds between two messages of a member (get_chat).
+    pub slow_mode_delay: Option<i32>,
+    /// The linked discussion group or channel (get_chat).
+    pub linked_chat: Option<Box<Chat>>,
+    /// The channel's direct messages (get_chat).
+    pub linked_forum: Option<Box<Chat>>,
+    /// The chat messages are sent as by default (get_chat).
+    pub send_as_chat: Option<Box<Chat>>,
+    /// The user's personal channel (get_chat).
+    pub personal_chat: Option<Box<Chat>>,
+    /// The user's birthday (get_chat).
+    pub birthday: Option<Birthday>,
+    /// How many reactions a message can have (get_chat).
+    pub max_reaction_count: Option<i32>,
+    /// How many gifts the user or channel has (get_chat).
+    pub gifts_count: Option<i32>,
+    /// How many administrators (get_chat).
+    pub administrators_count: Option<i32>,
+    /// How many banned members (get_chat).
+    pub banned_members_count: Option<i32>,
+    /// How many chats ask to join the community (get_chat).
+    pub chat_requests_count: Option<i32>,
+    /// The chat has welcome messages (get_chat).
+    pub has_welcome_messages: bool,
+    /// The bot guarding the chat (get_chat).
+    pub guard_bot: Option<Box<User>>,
+    /// Telegram warns about the user's unofficial app (get_chat).
+    pub uses_unofficial_app: bool,
+    /// The bot managing the user's account (get_chat).
+    pub manager_bot: Option<Box<User>>,
 }
 
 /// pyrofork `Chat._parse_community_id`.
@@ -428,6 +485,33 @@ impl Chat {
             profile_color: None,
             subscription_until_date: None,
             community_id: None,
+            is_participants_hidden: false,
+            is_antispam: false,
+            is_paid_reactions_available: false,
+            is_gifts_available: false,
+            is_auto_translation_enabled: false,
+            bio: None,
+            description: None,
+            folder_id: None,
+            invite_link: None,
+            pinned_message: None,
+            sticker_set_name: None,
+            can_set_sticker_set: false,
+            slow_mode_delay: None,
+            linked_chat: None,
+            linked_forum: None,
+            send_as_chat: None,
+            personal_chat: None,
+            birthday: None,
+            max_reaction_count: None,
+            gifts_count: None,
+            administrators_count: None,
+            banned_members_count: None,
+            chat_requests_count: None,
+            has_welcome_messages: false,
+            guard_bot: None,
+            uses_unofficial_app: false,
+            manager_bot: None,
         }
     }
 
@@ -644,5 +728,219 @@ fn photo_dc(photo: &enums::ChatPhoto) -> Option<i32> {
     match photo {
         enums::ChatPhoto::ChatPhoto(p) => Some(p.dc_id),
         enums::ChatPhoto::ChatPhotoEmpty => None,
+    }
+}
+
+/// A user's birthday (pyrofork `Birthday`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Birthday {
+    /// Day of the month.
+    pub day: i32,
+    /// Month.
+    pub month: i32,
+    /// Year, when the user shows it.
+    pub year: Option<i32>,
+}
+
+impl Birthday {
+    /// pyrofork `Birthday._parse`.
+    pub fn from_raw(birthday: &enums::Birthday) -> Birthday {
+        let enums::Birthday::Birthday(b) = birthday;
+        Birthday {
+            day: b.day,
+            month: b.month,
+            year: b.year,
+        }
+    }
+}
+
+/// A chat the user can join by an invite link but isn't in (pyrofork
+/// `ChatPreview`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChatPreview {
+    /// The title.
+    pub title: String,
+    /// `Group`, `Channel` or `Supergroup` (pyrofork: the strings "group",
+    /// "channel", "supergroup").
+    pub kind: ChatType,
+    /// How many members.
+    pub members_count: i32,
+    /// The chat's photo.
+    pub photo: Option<Photo>,
+    /// Some of the members.
+    pub members: Vec<User>,
+}
+
+impl ChatPreview {
+    /// pyrofork `ChatPreview._parse`.
+    pub fn from_raw(invite: &pyrorust_tl::types::ChatInvite) -> ChatPreview {
+        ChatPreview {
+            title: invite.title.clone(),
+            kind: if !invite.channel {
+                ChatType::Group
+            } else if invite.broadcast {
+                ChatType::Channel
+            } else {
+                ChatType::Supergroup
+            },
+            members_count: invite.participants_count,
+            photo: Photo::from_raw(&invite.photo, None),
+            members: invite
+                .participants
+                .iter()
+                .flatten()
+                .filter_map(User::from_raw)
+                .collect(),
+        }
+    }
+}
+
+/// pyrofork `Chat._parse_user`: the user of an id, from the users if it's
+/// there; none for no id.
+fn user_of(id: Option<i64>, users: &HashMap<i64, enums::User>) -> Option<Box<User>> {
+    let id = id.filter(|id| *id != 0)?;
+    Some(Box::new(
+        users
+            .get(&id)
+            .and_then(User::from_raw)
+            .unwrap_or_else(|| User {
+                id,
+                ..User::default()
+            }),
+    ))
+}
+
+impl Chat {
+    /// The private chat of a full user (pyrofork `Chat._parse_full` of a
+    /// `users.UserFull`), without what get_chat asks Telegram for (the
+    /// personal channel and the pinned message).
+    pub fn from_user_full(full: &enums::users::UserFull) -> Chat {
+        let enums::users::UserFull::UserFull(r) = full;
+        let enums::UserFull::UserFull(f) = &r.full_user;
+        let users = by_id(&r.users);
+        // pyrofork: KeyError for a user that didn't come along (D73).
+        let mut chat = users
+            .get(&f.id)
+            .and_then(Chat::from_raw_user)
+            .unwrap_or_else(|| Chat::new(f.id, ChatType::Private));
+        chat.bio = f.about.clone();
+        chat.folder_id = f.folder_id;
+        chat.birthday = f.birthday.as_ref().map(Birthday::from_raw);
+        chat.gifts_count = f.stargifts_count;
+        // Like TDLib: protected if either user turned the protection on.
+        chat.has_protected_content = f.noforwards_my_enabled || f.noforwards_peer_enabled;
+        chat.uses_unofficial_app = f.unofficial_security_risk;
+        chat.manager_bot = user_of(f.bot_manager_id, &users);
+        chat
+    }
+
+    /// A full group, channel or community (pyrofork `Chat._parse_full` of a
+    /// `messages.ChatFull`), without the pinned message get_chat asks for.
+    pub fn from_chat_full(full: &enums::messages::ChatFull) -> Chat {
+        let enums::messages::ChatFull::ChatFull(r) = full;
+        let users = by_id(&r.users);
+        let chats: HashMap<i64, &enums::Chat> =
+            r.chats.iter().map(|c| (raw_chat_id(c), c)).collect();
+        let parsed = |id: i64, fallback: Chat| {
+            chats
+                .get(&id)
+                .and_then(|c| Chat::from_raw(c))
+                .unwrap_or(fallback)
+        };
+        let (mut chat, invite, reactions_limit) = match &r.full_chat {
+            enums::ChatFull::CommunityFull(f) => {
+                let mut chat = parsed(f.id, Chat::new(get_channel_id(f.id), ChatType::Community));
+                chat.description = Some(f.about.clone()).filter(|a| !a.is_empty());
+                chat.administrators_count = f.admins_count;
+                chat.banned_members_count = f.kicked_count;
+                chat.chat_requests_count = f.peer_link_requests_pending;
+                return chat;
+            }
+            enums::ChatFull::ChatFull(f) => {
+                let mut chat = parsed(f.id, Chat::new(-f.id, ChatType::Group));
+                chat.description = Some(f.about.clone()).filter(|a| !a.is_empty());
+                chat.has_welcome_messages = f.has_welcome_messages;
+                if let enums::ChatParticipants::ChatParticipants(p) = &f.participants {
+                    chat.members_count = Some(p.participants.len() as i32);
+                }
+                chat.join_requests_count = f.requests_pending;
+                (chat, f.exported_invite.as_ref(), f.reactions_limit)
+            }
+            enums::ChatFull::ChannelFull(f) => {
+                let raw = chats.get(&f.id);
+                let mut chat = parsed(f.id, Chat::new(get_channel_id(f.id), ChatType::Supergroup));
+                chat.members_count = f.participants_count;
+                chat.join_requests_count = f.requests_pending;
+                chat.slow_mode_delay = f.slowmode_seconds;
+                chat.description = Some(f.about.clone()).filter(|a| !a.is_empty());
+                chat.can_set_sticker_set = f.can_set_stickers;
+                chat.sticker_set_name = f.stickerset.as_ref().map(|s| {
+                    let enums::StickerSet::StickerSet(s) = s;
+                    s.short_name.clone()
+                });
+                chat.is_participants_hidden = f.participants_hidden;
+                chat.is_antispam = f.antispam;
+                chat.is_paid_reactions_available = f.paid_reactions_available;
+                chat.is_gifts_available = f.stargifts_available;
+                chat.gifts_count = f.stargifts_count;
+                chat.folder_id = f.folder_id;
+                chat.administrators_count = f.admins_count;
+                chat.banned_members_count = f.kicked_count;
+                chat.has_welcome_messages = f.has_welcome_messages;
+                chat.guard_bot = user_of(f.guard_bot_id, &users);
+                chat.linked_chat = f
+                    .linked_chat_id
+                    .and_then(|id| chats.get(&id))
+                    .and_then(|c| Chat::from_raw(c))
+                    .map(Box::new);
+                let monoforum = match raw {
+                    Some(enums::Chat::Channel(c)) => c.linked_monoforum_id,
+                    _ => None,
+                };
+                chat.linked_forum = monoforum
+                    .and_then(|id| chats.get(&id))
+                    .and_then(|c| Chat::from_raw(c))
+                    .map(Box::new);
+                // pyrofork: KeyError for a chat that didn't come along (D73).
+                let owned: HashMap<i64, enums::Chat> =
+                    chats.iter().map(|(id, c)| (*id, (*c).clone())).collect();
+                chat.send_as_chat = f
+                    .default_send_as
+                    .as_ref()
+                    .and_then(|p| Chat::from_peer(p, &users, &owned))
+                    .map(Box::new);
+                (chat, f.exported_invite.as_ref(), f.reactions_limit)
+            }
+        };
+        if let Some(enums::ExportedChatInvite::ChatInviteExported(i)) = invite {
+            chat.invite_link = Some(i.link.clone());
+        }
+        chat.max_reaction_count = reactions_limit;
+        chat
+    }
+}
+
+fn by_id(users: &[enums::User]) -> HashMap<i64, enums::User> {
+    users
+        .iter()
+        .map(|u| {
+            let id = match u {
+                enums::User::User(x) => x.id,
+                enums::User::UserEmpty(x) => x.id,
+            };
+            (id, u.clone())
+        })
+        .collect()
+}
+
+fn raw_chat_id(chat: &enums::Chat) -> i64 {
+    match chat {
+        enums::Chat::ChatEmpty(x) => x.id,
+        enums::Chat::Chat(x) => x.id,
+        enums::Chat::ChatForbidden(x) => x.id,
+        enums::Chat::Channel(x) => x.id,
+        enums::Chat::ChannelForbidden(x) => x.id,
+        enums::Chat::Community(x) => x.id,
+        enums::Chat::CommunityForbidden(x) => x.id,
     }
 }

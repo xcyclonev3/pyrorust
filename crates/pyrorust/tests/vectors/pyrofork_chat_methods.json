@@ -1,0 +1,948 @@
+[
+ {
+  "case": "supergroup",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    false
+   ],
+   "bio": null,
+   "description": "About",
+   "folder_id": 1,
+   "invite_link": "https://t.me/+primary",
+   "pinned_message": [
+    5,
+    "pinned"
+   ],
+   "sticker_set_name": "set_name",
+   "slow_mode_delay": 30,
+   "linked_chat": -1000000000401,
+   "linked_forum": -1000000000402,
+   "send_as_chat": -1000000000400,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": 3,
+   "gifts_count": 6,
+   "members_count": 42,
+   "join_requests_count": 4,
+   "administrators_count": 3,
+   "banned_members_count": 2,
+   "chat_requests_count": null,
+   "guard_bot": 9,
+   "manager_bot": null,
+   "permissions": [
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  "requests": [
+   "096a7308fcbbbc2790010000000000000400000000000000",
+   "239a8cadfcbbbc279001000000000000040000000000000015c4b51c0100000022a376a605000000"
+  ],
+  "answers": [
+   "9cd1d7e540ddc4c4a749823006208d0190010000000000000541626f757400002a0000000300000002000000010000000000000000000000000000002db2312300000000000000000c2c62990000000096bd2ca2200000001568747470733a2f2f742e6d652f2b7072696d6172790000070000000000000000f1536515c4b51c0000000005000000dc4ed12d000000000100000000000000020000000000000003536574087365745f6e616d6500000000000000000000000100000091010000000000001e000000010000000400000015c4b51c000000001e37a5a290010000000000000300000006000000090000000000000015c4b51c030000004052d17a00210400000004009001000000000000040000000000000005537570657200001c01c13700f153651804129f02000a100000000092010000000000004052d17a202000000000000091010000000000000500000000000000044e6577730000001c01c13700f153654052d17a20200000000002009201000000000000060000000000000003444d731c01c13700f1536515c4b51c0100000083ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000",
+   "4eba76c700000000010000000100000015c4b51c01000000d3b900760000000000000000050000001e37a5a2900100000000000000f153650670696e6e65640015c4b51c0000000015c4b51c010000004052d17a00210400000004009001000000000000040000000000000005537570657200001c01c13700f153651804129f02000a1000000000920100000000000015c4b51c00000000"
+  ]
+ },
+ {
+  "case": "supergroup bare",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": null
+  },
+  "requests": [
+   "096a7308fcbbbc2790010000000000000400000000000000"
+  ],
+  "answers": [
+   "9cd1d7e540ddc4c400000000000000009001000000000000000000000000000000000000000000002db2312300000000000000000c2c62990000000015c4b51c000000000100000015c4b51c010000004052d17a00210000000000009001000000000000040000000000000005537570657200001c01c13700f1536515c4b51c00000000"
+  ]
+ },
+ {
+  "case": "group",
+  "chat": {
+   "id": -300,
+   "type": "GROUP",
+   "title": "Group",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": "https://t.me/+primary",
+   "pinned_message": [
+    9,
+    "group pin"
+   ],
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": 2,
+   "join_requests_count": 1,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": [
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  "requests": [
+   "340bb0ae2c01000000000000",
+   "0665c66315c4b51c0100000022a376a609000000"
+  ],
+  "answers": [
+   "9cd1d7e51b423326402022002c0100000000000000000000f893bc3c2c0100000000000015c4b51c02000000de9fe738000000000700000000000000080000000000000000f15365de9fe738000000000800000000000000070000000000000000f15365010000000c2c62990000000096bd2ca2200000001568747470733a2f2f742e6d652f2b7072696d6172790000070000000000000000f15365090000000100000015c4b51c0000000015c4b51c0100000056f2cb41000004002c010000000000000547726f757000001c01c1370500000000f15365010000001804129f02000a100000000015c4b51c0200000083ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c696365000083ccb8b103400000000000000800000000000000380000000000000003426f6201000000",
+   "eae7731d15c4b51c01000000d3b900760000000000000000090000009a01c6362c0100000000000000f153650967726f75702070696e000015c4b51c0000000015c4b51c0100000056f2cb41000004002c010000000000000547726f757000001c01c1370500000000f15365010000001804129f02000a100000000015c4b51c00000000"
+  ]
+ },
+ {
+  "case": "user",
+  "chat": {
+   "id": 7,
+   "type": "PRIVATE",
+   "title": null,
+   "username": "alice",
+   "first_name": "Alice",
+   "flags": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "bio": "Hi",
+   "description": null,
+   "folder_id": 2,
+   "invite_link": null,
+   "pinned_message": [
+    11,
+    "dm pin"
+   ],
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": -1000000000410,
+   "birthday": [
+    2,
+    3,
+    1990
+   ],
+   "max_reaction_count": null,
+   "gifts_count": 4,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": 8,
+   "permissions": null
+  },
+  "requests": [
+   "18590fb64ca5e8dd07000000000000003100000000000000",
+   "bb6b7f0a15c4b51c01000000fcbbbc279a010000000000000b00000000000000",
+   "0665c66315c4b51c0100000022a376a60b000000"
+  ],
+  "answers": [
+   "2e156d3bfd2a0cb942080000600100070700000000000000024869004bc84124000000000c2c6299000000000b0000000000000002000000061e8e6c010000000200000003000000c60700009a010000000000000100000004000000080000000000000015c4b51c010000004052d17a20200000000000009a010000000000000b0000000000000005446961727900001c01c13700f1536515c4b51c0300000083ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c696365000083ccb8b103400000000000000800000000000000380000000000000003426f620100000083ccb8b1034400000000000001f2052a010000000100000000000000085465737420626f7400000001000000",
+   "d59fff6415c4b51c010000004052d17a20200000000000009a010000000000000b0000000000000005446961727900001c01c13700f15365",
+   "eae7731d15c4b51c01000000d3b9007600000000000000000b00000022175159070000000000000000f1536506646d2070696e0015c4b51c0000000015c4b51c0000000015c4b51c0100000083ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000"
+  ]
+ },
+ {
+  "case": "me",
+  "chat": {
+   "id": 5000000001,
+   "type": "BOT",
+   "title": null,
+   "username": null,
+   "first_name": "Test bot",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": [
+    1,
+    1,
+    null
+   ],
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": null
+  },
+  "requests": [
+   "18590fb6c97ea07d"
+  ],
+  "answers": [
+   "2e156d3bfd2a0cb9000000002000000001f2052a010000004bc84124000000000c2c62990000000000000000061e8e6c00000000010000000100000015c4b51c0000000015c4b51c0300000083ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c696365000083ccb8b103400000000000000800000000000000380000000000000003426f620100000083ccb8b1034400000000000001f2052a010000000100000000000000085465737420626f7400000001000000"
+  ]
+ },
+ {
+  "case": "user pinned zero",
+  "chat": {
+   "id": 8,
+   "type": "BOT",
+   "title": null,
+   "username": null,
+   "first_name": "Bob",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": null
+  },
+  "requests": [
+   "18590fb64ca5e8dd08000000000000003800000000000000"
+  ],
+  "answers": [
+   "2e156d3bfd2a0cb9400000000000000008000000000000004bc84124000000000c2c629900000000000000000000000015c4b51c0000000015c4b51c0300000083ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c696365000083ccb8b103400000000000000800000000000000380000000000000003426f620100000083ccb8b1034400000000000001f2052a010000000100000000000000085465737420626f7400000001000000"
+  ]
+ },
+ {
+  "case": "community",
+  "chat": {
+   "id": -1000000000500,
+   "type": "COMMUNITY",
+   "title": "Club",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": "Club about",
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": 2,
+   "banned_members_count": 1,
+   "chat_requests_count": 3,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": null
+  },
+  "requests": [
+   "096a7308fcbbbc27f4010000000000000a00000000000000"
+  ],
+  "answers": [
+   "9cd1d7e5fb02677007000000f4010000000000000a436c75622061626f7574002db23123000000000000000015c4b51c0000000002000000010000000300000015c4b51c0100000054e9ef650020000000000000f4010000000000000a0000000000000004436c75620000001c01c13700f1536515c4b51c00000000"
+  ]
+ },
+ {
+  "case": "link member",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": null
+  },
+  "requests": [
+   "bbb1ad3e08416243645f313233000000",
+   "096a7308fcbbbc2790010000000000000400000000000000"
+  ],
+  "answers": [
+   "7c6d685a4052d17a00210000000000009001000000000000040000000000000005537570657200001c01c13700f15365",
+   "9cd1d7e540ddc4c400000000000000009001000000000000000000000000000000000000000000002db2312300000000000000000c2c62990000000015c4b51c000000000100000015c4b51c010000004052d17a00210000000000009001000000000000040000000000000005537570657200001c01c13700f1536515c4b51c00000000"
+  ]
+ },
+ {
+  "case": "link preview",
+  "preview": [
+   "Secret",
+   "supergroup",
+   12,
+   false,
+   [
+    7,
+    8
+   ]
+  ],
+  "requests": [
+   "bbb1ad3e08416243645f313233000000"
+  ],
+  "answers": [
+   "02379d5c1100000006536563726574002db2312300000000000000000c00000015c4b51c0200000083ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c696365000083ccb8b103400000000000000800000000000000380000000000000003426f620100000001000000"
+  ]
+ },
+ {
+  "case": "restrict all",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": [
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  "requests": [
+   "81cde696fcbbbc27900100000000000004000000000000004ca5e8dd070000000000000031000000000000001804129f0000000000000000"
+  ],
+  "answers": [
+   "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c010000004052d17a00210400000004009001000000000000040000000000000005537570657200001c01c13700f153651804129f02000a100000000092010000000000000000000000000000"
+  ]
+ },
+ {
+  "case": "restrict none",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": [
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  "requests": [
+   "81cde696fcbbbc27900100000000000004000000000000004ca5e8dd070000000000000031000000000000001804129fc685060c00000000"
+  ],
+  "answers": [
+   "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c010000004052d17a00210400000004009001000000000000040000000000000005537570657200001c01c13700f153651804129f02000a100000000092010000000000000000000000000000"
+  ]
+ },
+ {
+  "case": "restrict messages",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": [
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  "requests": [
+   "096a7308fcbbbc2790010000000000000400000000000000",
+   "81cde696fcbbbc27900100000000000004000000000000004ca5e8dd070000000000000031000000000000001804129f0000020000000000"
+  ],
+  "answers": [
+   "9cd1d7e540ddc4c400000000000000009001000000000000000000000000000000000000000000002db2312300000000000000000c2c62990000000015c4b51c000000000100000015c4b51c010000004052d17a00210400000004009001000000000000040000000000000005537570657200001c01c13700f153651804129f02000a1000000000920100000000000015c4b51c00000000",
+   "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c010000004052d17a00210400000004009001000000000000040000000000000005537570657200001c01c13700f153651804129f02000a100000000092010000000000000000000000000000"
+  ]
+ },
+ {
+  "case": "restrict media",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": [
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  "requests": [
+   "096a7308fcbbbc2790010000000000000400000000000000",
+   "81cde696fcbbbc27900100000000000004000000000000004ca5e8dd070000000000000031000000000000001804129ff801f80510ff5365"
+  ],
+  "answers": [
+   "9cd1d7e540ddc4c400000000000000009001000000000000000000000000000000000000000000002db2312300000000000000000c2c62990000000015c4b51c000000000100000015c4b51c010000004052d17a00210400000004009001000000000000040000000000000005537570657200001c01c13700f153651804129f02000a1000000000920100000000000015c4b51c00000000",
+   "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c010000004052d17a00210400000004009001000000000000040000000000000005537570657200001c01c13700f153651804129f02000a100000000092010000000000000000000000000000"
+  ]
+ },
+ {
+  "case": "restrict open chat",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": [
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  "requests": [
+   "096a7308fcbbbc2790010000000000000400000000000000",
+   "81cde696fcbbbc27900100000000000004000000000000004ca5e8dd070000000000000031000000000000001804129f0080000000000000"
+  ],
+  "answers": [
+   "9cd1d7e540ddc4c400000000000000009001000000000000000000000000000000000000000000002db2312300000000000000000c2c62990000000015c4b51c000000000100000015c4b51c010000004052d17a00210000000000009001000000000000040000000000000005537570657200001c01c13700f1536515c4b51c00000000",
+   "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c010000004052d17a00210400000004009001000000000000040000000000000005537570657200001c01c13700f153651804129f02000a100000000092010000000000000000000000000000"
+  ]
+ },
+ {
+  "case": "permissions all",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": [
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  "requests": [
+   "416b86a5fcbbbc27900100000000000004000000000000001804129fc685061c00000000"
+  ],
+  "answers": [
+   "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c010000004052d17a00210400000004009001000000000000040000000000000005537570657200001c01c13700f153651804129f02000a100000000092010000000000000000000000000000"
+  ]
+ },
+ {
+  "case": "permissions all chat list",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": [
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  "requests": [
+   "416b86a5fcbbbc27900100000000000004000000000000001804129f0000000000000000"
+  ],
+  "answers": [
+   "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c010000004052d17a00210400000004009001000000000000040000000000000005537570657200001c01c13700f153651804129f02000a100000000092010000000000000000000000000000"
+  ]
+ },
+ {
+  "case": "permissions keep",
+  "chat": {
+   "id": -1000000000400,
+   "type": "SUPERGROUP",
+   "title": "Super",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": [
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  "requests": [
+   "096a7308fcbbbc2790010000000000000400000000000000",
+   "416b86a5fcbbbc27900100000000000004000000000000001804129f00040a1000000000"
+  ],
+  "answers": [
+   "9cd1d7e540ddc4c400000000000000009001000000000000000000000000000000000000000000002db2312300000000000000000c2c62990000000015c4b51c000000000100000015c4b51c010000004052d17a00210400000004009001000000000000040000000000000005537570657200001c01c13700f153651804129f02000a1000000000920100000000000015c4b51c00000000",
+   "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c010000004052d17a00210400000004009001000000000000040000000000000005537570657200001c01c13700f153651804129f02000a100000000092010000000000000000000000000000"
+  ]
+ },
+ {
+  "case": "permissions group",
+  "chat": {
+   "id": -300,
+   "type": "GROUP",
+   "title": "Group",
+   "username": null,
+   "first_name": null,
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": 5,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": [
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  "requests": [
+   "340bb0ae2c01000000000000",
+   "0665c66315c4b51c0100000022a376a609000000",
+   "416b86a5b95ca9352c010000000000001804129f0000020200000000"
+  ],
+  "answers": [
+   "9cd1d7e51b423326402022002c0100000000000000000000f893bc3c2c0100000000000015c4b51c02000000de9fe738000000000700000000000000080000000000000000f15365de9fe738000000000800000000000000070000000000000000f15365010000000c2c62990000000096bd2ca2200000001568747470733a2f2f742e6d652f2b7072696d6172790000070000000000000000f15365090000000100000015c4b51c0000000015c4b51c0100000056f2cb41000004002c010000000000000547726f757000001c01c1370500000000f15365010000001804129f02000a100000000015c4b51c0200000083ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c696365000083ccb8b103400000000000000800000000000000380000000000000003426f6201000000",
+   "eae7731d15c4b51c01000000d3b900760000000000000000090000009a01c6362c0100000000000000f153650967726f75702070696e000015c4b51c0000000015c4b51c0100000056f2cb41000004002c010000000000000547726f757000001c01c1370500000000f15365010000001804129f02000a100000000015c4b51c00000000",
+   "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c0100000056f2cb41000004002c010000000000000547726f757000001c01c1370500000000f15365010000001804129f02000a10000000000000000000000000"
+  ]
+ }
+]
