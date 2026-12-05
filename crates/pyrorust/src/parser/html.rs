@@ -403,7 +403,7 @@ fn comment_end(c: &[char], i: usize) -> Option<usize> {
 }
 
 /// `re.sub(r"^\s*(<[\w<>=\s\"]*>)\s*", r"\1", text)`
-fn strip_leading(text: &str) -> String {
+pub(crate) fn strip_leading(text: &str) -> String {
     let chars: Vec<char> = text.chars().collect();
     let mut i = 0;
     while i < chars.len() && py_isspace(chars[i]) {

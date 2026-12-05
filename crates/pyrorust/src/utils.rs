@@ -1,6 +1,9 @@
 //! Peer id helpers (port of the peer parts of pyrogram/utils.py).
 
+use std::sync::LazyLock;
+
 use pyrorust_tl::enums;
+use regex::Regex;
 
 /// Lowest channel peer id.
 pub const MIN_CHANNEL_ID: i64 = -100_999_999_999_999;
@@ -156,6 +159,21 @@ fn write_py_json_string(s: &str, out: &mut String) {
         }
     }
     out.push('"');
+}
+
+static URL_RE: LazyLock<Regex> = LazyLock::new(|| {
+    #[allow(clippy::unwrap_used)] // A constant pattern.
+    Regex::new(r"(https?)://([\w_-]+(?:(?:\.[\w_-]+)+))([\w.,@?^=%&:/~+#-]*[\w@?^=%&/~+#-])")
+        .unwrap()
+});
+
+/// pyrofork `get_first_url`: the first http(s) address of a text, after
+/// the HTML parser's trimming of leading and closing tags.
+pub fn get_first_url(text: &str) -> Option<String> {
+    let text = crate::parser::utils::strip_closing_tags(&crate::parser::html::strip_leading(text));
+    URL_RE
+        .captures(&text)
+        .map(|c| format!("{}://{}{}", &c[1], &c[2], &c[3]))
 }
 
 #[cfg(test)]

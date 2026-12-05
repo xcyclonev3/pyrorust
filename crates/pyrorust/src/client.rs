@@ -1876,7 +1876,7 @@ fn channel_of(message: &enums::Message) -> Option<i64> {
     }
 }
 
-fn minimal_chat(id: i64) -> Chat {
+pub(crate) fn minimal_chat(id: i64) -> Chat {
     let kind = match get_peer_type(id) {
         Some(PeerType::Chat) => ChatType::Group,
         Some(PeerType::Channel) => ChatType::Supergroup,

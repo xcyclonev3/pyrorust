@@ -80,5 +80,6 @@ pub use methods::text_composition::{
 };
 pub use methods::todo::{EditChecklistOptions, SendTodoOptions};
 pub use methods::translations::{TranslateTextOptions, MIN_LISTENED_DURATION};
+pub use methods::web_page::SendWebPageOptions;
 pub use methods::welcome_messages::WelcomeMessageOptions;
 pub use types::{Downloadable, MediaFile};
