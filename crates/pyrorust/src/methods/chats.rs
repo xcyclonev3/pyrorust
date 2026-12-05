@@ -755,3 +755,267 @@ impl Client {
         Ok(true)
     }
 }
+
+fn not_a_user() -> ClientError {
+    ClientError::InvalidArgument("the user id must belong to a user")
+}
+
+impl Client {
+    async fn input_users<P: Into<PeerRef>>(
+        &self,
+        users: impl IntoIterator<Item = P>,
+    ) -> Result<Vec<enums::InputUser>, ClientError> {
+        let mut out = Vec::new();
+        for user in users {
+            let peer = self.resolve_peer(user).await?;
+            out.push(input_user(&peer).ok_or_else(not_a_user)?);
+        }
+        Ok(out)
+    }
+
+    /// Makes a basic group with these users (pyrofork `create_group`; it
+    /// reads the chat where messages.invitedUsers doesn't have it and fails,
+    /// pyrorust reads it from the answer's updates, D75).
+    pub async fn create_group<P: Into<PeerRef>>(
+        &self,
+        title: &str,
+        users: impl IntoIterator<Item = P>,
+    ) -> Result<Chat, ClientError> {
+        let users = self.input_users(users).await?;
+        let enums::messages::InvitedUsers::InvitedUsers(r) = self
+            .invoke(&functions::messages::CreateChat {
+                users,
+                title: title.to_string(),
+                ttl_period: None,
+            })
+            .await?;
+        updates_chats(&r.updates)
+            .first()
+            .and_then(Chat::from_raw)
+            .ok_or(ClientError::UnexpectedAnswer(
+                "a new group without its chat",
+            ))
+    }
+
+    async fn create_channel_kind(
+        &self,
+        title: &str,
+        description: &str,
+        broadcast: bool,
+    ) -> Result<Chat, ClientError> {
+        let answer = self
+            .invoke(&functions::channels::CreateChannel {
+                broadcast,
+                megagroup: !broadcast,
+                for_import: false,
+                forum: false,
+                title: title.to_string(),
+                about: description.to_string(),
+                geo_point: None,
+                address: None,
+                ttl_period: None,
+            })
+            .await?;
+        updates_chats(&answer)
+            .first()
+            .and_then(Chat::from_raw)
+            .ok_or(ClientError::UnexpectedAnswer(
+                "a new channel without its chat",
+            ))
+    }
+
+    /// Makes a channel (pyrofork `create_channel`).
+    pub async fn create_channel(
+        &self,
+        title: &str,
+        description: &str,
+    ) -> Result<Chat, ClientError> {
+        self.create_channel_kind(title, description, true).await
+    }
+
+    /// Makes a supergroup (pyrofork `create_supergroup`).
+    pub async fn create_supergroup(
+        &self,
+        title: &str,
+        description: &str,
+    ) -> Result<Chat, ClientError> {
+        self.create_channel_kind(title, description, false).await
+    }
+
+    /// Adds users to a chat (pyrofork `add_chat_members`): one request a
+    /// user for a basic group, which forwards them up to `forward_limit` old
+    /// messages (pyrofork's default 100), one for all in a supergroup or
+    /// channel.
+    pub async fn add_chat_members<P: Into<PeerRef>>(
+        &self,
+        chat: impl Into<PeerRef>,
+        users: impl IntoIterator<Item = P>,
+        forward_limit: i32,
+    ) -> Result<bool, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        if let enums::InputPeer::InputPeerChat(c) = &peer {
+            for user in users {
+                let user = self.resolve_peer(user).await?;
+                self.invoke(&functions::messages::AddChatUser {
+                    chat_id: c.chat_id,
+                    user_id: input_user(&user).ok_or_else(not_a_user)?,
+                    fwd_limit: forward_limit,
+                })
+                .await?;
+            }
+        } else {
+            let users = self.input_users(users).await?;
+            self.invoke(&functions::channels::InviteToChannel {
+                channel: input_channel(&peer).ok_or_else(not_a_channel)?,
+                users,
+            })
+            .await?;
+        }
+        Ok(true)
+    }
+
+    /// The chats the account can send messages as in a chat (pyrofork
+    /// `get_send_as_chats`).
+    pub async fn get_send_as_chats(
+        &self,
+        chat: impl Into<PeerRef>,
+    ) -> Result<Vec<Chat>, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let enums::channels::SendAsPeers::SendAsPeers(r) = self
+            .invoke(&functions::channels::GetSendAs {
+                for_paid_reactions: false,
+                for_live_stories: false,
+                peer,
+            })
+            .await?;
+        let users = super::chat_members::users_by_id(r.users);
+        let chats: std::collections::HashMap<i64, enums::Chat> = r
+            .chats
+            .into_iter()
+            .filter_map(|c| crate::client::raw_chat_id(&c).map(|id| (id, c)))
+            .collect();
+        Ok(r.peers
+            .iter()
+            .map(|p| {
+                let enums::SendAsPeer::SendAsPeer(p) = p;
+                // pyrofork: KeyError for a peer that didn't come along.
+                Chat::from_peer(&p.peer, &users, &chats).unwrap_or_else(|| Chat::minimal(&p.peer))
+            })
+            .collect())
+    }
+
+    /// Sets the chat the account sends messages as in a chat (pyrofork
+    /// `set_send_as_chat`).
+    pub async fn set_send_as_chat(
+        &self,
+        chat: impl Into<PeerRef>,
+        send_as: impl Into<PeerRef>,
+    ) -> Result<bool, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let send_as = self.resolve_peer(send_as).await?;
+        self.invoke(&functions::messages::SaveDefaultSendAs { peer, send_as })
+            .await
+    }
+
+    /// Deletes a member's messages in a supergroup (pyrofork
+    /// `delete_user_history`): false when nothing was deleted.
+    pub async fn delete_user_history(
+        &self,
+        chat: impl Into<PeerRef>,
+        user: impl Into<PeerRef>,
+    ) -> Result<bool, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let participant = self.resolve_peer(user).await?;
+        let enums::messages::AffectedHistory::AffectedHistory(r) = self
+            .invoke(&functions::channels::DeleteParticipantHistory {
+                channel: input_channel(&peer).ok_or_else(not_a_channel)?,
+                participant,
+            })
+            .await?;
+        Ok(r.pts_count != 0)
+    }
+
+    /// How many members of a chat are online (pyrofork
+    /// `get_chat_online_count`).
+    pub async fn get_chat_online_count(
+        &self,
+        chat: impl Into<PeerRef>,
+    ) -> Result<i32, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let enums::ChatOnlines::ChatOnlines(r) = self
+            .invoke(&functions::messages::GetOnlines { peer })
+            .await?;
+        Ok(r.onlines)
+    }
+
+    /// Makes a user the owner of a group, supergroup or channel, proven
+    /// with the account's two-step verification password (pyrofork
+    /// `transfer_chat_ownership`).
+    pub async fn transfer_chat_ownership(
+        &self,
+        chat: impl Into<PeerRef>,
+        user: impl Into<PeerRef>,
+        password: &str,
+    ) -> Result<bool, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let user = self.resolve_peer(user).await?;
+        if !matches!(
+            peer,
+            enums::InputPeer::InputPeerChannel(_) | enums::InputPeer::InputPeerChat(_)
+        ) {
+            return Err(ClientError::InvalidArgument(
+                "the chat id must belong to a basic group, channel or supergroup",
+            ));
+        }
+        let enums::InputPeer::InputPeerUser(_) = user else {
+            return Err(not_a_user());
+        };
+        let password = self.password_check(password).await?;
+        self.invoke(&functions::messages::EditChatCreator {
+            peer,
+            user_id: input_user(&user).ok_or_else(not_a_user)?,
+            password,
+        })
+        .await?;
+        Ok(true)
+    }
+
+    /// Sets a member's tag in a chat (pyrofork `set_chat_member_tag`).
+    pub async fn set_chat_member_tag(
+        &self,
+        chat: impl Into<PeerRef>,
+        user: impl Into<PeerRef>,
+        tag: &str,
+    ) -> Result<bool, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let participant = self.resolve_peer(user).await?;
+        self.invoke(&functions::messages::EditChatParticipantRank {
+            peer,
+            participant,
+            rank: tag.to_string(),
+        })
+        .await?;
+        Ok(true)
+    }
+
+    /// Who would own a chat after the account leaves it (pyrofork
+    /// `get_chat_owner_after_leaving`).
+    pub async fn get_chat_owner_after_leaving(
+        &self,
+        chat: impl Into<PeerRef>,
+    ) -> Result<Option<crate::types::User>, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        if !matches!(
+            peer,
+            enums::InputPeer::InputPeerChannel(_) | enums::InputPeer::InputPeerChat(_)
+        ) {
+            return Err(ClientError::InvalidArgument(
+                "the chat id must belong to a basic group, supergroup or channel",
+            ));
+        }
+        let user = self
+            .invoke(&functions::messages::GetFutureChatCreatorAfterLeave { peer })
+            .await?;
+        Ok(crate::types::User::from_raw(&user))
+    }
+}
