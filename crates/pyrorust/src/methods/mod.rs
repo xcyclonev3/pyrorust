@@ -29,6 +29,7 @@ pub mod media;
 pub mod media_group;
 pub mod media_misc;
 pub mod message_edits;
+pub mod message_replies;
 pub mod messages;
 pub mod password;
 pub mod payments;

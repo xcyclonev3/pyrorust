@@ -226,6 +226,8 @@ pub struct SendOptions {
     pub allow_paid_broadcast: bool,
     /// Show the link preview (or a caption's media) above the text.
     pub invert_media: bool,
+    /// A message effect (private chats; send_message).
+    pub message_effect_id: Option<i64>,
     /// A keyboard.
     pub reply_markup: Option<crate::types::ReplyMarkup>,
     /// Send or edit on behalf of the business account of this connection
@@ -1544,7 +1546,7 @@ impl Client {
             schedule_repeat_period: None,
             send_as: None,
             quick_reply_shortcut: None,
-            effect: None,
+            effect: options.message_effect_id,
             allow_paid_stars: None,
             suggested_post: None,
             rich_message: None,
