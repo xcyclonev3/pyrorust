@@ -1,6 +1,7 @@
 //! Login methods (port of pyrogram/methods/auth: send_code, resend_code,
 //! sign_in, check_password, get_password_hint, send_recovery_code,
-//! recover_password, log_out) and the login flow of pyrofork's
+//! recover_password, log_out, get_active_sessions, dismiss_web_token) and
+//! the login flow of pyrofork's
 //! `Client.authorize`, with the questions asked through [`LoginInput`]
 //! instead of the terminal.
 
@@ -14,7 +15,7 @@ use pyrorust_session::InvocationError;
 use pyrorust_tl::{enums, functions, types};
 
 use crate::methods::bots::{accepted_url, url_auth_info};
-use crate::types::{LoginUrlInfo, SentCode, User};
+use crate::types::{ActiveSessions, LoginUrlInfo, SentCode, User};
 use crate::{Client, ClientError};
 
 /// A boxed future, for [`LoginInput`] implementations.
@@ -343,6 +344,24 @@ impl Client {
             })
             .await?;
         accepted_url(result, link.to_string())
+    }
+
+    /// The sessions logged in to the account (pyrofork
+    /// `get_active_sessions`).
+    pub async fn get_active_sessions(&self) -> Result<ActiveSessions, ClientError> {
+        let authorizations = self
+            .invoke(&functions::account::GetAuthorizations {})
+            .await?;
+        Ok(ActiveSessions::from_raw(&authorizations))
+    }
+
+    /// Refuses the login of a website by its web token (pyrofork
+    /// `dismiss_web_token`).
+    pub async fn dismiss_web_token(&self, token: &str) -> Result<bool, ClientError> {
+        self.invoke(&functions::auth::CancelWebTokenAuthorization {
+            web_auth_token: token.to_string(),
+        })
+        .await
     }
 }
 

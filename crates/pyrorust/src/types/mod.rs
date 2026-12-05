@@ -52,7 +52,7 @@ mod welcome_message;
 mod widget;
 mod widget_query;
 
-pub use auth::{NextCodeType, SentCode, SentCodeType};
+pub use auth::{ActiveSession, ActiveSessions, NextCodeType, SentCode, SentCodeType};
 pub use bot_command::{BotCommand, BotCommandScope};
 pub use bot_info::{
     BotAccessSettings, BotInfo, ChatJoinResultType, CollectibleItemInfo, LoginUrlInfo, MenuButton,

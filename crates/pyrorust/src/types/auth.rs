@@ -1,5 +1,6 @@
 //! Login types (pyrofork `types.SentCode`, `enums.SentCodeType`,
-//! `enums.NextCodeType`).
+//! `enums.NextCodeType`) and the account's sessions (`ActiveSession`,
+//! `ActiveSessions`, D148).
 
 use pyrorust_tl::enums;
 
@@ -121,6 +122,103 @@ impl SentCode {
             phone_code_hash: raw.phone_code_hash.clone(),
             next_type: raw.next_type.as_ref().map(NextCodeType::from_raw),
             timeout: raw.timeout,
+        }
+    }
+}
+
+/// A date, `None` for 0 (pyrofork `utils.timestamp_to_datetime`).
+fn time(date: i32) -> Option<i32> {
+    (date != 0).then_some(date)
+}
+
+/// A session logged in to the account (pyrofork `ActiveSession`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ActiveSession {
+    /// Its id.
+    pub id: i64,
+    /// The device's model.
+    pub device_model: String,
+    /// The device's platform.
+    pub platform: String,
+    /// The version of its operating system.
+    pub system_version: String,
+    /// The API id of the application.
+    pub api_id: i32,
+    /// The application's name.
+    pub application_name: String,
+    /// The application's version.
+    pub application_version: String,
+    /// When it logged in.
+    pub log_in_date: Option<i32>,
+    /// When it was last used.
+    pub last_active_date: Option<i32>,
+    /// Its IP address.
+    pub ip_address: String,
+    /// Where it was last used (the region).
+    pub location: String,
+    /// The country of that place.
+    pub country: String,
+    /// This session.
+    pub is_current: bool,
+    /// The two-step verification password is still to be given.
+    pub is_password_pending: bool,
+    /// Not confirmed yet (a login on a new device).
+    pub is_unconfirmed: bool,
+    /// It takes secret chats.
+    pub can_accept_secret_chats: bool,
+    /// It takes calls.
+    pub can_accept_calls: bool,
+    /// An official application.
+    pub is_official_application: bool,
+}
+
+impl ActiveSession {
+    /// pyrofork `ActiveSession._parse`.
+    pub fn from_raw(session: &enums::Authorization) -> ActiveSession {
+        let enums::Authorization::Authorization(s) = session;
+        ActiveSession {
+            id: s.hash,
+            device_model: s.device_model.clone(),
+            platform: s.platform.clone(),
+            system_version: s.system_version.clone(),
+            api_id: s.api_id,
+            application_name: s.app_name.clone(),
+            application_version: s.app_version.clone(),
+            log_in_date: time(s.date_created),
+            last_active_date: time(s.date_active),
+            ip_address: s.ip.clone(),
+            location: s.region.clone(),
+            country: s.country.clone(),
+            is_current: s.current,
+            is_password_pending: s.password_pending,
+            is_unconfirmed: s.unconfirmed,
+            can_accept_secret_chats: !s.encrypted_requests_disabled,
+            can_accept_calls: !s.call_requests_disabled,
+            is_official_application: s.official_app,
+        }
+    }
+}
+
+/// The sessions logged in to the account (pyrofork `ActiveSessions`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ActiveSessions {
+    /// Days after which a session that isn't used is logged out.
+    pub inactive_session_ttl_days: i32,
+    /// The sessions.
+    pub active_sessions: Vec<ActiveSession>,
+}
+
+impl ActiveSessions {
+    /// pyrofork `ActiveSessions._parse`.
+    pub fn from_raw(authorizations: &enums::account::Authorizations) -> ActiveSessions {
+        let enums::account::Authorizations::Authorizations(a) = authorizations;
+        ActiveSessions {
+            inactive_session_ttl_days: a.authorization_ttl_days,
+            active_sessions: a
+                .authorizations
+                .iter()
+                .map(ActiveSession::from_raw)
+                .collect(),
         }
     }
 }

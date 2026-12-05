@@ -1,0 +1,111 @@
+{
+ "cases": [
+  {
+   "case": "sessions",
+   "result": {
+    "inactive_session_ttl_days": 180,
+    "active_sessions": [
+     {
+      "id": 0,
+      "device_model": "Pixel",
+      "platform": "Android",
+      "system_version": "14",
+      "api_id": 6,
+      "application_name": "Telegram",
+      "application_version": "11.0",
+      "log_in_date": 1700000000,
+      "last_active_date": 1700000060,
+      "ip_address": "10.0.0.1",
+      "location": "Jakarta",
+      "country": "ID",
+      "is_current": true,
+      "is_password_pending": false,
+      "is_unconfirmed": false,
+      "can_accept_secret_chats": true,
+      "can_accept_calls": true,
+      "is_official_application": true
+     },
+     {
+      "id": -5,
+      "device_model": "Pixel",
+      "platform": "Android",
+      "system_version": "14",
+      "api_id": 99,
+      "application_name": "Bot",
+      "application_version": "11.0",
+      "log_in_date": null,
+      "last_active_date": null,
+      "ip_address": "10.0.0.1",
+      "location": "Jakarta",
+      "country": "ID",
+      "is_current": false,
+      "is_password_pending": true,
+      "is_unconfirmed": true,
+      "can_accept_secret_chats": false,
+      "can_accept_calls": false,
+      "is_official_application": false
+     },
+     {
+      "id": 77,
+      "device_model": "Pixel",
+      "platform": "Android",
+      "system_version": "14",
+      "api_id": 6,
+      "application_name": "Telegram",
+      "application_version": "11.0",
+      "log_in_date": 1700000000,
+      "last_active_date": 1700000060,
+      "ip_address": "10.0.0.1",
+      "location": "",
+      "country": "",
+      "is_current": false,
+      "is_password_pending": false,
+      "is_unconfirmed": false,
+      "can_accept_secret_chats": false,
+      "can_accept_calls": true,
+      "is_official_application": false
+     }
+    ]
+   },
+   "requests": [
+    "58c120e3"
+   ],
+   "answers": [
+    "a08eff4bb400000015c4b51c030000001dd601ad03000000000000000000000005506978656c000007416e64726f696402313400060000000854656c656772616d0000000431312e3000000000f153653cf153650831302e302e302e3100000002494400074a616b617274611dd601ad3c000000fbffffffffffffff05506978656c000007416e64726f6964023134006300000003426f740431312e3000000000000000000000000831302e302e302e3100000002494400074a616b617274611dd601ad080000004d0000000000000005506978656c000007416e64726f696402313400060000000854656c656772616d0000000431312e3000000000f153653cf153650831302e302e302e310000000000000000000000"
+   ]
+  },
+  {
+   "case": "no sessions",
+   "result": {
+    "inactive_session_ttl_days": 7,
+    "active_sessions": []
+   },
+   "requests": [
+    "58c120e3"
+   ],
+   "answers": [
+    "a08eff4b0700000015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "dismiss",
+   "result": true,
+   "requests": [
+    "a1ad0d4907746f6b656e2d31"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "dismiss refused",
+   "result": false,
+   "requests": [
+    "a1ad0d4900000000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  }
+ ]
+}
