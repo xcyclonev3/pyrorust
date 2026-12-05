@@ -43,7 +43,7 @@ pub(crate) struct InputMessageContent {
 }
 
 impl InputMessageContent {
-    fn is_empty(&self) -> bool {
+    pub(crate) fn is_empty(&self) -> bool {
         self.message.is_none() && self.media.is_none() && self.rich_message.is_none()
     }
 }

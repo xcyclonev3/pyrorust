@@ -6,6 +6,7 @@ mod callback_query;
 mod chat;
 mod chat_member;
 mod dialog;
+mod ephemeral_message;
 mod folder;
 mod inline_query;
 mod inline_query_result;
@@ -15,6 +16,7 @@ mod media;
 mod message;
 mod message_entity;
 mod poll;
+mod report;
 pub(crate) mod rich_messages;
 mod user;
 mod welcome_message;
@@ -31,6 +33,7 @@ pub use chat_member::{
     ChatMemberStatus, ChatMemberUpdated, ChatMembersFilter, ChatPermissions,
 };
 pub use dialog::{Dialog, DraftMessage};
+pub use ephemeral_message::EphemeralMessage;
 pub use folder::{ExportedFolderLink, Folder, FolderColor, FolderUpdate};
 pub use inline_query::{ChosenInlineResult, InlineQuery};
 pub use inline_query_result::{
@@ -60,6 +63,7 @@ pub use message_entity::{MessageEntity, MessageEntityType};
 pub use poll::{
     InputPollOption, Poll, PollMedia, PollOption, PollVoteStatistics, StatisticalGraph,
 };
+pub use report::{ReportOption, ReportResult, ReportResultType};
 pub(crate) use rich_messages::RichMessageCopy;
 pub use rich_messages::{
     InlineButton, InputPageBlock, InputPageBlockListItem, InputRichMessage, InputRichMessageMedia,

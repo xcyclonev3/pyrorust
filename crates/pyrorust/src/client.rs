@@ -5,6 +5,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::Duration;
 
 use pyrorust_crypto::RsaPublicKey;
 use pyrorust_errors::RpcErrorKind;
@@ -776,16 +777,44 @@ impl Client {
             policy.sleep_threshold = threshold;
         }
         let timeout = session.config().request_timeout;
+        self.invoke_with_policy(session, request, &policy, timeout)
+            .await
+    }
+
+    /// [`Client::invoke`] without retries, failing after `timeout` (pyrofork's
+    /// `invoke(..., retries=0, timeout=...)`).
+    pub(crate) async fn invoke_once<R: RemoteCall>(
+        &self,
+        request: &R,
+        timeout: Duration,
+    ) -> Result<R::Return, ClientError> {
+        let session = self.session().await?;
+        let policy = RetryPolicy {
+            retries: 0,
+            ..session.config().retry.clone()
+        };
+        self.invoke_with_policy(&session, request, &policy, timeout)
+            .await
+    }
+
+    /// [`Client::invoke_on`] with its retry policy and timeout.
+    async fn invoke_with_policy<R: RemoteCall>(
+        &self,
+        session: &Session,
+        request: &R,
+        policy: &RetryPolicy,
+        timeout: Duration,
+    ) -> Result<R::Return, ClientError> {
         let result = if self.inner.config.no_updates {
             session
                 .invoke_with(
                     &functions::InvokeWithoutUpdates { query: request },
-                    &policy,
+                    policy,
                     timeout,
                 )
                 .await?
         } else {
-            session.invoke_with(request, &policy, timeout).await?
+            session.invoke_with(request, policy, timeout).await?
         };
         let (mut users, mut chats) = (Vec::new(), Vec::new());
         result.collect_peers(&mut users, &mut chats);
@@ -1774,7 +1803,7 @@ fn gap_queue(
     }
 }
 
-fn user_id(user: &enums::User) -> i64 {
+pub(crate) fn user_id(user: &enums::User) -> i64 {
     match user {
         enums::User::User(u) => u.id,
         enums::User::UserEmpty(u) => u.id,
