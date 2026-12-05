@@ -232,6 +232,7 @@ async def main():
             "https://example.com/a.jpg", has_spoiler=True, caption="<b>u</b>",
             parse_mode=enums.ParseMode.HTML))),
         ("inline_photo_file_id", inline(inline_id, types.InputMediaPhoto(PHOTO_ID))),
+        ("inline_photo_file_id_live", inline(inline_id, types.InputMediaPhoto(PHOTO_ID, live_video=VIDEO_ID))),
         ("inline_video_upload", inline(inline_id, types.InputMediaVideo(
             p("clip.mkv"), thumb=p("thumb.jpg"), width=640, height=360, duration=12,
             supports_streaming=False, has_spoiler=True))),

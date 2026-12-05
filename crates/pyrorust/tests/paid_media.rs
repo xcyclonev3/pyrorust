@@ -353,7 +353,7 @@ fn messages_match_pyrofork() {
     let users: HashMap<i64, enums::User> = [(8, raw_user(8, "Bob", Some("bob"), false))].into();
     let chats: HashMap<i64, enums::Chat> = [(400, channel(400, 4))].into();
     let messages = vectors["messages"].as_array().unwrap();
-    assert_eq!(messages.len(), 11);
+    assert_eq!(messages.len(), 12);
     for case in messages {
         let raw =
             enums::Message::from_bytes(&hex::decode(case["message"].as_str().unwrap()).unwrap())

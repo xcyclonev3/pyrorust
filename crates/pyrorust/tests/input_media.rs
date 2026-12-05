@@ -696,6 +696,16 @@ async fn requests_match() {
                 .await,
             ),
             "inline_photo_file_id" => inline_done(inline(photo(id("photo")).into()).await),
+            "inline_photo_file_id_live" => inline_done(
+                inline(
+                    InputMediaPhoto {
+                        live_video: Some(id("video")),
+                        ..photo(id("photo"))
+                    }
+                    .into(),
+                )
+                .await,
+            ),
             "inline_video_upload" => inline_done(
                 inline(
                     InputMediaVideo {
@@ -923,7 +933,7 @@ async fn requests_match() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 56);
+    assert_eq!(checked, 57);
     client.stop().await;
 }
 

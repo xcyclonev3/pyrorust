@@ -195,6 +195,12 @@ async def main():
                 r.DocumentAttributeVideo(duration=2, w=30, h=40)))),
         ]))),
         ("paid media empty", message(media=r.MessageMediaPaidMedia(stars_amount=0, extended_media=[]), text="")),
+        # A live photo next to a static one (pyrofork test_paid_live_photo).
+        ("paid live photo", message(media=r.MessageMediaPaidMedia(stars_amount=5, extended_media=[
+            r.MessageExtendedMedia(media=r.MessageMediaPhoto(photo=raw_photo(14), live_photo=True,
+                                                             video=raw_document(28))),
+            r.MessageExtendedMedia(media=r.MessageMediaPhoto(photo=raw_photo(15))),
+        ]))),
         ("payment sent", service(r.MessageActionPaymentSent(currency="XTR", total_amount=30, recurring_init=True,
                                                             invoice_slug="abc", subscription_until_date=DATE))),
         ("payment sent me", service(r.MessageActionPaymentSentMe(
