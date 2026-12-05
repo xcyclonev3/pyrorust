@@ -7,7 +7,7 @@ use pyrorust_tl::enums;
 
 use crate::parser;
 use crate::types::{
-    Animation, Audio, Chat, ChatType, Contact, Dice, Document, DocumentMedia, Downloadable,
+    Animation, Audio, Chat, ChatType, Contact, Dice, Document, DocumentMedia, Downloadable, Game,
     Location, MediaFile, MessageEntity, Photo, Poll, ReplyMarkup, RichMessage, Sticker, User,
     Venue, Video, VideoNote, Voice,
 };
@@ -425,6 +425,8 @@ pub struct Message {
     pub venue: Option<Venue>,
     /// The dice.
     pub dice: Option<Dice>,
+    /// The game.
+    pub game: Option<Game>,
     /// The poll (boxed: it is large and rare).
     pub poll: Option<Box<Poll>>,
     /// The rich message; when `is_full` is false, `get_full_rich_message`
@@ -644,6 +646,7 @@ impl Message {
             M::MessageMediaGeoLive(g) => self.location = Location::from_raw(&g.geo, Some(g)),
             M::MessageMediaContact(c) => self.contact = Some(Contact::from_raw(c)),
             M::MessageMediaVenue(v) => self.venue = Some(Venue::from_raw(v)),
+            M::MessageMediaGame(g) => self.game = Some(Game::from_raw(g)),
             M::MessageMediaDice(d) => {
                 self.dice = Some(Dice {
                     emoji: d.emoticon.clone(),

@@ -2,7 +2,7 @@
 //! inline queries, bot commands, the bot's info, menu button and default
 //! administrator rights, bot usernames, verifications and emoji statuses,
 //! the bots a user manages, answers to web app, guest and join request
-//! queries, callback answers, inline bot results.
+//! queries, callback answers, inline bot results, games.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -13,7 +13,7 @@ use crate::parser::ParseMode;
 use crate::reply::ReplyParams;
 use crate::types::{
     pack_inline_message_id, BotAccessSettings, BotCommand, BotCommandScope, BotInfo,
-    ChatJoinResultType, ChatPrivileges, InlineKeyboardMarkup, InlineQueryResult,
+    ChatJoinResultType, ChatPrivileges, GameHighScore, InlineKeyboardMarkup, InlineQueryResult,
     InputMessageContent, MenuButton, Message, MessageEntity, ReplyMarkup, SentWebAppMessage, User,
 };
 use crate::utils::input_user;
@@ -42,6 +42,37 @@ pub struct SendInlineBotResultOptions {
     pub quote_entities: Option<Vec<MessageEntity>>,
     /// Where the quote starts in the replied message (UTF-16 units).
     pub quote_offset: Option<i32>,
+    /// Schedule the message (unix time).
+    pub schedule_date: Option<i32>,
+}
+
+/// Options of [`Client::send_game`], as pyrofork's keyword arguments.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct SendGameOptions {
+    /// Send silently.
+    pub disable_notification: bool,
+    /// Send in this forum topic / thread.
+    pub message_thread_id: Option<i32>,
+    /// Send through this business connection.
+    pub business_connection_id: Option<String>,
+    /// Reply to this message.
+    pub reply_to_message_id: Option<i32>,
+    /// Protect the message from forwarding and saving.
+    pub protect_content: bool,
+    /// Pay to go past the broadcast limits.
+    pub allow_paid_broadcast: bool,
+    /// The effect of the message (private chats).
+    pub message_effect_id: Option<i64>,
+    /// A keyboard (an inline keyboard's first button plays the game).
+    pub reply_markup: Option<ReplyMarkup>,
+    /// The chat of the replied message, when it is another chat.
+    pub reply_to_chat_id: Option<PeerRef>,
+    /// The quoted part of the replied message.
+    pub quote_text: Option<String>,
+    /// The entities of the quote, instead of parsing it.
+    pub quote_entities: Option<Vec<MessageEntity>>,
+    /// How to parse the quote (the client's default without one).
+    pub parse_mode: Option<ParseMode>,
     /// Schedule the message (unix time).
     pub schedule_date: Option<i32>,
 }
@@ -1461,6 +1492,120 @@ impl Client {
             })
             .await?;
         Ok(self.new_messages(&answer, false).await.into_iter().next())
+    }
+
+    /// Sends a game of the bot (pyrofork `send_game`): the message sent,
+    /// `None` when the answer has none.
+    pub async fn send_game(
+        &self,
+        chat: impl Into<PeerRef>,
+        game_short_name: &str,
+        options: SendGameOptions,
+    ) -> Result<Option<Message>, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let params = ReplyParams {
+            reply_to_message_id: options.reply_to_message_id,
+            message_thread_id: options.message_thread_id,
+            reply_to_chat_id: options.reply_to_chat_id.as_ref(),
+            quote_text: options.quote_text.as_deref(),
+            quote_entities: options.quote_entities.as_deref(),
+            parse_mode: options.parse_mode,
+            ..ReplyParams::default()
+        };
+        let reply_to = self.reply_to(&peer, params).await?;
+        let request = functions::messages::SendMedia {
+            silent: options.disable_notification,
+            background: false,
+            clear_draft: false,
+            noforwards: options.protect_content,
+            update_stickersets_order: false,
+            invert_media: false,
+            allow_paid_floodskip: options.allow_paid_broadcast,
+            peer,
+            reply_to,
+            media: types::InputMediaGame {
+                id: types::InputGameShortName {
+                    bot_id: enums::InputUser::InputUserSelf,
+                    short_name: game_short_name.to_string(),
+                }
+                .into(),
+            }
+            .into(),
+            message: String::new(),
+            random_id: random_id(),
+            reply_markup: self
+                .reply_markup_to_raw(options.reply_markup.as_ref())
+                .await?,
+            entities: None,
+            schedule_date: options.schedule_date,
+            schedule_repeat_period: None,
+            send_as: None,
+            quick_reply_shortcut: None,
+            effect: options.message_effect_id,
+            allow_paid_stars: None,
+            suggested_post: None,
+        };
+        let business = options.business_connection_id.as_deref();
+        let answer = self.invoke_through(business, &request, None).await?;
+        let message = self.message_from_updates(&answer, false).await?;
+        Ok(message.map(|mut m| {
+            m.business_connection_id = m
+                .business_connection_id
+                .or_else(|| business.map(str::to_string));
+            m
+        }))
+    }
+
+    /// Sets the score of a user in a game message (pyrofork
+    /// `set_game_score`): the edited message, or `None` (pyrofork: True)
+    /// when it isn't edited. `force` lowers a score; `disable_edit_message`
+    /// leaves the message as it is.
+    pub async fn set_game_score(
+        &self,
+        user_id: impl Into<PeerRef>,
+        score: i32,
+        force: bool,
+        disable_edit_message: bool,
+        chat_id: impl Into<PeerRef>,
+        message_id: i32,
+    ) -> Result<Option<Message>, ClientError> {
+        let peer = self.resolve_peer(chat_id).await?;
+        let user = input_bot(self, user_id.into()).await?;
+        let answer = self
+            .invoke(&functions::messages::SetGameScore {
+                edit_message: !disable_edit_message,
+                force,
+                peer,
+                id: message_id,
+                user_id: user,
+                score,
+            })
+            .await?;
+        self.message_from_updates(&answer, true).await
+    }
+
+    /// The high scores of a game message around a user (pyrofork
+    /// `get_game_high_scores`).
+    pub async fn get_game_high_scores(
+        &self,
+        user_id: impl Into<PeerRef>,
+        chat_id: impl Into<PeerRef>,
+        message_id: i32,
+    ) -> Result<Vec<GameHighScore>, ClientError> {
+        let peer = self.resolve_peer(chat_id).await?;
+        let user = input_bot(self, user_id.into()).await?;
+        let enums::messages::HighScores::HighScores(r) = self
+            .invoke(&functions::messages::GetGameHighScores {
+                peer,
+                id: message_id,
+                user_id: user,
+            })
+            .await?;
+        let users = crate::methods::chat_members::users_by_id(r.users);
+        Ok(r.scores
+            .iter()
+            .map(|s| GameHighScore::from_raw(s, &users))
+            .collect())
     }
 }
 

@@ -12,6 +12,7 @@ mod dialog;
 mod ephemeral_message;
 mod folder;
 mod forum_topic;
+mod game;
 mod inline_query;
 mod inline_query_result;
 mod input_media;
@@ -45,6 +46,7 @@ pub use dialog::{Dialog, DraftMessage};
 pub use ephemeral_message::EphemeralMessage;
 pub use folder::{ExportedFolderLink, Folder, FolderColor, FolderUpdate};
 pub use forum_topic::{ForumTopic, Peer};
+pub use game::{Game, GameHighScore};
 pub use inline_query::{ChosenInlineResult, InlineQuery};
 pub use inline_query_result::{
     InlineQueryResult, InlineQueryResultAnimation, InlineQueryResultArticle,
