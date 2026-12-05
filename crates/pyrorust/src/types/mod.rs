@@ -20,6 +20,7 @@ mod keyboards;
 mod media;
 mod message;
 mod message_entity;
+mod messages_filter;
 mod poll;
 mod report;
 pub(crate) mod rich_messages;
@@ -73,6 +74,7 @@ pub use media::{
 };
 pub use message::{Message, MessageMediaType, MessageOrigin, MessageServiceType};
 pub use message_entity::{MessageEntity, MessageEntityType};
+pub use messages_filter::MessagesFilter;
 pub use poll::{
     InputPollOption, Poll, PollMedia, PollOption, PollVoteStatistics, StatisticalGraph,
 };
