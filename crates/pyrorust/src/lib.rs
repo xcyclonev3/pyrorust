@@ -46,6 +46,7 @@ pub use methods::bots::{
     AnswerCallbackOptions, AnswerInlineQueryOptions, SendGameOptions, SendInlineBotResultOptions,
     SetBotInfoOptions, SetMySettingsOptions, VerifyOptions, REQUEST_CALLBACK_ANSWER_TIMEOUT,
 };
+pub use methods::bound::{CallbackEdit, CallbackEditOptions};
 pub use methods::business::SetBusinessAccountProfilePhotoOptions;
 pub use methods::chat_extras::GetChatEventLogOptions;
 pub use methods::chat_members::GetChatMembersOptions;

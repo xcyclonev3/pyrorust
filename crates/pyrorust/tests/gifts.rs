@@ -73,7 +73,7 @@ async fn requests_match_pyrofork() {
         .unwrap();
     let vectors: Value = serde_json::from_str(include_str!("vectors/pyrofork_gifts.json")).unwrap();
     let cases = vectors["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 37);
+    assert_eq!(cases.len(), 38);
     for case in cases {
         let name = case["case"].as_str().unwrap();
         *queue.lock().unwrap() = case["answers"]
@@ -126,6 +126,18 @@ async fn requests_match_pyrofork() {
                         4,
                         SendGiftOptions {
                             text: Some(String::new()),
+                            ..SendGiftOptions::default()
+                        },
+                    )
+                    .await,
+            ),
+            "send plain text" => value(
+                client
+                    .send_gift(
+                        8,
+                        5,
+                        SendGiftOptions {
+                            text: Some("plain text".into()),
                             ..SendGiftOptions::default()
                         },
                     )

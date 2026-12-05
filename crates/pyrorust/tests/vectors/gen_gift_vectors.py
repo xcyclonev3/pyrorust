@@ -157,6 +157,7 @@ async def main():
             types.MessageEntity(type=enums.MessageEntityType.ITALIC, offset=0, length=2)], hide_my_name=False),
          [FORM, PAID]),
         ("send empty text", lambda: client.send_gift(8, 4, ""), [FORM, PAID]),
+        ("send plain text", lambda: client.send_gift(8, 5, "plain text"), [FORM, PAID]),
         ("chat gifts", lambda: collect(client.get_chat_gifts(8)), [page1, page2, last]),
         ("chat gifts limit", lambda: collect(client.get_chat_gifts(CHANNEL, limit=3, offset="o")), [page1, page2]),
         ("chat gifts negative limit", lambda: collect(client.get_chat_gifts(8, limit=-2)), [page1]),

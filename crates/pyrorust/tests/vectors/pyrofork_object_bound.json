@@ -1,0 +1,466 @@
+{
+ "photo_id": "AgACAgIAAwNyZWZvAAfeAA8BAAMCAAN5AAceBA",
+ "inline_message_id": "AgAAAE0AAAAAAAAAWAAAAAAAAAA",
+ "cases": [
+  {
+   "case": "chat archive",
+   "requests": [
+    "abd0476815c4b51c0100000096c2d2fbfcbbbc279001000000000000040000000000000001000000"
+   ]
+  },
+  {
+   "case": "chat unarchive",
+   "requests": [
+    "abd0476815c4b51c0100000096c2d2fb4ca5e8dd0800000000000000380000000000000000000000"
+   ]
+  },
+  {
+   "case": "chat set title",
+   "requests": [
+    "d0ec6d56fcbbbc279001000000000000040000000000000001540000"
+   ]
+  },
+  {
+   "case": "chat set description",
+   "requests": [
+    "9707f6defcbbbc279001000000000000040000000000000001440000"
+   ]
+  },
+  {
+   "case": "chat ban member",
+   "requests": [
+    "81cde696fcbbbc27900100000000000004000000000000004ca5e8dd080000000000000038000000000000001804129fff00040000000000"
+   ]
+  },
+  {
+   "case": "chat ban member until",
+   "requests": [
+    "81cde696fcbbbc27900100000000000004000000000000004ca5e8dd080000000000000038000000000000001804129fff00040000d2496b"
+   ]
+  },
+  {
+   "case": "chat unban member",
+   "requests": [
+    "81cde696fcbbbc27900100000000000004000000000000004ca5e8dd080000000000000038000000000000001804129f0000000000000000"
+   ]
+  },
+  {
+   "case": "chat restrict member",
+   "requests": [
+    "096a7308fcbbbc2790010000000000000400000000000000"
+   ]
+  },
+  {
+   "case": "chat restrict member until",
+   "requests": [
+    "81cde696fcbbbc27900100000000000004000000000000004ca5e8dd080000000000000038000000000000001804129fc685060c00d2496b"
+   ]
+  },
+  {
+   "case": "chat promote member",
+   "requests": [
+    "68ad989a00000000fcbbbc27900100000000000004000000000000004ca5e8dd08000000000000003800000000000000d524b25f00100000"
+   ]
+  },
+  {
+   "case": "chat promote member title",
+   "requests": [
+    "68ad989a01000000fcbbbc27900100000000000004000000000000004ca5e8dd08000000000000003800000000000000d524b25f8010000004426f7373000000"
+   ]
+  },
+  {
+   "case": "chat join",
+   "requests": [
+    "221e6a7ffcbbbc2790010000000000000400000000000000"
+   ]
+  },
+  {
+   "case": "chat join by id",
+   "requests": [
+    "221e6a7ffcbbbc2790010000000000000400000000000000"
+   ]
+  },
+  {
+   "case": "chat join other username",
+   "requests": [
+    "221e6a7ffcbbbc2791010000000000000500000000000000"
+   ]
+  },
+  {
+   "case": "chat leave",
+   "requests": [
+    "95aa36f8fcbbbc2790010000000000000400000000000000"
+   ]
+  },
+  {
+   "case": "chat export invite link",
+   "requests": [
+    "90de55a404000000fcbbbc2790010000000000000400000000000000"
+   ]
+  },
+  {
+   "case": "chat get member",
+   "requests": [
+    "c66caba0fcbbbc27900100000000000004000000000000004ca5e8dd08000000000000003800000000000000"
+   ]
+  },
+  {
+   "case": "chat get members",
+   "requests": [
+    "d0d9ce77fcbbbc27900100000000000004000000000000004bac56060000000000000000c80000000000000000000000"
+   ]
+  },
+  {
+   "case": "chat get members query",
+   "requests": [
+    "d0d9ce77fcbbbc27900100000000000004000000000000004bac560602626f0000000000050000000000000000000000"
+   ]
+  },
+  {
+   "case": "chat add members",
+   "requests": [
+    "543de3c9fcbbbc279001000000000000040000000000000015c4b51c020000004ca5e8dd080000000000000038000000000000004ca5e8dd09000000000000003f00000000000000"
+   ]
+  },
+  {
+   "case": "chat mark unread",
+   "requests": [
+    "f806508c01000000fcbbbc2790010000000000000400000000000000"
+   ]
+  },
+  {
+   "case": "chat set protected content",
+   "requests": [
+    "351a08b200000000fcbbbc2790010000000000000400000000000000b5757299"
+   ]
+  },
+  {
+   "case": "chat unpin all messages",
+   "requests": [
+    "47d72d0600000000fcbbbc2790010000000000000400000000000000"
+   ]
+  },
+  {
+   "case": "user archive",
+   "requests": [
+    "abd0476815c4b51c0100000096c2d2fb4ca5e8dd0800000000000000380000000000000001000000"
+   ]
+  },
+  {
+   "case": "user unarchive",
+   "requests": [
+    "abd0476815c4b51c0100000096c2d2fb4ca5e8dd0800000000000000380000000000000000000000"
+   ]
+  },
+  {
+   "case": "user block",
+   "requests": [
+    "34872e2e000000004ca5e8dd08000000000000003800000000000000"
+   ]
+  },
+  {
+   "case": "user unblock",
+   "requests": [
+    "28d350b5000000004ca5e8dd08000000000000003800000000000000"
+   ]
+  },
+  {
+   "case": "user common chats",
+   "requests": [
+    "04a10ce44ca5e8dd08000000000000003800000000000000000000000000000064000000"
+   ]
+  },
+  {
+   "case": "gift show",
+   "requests": [
+    "7c692a2a000000009597276905000000"
+   ]
+  },
+  {
+   "case": "gift hide",
+   "requests": [
+    "7c692a2a010000009597276905000000"
+   ]
+  },
+  {
+   "case": "gift convert",
+   "requests": [
+    "6b07bf749597276905000000"
+   ]
+  },
+  {
+   "case": "gift upgrade",
+   "requests": [
+    "f5e4d6ae000000009597276905000000"
+   ]
+  },
+  {
+   "case": "gift transfer",
+   "requests": [
+    "6a17187f95972769050000004ca5e8dd09000000000000003f00000000000000"
+   ]
+  },
+  {
+   "case": "gift wear",
+   "requests": [
+    "6bded3fbbf1d1407000000004d00000000000000"
+   ]
+  },
+  {
+   "case": "inline answer",
+   "requests": [
+    "19a412bb06000000c80100000000000015c4b51c000000000a000000016e0000"
+   ]
+  },
+  {
+   "case": "callback answer",
+   "requests": [
+    "0a138fd5000000007b0000000000000000000000"
+   ]
+  },
+  {
+   "case": "callback answer options",
+   "requests": [
+    "0a138fd5070000007b00000000000000026869001168747470733a2f2f752e6578616d706c65000005000000"
+   ]
+  },
+  {
+   "case": "callback edit text",
+   "requests": [
+    "6ce606b10e080000fcbbbc27900100000000000004000000000000000a000000017400007057b1b20000000015c4b51c01000000f60a421915c4b51c0100000022a3c1110000000002476f0038bc55290000000002676f0015c4b51c01000000c90b61bd0000000001000000"
+   ]
+  },
+  {
+   "case": "callback edit text business",
+   "requests": [
+    "8e9f28dd036263316ce606b1000800004ca5e8dd080000000000000038000000000000000a00000001740000"
+   ]
+  },
+  {
+   "case": "callback edit text inline",
+   "requests": [
+    "51bb23a404080000893d0c89020000004d000000000000005800000000000000017400007057b1b20000000015c4b51c01000000f60a421915c4b51c0100000022a3c1110000000002476f0038bc55290000000002676f00"
+   ]
+  },
+  {
+   "case": "callback edit caption",
+   "requests": [
+    "6ce606b100080000fcbbbc27900100000000000004000000000000000a00000001630000"
+   ]
+  },
+  {
+   "case": "callback edit caption business given",
+   "requests": [
+    "8e9f28dd036263316ce606b1000800004ca5e8dd080000000000000038000000000000000a00000001630000"
+   ]
+  },
+  {
+   "case": "callback edit media",
+   "requests": [
+    "6ce606b104480000fcbbbc27900100000000000004000000000000000a000000017000003444afe3000000004ab9b33b6f00000000000000de00000000000000037265667057b1b20000000015c4b51c01000000f60a421915c4b51c0100000022a3c1110000000002476f0038bc55290000000002676f00"
+   ]
+  },
+  {
+   "case": "callback edit media business given",
+   "requests": [
+    "8e9f28dd036263326ce606b1004800004ca5e8dd080000000000000038000000000000000a000000017000003444afe3000000004ab9b33b6f00000000000000de0000000000000003726566"
+   ]
+  },
+  {
+   "case": "callback edit media inline",
+   "requests": [
+    "51bb23a400480000893d0c89020000004d000000000000005800000000000000017000003444afe3000000004ab9b33b6f00000000000000de0000000000000003726566"
+   ]
+  },
+  {
+   "case": "callback edit reply markup",
+   "requests": [
+    "6ce606b104000000fcbbbc27900100000000000004000000000000000a0000007057b1b20000000015c4b51c01000000f60a421915c4b51c0100000022a3c1110000000002476f0038bc55290000000002676f00"
+   ]
+  },
+  {
+   "case": "callback edit reply markup business",
+   "requests": [
+    "8e9f28dd036263316ce606b1040000004ca5e8dd080000000000000038000000000000000a0000007057b1b20000000015c4b51c01000000f60a421915c4b51c0100000022a3c1110000000002476f0038bc55290000000002676f00"
+   ]
+  },
+  {
+   "case": "callback edit reply markup business given",
+   "requests": [
+    "8e9f28dd036263326ce606b1000000004ca5e8dd080000000000000038000000000000000a000000"
+   ]
+  },
+  {
+   "case": "callback edit reply markup inline",
+   "requests": [
+    "51bb23a404000000893d0c89020000004d0000000000000058000000000000007057b1b20000000015c4b51c01000000f60a421915c4b51c0100000022a3c1110000000002476f0038bc55290000000002676f00"
+   ]
+  },
+  {
+   "case": "callback edit text ephemeral",
+   "requests": [
+    "5b729ccf87000000fcbbbc2790010000000000000400000000000000c65811f208000000000000003800000000000000030000000174000015c4b51c01000000c90b61bd00000000010000007057b1b20000000015c4b51c01000000f60a421915c4b51c0100000022a3c1110000000002476f0038bc55290000000002676f00"
+   ]
+  },
+  {
+   "case": "callback edit caption ephemeral",
+   "requests": [
+    "5b729ccf81000000fcbbbc2790010000000000000400000000000000c65811f2080000000000000038000000000000000300000001630000"
+   ]
+  },
+  {
+   "case": "callback edit media ephemeral",
+   "requests": [
+    "5b729ccf89000000fcbbbc2790010000000000000400000000000000c65811f20800000000000000380000000000000003000000017000003444afe3000000004ab9b33b6f00000000000000de0000000000000003726566"
+   ]
+  },
+  {
+   "case": "callback edit reply markup ephemeral",
+   "requests": [
+    "5b729ccf84000000fcbbbc2790010000000000000400000000000000c65811f208000000000000003800000000000000030000007057b1b20000000015c4b51c01000000f60a421915c4b51c0100000022a3c1110000000002476f0038bc55290000000002676f00"
+   ]
+  }
+ ],
+ "full_names": [
+  [
+   "Ann",
+   "Lee",
+   null,
+   "Ann Lee"
+  ],
+  [
+   "Ann",
+   null,
+   "T",
+   "Ann"
+  ],
+  [
+   null,
+   "Lee",
+   null,
+   "Lee"
+  ],
+  [
+   "",
+   "",
+   "T",
+   "T"
+  ],
+  [
+   null,
+   null,
+   "T",
+   "T"
+  ],
+  [
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "",
+   null,
+   "",
+   null
+  ]
+ ],
+ "mentions": [
+  [
+   "Bob",
+   "DEFAULT",
+   "<a href=tg://user?id=8>Bob</a>",
+   "<a href=tg://user?id=8>x &lt;y&gt;</a>"
+  ],
+  [
+   "Bob",
+   "HTML",
+   "<a href=tg://user?id=8>Bob</a>",
+   "<a href=tg://user?id=8>x &lt;y&gt;</a>"
+  ],
+  [
+   "Bob",
+   "MARKDOWN",
+   "[Bob](tg://user?id=8)",
+   "[x &lt;y&gt;](tg://user?id=8)"
+  ],
+  [
+   "Bob",
+   "DISABLED",
+   "<a href=tg://user?id=8>Bob</a>",
+   "<a href=tg://user?id=8>x &lt;y&gt;</a>"
+  ],
+  [
+   "<b>&'\"",
+   "DEFAULT",
+   "<a href=tg://user?id=8>&lt;b&gt;&amp;&#x27;&quot;</a>",
+   "<a href=tg://user?id=8>x &lt;y&gt;</a>"
+  ],
+  [
+   "<b>&'\"",
+   "HTML",
+   "<a href=tg://user?id=8>&lt;b&gt;&amp;&#x27;&quot;</a>",
+   "<a href=tg://user?id=8>x &lt;y&gt;</a>"
+  ],
+  [
+   "<b>&'\"",
+   "MARKDOWN",
+   "[&lt;b&gt;&amp;&#x27;&quot;](tg://user?id=8)",
+   "[x &lt;y&gt;](tg://user?id=8)"
+  ],
+  [
+   "<b>&'\"",
+   "DISABLED",
+   "<a href=tg://user?id=8>&lt;b&gt;&amp;&#x27;&quot;</a>",
+   "<a href=tg://user?id=8>x &lt;y&gt;</a>"
+  ],
+  [
+   "",
+   "DEFAULT",
+   "<a href=tg://user?id=8>Deleted Account</a>",
+   "<a href=tg://user?id=8>x &lt;y&gt;</a>"
+  ],
+  [
+   "",
+   "HTML",
+   "<a href=tg://user?id=8>Deleted Account</a>",
+   "<a href=tg://user?id=8>x &lt;y&gt;</a>"
+  ],
+  [
+   "",
+   "MARKDOWN",
+   "[Deleted Account](tg://user?id=8)",
+   "[x &lt;y&gt;](tg://user?id=8)"
+  ],
+  [
+   "",
+   "DISABLED",
+   "<a href=tg://user?id=8>Deleted Account</a>",
+   "<a href=tg://user?id=8>x &lt;y&gt;</a>"
+  ],
+  [
+   null,
+   "DEFAULT",
+   "<a href=tg://user?id=8>Deleted Account</a>",
+   "<a href=tg://user?id=8>x &lt;y&gt;</a>"
+  ],
+  [
+   null,
+   "HTML",
+   "<a href=tg://user?id=8>Deleted Account</a>",
+   "<a href=tg://user?id=8>x &lt;y&gt;</a>"
+  ],
+  [
+   null,
+   "MARKDOWN",
+   "[Deleted Account](tg://user?id=8)",
+   "[x &lt;y&gt;](tg://user?id=8)"
+  ],
+  [
+   null,
+   "DISABLED",
+   "<a href=tg://user?id=8>Deleted Account</a>",
+   "<a href=tg://user?id=8>x &lt;y&gt;</a>"
+  ]
+ ]
+}

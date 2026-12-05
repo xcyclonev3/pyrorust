@@ -3,6 +3,7 @@
 pub mod actions;
 pub mod auth;
 pub mod bots;
+pub mod bound;
 pub mod business;
 pub mod chat_extras;
 pub mod chat_members;
