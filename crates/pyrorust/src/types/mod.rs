@@ -5,6 +5,7 @@ mod business;
 mod callback_query;
 mod chat;
 mod chat_member;
+mod dialog;
 mod inline_query;
 mod inline_query_result;
 mod input_media;
@@ -26,6 +27,7 @@ pub use chat_member::{
     ChatAdminWithInviteLinks, ChatInviteLink, ChatJoinRequest, ChatJoiner, ChatMember,
     ChatMemberStatus, ChatMemberUpdated, ChatMembersFilter, ChatPermissions,
 };
+pub use dialog::{Dialog, DraftMessage};
 pub use inline_query::{ChosenInlineResult, InlineQuery};
 pub use inline_query_result::{
     InlineQueryResult, InlineQueryResultAnimation, InlineQueryResultArticle,

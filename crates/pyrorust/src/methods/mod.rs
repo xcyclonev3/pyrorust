@@ -6,6 +6,7 @@ pub mod business;
 pub mod chat_members;
 pub mod chats;
 pub mod copy;
+pub mod dialogs;
 pub mod files;
 pub mod forward;
 pub mod inline_edit;
