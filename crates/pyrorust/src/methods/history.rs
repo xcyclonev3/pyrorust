@@ -220,7 +220,7 @@ impl Client {
 
 /// pyrofork's count of a messages.Messages answer: its `count`, or the
 /// number of messages when it has none.
-fn messages_count(answer: enums::messages::Messages) -> i32 {
+pub(crate) fn messages_count(answer: enums::messages::Messages) -> i32 {
     match answer {
         enums::messages::Messages::Messages(m) => {
             i32::try_from(m.messages.len()).unwrap_or(i32::MAX)

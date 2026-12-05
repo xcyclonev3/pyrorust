@@ -22,5 +22,6 @@ pub mod media_misc;
 pub mod messages;
 pub mod polls;
 pub mod rich_messages;
+pub mod search;
 mod utilities;
 pub mod welcome_messages;
