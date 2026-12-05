@@ -88,6 +88,9 @@ pub struct ClientConfig {
     pub server_address: Option<String>,
     /// RSA keys of the server for auth key exchanges (empty: Telegram's keys).
     pub server_keys: Vec<RsaPublicKey>,
+    /// The platform the web apps of buttons are opened for (pyrofork
+    /// `client_platform`; `Message::click`).
+    pub client_platform: crate::types::ClientPlatform,
 }
 
 impl std::fmt::Debug for ClientConfig {
@@ -119,6 +122,7 @@ impl std::fmt::Debug for ClientConfig {
                 &self.max_business_user_connection_cache_size,
             )
             .field("server_address", &self.server_address)
+            .field("client_platform", &self.client_platform)
             .finish_non_exhaustive()
     }
 }
@@ -157,6 +161,7 @@ impl ClientConfig {
             },
             server_address: None,
             server_keys: Vec::new(),
+            client_platform: crate::types::ClientPlatform::Other,
         }
     }
 }

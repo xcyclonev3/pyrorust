@@ -1,0 +1,177 @@
+{
+ "cases": [
+  {
+   "case": "no keyboard",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "remove keyboard",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "first",
+   "requests": [
+    "07ca429301000000fcbbbc27900100000000000004000000000000000a00000001610000"
+   ]
+  },
+  {
+   "case": "index",
+   "result": "https://u.example",
+   "requests": []
+  },
+  {
+   "case": "last",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "negative",
+   "result": "q",
+   "requests": []
+  },
+  {
+   "case": "too far",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "too negative",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "position",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "position negative",
+   "requests": [
+    "07ca429301000000fcbbbc27900100000000000004000000000000000a00000002707100"
+   ]
+  },
+  {
+   "case": "position out of row",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "position out of rows",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "label",
+   "result": "q",
+   "requests": []
+  },
+  {
+   "case": "label missing",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "web app no bot",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "web app user",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "web app via bot",
+   "requests": [
+    "c1c29d2602000000fcbbbc2790010000000000000400000000000000c65811f24d000000000000001b020000000000001168747470733a2f2f772e6578616d706c65000007616e64726f6964"
+   ]
+  },
+  {
+   "case": "web app bot sender",
+   "requests": [
+    "c1c29d2602000000fcbbbc2790010000000000000400000000000000c65811f24e0000000000000022020000000000001168747470733a2f2f772e6578616d706c65000007616e64726f6964"
+   ]
+  },
+  {
+   "case": "current chat",
+   "result": "cq",
+   "requests": []
+  },
+  {
+   "case": "empty query",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "game",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "password none",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "password",
+   "requests": [
+    "f5308a54"
+   ]
+  },
+  {
+   "case": "password with data",
+   "requests": [
+    "07ca429301000000fcbbbc27900100000000000004000000000000000a00000002707100"
+   ]
+  },
+  {
+   "case": "login url",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "copy text",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "empty callback",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "same label",
+   "result": "https://d1.example",
+   "requests": []
+  },
+  {
+   "case": "empty url",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "last row",
+   "error": "ValueError",
+   "requests": []
+  },
+  {
+   "case": "reply keyboard",
+   "requests": [
+    "628ff4fe01000000fcbbbc279001000000000000040000000000000070adc175040000000a000000000000000374776f000000003f73146b"
+   ]
+  },
+  {
+   "case": "reply keyboard position",
+   "requests": [
+    "628ff4fe01000000fcbbbc279001000000000000040000000000000070adc175040000000a000000000000000574687265650000040000003f73146b"
+   ]
+  },
+  {
+   "case": "reply keyboard missing",
+   "error": "ValueError",
+   "requests": []
+  }
+ ]
+}

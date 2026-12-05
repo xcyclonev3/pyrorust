@@ -74,6 +74,7 @@ pub use methods::media_group::{CopyMediaGroupOptions, GroupCaptions, GroupSpoile
 pub use methods::media_misc::{
     ContactAttributes, LocationAttributes, VenueAttributes, DEFAULT_DICE_EMOJI,
 };
+pub use methods::message_click::{ButtonRef, ClickOptions, ClickResult};
 pub use methods::message_edits::EditLiveLocationOptions;
 pub use methods::message_replies::MessageReply;
 pub use methods::messages::{GetMessagesOptions, MessageIds};
