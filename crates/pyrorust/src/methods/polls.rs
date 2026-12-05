@@ -343,6 +343,24 @@ impl Client {
         poll_of_answer(answer)
     }
 
+    /// Retracts the user's vote in the poll of a message (pyrofork
+    /// `retract_vote`: one messages.sendVote without options, the poll not
+    /// read first as [`Client::vote_poll`] does).
+    pub async fn retract_vote(
+        &self,
+        chat: impl Into<PeerRef>,
+        message_id: i32,
+    ) -> Result<Poll, ClientError> {
+        let answer = self
+            .invoke(&functions::messages::SendVote {
+                peer: self.resolve_peer(chat).await?,
+                msg_id: message_id,
+                options: vec![],
+            })
+            .await?;
+        poll_of_answer(answer)
+    }
+
     /// Closes the poll of a message (pyrofork `stop_poll`).
     pub async fn stop_poll(
         &self,

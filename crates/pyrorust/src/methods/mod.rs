@@ -25,5 +25,7 @@ pub mod messages;
 pub mod polls;
 pub mod rich_messages;
 pub mod search;
+pub mod threads;
+pub mod users;
 mod utilities;
 pub mod welcome_messages;
