@@ -3,7 +3,7 @@
 use pyrorust_tl::enums;
 
 use crate::file_id::b64_encode;
-use crate::types::{Message, User};
+use crate::types::{EphemeralMessage, Message, User};
 
 /// A press of an inline keyboard button (pyrofork `types.CallbackQuery`).
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -23,6 +23,9 @@ pub struct CallbackQuery {
     pub data: Option<Vec<u8>>,
     /// The short name of the game, for game buttons.
     pub game_short_name: Option<String>,
+    /// The ephemeral message of the button, for buttons of ephemeral
+    /// messages.
+    pub ephemeral_message: Option<Box<EphemeralMessage>>,
 }
 
 impl CallbackQuery {

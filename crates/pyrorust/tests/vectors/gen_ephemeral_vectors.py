@@ -3,7 +3,9 @@
 edit_ephemeral_message, edit_ephemeral_message_caption,
 delete_ephemeral_message, report_ephemeral_message,
 request_ephemeral_callback_answer and the bound methods of EphemeralMessage
-(reply, edit, delete), with the ephemeral messages parsed from the answers.
+(reply, edit, delete) and of CallbackQuery (reply_with_ephemeral_message), with
+the ephemeral messages parsed from the answers, and the ephemeral updates as
+the dispatcher parses them (handler and parsed update).
 Every request in order, uploads included, the answers given to them and what
 pyrofork returns or raises.
 
@@ -76,6 +78,23 @@ PARSED = {
     "of a channel": new(from_id=r.PeerChannel(channel_id=CHANNEL_ID)),
 }
 
+# Updates parsed by the dispatcher: (name, updates whose first update is parsed with their users and chats)
+DISPATCHED = {
+    "new": updates(r.UpdateNewEphemeralMessage(message=ephemeral(top_msg_id=3))),
+    "edited": updates(r.UpdateEditEphemeralMessage(message=ephemeral(message="changed"))),
+    "new template": updates(r.UpdateNewEphemeralMessage(message=ephemeral(welcome_template=True))),
+    "edited without chat": updates(r.UpdateEditEphemeralMessage(message=ephemeral(peer_id=None))),
+    "deleted": updates(r.UpdateDeleteEphemeralMessages(peer=r.PeerChannel(channel_id=CHANNEL_ID), ids=[5, 6])),
+    "deleted unknown group": updates(r.UpdateDeleteEphemeralMessages(peer=r.PeerChat(chat_id=45), ids=[1])),
+    "deleted private": updates(r.UpdateDeleteEphemeralMessages(peer=r.PeerUser(user_id=7), ids=[2])),
+    "query": updates(r.UpdateEphemeralBotCallbackQuery(
+        query_id=77, user_id=7, msg_id=5, data=b"ok", chat_instance=3, message=ephemeral(top_msg_id=4))),
+    "query without chat instance": updates(r.UpdateEphemeralBotCallbackQuery(
+        query_id=78, user_id=99, msg_id=5, data=b"\xff", message=ephemeral())),
+    "query without chat": updates(r.UpdateEphemeralBotCallbackQuery(
+        query_id=79, user_id=7, msg_id=5, data=b"ok", message=ephemeral(peer_id=None))),
+}
+
 
 async def main():
     workdir = Path(tempfile.mkdtemp())
@@ -133,6 +152,21 @@ async def main():
         users = {u.id: u for u in message.users}
         chats = {c.id: c for c in message.chats}
         return await types.EphemeralMessage._parse(client, message.updates[0].message, users, chats)
+
+    async def dispatched(name):
+        update = TLObject.read(BytesIO(DISPATCHED[name].write()))
+        users = {u.id: u for u in update.users}
+        chats = {c.id: c for c in update.chats}
+        update = update.updates[0]
+        return await client.dispatcher.update_parsers[type(update)](update, users, chats)
+
+    async def dispatch(name):
+        parsed, handler = await dispatched(name)
+        return {"handler": handler.__name__, "parsed": parsed_update(parsed)}
+
+    async def query_reply(name, **kwargs):
+        query, _ = await dispatched(name)
+        return await query.reply_with_ephemeral_message(**kwargs)
 
     async def bound(name, method, **kwargs):
         message = await parsed(name)
@@ -205,12 +239,45 @@ async def main():
         ("bound reply of a channel", lambda: bound("of a channel", "reply", text="x"), []),
         ("bound edit", lambda: bound("full", "edit", text="changed", reply_markup=keyboard), [edited()]),
         ("bound delete", lambda: bound("full", "delete"), [True]),
+        ("query reply", lambda: query_reply("query", text="details", replace_message=True), [new()]),
+        ("query reply plain", lambda: query_reply("query without chat instance", text="x", protect_content=True),
+         [new()]),
+    ] + [
+        (f"dispatch {name}", lambda name=name: dispatch(name), []) for name in DISPATCHED
     ]
 
     def user_id(u):
         return u.id if u else None
 
+    def message_described(m):
+        markup = m.reply_markup
+        return [
+            m.id, m.chat.id, m.chat.type.name, m.chat.title, user_id(m.receiver),
+            int(m.date.timestamp()) if m.date else None,
+            user_id(m.from_user), m.sender_chat.id if m.sender_chat else None, m.message_thread_id,
+            m.reply_to_message_id, m.reply_to_ephemeral_message_id, m.anchor_message_id, m.chat_instance,
+            bool(m.outgoing), bool(m.has_protected_content), m.text,
+            [[e.type.name, e.offset, e.length] for e in (m.entities or m.caption_entities or [])], m.caption,
+            m.media.name if m.media else None, bool(m.has_media_spoiler), bool(m.invert_media),
+            m.photo.file_id if m.photo else None,
+            [[b.text, b.callback_data] for row in markup.inline_keyboard for b in row] if markup else None,
+        ]
+
+    def parsed_update(parsed):
+        if parsed is None:
+            return None
+        if isinstance(parsed, types.CallbackQuery):
+            data = parsed.data
+            return {"query": [parsed.id, user_id(parsed.from_user), data.hex() if isinstance(data, bytes) else
+                              data.encode().hex(), parsed.chat_instance, parsed.message is None,
+                              message_described(parsed.ephemeral_message)]}
+        if isinstance(parsed, list):
+            return {"deleted": [message_described(m) for m in parsed]}
+        return {"ephemeral": message_described(parsed)}
+
     def described(result):
+        if isinstance(result, dict):
+            return result
         if isinstance(result, bool):
             return {"value": result}
         if result is None:
@@ -221,18 +288,7 @@ async def main():
                                bool(result.is_text_optional)]}
         if isinstance(result, raw.types.messages.BotCallbackAnswer):
             return {"answer": result.write().hex()}
-        m = result
-        markup = m.reply_markup
-        return {"ephemeral": [
-            m.id, m.chat.id, m.chat.type.name, m.chat.title, user_id(m.receiver), int(m.date.timestamp()),
-            user_id(m.from_user), m.sender_chat.id if m.sender_chat else None, m.message_thread_id,
-            m.reply_to_message_id, m.reply_to_ephemeral_message_id, m.anchor_message_id, m.chat_instance,
-            bool(m.outgoing), bool(m.has_protected_content), m.text,
-            [[e.type.name, e.offset, e.length] for e in (m.entities or m.caption_entities or [])], m.caption,
-            m.media.name if m.media else None, bool(m.has_media_spoiler), bool(m.invert_media),
-            m.photo.file_id if m.photo else None,
-            [[b.text, b.callback_data] for row in markup.inline_keyboard for b in row] if markup else None,
-        ]}
+        return {"ephemeral": message_described(result)}
 
     out = []
     for name, call, answer_queue in cases:
@@ -252,6 +308,7 @@ async def main():
     OUT.write_text(json.dumps({
         "files": {"photo": PHOTO_FILE_ID},
         "parsed": {name: update.write().hex() for name, update in PARSED.items()},
+        "dispatched": {name: update.write().hex() for name, update in DISPATCHED.items()},
         "cases": out,
     }, indent=1, ensure_ascii=False) + "\n")
     print(f"{len(out)} cases -> {OUT}")

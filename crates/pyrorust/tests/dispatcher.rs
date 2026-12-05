@@ -353,3 +353,124 @@ async fn user_status_updates_reach_user_status_handlers() {
     }
     assert_eq!(*seen.lock().unwrap(), [12]);
 }
+
+fn ephemeral_update(update: enums::Update) -> RawUpdate {
+    RawUpdate {
+        update,
+        users: HashMap::from([(99, raw_user(99, "Sender", None, false))]),
+        chats: HashMap::new(),
+    }
+}
+
+fn raw_ephemeral(id: i32, welcome_template: bool) -> enums::EphemeralMessage {
+    types::EphemeralMessage {
+        out: false,
+        welcome_template,
+        invert_media: false,
+        noforwards: false,
+        id,
+        from_id: types::PeerUser { user_id: 99 }.into(),
+        peer_id: Some(types::PeerChannel { channel_id: 123 }.into()),
+        receiver_id: 7,
+        top_msg_id: None,
+        date: 1_700_000_000,
+        message: "only for you".into(),
+        entities: None,
+        media: None,
+        reply_markup: None,
+        reply_to: None,
+        rich_message: None,
+        chat_instance: None,
+        anchor_msg_id: None,
+    }
+    .into()
+}
+
+/// pyrofork test_ephemeral_message_updates and
+/// test_deleted_ephemeral_messages_filters: new and edited ephemeral
+/// messages reach their handlers (welcome templates don't), and a deleted
+/// ephemeral messages handler runs when one of the messages passes its
+/// filter.
+#[tokio::test]
+async fn ephemeral_messages_reach_their_handlers() {
+    let log: Log = Arc::default();
+    let mut d = Dispatcher::default();
+    let named = |name: &'static str| {
+        let log = log.clone();
+        move |_client: Client, m: pyrorust::types::EphemeralMessage| {
+            let log = log.clone();
+            async move {
+                assert_eq!(m.text.as_deref(), Some("only for you"));
+                log.lock().unwrap().push(name);
+                Ok(())
+            }
+        }
+    };
+    let chat = -1_000_000_000_123;
+    d.add_handler(
+        Handler::ephemeral_message(named("from 7"), Some(filters::ephemeral::user([7]))),
+        0,
+    );
+    d.add_handler(
+        Handler::ephemeral_message(named("new"), Some(filters::ephemeral::chat([chat]))),
+        0,
+    );
+    d.add_handler(Handler::edited_ephemeral_message(named("edited"), None), 1);
+    for (filter, name) in [(-1001, "deleted elsewhere"), (chat, "deleted here")] {
+        let log = log.clone();
+        d.add_handler(
+            Handler::deleted_ephemeral_messages(
+                move |_client, messages| {
+                    let log = log.clone();
+                    async move {
+                        assert_eq!(messages.len(), 2);
+                        log.lock().unwrap().push(name);
+                        Ok(())
+                    }
+                },
+                Some(filters::ephemeral::chat([filter])),
+            ),
+            2,
+        );
+    }
+    let new = |id, template| {
+        ephemeral_update(
+            types::UpdateNewEphemeralMessage {
+                message: raw_ephemeral(id, template),
+            }
+            .into(),
+        )
+    };
+    run(&d, &new(5, false)).await;
+    run(&d, &new(6, true)).await;
+    run(
+        &d,
+        &ephemeral_update(
+            types::UpdateEditEphemeralMessage {
+                message: raw_ephemeral(5, false),
+            }
+            .into(),
+        ),
+    )
+    .await;
+    run(
+        &d,
+        &ephemeral_update(
+            types::UpdateDeleteEphemeralMessages {
+                peer: types::PeerChannel { channel_id: 123 }.into(),
+                ids: vec![5, 6],
+            }
+            .into(),
+        ),
+    )
+    .await;
+    assert_eq!(taken(&log), ["new", "edited", "deleted here"]);
+    // Filters of the other kinds.
+    let m = match Update::parse(&new(5, false)) {
+        Some(Update::EphemeralMessage(m)) => m,
+        other => panic!("{other:?}"),
+    };
+    assert!(filters::ephemeral::user([99]).check(&m));
+    assert!(!filters::ephemeral::user([7]).check(&m));
+    assert!(filters::ephemeral::text().check(&m));
+}

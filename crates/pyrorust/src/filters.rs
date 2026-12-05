@@ -62,6 +62,31 @@ impl<T: 'static> std::ops::Not for Filter<T> {
     }
 }
 
+/// Filters of ephemeral messages.
+pub mod ephemeral {
+    use super::Filter;
+    use crate::types::EphemeralMessage;
+
+    /// Ephemeral messages in these chats (ids).
+    pub fn chat(ids: impl IntoIterator<Item = i64>) -> Filter<EphemeralMessage> {
+        let ids: Vec<i64> = ids.into_iter().collect();
+        Filter::new(move |m: &EphemeralMessage| ids.contains(&m.chat.id))
+    }
+
+    /// Ephemeral messages from these users (ids).
+    pub fn user(ids: impl IntoIterator<Item = i64>) -> Filter<EphemeralMessage> {
+        let ids: Vec<i64> = ids.into_iter().collect();
+        Filter::new(move |m: &EphemeralMessage| {
+            m.from_user.as_ref().is_some_and(|u| ids.contains(&u.id))
+        })
+    }
+
+    /// Text ephemeral messages.
+    pub fn text() -> Filter<EphemeralMessage> {
+        Filter::new(|m: &EphemeralMessage| m.text.is_some())
+    }
+}
+
 /// Filters of callback queries (pyrofork's `regex`, `user` and `chat`
 /// filters, which also take callback queries).
 pub mod callback {

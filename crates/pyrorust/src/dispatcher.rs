@@ -22,7 +22,7 @@ use pyrorust_tl::enums;
 use crate::filters::Filter;
 use crate::types::{
     BotBusinessConnection, CallbackQuery, ChatJoinRequest, ChatMemberUpdated, ChosenInlineResult,
-    InlineQuery, Message, Poll, User,
+    EphemeralMessage, InlineQuery, Message, Poll, User,
 };
 use crate::utils::get_channel_id;
 use crate::Client;
@@ -81,6 +81,13 @@ pub enum Update {
     /// Deleted messages of a business account
     /// (`updateBotDeleteBusinessMessage`).
     DeletedBotBusinessMessages(DeletedBusinessMessages),
+    /// A new ephemeral message (`updateNewEphemeralMessage`).
+    EphemeralMessage(Box<EphemeralMessage>),
+    /// An edited ephemeral message (`updateEditEphemeralMessage`).
+    EditedEphemeralMessage(Box<EphemeralMessage>),
+    /// Deleted ephemeral (or welcome) messages of a chat, with only their id
+    /// and chat (`updateDeleteEphemeralMessages`).
+    DeletedEphemeralMessages(Vec<EphemeralMessage>),
     /// Deleted messages.
     DeletedMessages {
         /// Message ids.
@@ -214,13 +221,34 @@ impl Update {
                 data: q.data.clone(),
                 ..CallbackQuery::default()
             }),
+            // Queries of ephemeral messages that can't be parsed (no chat)
+            // are dropped, as TDLib does (pyrofork).
             U::UpdateEphemeralBotCallbackQuery(q) => Update::CallbackQuery(CallbackQuery {
                 id: q.query_id,
                 from_user: users.get(&q.user_id).and_then(User::from_raw),
                 chat_instance: q.chat_instance,
                 data: Some(q.data.clone()),
+                ephemeral_message: Some(Box::new(EphemeralMessage::from_raw(
+                    &q.message, users, chats,
+                )?)),
                 ..CallbackQuery::default()
             }),
+            // Welcome templates and messages without a chat are dropped.
+            U::UpdateNewEphemeralMessage(u) => Update::EphemeralMessage(Box::new(
+                EphemeralMessage::from_raw(&u.message, users, chats)?,
+            )),
+            U::UpdateEditEphemeralMessage(u) => Update::EditedEphemeralMessage(Box::new(
+                EphemeralMessage::from_raw(&u.message, users, chats)?,
+            )),
+            U::UpdateDeleteEphemeralMessages(u) => {
+                let chat = EphemeralMessage::parse_chat(&u.peer, users, chats);
+                Update::DeletedEphemeralMessages(
+                    u.ids
+                        .iter()
+                        .map(|id| EphemeralMessage::deleted(*id, chat.clone()))
+                        .collect(),
+                )
+            }
             _ => return None,
         })
     }
@@ -302,6 +330,16 @@ pub enum Handler {
     /// Deleted messages of business accounts
     /// (`DeletedBotBusinessMessagesHandler`).
     DeletedBotBusinessMessages(Callback<DeletedBusinessMessages>),
+    /// New ephemeral messages (`EphemeralMessageHandler`).
+    EphemeralMessage(Callback<EphemeralMessage>, Option<Filter<EphemeralMessage>>),
+    /// Edited ephemeral messages (`EditedEphemeralMessageHandler`).
+    EditedEphemeralMessage(Callback<EphemeralMessage>, Option<Filter<EphemeralMessage>>),
+    /// Deleted ephemeral messages (`DeletedEphemeralMessagesHandler`): called
+    /// when at least one of them passes the filter.
+    DeletedEphemeralMessages(
+        Callback<Vec<EphemeralMessage>>,
+        Option<Filter<EphemeralMessage>>,
+    ),
     /// Business connections of the bot (`BotBusinessConnectHandler`).
     BotBusinessConnect(
         Callback<BotBusinessConnection>,
@@ -331,6 +369,9 @@ impl std::fmt::Debug for Handler {
             Handler::BotBusinessMessage(..) => "Handler::BotBusinessMessage",
             Handler::EditedBotBusinessMessage(..) => "Handler::EditedBotBusinessMessage",
             Handler::DeletedBotBusinessMessages(..) => "Handler::DeletedBotBusinessMessages",
+            Handler::EphemeralMessage(..) => "Handler::EphemeralMessage",
+            Handler::EditedEphemeralMessage(..) => "Handler::EditedEphemeralMessage",
+            Handler::DeletedEphemeralMessages(..) => "Handler::DeletedEphemeralMessages",
             Handler::BotBusinessConnect(..) => "Handler::BotBusinessConnect",
             Handler::RawUpdate(..) => "Handler::RawUpdate",
             Handler::Error(..) => "Handler::Error",
@@ -478,6 +519,42 @@ impl Handler {
         Handler::BotBusinessConnect(Arc::new(move |c, b| Box::pin(callback(c, b))), filter)
     }
 
+    /// A new ephemeral message handler.
+    pub fn ephemeral_message<F, Fut>(
+        callback: F,
+        filter: Option<Filter<EphemeralMessage>>,
+    ) -> Handler
+    where
+        F: Fn(Client, EphemeralMessage) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::EphemeralMessage(Arc::new(move |c, m| Box::pin(callback(c, m))), filter)
+    }
+
+    /// An edited ephemeral message handler.
+    pub fn edited_ephemeral_message<F, Fut>(
+        callback: F,
+        filter: Option<Filter<EphemeralMessage>>,
+    ) -> Handler
+    where
+        F: Fn(Client, EphemeralMessage) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::EditedEphemeralMessage(Arc::new(move |c, m| Box::pin(callback(c, m))), filter)
+    }
+
+    /// A deleted ephemeral messages handler.
+    pub fn deleted_ephemeral_messages<F, Fut>(
+        callback: F,
+        filter: Option<Filter<EphemeralMessage>>,
+    ) -> Handler
+    where
+        F: Fn(Client, Vec<EphemeralMessage>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::DeletedEphemeralMessages(Arc::new(move |c, m| Box::pin(callback(c, m))), filter)
+    }
+
     /// A raw update handler.
     pub fn raw_update<F, Fut>(callback: F) -> Handler
     where
@@ -559,6 +636,21 @@ impl Handler {
                     .is_none_or(|f| f.check(b))
                     .then(|| cb(client.clone(), b.clone()))
             }
+            (Handler::EphemeralMessage(cb, filter), Some(Update::EphemeralMessage(m)))
+            | (
+                Handler::EditedEphemeralMessage(cb, filter),
+                Some(Update::EditedEphemeralMessage(m)),
+            ) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(m))
+                .then(|| cb(client.clone(), (**m).clone())),
+            (
+                Handler::DeletedEphemeralMessages(cb, filter),
+                Some(Update::DeletedEphemeralMessages(list)),
+            ) => filter
+                .as_ref()
+                .is_none_or(|f| list.iter().any(|m| f.check(m)))
+                .then(|| cb(client.clone(), list.clone())),
             (Handler::DeletedMessages(cb), Some(Update::DeletedMessages { ids, channel_id })) => {
                 Some(cb(client.clone(), (ids.clone(), *channel_id)))
             }

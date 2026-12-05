@@ -14,6 +14,7 @@ mod common;
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 
+use pyrorust::dispatcher::{RawUpdate, Update};
 use pyrorust::methods::media::InputFile;
 use pyrorust::parser::ParseMode;
 use pyrorust::types::{
@@ -106,6 +107,10 @@ fn upper_snake(name: &str) -> String {
 
 /// An ephemeral message as the generator describes it.
 fn ephemeral(m: &EphemeralMessage) -> Value {
+    json!({"ephemeral": described(m)})
+}
+
+fn described(m: &EphemeralMessage) -> Value {
     let buttons = m.reply_markup.as_ref().map(|markup| match markup {
         ReplyMarkup::InlineKeyboard(k) => k
             .inline_keyboard
@@ -120,13 +125,14 @@ fn ephemeral(m: &EphemeralMessage) -> Value {
             .collect::<Vec<_>>(),
         other => panic!("{other:?}"),
     });
-    json!({"ephemeral": [
+    json!([
         m.id,
         m.chat.id,
         upper_snake(&format!("{:?}", m.chat.kind)),
         m.chat.title,
         m.receiver.as_ref().map(|u| u.id),
-        m.date,
+        // Deleted messages have no date.
+        (m.date != 0).then_some(m.date),
         m.from_user.as_ref().map(|u| u.id),
         m.sender_chat.as_ref().map(|c| c.id),
         m.message_thread_id,
@@ -147,7 +153,61 @@ fn ephemeral(m: &EphemeralMessage) -> Value {
         m.invert_media,
         m.photo.as_ref().map(|p| p.file_id.clone()),
         buttons,
-    ]})
+    ])
+}
+
+/// The first update of a recorded `updates`, with its users and chats.
+fn raw_update(hex_updates: &str) -> RawUpdate {
+    let enums::Updates::Updates(u) =
+        enums::Updates::from_bytes(&hex::decode(hex_updates).unwrap()).unwrap()
+    else {
+        panic!("not updates")
+    };
+    RawUpdate {
+        update: u.updates[0].clone(),
+        users: u
+            .users
+            .iter()
+            .map(|user| match user {
+                enums::User::User(x) => (x.id, user.clone()),
+                enums::User::UserEmpty(x) => (x.id, user.clone()),
+            })
+            .collect(),
+        chats: u
+            .chats
+            .iter()
+            .map(|chat| match chat {
+                enums::Chat::Channel(c) => (c.id, chat.clone()),
+                other => panic!("{other:?}"),
+            })
+            .collect(),
+    }
+}
+
+/// An update as the dispatcher parses it: pyrofork's handler and update.
+fn dispatched(update: Option<Update>) -> Value {
+    let (handler, parsed) = match update {
+        None => ("NoneType", Value::Null),
+        Some(Update::EphemeralMessage(m)) => ("EphemeralMessageHandler", ephemeral(&m)),
+        Some(Update::EditedEphemeralMessage(m)) => ("EditedEphemeralMessageHandler", ephemeral(&m)),
+        Some(Update::DeletedEphemeralMessages(list)) => (
+            "DeletedEphemeralMessagesHandler",
+            json!({"deleted": list.iter().map(described).collect::<Vec<_>>()}),
+        ),
+        Some(Update::CallbackQuery(q)) => (
+            "CallbackQueryHandler",
+            json!({"query": [
+                q.id.to_string(),
+                q.from_user.as_ref().map(|u| u.id),
+                hex::encode(q.data.unwrap()),
+                q.chat_instance.map(|c| c.to_string()),
+                q.message.is_none(),
+                described(q.ephemeral_message.as_ref().unwrap()),
+            ]}),
+        ),
+        Some(other) => panic!("{other:?}"),
+    };
+    json!({"handler": handler, "parsed": parsed})
 }
 
 fn message(r: Result<Option<EphemeralMessage>, ClientError>) -> Value {
@@ -268,6 +328,12 @@ async fn requests_match_pyrofork() {
     let photo_id = || InputFile::FileId(vectors["files"]["photo"].as_str().unwrap().into());
     let photo_file = || InputFile::Path(dir.0.join("photo.jpg"));
     let bound = |name: &str| parsed(vectors["parsed"][name].as_str().unwrap());
+    let dispatch =
+        |name: &str| Update::parse(&raw_update(vectors["dispatched"][name].as_str().unwrap()));
+    let query = |name: &str| match dispatch(name) {
+        Some(Update::CallbackQuery(q)) => q,
+        other => panic!("{other:?}"),
+    };
     let text = |t: &str| SendEphemeralMessageOptions {
         text: Some(t.into()),
         ..SendEphemeralMessageOptions::default()
@@ -277,7 +343,7 @@ async fn requests_match_pyrofork() {
         ..EditEphemeralMessageOptions::default()
     };
     let cases = vectors["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 42);
+    assert_eq!(cases.len(), 54);
     for case in cases {
         let name = case["case"].as_str().unwrap();
         *queue.lock().unwrap() = case["answers"]
@@ -549,7 +615,32 @@ async fn requests_match_pyrofork() {
                     .await,
             ),
             "bound delete" => value(bound("full").delete(&client).await),
-            other => panic!("unknown case {other}"),
+            "query reply" => message(
+                query("query")
+                    .reply_with_ephemeral_message(
+                        &client,
+                        SendEphemeralMessageOptions {
+                            replace_callback_query_message: true,
+                            ..text("details")
+                        },
+                    )
+                    .await,
+            ),
+            "query reply plain" => message(
+                query("query without chat instance")
+                    .reply_with_ephemeral_message(
+                        &client,
+                        SendEphemeralMessageOptions {
+                            protect_content: true,
+                            ..text("x")
+                        },
+                    )
+                    .await,
+            ),
+            other => match other.strip_prefix("dispatch ") {
+                Some(update) => dispatched(dispatch(update)),
+                None => panic!("unknown case {other}"),
+            },
         };
         assert_eq!(got, want, "{name}");
         let requests: Vec<String> = server.requests()[before..]

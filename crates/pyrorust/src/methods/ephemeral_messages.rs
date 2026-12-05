@@ -15,8 +15,8 @@ use crate::parser::ParseMode;
 use crate::reply::ReplyParams;
 use crate::types::rich_messages::input_user;
 use crate::types::{
-    EphemeralMessage, InlineKeyboardMarkup, InputMedia, InputRichMessage, MessageEntity,
-    ReplyMarkup, ReportResult,
+    CallbackQuery, EphemeralMessage, InlineKeyboardMarkup, InputMedia, InputRichMessage,
+    MessageEntity, ReplyMarkup, ReportResult,
 };
 use crate::{Client, ClientError, PeerRef};
 
@@ -380,6 +380,51 @@ impl EphemeralMessage {
     pub async fn delete(&self, client: &Client) -> Result<bool, ClientError> {
         client
             .delete_ephemeral_message(self.chat.id, self.receiver_id()?, self.id)
+            .await
+    }
+}
+
+impl CallbackQuery {
+    /// Answers the query with an ephemeral message only the user who pressed
+    /// the button sees (pyrofork `CallbackQuery.reply_with_ephemeral_message`):
+    /// in the chat and topic of the button's message, answering this query.
+    /// `replace_callback_query_message` shows it in place of that message.
+    pub async fn reply_with_ephemeral_message(
+        &self,
+        client: &Client,
+        options: SendEphemeralMessageOptions,
+    ) -> Result<Option<EphemeralMessage>, ClientError> {
+        let (chat, message_thread_id) =
+            match (&self.ephemeral_message, &self.message) {
+                (Some(m), _) => (m.chat.id, m.message_thread_id),
+                (None, Some(m)) => (
+                    m.chat
+                        .as_ref()
+                        .map(|c| c.id)
+                        .ok_or(ClientError::InvalidArgument(
+                            "the message of the callback query has no chat",
+                        ))?,
+                    m.message_thread_id,
+                ),
+                (None, None) => return Err(ClientError::InvalidArgument(
+                    "Callback queries of inline messages can't be answered with ephemeral messages",
+                )),
+            };
+        let Some(from_user) = &self.from_user else {
+            return Err(ClientError::InvalidArgument(
+                "the callback query has no user",
+            ));
+        };
+        client
+            .send_ephemeral_message(
+                chat,
+                from_user.id,
+                SendEphemeralMessageOptions {
+                    message_thread_id,
+                    callback_query_id: Some(self.id),
+                    ..options
+                },
+            )
             .await
     }
 }
