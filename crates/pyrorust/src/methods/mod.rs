@@ -8,6 +8,7 @@ pub mod chats;
 pub mod copy;
 pub mod dialogs;
 pub mod files;
+pub mod folders;
 pub mod forward;
 pub mod inline_edit;
 pub mod input_media;

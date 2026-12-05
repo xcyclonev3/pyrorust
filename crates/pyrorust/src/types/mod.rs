@@ -6,6 +6,7 @@ mod callback_query;
 mod chat;
 mod chat_member;
 mod dialog;
+mod folder;
 mod inline_query;
 mod inline_query_result;
 mod input_media;
@@ -28,6 +29,7 @@ pub use chat_member::{
     ChatMemberStatus, ChatMemberUpdated, ChatMembersFilter, ChatPermissions,
 };
 pub use dialog::{Dialog, DraftMessage};
+pub use folder::{ExportedFolderLink, Folder, FolderColor, FolderUpdate};
 pub use inline_query::{ChosenInlineResult, InlineQuery};
 pub use inline_query_result::{
     InlineQueryResult, InlineQueryResultAnimation, InlineQueryResultArticle,

@@ -42,6 +42,7 @@ pub use methods::chat_members::GetChatMembersOptions;
 pub use methods::chats::InputChatPermissions;
 pub use methods::copy::{CopyOptions, CopyReplyMarkup};
 pub use methods::files::{download_path, DownloadOptions, FileDownload, Progress, UploadSource};
+pub use methods::folders::UpdateFolderOptions;
 pub use methods::forward::ForwardOptions;
 pub use methods::input_media::{EditMessageMediaOptions, SendMediaGroupOptions};
 pub use methods::invite_links::{CreateChatInviteLinkOptions, EditChatInviteLinkOptions};
