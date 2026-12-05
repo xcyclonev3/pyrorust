@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use pyrorust_tl::enums;
 
 use crate::file_id::{FileId, FileLocation, FileType, FileUniqueId, PhotoSource, MAJOR, MINOR};
-use crate::types::{ChatPermissions, Message, Photo, User};
+use crate::types::{ChatPermissions, Message, Photo, TonWalletCard, User};
 use crate::utils::get_channel_id;
 
 /// The kind of a chat (pyrofork `enums.ChatType`).
@@ -446,6 +446,8 @@ pub struct Chat {
     pub uses_unofficial_app: bool,
     /// The bot managing the user's account (get_chat).
     pub manager_bot: Option<Box<User>>,
+    /// The card of the user's TON wallet (get_chat).
+    pub ton_wallet_card: Option<Box<TonWalletCard>>,
 }
 
 /// pyrofork `Chat._parse_community_id`.
@@ -512,6 +514,7 @@ impl Chat {
             guard_bot: None,
             uses_unofficial_app: false,
             manager_bot: None,
+            ton_wallet_card: None,
         }
     }
 
@@ -841,6 +844,10 @@ impl Chat {
         chat.has_protected_content = f.noforwards_my_enabled || f.noforwards_peer_enabled;
         chat.uses_unofficial_app = f.unofficial_security_risk;
         chat.manager_bot = user_of(f.bot_manager_id, &users);
+        chat.ton_wallet_card = f
+            .wallet_card
+            .as_ref()
+            .map(|c| Box::new(TonWalletCard::from_raw(c)));
         chat
     }
 

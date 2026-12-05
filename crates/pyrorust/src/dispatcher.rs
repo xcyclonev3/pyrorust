@@ -23,7 +23,8 @@ use crate::filters::Filter;
 use crate::types::{
     BotBusinessConnection, BusinessConnectedBot, CallbackQuery, ChatJoinRequest, ChatMemberUpdated,
     ChosenInlineResult, EphemeralMessage, Identifier, InlineQuery, Message, Poll, PreCheckoutQuery,
-    PurchasedPaidMedia, ShippingQuery, StoryItem, User,
+    PurchasedPaidMedia, ShippingQuery, StoryItem, TonConnectPendingDisconnect, TonConnectSession,
+    TonWalletGaslessTransfersInfo, TonWalletState, User,
 };
 use crate::utils::get_channel_id;
 use crate::Client;
@@ -101,6 +102,16 @@ pub enum Update {
     /// A business bot was connected to the account
     /// (`updateNewBotConnection`).
     BusinessConnectedBot(Box<BusinessConnectedBot>),
+    /// The account's TON wallet changed (`updateWalletState`).
+    TonWalletState(Box<TonWalletState>),
+    /// The wallet's gasless transfers changed (`updateWalletGaslessInfo`).
+    TonWalletGaslessTransfersInfo(Box<TonWalletGaslessTransfersInfo>),
+    /// A TON Connect session was created or changed
+    /// (`updateWalletTonConnectSession`).
+    TonConnectSession(Box<TonConnectSession>),
+    /// TON Connect sessions are about to be closed
+    /// (`updateWalletTonConnectPendingDisconnect`).
+    TonConnectPendingDisconnect(TonConnectPendingDisconnect),
     /// Deleted messages.
     DeletedMessages {
         /// Message ids.
@@ -274,6 +285,20 @@ impl Update {
             U::UpdateNewBotConnection(u) => {
                 Update::BusinessConnectedBot(Box::new(BusinessConnectedBot::from_raw(u, users)))
             }
+            U::UpdateWalletState(u) => {
+                Update::TonWalletState(Box::new(TonWalletState::from_raw(&u.state)))
+            }
+            U::UpdateWalletGaslessInfo(u) => Update::TonWalletGaslessTransfersInfo(Box::new(
+                TonWalletGaslessTransfersInfo::from_raw(u),
+            )),
+            U::UpdateWalletTonConnectSession(u) => {
+                Update::TonConnectSession(Box::new(TonConnectSession::from_raw(&u.session)))
+            }
+            U::UpdateWalletTonConnectPendingDisconnect(u) => {
+                Update::TonConnectPendingDisconnect(TonConnectPendingDisconnect {
+                    session_ids: u.session_ids.clone(),
+                })
+            }
             _ => return None,
         })
     }
@@ -387,6 +412,25 @@ pub enum Handler {
     ),
     /// Stories (`StoryHandler`).
     Story(Callback<StoryItem>, Option<Filter<StoryItem>>),
+    /// Changes of the TON wallet (`TonWalletStateHandler`).
+    TonWalletState(Callback<TonWalletState>, Option<Filter<TonWalletState>>),
+    /// Changes of the gasless transfers
+    /// (`TonWalletGaslessTransfersInfoHandler`).
+    TonWalletGaslessTransfersInfo(
+        Callback<TonWalletGaslessTransfersInfo>,
+        Option<Filter<TonWalletGaslessTransfersInfo>>,
+    ),
+    /// TON Connect sessions (`TonConnectSessionHandler`).
+    TonConnectSession(
+        Callback<TonConnectSession>,
+        Option<Filter<TonConnectSession>>,
+    ),
+    /// TON Connect sessions about to be closed
+    /// (`TonConnectPendingDisconnectHandler`).
+    TonConnectPendingDisconnect(
+        Callback<TonConnectPendingDisconnect>,
+        Option<Filter<TonConnectPendingDisconnect>>,
+    ),
     /// Every update, raw (`RawUpdateHandler`).
     RawUpdate(Callback<RawUpdate>),
     /// Errors of the other handlers (`ErrorHandler`): returns whether it handled the error.
@@ -420,6 +464,10 @@ impl std::fmt::Debug for Handler {
             Handler::PurchasedPaidMedia(..) => "Handler::PurchasedPaidMedia",
             Handler::BusinessConnectedBot(..) => "Handler::BusinessConnectedBot",
             Handler::Story(..) => "Handler::Story",
+            Handler::TonWalletState(..) => "Handler::TonWalletState",
+            Handler::TonWalletGaslessTransfersInfo(..) => "Handler::TonWalletGaslessTransfersInfo",
+            Handler::TonConnectSession(..) => "Handler::TonConnectSession",
+            Handler::TonConnectPendingDisconnect(..) => "Handler::TonConnectPendingDisconnect",
             Handler::RawUpdate(..) => "Handler::RawUpdate",
             Handler::Error(..) => "Handler::Error",
             Handler::Disconnect(..) => "Handler::Disconnect",
@@ -606,6 +654,54 @@ impl Handler {
         Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
     {
         Handler::PurchasedPaidMedia(Arc::new(move |c, p| Box::pin(callback(c, p))), filter)
+    }
+
+    /// A handler of the TON wallet's changes.
+    pub fn ton_wallet_state<F, Fut>(callback: F, filter: Option<Filter<TonWalletState>>) -> Handler
+    where
+        F: Fn(Client, TonWalletState) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::TonWalletState(Arc::new(move |c, s| Box::pin(callback(c, s))), filter)
+    }
+
+    /// A handler of the changes of the wallet's gasless transfers.
+    pub fn ton_wallet_gasless_transfers_info<F, Fut>(
+        callback: F,
+        filter: Option<Filter<TonWalletGaslessTransfersInfo>>,
+    ) -> Handler
+    where
+        F: Fn(Client, TonWalletGaslessTransfersInfo) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::TonWalletGaslessTransfersInfo(
+            Arc::new(move |c, i| Box::pin(callback(c, i))),
+            filter,
+        )
+    }
+
+    /// A TON Connect session handler.
+    pub fn ton_connect_session<F, Fut>(
+        callback: F,
+        filter: Option<Filter<TonConnectSession>>,
+    ) -> Handler
+    where
+        F: Fn(Client, TonConnectSession) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::TonConnectSession(Arc::new(move |c, s| Box::pin(callback(c, s))), filter)
+    }
+
+    /// A handler of TON Connect sessions about to be closed.
+    pub fn ton_connect_pending_disconnect<F, Fut>(
+        callback: F,
+        filter: Option<Filter<TonConnectPendingDisconnect>>,
+    ) -> Handler
+    where
+        F: Fn(Client, TonConnectPendingDisconnect) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::TonConnectPendingDisconnect(Arc::new(move |c, d| Box::pin(callback(c, d))), filter)
     }
 
     /// A handler of business bots connected to the account.
@@ -818,6 +914,28 @@ impl Handler {
                     .is_none_or(|f| f.check(b))
                     .then(|| cb(client.clone(), (**b).clone()))
             }
+            (Handler::TonWalletState(cb, filter), Some(Update::TonWalletState(s))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(s))
+                .then(|| cb(client.clone(), (**s).clone())),
+            (
+                Handler::TonWalletGaslessTransfersInfo(cb, filter),
+                Some(Update::TonWalletGaslessTransfersInfo(i)),
+            ) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(i))
+                .then(|| cb(client.clone(), (**i).clone())),
+            (Handler::TonConnectSession(cb, filter), Some(Update::TonConnectSession(s))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(s))
+                .then(|| cb(client.clone(), (**s).clone())),
+            (
+                Handler::TonConnectPendingDisconnect(cb, filter),
+                Some(Update::TonConnectPendingDisconnect(d)),
+            ) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(d))
+                .then(|| cb(client.clone(), d.clone())),
             (Handler::RawUpdate(cb), _) => Some(cb(client.clone(), raw.clone())),
             _ => None,
         }

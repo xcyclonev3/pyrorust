@@ -1,0 +1,266 @@
+{
+ "updates": [
+  {
+   "case": "state",
+   "update": "aaf2c36a6b34c5950200000002455100016b0000ffffffffffffffff",
+   "handler": "TonWalletStateHandler",
+   "result": {
+    "is_being_created": false,
+    "is_backup_enabled": false,
+    "can_enable_backup": false,
+    "can_export_phrase": true,
+    "address": "EQ",
+    "public_key": "6b",
+    "balance": -1
+   }
+  },
+  {
+   "case": "state empty",
+   "update": "aaf2c36aecb2b99c01000000",
+   "handler": "TonWalletStateHandler",
+   "result": {
+    "is_being_created": true,
+    "is_backup_enabled": false,
+    "can_enable_backup": false,
+    "can_export_phrase": false,
+    "address": null,
+    "public_key": null,
+    "balance": null
+   }
+  },
+  {
+   "case": "gasless",
+   "update": "ac1caea8010000000200000000000000f40100000000000007455172656c6179",
+   "handler": "TonWalletGaslessTransfersInfoHandler",
+   "result": {
+    "is_available": true,
+    "left_count": 2,
+    "min_amount": 500,
+    "relayer_address": "EQrelay",
+    "reset_date": null
+   }
+  },
+  {
+   "case": "gasless off",
+   "update": "ac1caea8000000000700000000f15365f40100000000000007455172656c6179",
+   "handler": "TonWalletGaslessTransfersInfoHandler",
+   "result": {
+    "is_available": false,
+    "left_count": 0,
+    "min_amount": 500,
+    "relayer_address": null,
+    "reset_date": 1700000000
+   }
+  },
+  {
+   "case": "session",
+   "update": "0e8ea350c656651219000000010000000000000004646170700000000677616c6c657400056e6f6e6365000064922212010000000f68747470733a2f2f6170702e6f726703417070d10e571c1568747470733a2f2f6170702e6f72672f692e706e6700004d00000000000000d204000009696d6167652f706e67000015c4b51c010000005cc1376c400000004000000000f15365",
+   "handler": "TonConnectSessionHandler",
+   "result": {
+    "id": 1,
+    "dapp_client_id": "dapp",
+    "state": "PENDING",
+    "creation_date": 1700000000,
+    "nonce": "6e6f6e6365",
+    "wallet_client_id": "wallet",
+    "manifest": {
+     "url": "https://app.org",
+     "name": "App",
+     "icon": {
+      "url": "https://app.org/i.png",
+      "mime_type": "image/png",
+      "size": 1234,
+      "access_hash": 77,
+      "width": 64,
+      "height": 64,
+      "file_name": null
+     }
+    },
+    "manifest_error": null
+   }
+  },
+  {
+   "case": "session ready",
+   "update": "0e8ea350c65665121000000004000000000000000464617070000000056e6f6e6365000064922212000000000d68747470733a2f2f622e6f726700000142000000f15365",
+   "handler": "TonConnectSessionHandler",
+   "result": {
+    "id": 4,
+    "dapp_client_id": "dapp",
+    "state": "READY",
+    "creation_date": 1700000000,
+    "nonce": "6e6f6e6365",
+    "wallet_client_id": null,
+    "manifest": {
+     "url": "https://b.org",
+     "name": "B",
+     "icon": null
+    },
+    "manifest_error": null
+   }
+  },
+  {
+   "case": "pending disconnect",
+   "update": "9981eed115c4b51c03000000010000000000000002000000000000000300000000000000",
+   "handler": "TonConnectPendingDisconnectHandler",
+   "result": {
+    "session_ids": [
+     1,
+     2,
+     3
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "case": "transfer",
+   "message": "0a0e807a000100002800000022175159080000000000000022175159080000000000000000f153656974f83403000000fbffffffffffffff06455170656572000000000002686900",
+   "result": [
+    "TON_WALLET_TRANSFER",
+    {
+     "amount": -5,
+     "peer_address": "EQpeer",
+     "is_comment_encrypted": true,
+     "transaction_id": null,
+     "comment": "hi"
+    },
+    null
+   ]
+  },
+  {
+   "case": "transfer of a provider",
+   "message": "0a0e807a000100002800000022175159080000000000000022175159080000000000000000f153656974f83404000000070000000000000003455172027478000452616d70000000",
+   "result": [
+    "TON_WALLET_TRANSFER",
+    {
+     "amount": 7,
+     "peer_address": "EQr",
+     "is_comment_encrypted": false,
+     "transaction_id": "tx",
+     "comment": null
+    },
+    null
+   ]
+  },
+  {
+   "case": "connect request",
+   "message": "0a0e807a000100002900000022175159080000000000000022175159080000000000000000f15365bfc4b86917000000030000000000000000f15365017400000178000003417070",
+   "result": [
+    "TON_CONNECT_REQUEST",
+    null,
+    {
+     "session_id": 3,
+     "message_id": 41,
+     "body": null,
+     "expiration_date": 1700000000,
+     "topic": "t",
+     "trace_id": "x",
+     "dapp_name": "App",
+     "is_accepted": true,
+     "is_rejected": false
+    }
+   ]
+  },
+  {
+   "case": "connect request declined",
+   "message": "0a0e807a000100002800000022175159080000000000000022175159080000000000000000f15365bfc4b86908000000040000000000000000000000",
+   "result": [
+    "TON_CONNECT_REQUEST",
+    null,
+    {
+     "session_id": 4,
+     "message_id": 40,
+     "body": null,
+     "expiration_date": null,
+     "topic": null,
+     "trace_id": null,
+     "dapp_name": null,
+     "is_accepted": false,
+     "is_rejected": true
+    }
+   ]
+  }
+ ],
+ "chats": [
+  {
+   "case": "card",
+   "full": "2e156d3bfd2a0cb9000000000000080008000000000000004bc84124000000000c2c62990000000000000000b143d08e0300000015c4b51c02000000ba0c01f302e0c9cf00000000000000000000f83f00000000000004400000000000000c4000000000000012400000000000001640f3fa3d1742000000034551730745516f776e65720137000007537469636b6572c6bcc8f91468747470733a2f2f652e6f72672f6c2e6a736f6e0000006300000009766964656f2f6d7034000015c4b51c00000000ba0c01f302e0c9cf000000000000000000002440000000000000264000000000000028400000000000002a400000000000002c40f3fa3d17000000000545516e667400000745516f776e657201370000f3fa3d170000000004455162670000000745516f776e657201370000064551636172640015cd5b070000000015c4b51c0000000015c4b51c0100000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f62",
+   "result": {
+    "address": "EQcard",
+    "amount": "123456789",
+    "stickers": [
+     {
+      "position": {
+       "x": 1.5,
+       "y": 2.5,
+       "width": 3.5,
+       "height": 4.5,
+       "rotation": 5.5
+      },
+      "nft": {
+       "address": "EQs",
+       "owner_address": "EQowner",
+       "index": "7",
+       "collection_address": null,
+       "name": "Sticker",
+       "description": null,
+       "image": null,
+       "thumbnail": null,
+       "content": null,
+       "sticker": {
+        "url": "https://e.org/l.json",
+        "mime_type": "video/mp4",
+        "size": 99,
+        "access_hash": null,
+        "width": null,
+        "height": null,
+        "file_name": null
+       },
+       "attributes": null,
+       "extra": null
+      }
+     },
+     {
+      "position": {
+       "x": 10.0,
+       "y": 11.0,
+       "width": 12.0,
+       "height": 13.0,
+       "rotation": 14.0
+      },
+      "nft": {
+       "address": "EQnft",
+       "owner_address": "EQowner",
+       "index": "7",
+       "collection_address": null,
+       "name": null,
+       "description": null,
+       "image": null,
+       "thumbnail": null,
+       "content": null,
+       "sticker": null,
+       "attributes": null,
+       "extra": null
+      }
+     }
+    ],
+    "background_nft_address": "EQbg"
+   }
+  },
+  {
+   "case": "card plain",
+   "full": "2e156d3bfd2a0cb9000000000000080008000000000000004bc84124000000000c2c62990000000000000000b143d08e000000000645516361726400000000000000000015c4b51c0000000015c4b51c0100000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f62",
+   "result": {
+    "address": "EQcard",
+    "amount": "0",
+    "stickers": [],
+    "background_nft_address": null
+   }
+  },
+  {
+   "case": "no card",
+   "full": "2e156d3bfd2a0cb9000000000000000008000000000000004bc84124000000000c2c6299000000000000000015c4b51c0000000015c4b51c0100000083ccb8b10b000000000000000800000000000000380000000000000003426f6203626f62",
+   "result": null
+  }
+ ]
+}

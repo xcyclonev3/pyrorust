@@ -11,7 +11,8 @@ use crate::types::{
     Gift, GiftCode, GiftedPremium, Invoice, Location, MediaFile, MessageEntity, MessageReactions,
     MessageStory, PaidMedia, PaidMessagePriceChanged, PaymentRefunded, Photo, Poll, ReplyMarkup,
     RichMessage, Sticker, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded,
-    TodoTasksCompleted, TodoTasksIncompleted, User, Venue, Video, VideoNote, Voice, Widget,
+    TodoTasksCompleted, TodoTasksIncompleted, TonConnectRequest, TonWalletTransfer, User, Venue,
+    Video, VideoNote, Voice, Widget,
 };
 use crate::utils::{get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -459,6 +460,11 @@ pub struct Message {
     /// The story of the message (pyrofork `Message.story`, D136): its poster
     /// and id, and the story itself when the account is a user.
     pub story: Option<Box<MessageStory>>,
+    /// Service message: toncoins sent to or from the account's wallet
+    /// (boxed: it is rare).
+    pub ton_wallet_transfer: Option<Box<TonWalletTransfer>>,
+    /// Service message: a request of a TON Connect app (boxed: it is rare).
+    pub ton_connect_request: Option<Box<TonConnectRequest>>,
     /// Service message: tasks added to a to-do list.
     pub todo_tasks_added: Option<TodoTasksAdded>,
     /// Service message: the chat's new photo (boxed: it is large and rare).
@@ -623,6 +629,13 @@ impl Message {
                     }
                     enums::MessageAction::MessageActionGiftCode(a) => {
                         out.gift_code = Some(Box::new(GiftCode::from_raw(a, chats)));
+                    }
+                    enums::MessageAction::MessageActionGramTransfer(a) => {
+                        out.ton_wallet_transfer = Some(Box::new(TonWalletTransfer::from_raw(a)));
+                    }
+                    enums::MessageAction::MessageActionWalletTonConnectRequest(a) => {
+                        out.ton_connect_request =
+                            Some(Box::new(TonConnectRequest::from_action(a, Some(m.id))));
                     }
                     enums::MessageAction::MessageActionPaymentSent(a) => {
                         out.successful_payment = Some(Box::new(SuccessfulPayment::from_sent(a)));
