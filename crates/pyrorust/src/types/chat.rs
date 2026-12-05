@@ -8,7 +8,10 @@ use std::collections::HashMap;
 use pyrorust_tl::enums;
 
 use crate::file_id::{FileId, FileLocation, FileType, FileUniqueId, PhotoSource, MAJOR, MINOR};
-use crate::types::{ChatPermissions, Message, Photo, TonWalletCard, User};
+use crate::types::{
+    BotVerification, ChatPermissions, ChatReactions, CommunityChat, Document, Message, Photo,
+    TonWalletCard, User,
+};
 use crate::utils::get_channel_id;
 
 /// The kind of a chat (pyrofork `enums.ChatType`).
@@ -448,6 +451,14 @@ pub struct Chat {
     pub manager_bot: Option<Box<User>>,
     /// The card of the user's TON wallet (get_chat).
     pub ton_wallet_card: Option<Box<TonWalletCard>>,
+    /// The reactions the group or channel allows (get_chat; none for none).
+    pub available_reactions: Option<Box<ChatReactions>>,
+    /// The bot verification of the channel (get_chat).
+    pub bot_verification: Option<Box<BotVerification>>,
+    /// The wallpaper's file, `wallpaper.jpg` (get_chat).
+    pub wallpaper: Option<Box<Document>>,
+    /// The community's chats (get_chat; pyrofork: `None` for none).
+    pub community_chats: Vec<CommunityChat>,
 }
 
 /// pyrofork `Chat._parse_community_id`.
@@ -515,6 +526,10 @@ impl Chat {
             uses_unofficial_app: false,
             manager_bot: None,
             ton_wallet_card: None,
+            available_reactions: None,
+            bot_verification: None,
+            wallpaper: None,
+            community_chats: Vec::new(),
         }
     }
 
@@ -848,6 +863,7 @@ impl Chat {
             .wallet_card
             .as_ref()
             .map(|c| Box::new(TonWalletCard::from_raw(c)));
+        chat.wallpaper = wallpaper(f.wallpaper.as_ref());
         chat
     }
 
@@ -864,10 +880,17 @@ impl Chat {
                 .and_then(|c| Chat::from_raw(c))
                 .unwrap_or(fallback)
         };
-        let (mut chat, invite, reactions_limit) = match &r.full_chat {
+        let (mut chat, invite, reactions_limit, reactions) = match &r.full_chat {
             enums::ChatFull::CommunityFull(f) => {
                 let mut chat = parsed(f.id, Chat::new(get_channel_id(f.id), ChatType::Community));
                 chat.description = Some(f.about.clone()).filter(|a| !a.is_empty());
+                let owned: HashMap<i64, enums::Chat> =
+                    chats.iter().map(|(id, c)| (*id, (*c).clone())).collect();
+                chat.community_chats = f
+                    .linked_peers
+                    .iter()
+                    .filter_map(|p| CommunityChat::from_raw(p, &users, &owned))
+                    .collect();
                 chat.administrators_count = f.admins_count;
                 chat.banned_members_count = f.kicked_count;
                 chat.chat_requests_count = f.peer_link_requests_pending;
@@ -881,7 +904,12 @@ impl Chat {
                     chat.members_count = Some(p.participants.len() as i32);
                 }
                 chat.join_requests_count = f.requests_pending;
-                (chat, f.exported_invite.as_ref(), f.reactions_limit)
+                (
+                    chat,
+                    f.exported_invite.as_ref(),
+                    f.reactions_limit,
+                    f.available_reactions.as_ref(),
+                )
             }
             enums::ChatFull::ChannelFull(f) => {
                 let raw = chats.get(&f.id);
@@ -926,14 +954,40 @@ impl Chat {
                     .as_ref()
                     .and_then(|p| Chat::from_peer(p, &users, &owned))
                     .map(Box::new);
-                (chat, f.exported_invite.as_ref(), f.reactions_limit)
+                chat.wallpaper = wallpaper(f.wallpaper.as_ref());
+                chat.bot_verification = f
+                    .bot_verification
+                    .as_ref()
+                    .map(|v| Box::new(BotVerification::from_raw(v, &users)));
+                (
+                    chat,
+                    f.exported_invite.as_ref(),
+                    f.reactions_limit,
+                    f.available_reactions.as_ref(),
+                )
             }
         };
         if let Some(enums::ExportedChatInvite::ChatInviteExported(i)) = invite {
             chat.invite_link = Some(i.link.clone());
         }
         chat.max_reaction_count = reactions_limit;
+        chat.available_reactions = reactions.and_then(ChatReactions::from_raw).map(Box::new);
         chat
+    }
+}
+
+/// pyrofork's wallpaper of a full chat: the file of a wallpaper that has
+/// one, named `wallpaper.jpg`.
+fn wallpaper(wallpaper: Option<&enums::WallPaper>) -> Option<Box<Document>> {
+    match wallpaper? {
+        enums::WallPaper::WallPaper(w) => match &w.document {
+            enums::Document::Document(d) => Some(Box::new(Document::from_document(
+                d,
+                Some("wallpaper.jpg".into()),
+            ))),
+            enums::Document::DocumentEmpty(_) => None,
+        },
+        enums::WallPaper::WallPaperNoFile(_) => None,
     }
 }
 

@@ -10,7 +10,7 @@ mod common;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use pyrorust::types::{Chat, ChatPreview, ChatType};
+use pyrorust::types::{Chat, ChatPreview, ChatType, MessageEntityType, ReactionType};
 use pyrorust::{ClientError, InputChatPermissions, PeerRef};
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
@@ -117,6 +117,42 @@ fn described(chat: &Chat) -> Value {
         "permissions": chat.permissions.as_ref().map(|p| json!([
             p.can_send_messages, p.can_send_photos, p.can_pin_messages, p.can_change_info
         ])),
+        "available_reactions": chat.available_reactions.as_ref().map(|r| json!([
+            r.all_are_enabled,
+            r.allow_custom_emoji,
+            r.reactions.iter().map(|x| json!([
+                match x.kind {
+                    ReactionType::Emoji => "EMOJI",
+                    ReactionType::CustomEmoji => "CUSTOM_EMOJI",
+                    ReactionType::Paid => "PAID",
+                    other => panic!("{other:?}"),
+                },
+                x.emoji,
+                x.custom_emoji_id
+            ])).collect::<Vec<_>>()
+        ])),
+        "bot_verification": chat.bot_verification.as_ref().map(|v| json!([
+            v.bot.as_ref().map(|u| u.id),
+            v.custom_emoji_id,
+            v.description,
+            v.description_entities.iter().map(|e| json!([
+                match e.kind {
+                    MessageEntityType::Bold => "BOLD",
+                    other => panic!("{other:?}"),
+                },
+                e.offset,
+                e.length
+            ])).collect::<Vec<_>>()
+        ])),
+        "wallpaper": chat.wallpaper.as_ref().map(|w| json!([
+            w.file_name, w.info.file_unique_id, w.info.file_size, w.info.mime_type
+        ])),
+        // pyrofork: none for none.
+        "community_chats": (!chat.community_chats.is_empty()).then(|| chat
+            .community_chats
+            .iter()
+            .map(|c| json!([c.chat.id, c.can_view_history, c.is_hidden]))
+            .collect::<Vec<_>>()),
     }})
 }
 
@@ -187,12 +223,14 @@ async fn requests_match_pyrofork() {
             .collect();
         let before = server.requests().len();
         let got = match name {
-            "supergroup" | "supergroup bare" => chat(client.get_chat(SUPERGROUP).await),
-            "group" => chat(client.get_chat(GROUP).await),
+            "supergroup" | "supergroup bare" | "wallpaper without file" => {
+                chat(client.get_chat(SUPERGROUP).await)
+            }
+            "group" | "group no reactions" => chat(client.get_chat(GROUP).await),
             "user" => chat(client.get_chat(7).await),
             "me" => chat(client.get_chat(PeerRef::Me).await),
             "user pinned zero" => chat(client.get_chat(8).await),
-            "community" => {
+            "community" | "community without chats" => {
                 // pyrofork's fetch_peers (and pyrorust's) caches no
                 // communities, so neither resolves one by id; the generator's
                 // resolve_peer does. The full community is parsed alone.
@@ -329,7 +367,7 @@ async fn requests_match_pyrofork() {
         assert_eq!(sent, expected, "{name}");
         assert!(queue.lock().unwrap().is_empty(), "{name}: answers left");
     }
-    assert_eq!(cases.len(), 18);
+    assert_eq!(cases.len(), 21);
 
     // get_chat with a link to a chat the account isn't in points to
     // get_chat_preview (pyrofork returns the preview, D73).

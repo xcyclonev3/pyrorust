@@ -55,6 +55,12 @@ COMMUNITY_RAW = raw.types.Community(id=500, access_hash=10, title="Club", photo=
                                     date=DATE)
 GROUP_RAW = raw.types.Chat(id=300, title="Group", photo=raw.types.ChatPhotoEmpty(), participants_count=5,
                            date=DATE, version=1, default_banned_rights=RIGHTS)
+WALLPAPER = raw.types.WallPaper(
+    id=1, access_hash=2, slug="sl", document=raw.types.Document(
+        id=600, access_hash=601, file_reference=b"w", date=DATE, mime_type="image/jpeg", size=77, dc_id=2,
+        attributes=[raw.types.DocumentAttributeImageSize(w=10, h=20)]))
+VERIFICATION = raw.types.BotVerification(bot_id=7, icon=99, description=raw.types.TextWithEntities(
+    text="Verified ok", entities=[raw.types.MessageEntityBold(offset=0, length=8)]))
 INVITE = raw.types.ChatInviteExported(link="https://t.me/+primary", admin_id=7, date=DATE, permanent=True)
 
 
@@ -85,6 +91,10 @@ SUPER_FULL = chat_full(channel_full(
     paid_reactions_available=True, stargifts_available=True, stargifts_count=6, folder_id=1,
     has_welcome_messages=True, guard_bot_id=9, linked_chat_id=401, pinned_msg_id=5,
     default_send_as=raw.types.PeerChannel(channel_id=400), exported_invite=INVITE, reactions_limit=3,
+    available_reactions=raw.types.ChatReactionsSome(reactions=[
+        raw.types.ReactionEmoji(emoticon="👍"), raw.types.ReactionCustomEmoji(document_id=5),
+        raw.types.ReactionPaid()]),
+    wallpaper=WALLPAPER, bot_verification=VERIFICATION,
     stickerset=raw.types.StickerSet(id=1, access_hash=2, title="Set", short_name="set_name", count=0,
                                     hash=0)),
     [SUPER, LINKED, MONOFORUM], [ALICE])
@@ -94,6 +104,7 @@ SUPER_PINNED = raw.types.messages.ChannelMessages(
 GROUP_FULL = chat_full(raw.types.ChatFull(
     id=300, about="", notify_settings=raw.types.PeerNotifySettings(), exported_invite=INVITE,
     pinned_msg_id=9, requests_pending=1, has_welcome_messages=True,
+    available_reactions=raw.types.ChatReactionsAll(allow_custom=True),
     participants=raw.types.ChatParticipants(chat_id=300, version=1, participants=[
         raw.types.ChatParticipant(user_id=7, inviter_id=8, date=DATE),
         raw.types.ChatParticipant(user_id=8, inviter_id=7, date=DATE)])),
@@ -141,6 +152,9 @@ async def main():
                                 [u.id for u in chat.members or []]]}
         p = chat.permissions
         b = chat.birthday
+        r = chat.available_reactions
+        v = chat.bot_verification
+        w = chat.wallpaper
         return {"chat": {
             "id": chat.id, "type": chat.type.name, "title": chat.title, "username": chat.username,
             "first_name": chat.first_name,
@@ -164,6 +178,13 @@ async def main():
             "guard_bot": ids(chat.guard_bot), "manager_bot": ids(chat.manager_bot),
             "permissions": [p.can_send_messages, p.can_send_photos, p.can_pin_messages,
                             p.can_change_info] if p else None,
+            "available_reactions": [bool(r.all_are_enabled), bool(r.allow_custom_emoji), [
+                [x.type.name, x.emoji, x.custom_emoji_id] for x in r.reactions or []]] if r else None,
+            "bot_verification": [ids(v.bot), v.custom_emoji_id, v.description, [
+                [e.type.name, e.offset, e.length] for e in v.description_entities or []]] if v else None,
+            "wallpaper": [w.file_name, w.file_unique_id, w.file_size, w.mime_type] if w else None,
+            "community_chats": [[c.chat.id, bool(c.can_view_history), bool(c.is_hidden)]
+                                for c in chat.community_chats] if chat.community_chats is not None else None,
         }}
 
     def updates(chat):
@@ -178,15 +199,26 @@ async def main():
             user_full(about="Hi", birthday=raw.types.Birthday(day=2, month=3, year=1990),
                       personal_channel_id=410, personal_channel_message=1, pinned_msg_id=11, folder_id=2,
                       stargifts_count=4, noforwards_peer_enabled=True, unofficial_security_risk=True,
-                      bot_manager_id=8, chats=[PERSONAL]),
+                      bot_manager_id=8, wallpaper=WALLPAPER, chats=[PERSONAL]),
             raw.types.messages.Chats(chats=[PERSONAL]),
             raw.types.messages.Messages(messages=[message(11, raw.types.PeerUser(user_id=7), "dm pin")],
                                         topics=[], chats=[], users=[ALICE])]),
         ("me", lambda: client.get_chat("me"), [user_full(id=BOT_ID, birthday=raw.types.Birthday(day=1, month=1))]),
         ("user pinned zero", lambda: client.get_chat(8), [user_full(id=8, pinned_msg_id=0)]),
         ("community", lambda: client.get_chat(COMMUNITY), [chat_full(raw.types.CommunityFull(
-            id=500, about="Club about", chat_photo=raw.types.PhotoEmpty(id=0), linked_peers=[], admins_count=2,
-            kicked_count=1, peer_link_requests_pending=3), [COMMUNITY_RAW])]),
+            id=500, about="Club about", chat_photo=raw.types.PhotoEmpty(id=0), linked_peers=[
+                raw.types.CommunityPeer(peer=raw.types.PeerChannel(channel_id=401), can_view_history=True),
+                raw.types.CommunityPeer(peer=raw.types.PeerChannel(channel_id=402), visible=False),
+                raw.types.CommunityPeer(peer=raw.types.PeerChannel(channel_id=403), visible=True)],
+            admins_count=2, kicked_count=1, peer_link_requests_pending=3), [COMMUNITY_RAW, LINKED, MONOFORUM])]),
+        ("community without chats", lambda: client.get_chat(COMMUNITY), [chat_full(raw.types.CommunityFull(
+            id=500, about="", chat_photo=raw.types.PhotoEmpty(id=0), linked_peers=[]), [COMMUNITY_RAW])]),
+        ("group no reactions", lambda: client.get_chat(GROUP), [chat_full(raw.types.ChatFull(
+            id=300, about="", notify_settings=raw.types.PeerNotifySettings(),
+            participants=raw.types.ChatParticipantsForbidden(chat_id=300),
+            available_reactions=raw.types.ChatReactionsNone()), [GROUP_RAW])]),
+        ("wallpaper without file", lambda: client.get_chat(SUPERGROUP), [chat_full(channel_full(
+            wallpaper=raw.types.WallPaperNoFile(id=3)), [SUPER_OPEN])]),
         ("link member", lambda: client.get_chat(LINK), [
             raw.types.ChatInviteAlready(chat=SUPER_OPEN), chat_full(channel_full(), [SUPER_OPEN])]),
         ("link preview", lambda: client.get_chat(LINK), [raw.types.ChatInvite(

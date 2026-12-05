@@ -9,6 +9,7 @@ mod callback_query;
 mod chat;
 mod chat_action;
 mod chat_event;
+mod chat_full;
 mod chat_member;
 pub(crate) mod community;
 mod dialog;
@@ -75,6 +76,7 @@ pub use chat::{
 };
 pub use chat_action::ChatAction;
 pub use chat_event::{ChatEvent, ChatEventAction, ChatEventFilter};
+pub use chat_full::{BotVerification, ChatReactions, CommunityChat};
 pub use chat_member::{
     ChatAdminWithInviteLinks, ChatInviteLink, ChatJoinRequest, ChatJoiner, ChatMember,
     ChatMemberStatus, ChatMemberUpdated, ChatMembersFilter, ChatPermissions,
