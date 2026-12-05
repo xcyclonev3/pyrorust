@@ -57,7 +57,8 @@ pub struct ClientConfig {
     pub proxy: Option<Proxy>,
     /// Transport (pyrofork `protocol_factory`).
     pub transport: TransportKind,
-    /// Default parse mode of texts.
+    /// Default parse mode of texts, at the start ([`Client::set_parse_mode`]
+    /// changes it afterwards).
     pub parse_mode: ParseMode,
     /// Flood waits up to this many seconds are waited out (negative: always).
     pub sleep_threshold: i64,
@@ -252,6 +253,9 @@ pub(crate) struct Inner {
     workers: Mutex<Vec<JoinHandle<()>>>,
     /// The updates watchdog.
     watchdog: Mutex<Option<JoinHandle<()>>>,
+    /// The parse mode of the methods given none (pyrofork's `parse_mode`
+    /// attribute, from [`ClientConfig::parse_mode`]; see [`Client::set_parse_mode`]).
+    parse_mode: Mutex<ParseMode>,
     /// The takeout session in use (pyrofork `takeout_id`).
     takeout_id: Mutex<Option<i64>>,
     /// Whether the client is initialized (pyrofork `is_initialized`).
@@ -313,6 +317,7 @@ impl Client {
     /// A client that is not connected yet.
     pub fn new(config: ClientConfig) -> Client {
         let cache_size = config.max_message_cache_size;
+        let parse_mode = config.parse_mode;
         let business_cache_size = config.max_business_user_connection_cache_size;
         Client {
             inner: Arc::new(Inner {
@@ -326,6 +331,7 @@ impl Client {
                 idle_queue: Mutex::new(None),
                 workers: Mutex::new(Vec::new()),
                 watchdog: Mutex::new(None),
+                parse_mode: Mutex::new(parse_mode),
                 takeout_id: Mutex::new(None),
                 initialized: std::sync::atomic::AtomicBool::new(false),
                 disconnect_task: Mutex::new(None),
@@ -346,6 +352,20 @@ impl Client {
     /// The settings.
     pub fn config(&self) -> &ClientConfig {
         &self.inner.config
+    }
+
+    /// Sets the parse mode the methods use when given none (pyrofork
+    /// `set_parse_mode`): [`ParseMode::Default`] (Markdown and HTML),
+    /// `Markdown`, `Html` or `Disabled`. It starts as
+    /// [`ClientConfig::parse_mode`]; clones of the client share it.
+    pub fn set_parse_mode(&self, parse_mode: ParseMode) {
+        *lock(&self.inner.parse_mode) = parse_mode;
+    }
+
+    /// The parse mode the methods use when given none (pyrofork's
+    /// `parse_mode` attribute).
+    pub fn parse_mode(&self) -> ParseMode {
+        *lock(&self.inner.parse_mode)
     }
 
     /// The logged-in account, after [`Client::start`].
@@ -1397,10 +1417,7 @@ impl Client {
                 text: text.to_string(),
                 entities: entities.clone(),
             },
-            None => parser::parse(
-                text,
-                options.parse_mode.unwrap_or(self.inner.config.parse_mode),
-            )?,
+            None => parser::parse(text, options.parse_mode.unwrap_or(self.parse_mode()))?,
         };
         let raw: Vec<enums::MessageEntity> = parsed
             .entities

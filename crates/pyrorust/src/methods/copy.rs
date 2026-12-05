@@ -230,7 +230,7 @@ impl Message {
                 reply_to_chat_id: options.reply_to_chat_id,
                 quote_text: options.quote_text,
                 quote_entities: options.quote_entities,
-                quote_parse_mode: Some(options.parse_mode.unwrap_or(client.config().parse_mode)),
+                quote_parse_mode: Some(options.parse_mode.unwrap_or(client.parse_mode())),
                 schedule_date: options.schedule_date,
                 protect_content: options.protect_content,
                 allow_paid_broadcast: options.allow_paid_broadcast,
@@ -340,9 +340,7 @@ impl Message {
                     can_append: t.can_append,
                     can_complete: t.can_complete,
                     parse_mode: Some(ParseMode::Disabled),
-                    quote_parse_mode: Some(
-                        options.parse_mode.unwrap_or(client.config().parse_mode),
-                    ),
+                    quote_parse_mode: Some(options.parse_mode.unwrap_or(client.parse_mode())),
                     disable_notification: base.disable_notification,
                     message_thread_id: base.message_thread_id,
                     reply_to_message_id: base.reply_to_message_id,
@@ -399,7 +397,7 @@ impl Message {
             caption: Some(caption),
             caption_entities,
             parse_mode,
-            quote_parse_mode: Some(options.parse_mode.unwrap_or(client.config().parse_mode)),
+            quote_parse_mode: Some(options.parse_mode.unwrap_or(client.parse_mode())),
             live_video,
             ..media_options
         };
@@ -433,7 +431,7 @@ impl Message {
             reply_to_chat_id: options.reply_to_chat_id.clone(),
             quote_text: options.quote_text.clone(),
             quote_entities: options.quote_entities.clone(),
-            parse_mode: Some(options.parse_mode.unwrap_or(client.config().parse_mode)),
+            parse_mode: Some(options.parse_mode.unwrap_or(client.parse_mode())),
             schedule_date: options.schedule_date,
             protect_content: options.protect_content,
             allow_paid_broadcast: options.allow_paid_broadcast,

@@ -1,0 +1,75 @@
+{
+ "cases": [
+  {
+   "global": "DEFAULT",
+   "given": null,
+   "text": "1. **markdown** and <i>html</i>",
+   "message": "1. markdown and html",
+   "entities": [
+    "c90b61bd0300000008000000",
+    "608b6f821000000004000000"
+   ],
+   "no_entities": false
+  },
+  {
+   "global": "MARKDOWN",
+   "given": null,
+   "text": "2. **markdown** and <i>html</i>",
+   "message": "2. markdown and <i>html</i>",
+   "entities": [
+    "c90b61bd0300000008000000"
+   ],
+   "no_entities": false
+  },
+  {
+   "global": "HTML",
+   "given": null,
+   "text": "3. **markdown** and <i>html</i>",
+   "message": "3. **markdown** and html",
+   "entities": [
+    "608b6f821400000004000000"
+   ],
+   "no_entities": false
+  },
+  {
+   "global": "DISABLED",
+   "given": null,
+   "text": "4. **markdown** and <i>html</i>",
+   "message": "4. **markdown** and <i>html</i>",
+   "entities": [],
+   "no_entities": true
+  },
+  {
+   "global": "DEFAULT",
+   "given": null,
+   "text": "5. **markdown** and <i>html</i>",
+   "message": "5. markdown and html",
+   "entities": [
+    "c90b61bd0300000008000000",
+    "608b6f821000000004000000"
+   ],
+   "no_entities": false
+  },
+  {
+   "global": "DISABLED",
+   "given": "HTML",
+   "text": "6. **markdown** and <i>html</i>",
+   "message": "6. **markdown** and html",
+   "entities": [
+    "608b6f821400000004000000"
+   ],
+   "no_entities": false
+  },
+  {
+   "global": "DISABLED",
+   "given": "DEFAULT",
+   "text": "7. **markdown** and <i>html</i>",
+   "message": "7. markdown and html",
+   "entities": [
+    "c90b61bd0300000008000000",
+    "608b6f821000000004000000"
+   ],
+   "no_entities": false
+  }
+ ]
+}

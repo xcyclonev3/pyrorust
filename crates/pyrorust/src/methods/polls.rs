@@ -295,7 +295,7 @@ impl Client {
             caption: o.description.clone(),
             parse_mode: o.description_parse_mode,
             caption_entities: o.description_entities.clone(),
-            quote_parse_mode: Some(o.parse_mode.unwrap_or(self.inner.config.parse_mode)),
+            quote_parse_mode: Some(o.parse_mode.unwrap_or(self.parse_mode())),
             disable_notification: o.disable_notification,
             reply_to_message_id: o.reply_to_message_id,
             message_thread_id: o.message_thread_id,
