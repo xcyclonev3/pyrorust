@@ -329,6 +329,11 @@ impl Client {
         lock(&self.inner.me).clone()
     }
 
+    /// Replaces the logged-in account, as pyrofork's `self.me = ...`.
+    pub(crate) fn set_me(&self, me: Option<User>) {
+        *lock(&self.inner.me) = me;
+    }
+
     /// Runs `f` with the storage.
     pub fn with_storage<T>(&self, f: impl FnOnce(&mut dyn Storage) -> T) -> Result<T, ClientError> {
         let mut guard = lock(&self.inner.storage);

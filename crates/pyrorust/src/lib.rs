@@ -39,7 +39,7 @@ pub use error::ClientError;
 pub use methods::auth::{LoginFuture, LoginInput, StaticLogin};
 pub use methods::bots::{
     AnswerCallbackOptions, AnswerInlineQueryOptions, SendGameOptions, SendInlineBotResultOptions,
-    SetBotInfoOptions, VerifyOptions, REQUEST_CALLBACK_ANSWER_TIMEOUT,
+    SetBotInfoOptions, SetMySettingsOptions, VerifyOptions, REQUEST_CALLBACK_ANSWER_TIMEOUT,
 };
 pub use methods::chat_extras::GetChatEventLogOptions;
 pub use methods::chat_members::GetChatMembersOptions;

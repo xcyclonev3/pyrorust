@@ -1,0 +1,140 @@
+{
+ "cases": [
+  {
+   "case": "nothing",
+   "value": true,
+   "me": null,
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "nothing for a bot",
+   "value": true,
+   "me": null,
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "inline",
+   "value": true,
+   "me": [
+    5000000001,
+    "A",
+    "new_bot"
+   ],
+   "requests": [
+    "cac0c07c06000000b575729909536561726368e280a60000"
+   ],
+   "answers": [
+    "83ccb8b10b4400000000000001f2052a01000000010000000000000001410000076e65775f626f7402000000"
+   ]
+  },
+  {
+   "case": "every setting",
+   "value": true,
+   "me": [
+    5000000001,
+    "B",
+    "new_bot"
+   ],
+   "requests": [
+    "cac0c07cfeff0000379779bc00000000b575729964000000b5757299b5757299379779bcb5757299379779bcb5757299379779bcb5757299379779bcb575729900000000"
+   ],
+   "answers": [
+    "83ccb8b10b4400000000000001f2052a01000000010000000000000001420000076e65775f626f7402000000"
+   ]
+  },
+  {
+   "case": "auto mode",
+   "value": true,
+   "me": [
+    5000000001,
+    "C",
+    "new_bot"
+   ],
+   "requests": [
+    "cac0c07c20800000379779bc046175746f000000"
+   ],
+   "answers": [
+    "83ccb8b10b4400000000000001f2052a01000000010000000000000001430000076e65775f626f7402000000"
+   ]
+  },
+  {
+   "case": "inline mode",
+   "value": true,
+   "me": null,
+   "requests": [
+    "cac0c07c0080000006696e6c696e6500"
+   ],
+   "answers": [
+    "83ccb8b10b4000000000000008000000000000003800000000000000054f776e65640000096f776e65645f626f74000003000000"
+   ]
+  },
+  {
+   "case": "no feedback",
+   "value": true,
+   "me": [
+    5000000001,
+    "D",
+    "new_bot"
+   ],
+   "requests": [
+    "cac0c07c1000000000000000"
+   ],
+   "answers": [
+    "83ccb8b10b4400000000000001f2052a01000000010000000000000001440000076e65775f626f7402000000"
+   ]
+  },
+  {
+   "case": "feedback 1000",
+   "value": true,
+   "me": [
+    5000000001,
+    "E",
+    "new_bot"
+   ],
+   "requests": [
+    "cac0c07c10000000e8030000"
+   ],
+   "answers": [
+    "83ccb8b10b4400000000000001f2052a01000000010000000000000001450000076e65775f626f7402000000"
+   ]
+  },
+  {
+   "case": "bad denominator",
+   "error": "ValueError",
+   "me": null,
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "bad mode",
+   "error": "ValueError",
+   "me": null,
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "owned bot",
+   "value": true,
+   "me": null,
+   "requests": [
+    "cac0c07c11000000c65811f20800000000000000380000000000000001000000"
+   ],
+   "answers": [
+    "83ccb8b10b4000000000000008000000000000003800000000000000054f776e65640000096f776e65645f626f74000003000000"
+   ]
+  },
+  {
+   "case": "owned bot answering self",
+   "value": true,
+   "me": null,
+   "requests": [
+    "cac0c07c01010000c65811f208000000000000003800000000000000379779bc"
+   ],
+   "answers": [
+    "83ccb8b10b4400000000000001f2052a01000000010000000000000001460000076e65775f626f7402000000"
+   ]
+  }
+ ]
+}

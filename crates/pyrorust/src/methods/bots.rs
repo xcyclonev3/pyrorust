@@ -95,6 +95,47 @@ pub struct SetBotInfoOptions {
     pub description: Option<String>,
 }
 
+/// The settings [`Client::set_my_settings`] changes, as pyrofork's keyword
+/// arguments: what is `None` stays as it is.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SetMySettingsOptions {
+    /// Enables or disables inline mode.
+    pub supports_inline_queries: Option<bool>,
+    /// The placeholder of inline queries, after the bot's username in the
+    /// input field (empty for the default one).
+    pub inline_query_placeholder: Option<String>,
+    /// Asks for the user's location with every inline query, or stops.
+    pub needs_inline_query_location: Option<bool>,
+    /// The bot receives 1 out of this many chosen inline results: 1, 10,
+    /// 100 or 1000, or 0 to stop receiving them.
+    pub inline_feedback_share_denominator: Option<i32>,
+    /// Allows or disallows adding the bot to groups.
+    pub can_join_groups: Option<bool>,
+    /// Disables (true) or enables (false) privacy mode.
+    pub can_read_all_group_messages: Option<bool>,
+    /// Allows or disallows connecting the bot to user accounts.
+    pub can_connect_to_business: Option<bool>,
+    /// Allows or disallows creating bots controlled by the bot.
+    pub can_manage_bots: Option<bool>,
+    /// Allows or disallows guest queries from chats the bot isn't in.
+    pub supports_guest_queries: Option<bool>,
+    /// Allows or disallows assigning the bot to join request queries.
+    pub supports_join_request_queries: Option<bool>,
+    /// Enables or disables forum topics in private chats with the bot.
+    pub has_topics_enabled: Option<bool>,
+    /// Allows or disallows users to create and delete those topics.
+    pub allows_users_to_create_topics: Option<bool>,
+    /// Shows those topics in a sidebar, or stops.
+    pub has_topic_sidebar: Option<bool>,
+    /// Allows or disallows the bot to communicate with other bots.
+    pub can_communicate_with_bots: Option<bool>,
+    /// How the bot receives callback queries of buttons of its messages:
+    /// "default", "auto" or "inline".
+    pub callback_query_mode: Option<String>,
+    /// A bot the user owns, instead of this bot.
+    pub bot: Option<PeerRef>,
+}
+
 /// What [`Client::verify_chat`] and [`Client::verify_user`] say of the
 /// verification, as pyrofork's keyword arguments.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -1895,6 +1936,88 @@ impl Client {
             })
             .await?;
         Ok(KeyboardButton::from_raw(&button))
+    }
+
+    /// Changes the settings of this bot, or of a bot the user owns; what
+    /// isn't given stays (pyrofork `set_my_settings`). An unknown
+    /// denominator or callback query mode is `InvalidArgument`; with
+    /// nothing to change no request is made. The bot comes along in the
+    /// answer: it's cached, and is the new [`Client::me`] when it's this
+    /// account.
+    pub async fn set_my_settings(
+        &self,
+        options: SetMySettingsOptions,
+    ) -> Result<bool, ClientError> {
+        let o = options;
+        if o.inline_feedback_share_denominator
+            .is_some_and(|d| ![0, 1, 10, 100, 1000].contains(&d))
+        {
+            return Err(ClientError::InvalidArgument(
+                "inline_feedback_share_denominator must be one of 0, 1, 10, 100 or 1000",
+            ));
+        }
+        let callback_mode = match o.callback_query_mode.as_deref() {
+            None => None,
+            Some("default") => Some(String::new()),
+            Some(mode @ ("auto" | "inline")) => Some(mode.to_string()),
+            Some(_) => {
+                return Err(ClientError::InvalidArgument(
+                    "callback_query_mode must be one of \"default\", \"auto\" or \"inline\"",
+                ))
+            }
+        };
+        let mut request = functions::bots::SetBotSettings {
+            bot: None,
+            inline_mode: o.supports_inline_queries,
+            inline_placeholder: o.inline_query_placeholder,
+            inline_geo: o.needs_inline_query_location,
+            inline_feedback: o.inline_feedback_share_denominator,
+            nochats: o.can_join_groups.map(|can| !can),
+            chat_history: o.can_read_all_group_messages,
+            business: o.can_connect_to_business,
+            can_manage_bots: o.can_manage_bots,
+            guestchat: o.supports_guest_queries,
+            guard: o.supports_join_request_queries,
+            forum_view: o.has_topics_enabled,
+            forum_can_manage_topics: o.allows_users_to_create_topics,
+            forum_sidebar: o.has_topic_sidebar,
+            bot_to_bot_communication_mode: o.can_communicate_with_bots,
+            callback_mode,
+        };
+        if request
+            == (functions::bots::SetBotSettings {
+                bot: None,
+                inline_mode: None,
+                inline_placeholder: None,
+                inline_geo: None,
+                inline_feedback: None,
+                nochats: None,
+                chat_history: None,
+                business: None,
+                can_manage_bots: None,
+                guestchat: None,
+                guard: None,
+                forum_view: None,
+                forum_can_manage_topics: None,
+                forum_sidebar: None,
+                bot_to_bot_communication_mode: None,
+                callback_mode: None,
+            })
+        {
+            return Ok(true);
+        }
+        let own = o.bot.is_none();
+        if let Some(bot) = o.bot {
+            request.bot = Some(input_bot(self, bot).await?);
+        }
+        let user = self.invoke(&request).await?;
+        self.fetch_peers([&user], [])?;
+        if let enums::User::User(u) = &user {
+            if own && u.is_self {
+                self.set_me(User::from_raw(&user));
+            }
+        }
+        Ok(true)
     }
 }
 
