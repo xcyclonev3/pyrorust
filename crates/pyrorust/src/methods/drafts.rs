@@ -1,5 +1,5 @@
-//! Drafts (pyrofork `methods/messages/set_chat_draft_message.py` and
-//! `send_text_message_draft.py`). Drafts of rich messages are in
+//! Drafts (pyrofork `methods/messages/set_chat_draft_message.py`,
+//! `send_text_message_draft.py` and `stop_pending_message.py`). Drafts of rich messages are in
 //! `rich_messages`.
 
 use pyrorust_tl::{functions, types};
@@ -133,6 +133,25 @@ impl Client {
                     entities: entities.unwrap_or_default(),
                 }
                 .into(),
+            }
+            .into(),
+        })
+        .await
+    }
+
+    /// Stops the pending message of a draft (pyrofork
+    /// `stop_pending_message`).
+    pub async fn stop_pending_message(
+        &self,
+        chat: impl Into<PeerRef>,
+        draft_id: i64,
+        message_thread_id: Option<i32>,
+    ) -> Result<bool, ClientError> {
+        self.invoke(&functions::messages::SetTyping {
+            peer: self.resolve_peer(chat).await?,
+            top_msg_id: message_thread_id,
+            action: types::SendMessageStopDraftAction {
+                random_id: draft_id,
             }
             .into(),
         })

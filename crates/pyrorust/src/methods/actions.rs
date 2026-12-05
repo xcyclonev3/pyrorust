@@ -159,4 +159,39 @@ impl Client {
         .await?;
         Ok(None)
     }
+
+    /// Deletes the reactions of a sender to a message (pyrofork
+    /// `delete_message_reactions_from_sender`); true also when it had none
+    /// (MESSAGE_NOT_MODIFIED, as TDLib).
+    pub async fn delete_message_reactions_from_sender(
+        &self,
+        chat: impl Into<PeerRef>,
+        message_id: i32,
+        sender: impl Into<PeerRef>,
+    ) -> Result<bool, ClientError> {
+        let request = functions::messages::DeleteParticipantReaction {
+            peer: self.resolve_peer(chat).await?,
+            msg_id: message_id,
+            participant: self.resolve_peer(sender).await?,
+        };
+        match self.invoke(&request).await {
+            Ok(_) => Ok(true),
+            Err(e) if e.rpc().is_some_and(|r| r.id == "MESSAGE_NOT_MODIFIED") => Ok(true),
+            Err(e) => Err(e),
+        }
+    }
+
+    /// Deletes the recent reactions of a sender in a chat (pyrofork
+    /// `delete_all_recent_message_reactions_from_sender`).
+    pub async fn delete_all_recent_message_reactions_from_sender(
+        &self,
+        chat: impl Into<PeerRef>,
+        sender: impl Into<PeerRef>,
+    ) -> Result<bool, ClientError> {
+        self.invoke(&functions::messages::DeleteParticipantReactions {
+            peer: self.resolve_peer(chat).await?,
+            participant: self.resolve_peer(sender).await?,
+        })
+        .await
+    }
 }

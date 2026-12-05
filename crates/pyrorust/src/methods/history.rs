@@ -398,6 +398,34 @@ impl Client {
             .flatten()
             .collect())
     }
+
+    /// The latest messages of a user's personal channel (pyrofork
+    /// `get_personal_chat_history`), replied messages not read. A limit that
+    /// isn't positive, or something not a user, is `InvalidArgument`.
+    pub async fn get_personal_chat_history(
+        &self,
+        user: impl Into<PeerRef>,
+        limit: i32,
+    ) -> Result<Vec<Message>, ClientError> {
+        if limit <= 0 {
+            return Err(ClientError::InvalidArgument("The limit must be positive."));
+        }
+        let peer = self.resolve_peer(user).await?;
+        let user_id = crate::utils::input_user(&peer).ok_or(ClientError::InvalidArgument(
+            "the user id must belong to a user",
+        ))?;
+        let answer = self
+            .invoke(&functions::messages::GetPersonalChannelHistory {
+                user_id,
+                limit,
+                // Like TDLib: the latest messages.
+                max_id: i32::MAX,
+                min_id: 0,
+                hash: 0,
+            })
+            .await?;
+        self.parse_messages(RawMessages::from(answer), 0, 0).await
+    }
 }
 
 /// pyrofork's count of a messages.Messages answer: its `count`, or the
