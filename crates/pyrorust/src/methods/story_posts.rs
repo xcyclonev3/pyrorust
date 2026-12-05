@@ -4,12 +4,18 @@
 use pyrorust_tl::{enums, functions, types};
 
 use crate::file_id::FileType;
-use crate::methods::media::{input_media_from_file_id, InputFile};
+use crate::methods::files::DownloadOptions;
+use crate::methods::input_media::SendMediaGroupOptions;
+use crate::methods::media::{
+    input_media_from_file_id, AnimationAttributes, AudioAttributes, InputFile, SendMediaOptions,
+    StickerAttributes, VideoAttributes, VideoNoteAttributes, VoiceAttributes,
+};
 use crate::methods::stories::Owner;
 use crate::mime::guess_mime_type;
 use crate::parser::ParseMode;
 use crate::types::{
-    InputMediaArea, MediaAreaCoordinates, MessageEntity, StoriesPrivacyRules, StoryItem,
+    ExportedStoryLink, InputMedia, InputMediaArea, MediaAreaCoordinates, Message, MessageEntity,
+    StoriesPrivacyRules, Story, StoryItem,
 };
 use crate::utils::{input_channel, input_user};
 use crate::{Client, ClientError, PeerRef};
@@ -473,4 +479,296 @@ impl Client {
 fn upload_source(file: &InputFile) -> Result<crate::methods::files::UploadSource, ClientError> {
     file.upload()
         .ok_or(ClientError::InvalidArgument("not a file to upload"))
+}
+
+/// pyrofork `download_media` of a story: its photo, animation or video.
+impl crate::types::Downloadable for Story {
+    fn media_file(&self) -> Option<crate::types::MediaFile> {
+        use crate::types::Downloadable;
+        let found: [Option<&dyn Downloadable>; 3] = [
+            self.photo.as_ref().map(|m| m as &dyn Downloadable),
+            self.animation.as_ref().map(|m| m as &dyn Downloadable),
+            self.video.as_ref().map(|m| m as &dyn Downloadable),
+        ];
+        found.into_iter().flatten().find_map(|m| m.media_file())
+    }
+}
+
+/// pyrofork `Story`'s bound methods (D137): replies go to the poster (the
+/// user, else the channel) as replies to the story unless `options` replies
+/// to another one; edits and deletion are of the channel's story, else the
+/// account's, as pyrofork.
+impl Story {
+    /// The chat replies, links and reposts are of: the poster.
+    fn poster(&self) -> Result<PeerRef, ClientError> {
+        self.from_user
+            .as_ref()
+            .map(|u| u.id)
+            .or(self.sender_chat.as_ref().map(|c| c.id))
+            .map(PeerRef::Id)
+            .ok_or(ClientError::InvalidArgument("the story has no poster"))
+    }
+
+    /// The chat of edits and deletion: the channel, else the account.
+    fn own_chat(&self) -> Option<PeerRef> {
+        self.sender_chat.as_ref().map(|c| PeerRef::Id(c.id))
+    }
+
+    /// Replies with a text (pyrofork `Story.reply_text`, alias `reply`).
+    pub async fn reply_text(
+        &self,
+        client: &Client,
+        text: &str,
+        mut options: crate::SendOptions,
+    ) -> Result<Message, ClientError> {
+        options.reply_to_story_id.get_or_insert(self.id);
+        client.send_message(self.poster()?, text, options).await
+    }
+
+    /// pyrofork `Story.reply`: [`Story::reply_text`].
+    pub async fn reply(
+        &self,
+        client: &Client,
+        text: &str,
+        options: crate::SendOptions,
+    ) -> Result<Message, ClientError> {
+        self.reply_text(client, text, options).await
+    }
+
+    /// Replies with an animation (pyrofork `Story.reply_animation`).
+    pub async fn reply_animation(
+        &self,
+        client: &Client,
+        animation: InputFile,
+        attributes: AnimationAttributes,
+        mut options: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        options.reply_to_story_id.get_or_insert(self.id);
+        client
+            .send_animation(self.poster()?, animation, attributes, options)
+            .await
+    }
+
+    /// Replies with an audio file (pyrofork `Story.reply_audio`).
+    pub async fn reply_audio(
+        &self,
+        client: &Client,
+        audio: InputFile,
+        attributes: AudioAttributes,
+        mut options: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        options.reply_to_story_id.get_or_insert(self.id);
+        client
+            .send_audio(self.poster()?, audio, attributes, options)
+            .await
+    }
+
+    /// Replies with a file already on Telegram (pyrofork
+    /// `Story.reply_cached_media`).
+    pub async fn reply_cached_media(
+        &self,
+        client: &Client,
+        file_id: &str,
+        mut options: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        options.reply_to_story_id.get_or_insert(self.id);
+        client
+            .send_cached_media(self.poster()?, file_id, options)
+            .await
+    }
+
+    /// Replies with an album (pyrofork `Story.reply_media_group`).
+    pub async fn reply_media_group(
+        &self,
+        client: &Client,
+        media: Vec<InputMedia>,
+        mut options: SendMediaGroupOptions,
+    ) -> Result<Vec<Message>, ClientError> {
+        options.reply_to_story_id.get_or_insert(self.id);
+        client
+            .send_media_group(self.poster()?, media, options)
+            .await
+    }
+
+    /// Replies with a photo (pyrofork `Story.reply_photo`).
+    pub async fn reply_photo(
+        &self,
+        client: &Client,
+        photo: InputFile,
+        mut options: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        options.reply_to_story_id.get_or_insert(self.id);
+        client.send_photo(self.poster()?, photo, options).await
+    }
+
+    /// Replies with a sticker (pyrofork `Story.reply_sticker`).
+    pub async fn reply_sticker(
+        &self,
+        client: &Client,
+        sticker: InputFile,
+        attributes: StickerAttributes,
+        mut options: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        options.reply_to_story_id.get_or_insert(self.id);
+        client
+            .send_sticker(self.poster()?, sticker, attributes, options)
+            .await
+    }
+
+    /// Replies with a video (pyrofork `Story.reply_video`).
+    pub async fn reply_video(
+        &self,
+        client: &Client,
+        video: InputFile,
+        attributes: VideoAttributes,
+        mut options: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        options.reply_to_story_id.get_or_insert(self.id);
+        client
+            .send_video(self.poster()?, video, attributes, options)
+            .await
+    }
+
+    /// Replies with a video note (pyrofork `Story.reply_video_note`).
+    pub async fn reply_video_note(
+        &self,
+        client: &Client,
+        video_note: InputFile,
+        attributes: VideoNoteAttributes,
+        mut options: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        options.reply_to_story_id.get_or_insert(self.id);
+        client
+            .send_video_note(self.poster()?, video_note, attributes, options)
+            .await
+    }
+
+    /// Replies with a voice note (pyrofork `Story.reply_voice`).
+    pub async fn reply_voice(
+        &self,
+        client: &Client,
+        voice: InputFile,
+        attributes: VoiceAttributes,
+        mut options: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        options.reply_to_story_id.get_or_insert(self.id);
+        client
+            .send_voice(self.poster()?, voice, attributes, options)
+            .await
+    }
+
+    /// Deletes the story (pyrofork `Story.delete`).
+    pub async fn delete(&self, client: &Client) -> Result<bool, ClientError> {
+        client.delete_stories(&[self.id], self.own_chat()).await
+    }
+
+    /// Edits the story (pyrofork `Story.edit`).
+    pub async fn edit(
+        &self,
+        client: &Client,
+        options: EditStoryOptions,
+    ) -> Result<StoryItem, ClientError> {
+        client.edit_story(self.id, self.own_chat(), options).await
+    }
+
+    /// Replaces its media with an animation (pyrofork `Story.edit_animation`).
+    pub async fn edit_animation(
+        &self,
+        client: &Client,
+        animation: InputFile,
+    ) -> Result<StoryItem, ClientError> {
+        let options = EditStoryOptions {
+            animation: Some(animation),
+            ..EditStoryOptions::default()
+        };
+        self.edit(client, options).await
+    }
+
+    /// Replaces its caption (pyrofork `Story.edit_caption`).
+    pub async fn edit_caption(
+        &self,
+        client: &Client,
+        caption: &str,
+        parse_mode: Option<ParseMode>,
+        caption_entities: Option<Vec<MessageEntity>>,
+    ) -> Result<StoryItem, ClientError> {
+        let options = EditStoryOptions {
+            caption: Some(caption.to_string()),
+            parse_mode,
+            caption_entities,
+            ..EditStoryOptions::default()
+        };
+        self.edit(client, options).await
+    }
+
+    /// Replaces its media with a photo (pyrofork `Story.edit_photo`).
+    pub async fn edit_photo(
+        &self,
+        client: &Client,
+        photo: InputFile,
+    ) -> Result<StoryItem, ClientError> {
+        let options = EditStoryOptions {
+            photo: Some(photo),
+            ..EditStoryOptions::default()
+        };
+        self.edit(client, options).await
+    }
+
+    /// Changes who can see it (pyrofork `Story.edit_privacy`).
+    pub async fn edit_privacy(
+        &self,
+        client: &Client,
+        privacy: Option<StoriesPrivacyRules>,
+        allowed_users: Vec<PeerRef>,
+        denied_users: Vec<PeerRef>,
+    ) -> Result<StoryItem, ClientError> {
+        let options = EditStoryOptions {
+            privacy,
+            allowed_users,
+            denied_users,
+            ..EditStoryOptions::default()
+        };
+        self.edit(client, options).await
+    }
+
+    /// Replaces its media with a video (pyrofork `Story.edit_video`).
+    pub async fn edit_video(
+        &self,
+        client: &Client,
+        video: InputFile,
+    ) -> Result<StoryItem, ClientError> {
+        let options = EditStoryOptions {
+            video: Some(video),
+            ..EditStoryOptions::default()
+        };
+        self.edit(client, options).await
+    }
+
+    /// A link to it (pyrofork `Story.export_link`).
+    pub async fn export_link(&self, client: &Client) -> Result<ExportedStoryLink, ClientError> {
+        client.export_story_link(self.poster()?, self.id).await
+    }
+
+    /// Reposts it to a chat, the account's without one (pyrofork
+    /// `Story.forward`).
+    pub async fn forward(
+        &self,
+        client: &Client,
+        chat: Option<PeerRef>,
+        options: ForwardStoryOptions,
+    ) -> Result<StoryItem, ClientError> {
+        client
+            .forward_story(self.poster()?, self.id, chat, options)
+            .await
+    }
+
+    /// Downloads its media (pyrofork `Story.download`).
+    pub async fn download(
+        &self,
+        client: &Client,
+        file_name: impl AsRef<std::path::Path>,
+        options: DownloadOptions,
+    ) -> Result<std::path::PathBuf, ClientError> {
+        client.download_media(self, file_name, options).await
+    }
 }
