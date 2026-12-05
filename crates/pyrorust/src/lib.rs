@@ -21,6 +21,7 @@
 pub mod cache;
 mod client;
 pub mod dispatcher;
+pub mod emoji;
 mod error;
 pub mod file_id;
 pub mod filters;
@@ -30,6 +31,7 @@ pub mod mime;
 pub mod nav;
 pub mod parser;
 mod reply;
+pub mod sync;
 pub mod types;
 pub mod utils;
 
