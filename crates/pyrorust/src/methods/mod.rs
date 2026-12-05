@@ -8,6 +8,7 @@ pub mod chat_extras;
 pub mod chat_members;
 pub mod chat_photos;
 pub mod chats;
+pub mod communities;
 pub mod contacts;
 pub mod copy;
 pub mod dialogs;

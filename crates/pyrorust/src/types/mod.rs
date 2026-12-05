@@ -9,6 +9,7 @@ mod chat;
 mod chat_action;
 mod chat_event;
 mod chat_member;
+pub(crate) mod community;
 mod dialog;
 mod effects;
 mod ephemeral_message;
@@ -57,6 +58,7 @@ pub use chat_member::{
     ChatAdminWithInviteLinks, ChatInviteLink, ChatJoinRequest, ChatJoiner, ChatMember,
     ChatMemberStatus, ChatMemberUpdated, ChatMembersFilter, ChatPermissions,
 };
+pub use community::{CommunityChatRequest, CommunityMemberChats};
 pub use dialog::{Dialog, DraftMessage};
 pub use effects::{AvailableEffect, StakeDiceState};
 pub use ephemeral_message::EphemeralMessage;
