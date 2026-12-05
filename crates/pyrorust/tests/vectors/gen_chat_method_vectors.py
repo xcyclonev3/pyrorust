@@ -61,6 +61,19 @@ WALLPAPER = raw.types.WallPaper(
         attributes=[raw.types.DocumentAttributeImageSize(w=10, h=20)]))
 VERIFICATION = raw.types.BotVerification(bot_id=7, icon=99, description=raw.types.TextWithEntities(
     text="Verified ok", entities=[raw.types.MessageEntityBold(offset=0, length=8)]))
+R = raw.types
+BUSINESS = dict(
+    business_work_hours=R.BusinessWorkHours(open_now=True, timezone_id="Asia/Jakarta", weekly_open=[
+        R.BusinessWeeklyOpen(start_minute=480, end_minute=1020), R.BusinessWeeklyOpen(start_minute=1920,
+                                                                                      end_minute=2460)]),
+    business_location=R.BusinessLocation(address="Jl. 1", geo_point=R.GeoPoint(long=106.8, lat=-6.2,
+                                                                                access_hash=3)),
+    business_greeting_message=R.BusinessGreetingMessage(shortcut_id=4, no_activity_days=7, recipients=(
+        R.BusinessRecipients(existing_chats=True, contacts=True, users=[7, 99]))),
+    business_away_message=R.BusinessAwayMessage(shortcut_id=5, offline_only=True,
+                                                schedule=R.BusinessAwayMessageScheduleOutsideWorkHours(),
+                                                recipients=R.BusinessRecipients(new_chats=True, non_contacts=True,
+                                                                                exclude_selected=True)))
 INVITE = raw.types.ChatInviteExported(link="https://t.me/+primary", admin_id=7, date=DATE, permanent=True)
 
 
@@ -146,6 +159,27 @@ async def main():
     def ids(chat):
         return chat.id if chat else None
 
+    def ts(d):
+        return int(d.timestamp()) if d else None
+
+    def business_message(m):
+        if m is None:
+            return None
+        r = m.recipients
+        return [m.shortcut_id, bool(m.is_greeting), bool(m.is_away), m.no_activity_days, bool(m.offline_only),
+                [bool(r.existing_chats), bool(r.new_chats), bool(r.contacts), bool(r.non_contacts),
+                 bool(r.exclude_selected), [u.id for u in r.users] if r.users else None],
+                m.schedule.name if m.schedule else None, ts(m.start_date), ts(m.end_date)]
+
+    def business(b):
+        if b is None:
+            return None
+        h = b.working_hours
+        return [b.address, [b.location.latitude, b.location.longitude] if b.location else None,
+                business_message(b.greeting_message), business_message(b.away_message),
+                [h.timezone, [[o.start_minute, o.end_minute] for o in h.working_hours], bool(h.is_open_now)]
+                if h else None]
+
     def described(chat):
         if isinstance(chat, types.ChatPreview):
             return {"preview": [chat.title, chat.type, chat.members_count, chat.photo is not None,
@@ -183,6 +217,7 @@ async def main():
             "bot_verification": [ids(v.bot), v.custom_emoji_id, v.description, [
                 [e.type.name, e.offset, e.length] for e in v.description_entities or []]] if v else None,
             "wallpaper": [w.file_name, w.file_unique_id, w.file_size, w.mime_type] if w else None,
+            "business_info": business(chat.business_info),
             "community_chats": [[c.chat.id, bool(c.can_view_history), bool(c.is_hidden)]
                                 for c in chat.community_chats] if chat.community_chats is not None else None,
         }}
@@ -199,12 +234,21 @@ async def main():
             user_full(about="Hi", birthday=raw.types.Birthday(day=2, month=3, year=1990),
                       personal_channel_id=410, personal_channel_message=1, pinned_msg_id=11, folder_id=2,
                       stargifts_count=4, noforwards_peer_enabled=True, unofficial_security_risk=True,
-                      bot_manager_id=8, wallpaper=WALLPAPER, chats=[PERSONAL]),
+                      bot_manager_id=8, wallpaper=WALLPAPER, chats=[PERSONAL], **BUSINESS),
             raw.types.messages.Chats(chats=[PERSONAL]),
             raw.types.messages.Messages(messages=[message(11, raw.types.PeerUser(user_id=7), "dm pin")],
                                         topics=[], chats=[], users=[ALICE])]),
         ("me", lambda: client.get_chat("me"), [user_full(id=BOT_ID, birthday=raw.types.Birthday(day=1, month=1))]),
         ("user pinned zero", lambda: client.get_chat(8), [user_full(id=8, pinned_msg_id=0)]),
+        ("business away", lambda: client.get_chat(8), [user_full(
+            id=8, business_location=R.BusinessLocation(address=""),
+            business_away_message=R.BusinessAwayMessage(
+                shortcut_id=6, schedule=R.BusinessAwayMessageScheduleCustom(start_date=DATE, end_date=DATE + 60),
+                recipients=R.BusinessRecipients(users=[])))]),
+        ("business always", lambda: client.get_chat(8), [user_full(
+            id=8, business_away_message=R.BusinessAwayMessage(
+                shortcut_id=7, schedule=R.BusinessAwayMessageScheduleAlways(),
+                recipients=R.BusinessRecipients()))]),
         ("community", lambda: client.get_chat(COMMUNITY), [chat_full(raw.types.CommunityFull(
             id=500, about="Club about", chat_photo=raw.types.PhotoEmpty(id=0), linked_peers=[
                 raw.types.CommunityPeer(peer=raw.types.PeerChannel(channel_id=401), can_view_history=True),

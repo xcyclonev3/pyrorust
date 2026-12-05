@@ -9,8 +9,8 @@ use pyrorust_tl::enums;
 
 use crate::file_id::{FileId, FileLocation, FileType, FileUniqueId, PhotoSource, MAJOR, MINOR};
 use crate::types::{
-    BotVerification, ChatPermissions, ChatReactions, CommunityChat, Document, Message, Photo,
-    TonWalletCard, User,
+    BotVerification, BusinessInfo, ChatPermissions, ChatReactions, CommunityChat, Document,
+    Message, Photo, TonWalletCard, User,
 };
 use crate::utils::get_channel_id;
 
@@ -459,6 +459,8 @@ pub struct Chat {
     pub wallpaper: Option<Box<Document>>,
     /// The community's chats (get_chat; pyrofork: `None` for none).
     pub community_chats: Vec<CommunityChat>,
+    /// The user's business information (get_chat).
+    pub business_info: Option<Box<BusinessInfo>>,
 }
 
 /// pyrofork `Chat._parse_community_id`.
@@ -530,6 +532,7 @@ impl Chat {
             bot_verification: None,
             wallpaper: None,
             community_chats: Vec::new(),
+            business_info: None,
         }
     }
 
@@ -853,6 +856,7 @@ impl Chat {
             .unwrap_or_else(|| Chat::new(f.id, ChatType::Private));
         chat.bio = f.about.clone();
         chat.folder_id = f.folder_id;
+        chat.business_info = BusinessInfo::from_user_full(f, &users).map(Box::new);
         chat.birthday = f.birthday.as_ref().map(Birthday::from_raw);
         chat.gifts_count = f.stargifts_count;
         // Like TDLib: protected if either user turned the protection on.

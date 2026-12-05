@@ -10,7 +10,10 @@ mod common;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use pyrorust::types::{Chat, ChatPreview, ChatType, MessageEntityType, ReactionType};
+use pyrorust::types::{
+    BusinessInfo, BusinessMessage, BusinessSchedule, Chat, ChatPreview, ChatType,
+    MessageEntityType, ReactionType,
+};
 use pyrorust::{ClientError, InputChatPermissions, PeerRef};
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
@@ -77,6 +80,51 @@ fn kind(k: ChatType) -> &'static str {
         ChatType::Community => "COMMUNITY",
         _ => panic!("a new chat type"),
     }
+}
+
+fn business_message(m: &BusinessMessage) -> Value {
+    let r = &m.recipients;
+    json!([
+        m.shortcut_id,
+        m.is_greeting,
+        m.is_away,
+        m.no_activity_days,
+        m.offline_only,
+        [
+            r.existing_chats,
+            r.new_chats,
+            r.contacts,
+            r.non_contacts,
+            r.exclude_selected,
+            (!r.users.is_empty()).then(|| r.users.iter().map(|u| u.id).collect::<Vec<_>>())
+        ],
+        m.schedule.map(|s| match s {
+            BusinessSchedule::Always => "ALWAYS",
+            BusinessSchedule::OutsideWorkHours => "OUTSIDE_WORK_HOURS",
+            BusinessSchedule::Custom => "CUSTOM",
+        }),
+        m.start_date,
+        m.end_date
+    ])
+}
+
+fn business(b: &BusinessInfo) -> Value {
+    json!([
+        b.address,
+        b.location
+            .as_ref()
+            .map(|l| json!([l.latitude, l.longitude])),
+        b.greeting_message.as_ref().map(business_message),
+        b.away_message.as_ref().map(business_message),
+        b.working_hours.as_ref().map(|h| json!([
+            h.timezone,
+            h.working_hours
+                .iter()
+                .map(|o| json!([o.start_minute, o.end_minute]))
+                .collect::<Vec<_>>(),
+            h.is_open_now
+        ]))
+    ])
 }
 
 fn described(chat: &Chat) -> Value {
@@ -147,6 +195,7 @@ fn described(chat: &Chat) -> Value {
         "wallpaper": chat.wallpaper.as_ref().map(|w| json!([
             w.file_name, w.info.file_unique_id, w.info.file_size, w.info.mime_type
         ])),
+        "business_info": chat.business_info.as_deref().map(business),
         // pyrofork: none for none.
         "community_chats": (!chat.community_chats.is_empty()).then(|| chat
             .community_chats
@@ -229,7 +278,9 @@ async fn requests_match_pyrofork() {
             "group" | "group no reactions" => chat(client.get_chat(GROUP).await),
             "user" => chat(client.get_chat(7).await),
             "me" => chat(client.get_chat(PeerRef::Me).await),
-            "user pinned zero" => chat(client.get_chat(8).await),
+            "user pinned zero" | "business away" | "business always" => {
+                chat(client.get_chat(8).await)
+            }
             "community" | "community without chats" => {
                 // pyrofork's fetch_peers (and pyrorust's) caches no
                 // communities, so neither resolves one by id; the generator's
@@ -367,7 +418,7 @@ async fn requests_match_pyrofork() {
         assert_eq!(sent, expected, "{name}");
         assert!(queue.lock().unwrap().is_empty(), "{name}: answers left");
     }
-    assert_eq!(cases.len(), 21);
+    assert_eq!(cases.len(), 23);
 
     // get_chat with a link to a chat the account isn't in points to
     // get_chat_preview (pyrofork returns the preview, D73).

@@ -87,6 +87,7 @@
     77,
     "image/jpeg"
    ],
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -142,6 +143,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -207,6 +209,7 @@
    ],
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -274,6 +277,66 @@
     77,
     "image/jpeg"
    ],
+   "business_info": [
+    "Jl. 1",
+    [
+     -6.2,
+     106.8
+    ],
+    [
+     4,
+     true,
+     false,
+     7,
+     false,
+     [
+      true,
+      false,
+      true,
+      false,
+      false,
+      [
+       7,
+       99
+      ]
+     ],
+     null,
+     null,
+     null
+    ],
+    [
+     5,
+     false,
+     true,
+     null,
+     true,
+     [
+      false,
+      true,
+      false,
+      true,
+      true,
+      null
+     ],
+     "OUTSIDE_WORK_HOURS",
+     null,
+     null
+    ],
+    [
+     "Asia/Jakarta",
+     [
+      [
+       480,
+       1020
+      ],
+      [
+       1920,
+       2460
+      ]
+     ],
+     true
+    ]
+   ],
    "community_chats": null
   },
   "requests": [
@@ -282,7 +345,7 @@
    "0665c66315c4b51c0100000022a376a60b000000"
   ],
   "answers": [
-   "2e156d3bfd2a0cb942080001600100070700000000000000024869004bc84124000000000c2c6299000000000b0000000000000002000000edc337a4010000000000000000000000020000000000000002736c00d8c4d48f00000000580200000000000059020000000000000177000000f153650a696d6167652f6a706567004d000000000000000200000015c4b51c010000005cc1376c0a00000014000000061e8e6c010000000200000003000000c60700009a010000000000000100000004000000080000000000000015c4b51c010000004052d17a20200000000000009a010000000000000b0000000000000005446961727900001c01c13700f1536515c4b51c0300000083ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c696365000083ccb8b103400000000000000800000000000000380000000000000003426f620100000083ccb8b1034400000000000001f2052a010000000100000000000000085465737420626f7400000001000000",
+   "2e156d3bfd2a0cb9420800016f0100070700000000000000024869004bc84124000000000c2c6299000000000b0000000000000002000000edc337a4010000000000000000000000020000000000000002736c00d8c4d48f00000000580200000000000059020000000000000177000000f153650a696d6167652f6a706567004d000000000000000200000015c4b51c010000005cc1376c0a0000001400000098b0928c010000000c417369612f4a616b6172746100000015c4b51c02000000b91a0b12e0010000fc030000b91a0b12800700009c090000f71a5cac0100000063f6a2b2000000003333333333b35a40cdcccccccccc18c00300000000000000054a6c2e20310000abab19e504000000f78f10211500000015c4b51c0200000007000000000000006300000000000000070000005c6a15ef010000000500000001f5f2c3f78f10212a000000061e8e6c010000000200000003000000c60700009a010000000000000100000004000000080000000000000015c4b51c010000004052d17a20200000000000009a010000000000000b0000000000000005446961727900001c01c13700f1536515c4b51c0300000083ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c696365000083ccb8b103400000000000000800000000000000380000000000000003426f620100000083ccb8b1034400000000000001f2052a010000000100000000000000085465737420626f7400000001000000",
    "d59fff6415c4b51c010000004052d17a20200000000000009a010000000000000b0000000000000005446961727900001c01c13700f15365",
    "eae7731d15c4b51c01000000d3b9007600000000000000000b00000022175159070000000000000000f1536506646d2070696e0015c4b51c0000000015c4b51c0000000015c4b51c0100000083ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c6963650000"
   ]
@@ -335,6 +398,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -388,6 +452,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -395,6 +460,160 @@
   ],
   "answers": [
    "2e156d3bfd2a0cb9400000000000000008000000000000004bc84124000000000c2c629900000000000000000000000015c4b51c0000000015c4b51c0300000083ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c696365000083ccb8b103400000000000000800000000000000380000000000000003426f620100000083ccb8b1034400000000000001f2052a010000000100000000000000085465737420626f7400000001000000"
+  ]
+ },
+ {
+  "case": "business away",
+  "chat": {
+   "id": 8,
+   "type": "BOT",
+   "title": null,
+   "username": null,
+   "first_name": "Bob",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": null,
+   "available_reactions": null,
+   "bot_verification": null,
+   "wallpaper": null,
+   "business_info": [
+    "",
+    null,
+    null,
+    [
+     6,
+     false,
+     true,
+     null,
+     false,
+     [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+     ],
+     "CUSTOM",
+     1700000000,
+     1700000060
+    ],
+    null
+   ],
+   "community_chats": null
+  },
+  "requests": [
+   "18590fb64ca5e8dd08000000000000003800000000000000"
+  ],
+  "answers": [
+   "2e156d3bfd2a0cb9000000000a00000008000000000000004bc84124000000000c2c62990000000000000000f71a5cac00000000000000005c6a15ef0000000006000000cc9e4dcc00f153653cf15365f78f10210000000015c4b51c0000000015c4b51c0300000083ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c696365000083ccb8b103400000000000000800000000000000380000000000000003426f620100000083ccb8b1034400000000000001f2052a010000000100000000000000085465737420626f7400000001000000"
+  ]
+ },
+ {
+  "case": "business always",
+  "chat": {
+   "id": 8,
+   "type": "BOT",
+   "title": null,
+   "username": null,
+   "first_name": "Bob",
+   "flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bio": null,
+   "description": null,
+   "folder_id": null,
+   "invite_link": null,
+   "pinned_message": null,
+   "sticker_set_name": null,
+   "slow_mode_delay": null,
+   "linked_chat": null,
+   "linked_forum": null,
+   "send_as_chat": null,
+   "personal_chat": null,
+   "birthday": null,
+   "max_reaction_count": null,
+   "gifts_count": null,
+   "members_count": null,
+   "join_requests_count": null,
+   "administrators_count": null,
+   "banned_members_count": null,
+   "chat_requests_count": null,
+   "guard_bot": null,
+   "manager_bot": null,
+   "permissions": null,
+   "available_reactions": null,
+   "bot_verification": null,
+   "wallpaper": null,
+   "business_info": [
+    null,
+    null,
+    null,
+    [
+     7,
+     false,
+     true,
+     null,
+     false,
+     [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+     ],
+     "ALWAYS",
+     null,
+     null
+    ],
+    null
+   ],
+   "community_chats": null
+  },
+  "requests": [
+   "18590fb64ca5e8dd08000000000000003800000000000000"
+  ],
+  "answers": [
+   "2e156d3bfd2a0cb9000000000800000008000000000000004bc84124000000000c2c629900000000000000005c6a15ef0000000007000000b9e2b9c9f78f10210000000015c4b51c0000000015c4b51c0300000083ccb8b10b000000000000000700000000000000310000000000000005416c696365000005616c696365000083ccb8b103400000000000000800000000000000380000000000000003426f620100000083ccb8b1034400000000000001f2052a010000000100000000000000085465737420626f7400000001000000"
   ]
  },
  {
@@ -441,6 +660,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": [
     [
      -1000000000401,
@@ -505,6 +725,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -563,6 +784,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -616,6 +838,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -669,6 +892,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -748,6 +972,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -806,6 +1031,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -864,6 +1090,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -924,6 +1151,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -984,6 +1212,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -1044,6 +1273,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -1102,6 +1332,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -1160,6 +1391,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [
@@ -1220,6 +1452,7 @@
    "available_reactions": null,
    "bot_verification": null,
    "wallpaper": null,
+   "business_info": null,
    "community_chats": null
   },
   "requests": [

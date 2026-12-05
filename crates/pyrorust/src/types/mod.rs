@@ -5,6 +5,7 @@ mod bot_command;
 mod bot_info;
 mod bot_updates;
 mod business;
+mod business_info;
 mod callback_query;
 mod chat;
 mod chat_action;
@@ -69,6 +70,10 @@ pub use bot_info::{
 };
 pub use bot_updates::{ChatJoinResult, GuestQuery, ManagedBotUpdated, UserSubscriptionUpdated};
 pub use business::{AcceptedGiftTypes, BotBusinessConnection, BusinessBotRights};
+pub use business_info::{
+    BusinessInfo, BusinessMessage, BusinessRecipients, BusinessSchedule, BusinessWeeklyOpen,
+    BusinessWorkingHours,
+};
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};
 pub use chat::{
     Birthday, Chat, ChatColor, ChatPhoto, ChatPreview, ChatShareThemeBackdrop, ChatType,
