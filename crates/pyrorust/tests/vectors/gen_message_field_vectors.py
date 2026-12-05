@@ -50,7 +50,7 @@ FIELDS = ("new_chat_members", "chat_join_type", "chat_joined_by_request", "left_
           "managed_bot_created", "chat_owner_left", "chat_owner_changed", "chat_has_protected_content_toggled",
           "chat_has_protected_content_disable_requested", "game_high_score", "quote", "chats_shared", "giveaway",
           "giveaway_result", "web_page_preview", "alternative_videos",
-          "video", "external_reply")
+          "video", "external_reply", "chat_wallpaper_updated")
 # The fields of the payload objects, in this order.
 OBJECTS = {
     "ForumTopicCreated": ("id", "title", "icon_color", "custom_emoji_id"),
@@ -94,6 +94,10 @@ OBJECTS = {
     "Location": ("longitude", "latitude"),
     "Venue": ("title", "address"),
     "Dice": ("emoji", "value"),
+    "ChatWallpaper": ("wallpaper", "is_same", "is_both"),
+    "Wallpaper": ("id", "slug", "document", "is_creator", "is_default", "is_pattern", "is_dark", "settings"),
+    "WallpaperSettings": ("is_blur", "is_motion", "background_color", "second_background_color",
+                          "third_background_color", "fourth_background_color", "intensity", "rotation", "emoticon"),
     "TextQuote": ("text", "entities", "position", "is_manual"),
     "RequestedChats": ("button_id", "chats", "users"),
     "RequestedChat": ("chat_id", "chat_type", "name", "username", "photo"),
@@ -427,6 +431,21 @@ emit("external reply story with item", external(r.MessageMediaStory(peer=r.PeerU
 emit("external reply giveaway results", external(r.MessageMediaGiveawayResults(
     channel_id=400, launch_msg_id=9, winners_count=1, unclaimed_count=0, winners=[7], until_date=9)))
 emit("external reply unsupported", external(r.MessageMediaUnsupported()))
+
+SETTINGS = r.WallPaperSettings(blur=True, motion=True, background_color=1, second_background_color=2,
+                               third_background_color=3, fourth_background_color=4, intensity=50, rotation=90,
+                               emoticon="🌲")
+emit("wallpaper", service(r.MessageActionSetChatWallPaper(same=True, for_both=True, wallpaper=r.WallPaper(
+    id=5, creator=True, default=True, pattern=True, dark=True, access_hash=1, slug="sl",
+    document=document(50, r.DocumentAttributeFilename(file_name="w.jpg")), settings=SETTINGS))))
+emit("wallpaper without settings", service(r.MessageActionSetChatWallPaper(for_both=True, wallpaper=r.WallPaper(
+    id=6, access_hash=1, slug="s2", document=document(51)))))
+emit("wallpaper with empty settings", service(r.MessageActionSetChatWallPaper(same=True, wallpaper=r.WallPaper(
+    id=9, access_hash=1, slug="s4", document=document(52), settings=r.WallPaperSettings()))))
+emit("wallpaper without document", service(r.MessageActionSetChatWallPaper(wallpaper=r.WallPaper(
+    id=7, access_hash=1, slug="s3", document=r.DocumentEmpty(id=1)))))
+emit("wallpaper without file", service(r.MessageActionSetChatWallPaper(wallpaper=r.WallPaperNoFile(
+    id=8, default=True, dark=True, settings=SETTINGS))))
 
 emit("tag and summary", plain(from_rank="Designer", summary_from_language="en"))
 emit("effect", plain(effect=5_000_000_000_123))

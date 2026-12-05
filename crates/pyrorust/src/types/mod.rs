@@ -51,6 +51,7 @@ mod translation;
 mod user;
 mod user_settings;
 mod wallet;
+mod wallpaper;
 mod web_page;
 mod welcome_message;
 mod widget;
@@ -186,6 +187,7 @@ pub use wallet::{
     TonWalletTransaction, TonWalletTransactionType, TonWalletTransfer, TonWalletTransferResult,
     UserTonWalletAddress, WalletBotBalance, WebDocument,
 };
+pub use wallpaper::{ChatWallpaper, Wallpaper, WallpaperSettings};
 pub use web_page::{AlternativeVideo, AnyWebPage, WebPage, WebPageEmpty, WebPagePreview};
 pub use welcome_message::WelcomeMessage;
 pub use widget::{decompress_widget_html, Widget, MAX_WIDGET_HTML_SIZE};

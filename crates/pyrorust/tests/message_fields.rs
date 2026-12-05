@@ -11,9 +11,9 @@ mod common;
 use std::collections::HashMap;
 
 use pyrorust::types::{
-    AlternativeVideo, AnyWebPage, BotAllowed, Chat, ChatJoinType, ChatType, Document,
-    ExternalReplyInfo, Giveaway, GiveawayResult, Message, MessageOrigin, MessageSender, PollOption,
-    RequestedChats, TextQuote, User, Video, WebPagePreview,
+    AlternativeVideo, AnyWebPage, BotAllowed, Chat, ChatJoinType, ChatType, ChatWallpaper,
+    Document, ExternalReplyInfo, Giveaway, GiveawayResult, Message, MessageOrigin, MessageSender,
+    PollOption, RequestedChats, TextQuote, User, Video, WebPagePreview,
 };
 use pyrorust::{RawUpdate, Update};
 use pyrorust_mtproto::transport::TransportKind;
@@ -235,6 +235,34 @@ fn external_reply(e: &ExternalReplyInfo) -> Value {
             .as_ref()
             .map(|p| json!([p.id.to_string(), p.question])),
         e.venue.as_ref().map(|v| json!([v.title, v.address])),
+    ])
+}
+
+fn chat_wallpaper(c: &ChatWallpaper) -> Value {
+    let w = &c.wallpaper;
+    json!([
+        [
+            w.id,
+            w.slug,
+            document(&w.document),
+            w.is_creator,
+            w.is_default,
+            w.is_pattern,
+            w.is_dark,
+            w.settings.as_ref().map(|s| json!([
+                s.is_blur,
+                s.is_motion,
+                s.background_color,
+                s.second_background_color,
+                s.third_background_color,
+                s.fourth_background_color,
+                s.intensity,
+                s.rotation,
+                s.emoticon
+            ])),
+        ],
+        c.is_same,
+        c.is_both
     ])
 }
 
@@ -517,6 +545,10 @@ fn describe(m: &Message) -> Value {
     );
     put("video", json!(m.video.as_ref().map(video)));
     put(
+        "chat_wallpaper_updated",
+        json!(m.chat_wallpaper_updated.as_deref().map(chat_wallpaper)),
+    );
+    put(
         "external_reply",
         json!(m.external_reply.as_deref().map(external_reply)),
     );
@@ -544,6 +576,19 @@ fn expected(case: &Value) -> Value {
     }
     if let Some(theme) = fields.get_mut("chat_theme_updated") {
         *theme = json!([case["theme_emoticon"]]);
+    }
+    if let Some(Value::Array(w)) = fields.get_mut("chat_wallpaper_updated") {
+        // pyrofork reads `is_same` and `is_both`, which the action hasn't:
+        // here its `same` and `for_both` (D161).
+        let action: enums::Message = read(case["raw"].as_str().unwrap());
+        let enums::Message::MessageService(m) = action else {
+            panic!("not a service message")
+        };
+        let enums::MessageAction::MessageActionSetChatWallPaper(a) = m.action else {
+            panic!("not a wallpaper")
+        };
+        w[1] = json!(a.same);
+        w[2] = json!(a.for_both);
     }
     if let Some(Value::Array(e)) = fields.get_mut("external_reply") {
         // A bool here: pyrofork's None is false.
@@ -615,6 +660,18 @@ fn expected_difference(case: &str, fields: &Value) -> Option<Value> {
             Some(json!({"quote": [null, null, 0, true], "reply_to_message_id": 4}))
         }
         "external reply story" => Some(story(Value::Null)),
+        // pyrofork fails on a wallpaper without its file or document (D161).
+        "wallpaper without document" => Some(json!({"chat_wallpaper_updated": [
+            [7, "s3", null, false, false, false, false, null],
+            false,
+            false
+        ]})),
+        "wallpaper without file" => Some(json!({"chat_wallpaper_updated": [
+            [8, null, null, false, true, false, true,
+             [true, true, 1, 2, 3, 4, 50, 90, "🌲"]],
+            false,
+            false
+        ]})),
         "external reply story with item" => Some(story(json!([3, "c"]))),
         _ => None,
     }
@@ -696,7 +753,7 @@ fn message_fields_parse_like_pyrofork() {
         })
         .collect();
     let cases = vectors["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 287);
+    assert_eq!(cases.len(), 292);
     let mut compared = 0;
     for case in cases {
         let name = case["case"].as_str().unwrap();

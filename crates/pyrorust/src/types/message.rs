@@ -8,10 +8,10 @@ use pyrorust_tl::enums;
 use crate::parser;
 use crate::types::{
     AlternativeVideo, Animation, Audio, BotAllowed, Chat, ChatHasProtectedContentDisableRequested,
-    ChatHasProtectedContentToggled, ChatOwnerChanged, ChatOwnerLeft, ChatTheme, ChatType, Contact,
-    Dice, Document, DocumentMedia, Downloadable, ExternalReplyInfo, ForumTopicCreated,
-    ForumTopicEdited, Game, GameHighScore, Gift, GiftCode, GiftedPremium, Giveaway,
-    GiveawayLaunched, GiveawayResult, Invoice, Location, ManagedBotCreated, MediaFile,
+    ChatHasProtectedContentToggled, ChatOwnerChanged, ChatOwnerLeft, ChatTheme, ChatType,
+    ChatWallpaper, Contact, Dice, Document, DocumentMedia, Downloadable, ExternalReplyInfo,
+    ForumTopicCreated, ForumTopicEdited, Game, GameHighScore, Gift, GiftCode, GiftedPremium,
+    Giveaway, GiveawayLaunched, GiveawayResult, Invoice, Location, ManagedBotCreated, MediaFile,
     MessageEntity, MessageReactions, MessageStory, PaidMedia, PaidMessagePriceChanged,
     PaymentRefunded, Photo, Poll, PollOption, ReplyMarkup, RequestedChats, RichMessage, Sticker,
     SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted,
@@ -599,6 +599,8 @@ pub struct Message {
     pub web_app_data: Option<Box<WebAppData>>,
     /// Service message: the chat's theme changed.
     pub chat_theme_updated: Option<Box<ChatTheme>>,
+    /// Service message: the chat's wallpaper changed.
+    pub chat_wallpaper_updated: Option<Box<ChatWallpaper>>,
     /// Service message: the user allowed the bot to message them (boxed:
     /// it is large and rare).
     pub bot_allowed: Option<Box<BotAllowed>>,
@@ -1115,6 +1117,9 @@ impl Message {
                     data: a.data.clone(),
                     button_text: a.text.clone(),
                 }));
+            }
+            A::MessageActionSetChatWallPaper(a) => {
+                self.chat_wallpaper_updated = Some(Box::new(ChatWallpaper::from_raw(a)));
             }
             A::MessageActionSetChatTheme(a) => {
                 self.chat_theme_updated = Some(Box::new(ChatTheme {
