@@ -1,6 +1,6 @@
 //! Bot methods (port of pyrogram/methods/bots): answering callback and
 //! inline queries, bot commands, the bot's info, menu button and default
-//! administrator rights.
+//! administrator rights, bot usernames, verifications and emoji statuses.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -12,7 +12,8 @@ use crate::types::{
     InputMessageContent, MenuButton, MessageEntity, ReplyMarkup,
 };
 use crate::utils::input_user;
-use crate::{Client, ClientError, PeerRef};
+use crate::{Client, ClientError, PeerRef, SendOptions};
+use pyrorust_errors::RpcErrorKind;
 
 /// What [`Client::set_bot_info`] changes, as pyrofork's keyword
 /// arguments: what is `None` stays.
@@ -26,6 +27,19 @@ pub struct SetBotInfoOptions {
     pub about: Option<String>,
     /// The description, in empty chats with the bot.
     pub description: Option<String>,
+}
+
+/// What [`Client::verify_chat`] and [`Client::verify_user`] say of the
+/// verification, as pyrofork's keyword arguments.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct VerifyOptions {
+    /// Why it's verified (text links only: the other entities are left
+    /// out); the bot's default description without one.
+    pub custom_description: Option<String>,
+    /// How to parse the description (the client's default without one).
+    pub parse_mode: Option<ParseMode>,
+    /// The entities of the description, instead of parsing it.
+    pub custom_description_entities: Option<Vec<MessageEntity>>,
 }
 
 /// The bot of `bot` as an InputUser (pyrofork sends `resolve_peer`'s
@@ -931,5 +945,198 @@ impl Client {
         })
         .await?;
         Ok(true)
+    }
+
+    /// Adds a username to a bot the user owns (pyrofork
+    /// `add_bot_secondary_username`).
+    pub async fn add_bot_secondary_username(
+        &self,
+        bot_id: impl Into<PeerRef>,
+        username: &str,
+    ) -> Result<bool, ClientError> {
+        let bot = input_bot(self, bot_id.into()).await?;
+        self.invoke(&functions::bots::AddUsername {
+            bot,
+            username: username.to_string(),
+        })
+        .await
+    }
+
+    /// Deletes the username Telegram marks as deletable from a bot the user
+    /// owns; True when it has none (pyrofork `delete_bot_secondary_username`).
+    pub async fn delete_bot_secondary_username(
+        &self,
+        bot_id: impl Into<PeerRef>,
+    ) -> Result<bool, ClientError> {
+        let bot = input_bot(self, bot_id.into()).await?;
+        let users = self
+            .invoke(&functions::users::GetUsers {
+                id: vec![bot.clone()],
+            })
+            .await?;
+        let deletable = match users.first() {
+            Some(enums::User::User(u)) => u.usernames.iter().flatten().find_map(|n| {
+                let enums::Username::Username(n) = n;
+                n.deletable.then(|| n.username.clone())
+            }),
+            _ => None,
+        };
+        let Some(username) = deletable else {
+            return Ok(true);
+        };
+        self.invoke(&functions::bots::RemoveUsername { bot, username })
+            .await
+    }
+
+    /// Shows or hides a username of a bot the user owns (pyrofork
+    /// `toggle_bot_username_is_active`).
+    pub async fn toggle_bot_username_is_active(
+        &self,
+        bot_id: impl Into<PeerRef>,
+        username: &str,
+        is_active: bool,
+    ) -> Result<bool, ClientError> {
+        let bot = input_bot(self, bot_id.into()).await?;
+        self.invoke(&functions::bots::ToggleUsername {
+            bot,
+            username: username.to_string(),
+            active: is_active,
+        })
+        .await
+    }
+
+    /// Whether a username is free for a new bot, or with `is_secondary` as
+    /// another username of a bot; an occupied username or one for sale is
+    /// False, as TDLib and pyrofork (`check_bot_username`).
+    pub async fn check_bot_username(
+        &self,
+        username: &str,
+        is_secondary: bool,
+    ) -> Result<bool, ClientError> {
+        match self
+            .invoke(&functions::bots::CheckUsername {
+                additional: is_secondary,
+                username: username.to_string(),
+            })
+            .await
+        {
+            Err(e)
+                if e.rpc().is_some_and(|r| {
+                    r.is(RpcErrorKind::UsernameOccupied)
+                        || r.is(RpcErrorKind::UsernamePurchaseAvailable)
+                }) =>
+            {
+                Ok(false)
+            }
+            other => other,
+        }
+    }
+
+    /// pyrofork `set_custom_verification`: verifies a chat or user on behalf
+    /// of the bot, or removes the verification.
+    async fn set_custom_verification(
+        &self,
+        peer: PeerRef,
+        is_verified: bool,
+        options: VerifyOptions,
+    ) -> Result<bool, ClientError> {
+        let mut custom_description = None;
+        // An empty description parses to an empty text: none, as pyrofork.
+        if let Some(description) = options.custom_description {
+            let parse = SendOptions {
+                parse_mode: options.parse_mode,
+                entities: options.custom_description_entities,
+                ..SendOptions::default()
+            };
+            let (text, entities) = self.parse_text(&description, &parse)?;
+            if !text.is_empty() {
+                // Only text links are taken.
+                let entities = entities
+                    .into_iter()
+                    .flatten()
+                    .filter(|e| matches!(e, enums::MessageEntity::MessageEntityTextUrl(_)))
+                    .collect();
+                custom_description = Some(types::TextWithEntities { text, entities }.into());
+            }
+        }
+        self.invoke(&functions::bots::SetCustomVerification {
+            enabled: is_verified,
+            bot: None,
+            peer: self.resolve_peer(peer).await?,
+            custom_description,
+        })
+        .await
+    }
+
+    /// Verifies a chat on behalf of the bot (pyrofork `verify_chat`).
+    pub async fn verify_chat(
+        &self,
+        chat_id: impl Into<PeerRef>,
+        options: VerifyOptions,
+    ) -> Result<bool, ClientError> {
+        self.set_custom_verification(chat_id.into(), true, options)
+            .await
+    }
+
+    /// Verifies a user on behalf of the bot (pyrofork `verify_user`).
+    pub async fn verify_user(
+        &self,
+        user_id: impl Into<PeerRef>,
+        options: VerifyOptions,
+    ) -> Result<bool, ClientError> {
+        self.set_custom_verification(user_id.into(), true, options)
+            .await
+    }
+
+    /// Removes the bot's verification of a chat (pyrofork
+    /// `remove_chat_verification`).
+    pub async fn remove_chat_verification(
+        &self,
+        chat_id: impl Into<PeerRef>,
+    ) -> Result<bool, ClientError> {
+        self.set_custom_verification(chat_id.into(), false, VerifyOptions::default())
+            .await
+    }
+
+    /// Removes the bot's verification of a user (pyrofork
+    /// `remove_user_verification`).
+    pub async fn remove_user_verification(
+        &self,
+        user_id: impl Into<PeerRef>,
+    ) -> Result<bool, ClientError> {
+        self.set_custom_verification(user_id.into(), false, VerifyOptions::default())
+            .await
+    }
+
+    /// Sets the emoji status of a user who allowed the bot to, until a time
+    /// (unix time) if given; no emoji clears it (pyrofork
+    /// `set_user_emoji_status`). An expiration without an emoji is
+    /// `InvalidArgument`, as pyrofork's ValueError.
+    pub async fn set_user_emoji_status(
+        &self,
+        user_id: impl Into<PeerRef>,
+        emoji_status_custom_emoji_id: Option<i64>,
+        emoji_status_expiration_date: Option<i32>,
+    ) -> Result<bool, ClientError> {
+        let emoji_status = match (
+            emoji_status_custom_emoji_id.filter(|&id| id != 0),
+            emoji_status_expiration_date,
+        ) {
+            (Some(document_id), until) => types::EmojiStatus { document_id, until }.into(),
+            (None, Some(_)) => {
+                return Err(ClientError::InvalidArgument(
+                    "Pass emoji_status_custom_emoji_id with emoji_status_expiration_date",
+                ))
+            }
+            (None, None) => enums::EmojiStatus::EmojiStatusEmpty,
+        };
+        let peer = self.resolve_peer(user_id).await?;
+        self.invoke(&functions::bots::UpdateUserEmojiStatus {
+            user_id: input_user(&peer).ok_or(ClientError::InvalidArgument(
+                "the user id must belong to a user",
+            ))?,
+            emoji_status,
+        })
+        .await
     }
 }

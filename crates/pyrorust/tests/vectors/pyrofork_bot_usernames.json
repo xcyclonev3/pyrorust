@@ -1,0 +1,264 @@
+{
+ "cases": [
+  {
+   "case": "add username",
+   "value": true,
+   "requests": [
+    "8ac001354ca5e8dd070000000000000031000000000000000a7365636f6e645f626f7400"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "delete username",
+   "value": true,
+   "requests": [
+    "48a5910d15c4b51c010000004ca5e8dd07000000000000003100000000000000",
+    "7d1404c74ca5e8dd070000000000000031000000000000000a7365636f6e645f626f7400"
+   ],
+   "answers": [
+    "15c4b51c0100000083ccb8b103400000010000000700000000000000310000000000000003426f740100000015c4b51c04000000473607b4030000000966697273745f626f740000473607b402000000076f6c645f626f74473607b4040000000a7365636f6e645f626f7400473607b4040000000974686972645f626f740000",
+    "b5757299"
+   ]
+  },
+  {
+   "case": "delete no deletable username",
+   "value": true,
+   "requests": [
+    "48a5910d15c4b51c010000004ca5e8dd07000000000000003100000000000000"
+   ],
+   "answers": [
+    "15c4b51c0100000083ccb8b103400000010000000700000000000000310000000000000003426f740100000015c4b51c01000000473607b4010000000966697273745f626f740000"
+   ]
+  },
+  {
+   "case": "delete no usernames",
+   "value": true,
+   "requests": [
+    "48a5910d15c4b51c010000004ca5e8dd07000000000000003100000000000000"
+   ],
+   "answers": [
+    "15c4b51c0100000083ccb8b103400000000000000700000000000000310000000000000003426f7401000000"
+   ]
+  },
+  {
+   "case": "delete no user",
+   "value": true,
+   "requests": [
+    "48a5910d15c4b51c010000004ca5e8dd07000000000000003100000000000000"
+   ],
+   "answers": [
+    "15c4b51c00000000"
+   ]
+  },
+  {
+   "case": "delete refused",
+   "value": false,
+   "requests": [
+    "48a5910d15c4b51c010000004ca5e8dd07000000000000003100000000000000",
+    "7d1404c74ca5e8dd070000000000000031000000000000000a7365636f6e645f626f7400"
+   ],
+   "answers": [
+    "15c4b51c0100000083ccb8b103400000010000000700000000000000310000000000000003426f740100000015c4b51c01000000473607b4040000000a7365636f6e645f626f7400",
+    "379779bc"
+   ]
+  },
+  {
+   "case": "hide username",
+   "value": true,
+   "requests": [
+    "73a93c054ca5e8dd070000000000000031000000000000000a7365636f6e645f626f7400379779bc"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "show username",
+   "value": true,
+   "requests": [
+    "73a93c054ca5e8dd070000000000000031000000000000000a7365636f6e645f626f7400b5757299"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "free username",
+   "value": true,
+   "requests": [
+    "614cace30000000008667265655f626f74000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "free secondary username",
+   "value": false,
+   "requests": [
+    "614cace30100000008667265655f626f74000000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "occupied username",
+   "value": false,
+   "requests": [
+    "614cace3000000000974616b656e5f626f740000"
+   ],
+   "answers": [
+    "error:400:USERNAME_OCCUPIED"
+   ]
+  },
+  {
+   "case": "username for sale",
+   "value": false,
+   "requests": [
+    "614cace3010000000873616c655f626f74000000"
+   ],
+   "answers": [
+    "error:400:USERNAME_PURCHASE_AVAILABLE"
+   ]
+  },
+  {
+   "case": "invalid username",
+   "error": "USERNAME_INVALID",
+   "requests": [
+    "614cace30000000001780000"
+   ],
+   "answers": [
+    "error:400:USERNAME_INVALID"
+   ]
+  },
+  {
+   "case": "verify chat",
+   "value": true,
+   "requests": [
+    "576794f402000000fcbbbc27d2029649000000006300000000000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "verify user html",
+   "value": true,
+   "requests": [
+    "576794f4060000004ca5e8dd0700000000000000310000000000000046311f750d4c6f6f6b2068657265206e6f77000015c4b51c0100000027d3a67605000000040000000d68747470733a2f2f612e6f72670000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "verify user entities",
+   "value": true,
+   "requests": [
+    "576794f4060000004ca5e8dd0700000000000000310000000000000046311f75094c6f6f6b2068657265000015c4b51c0100000027d3a67600000000040000000d68747470733a2f2f612e6f72670000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "verify user plain",
+   "value": false,
+   "requests": [
+    "576794f4060000004ca5e8dd0700000000000000310000000000000046311f750e3c623e547275737465643c2f623e0015c4b51c00000000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "verify empty description",
+   "value": true,
+   "requests": [
+    "576794f4020000004ca5e8dd07000000000000003100000000000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "verify empty text",
+   "value": true,
+   "requests": [
+    "576794f402000000fcbbbc27d2029649000000006300000000000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "remove chat verification",
+   "value": true,
+   "requests": [
+    "576794f400000000fcbbbc27d2029649000000006300000000000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "remove user verification",
+   "value": true,
+   "requests": [
+    "576794f4000000004ca5e8dd07000000000000003100000000000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "emoji status",
+   "value": true,
+   "requests": [
+    "c5309fed4ca5e8dd070000000000000031000000000000008a06ffe700000000ee1f0000641e804a"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "emoji status until",
+   "value": true,
+   "requests": [
+    "c5309fed4ca5e8dd070000000000000031000000000000008a06ffe7010000000c0000000000000000f15365"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "no emoji status",
+   "value": true,
+   "requests": [
+    "c5309fed4ca5e8dd09000000000000003f00000000000000ae1ae12d"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "zero emoji status",
+   "value": false,
+   "requests": [
+    "c5309fed4ca5e8dd09000000000000003f00000000000000ae1ae12d"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "expiration alone",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  }
+ ]
+}
