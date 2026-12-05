@@ -54,7 +54,7 @@ pub struct ChatGiftsFilter {
 }
 
 impl ChatGiftsFilter {
-    fn request(
+    pub(crate) fn request(
         &self,
         peer: enums::InputPeer,
         offset: String,

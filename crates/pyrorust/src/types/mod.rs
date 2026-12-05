@@ -53,7 +53,7 @@ pub use bot_info::{
     BotAccessSettings, BotInfo, ChatJoinResultType, CollectibleItemInfo, LoginUrlInfo, MenuButton,
     PreparedInlineMessage, SentWebAppMessage, WebAppInfo,
 };
-pub use business::{BotBusinessConnection, BusinessBotRights};
+pub use business::{AcceptedGiftTypes, BotBusinessConnection, BusinessBotRights};
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};
 pub use chat::{
     Birthday, Chat, ChatColor, ChatPhoto, ChatPreview, ChatShareThemeBackdrop, ChatType,

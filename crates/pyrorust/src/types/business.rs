@@ -101,3 +101,65 @@ impl BotBusinessConnection {
         }
     }
 }
+
+/// The gifts an account accepts (pyrofork `AcceptedGiftTypes`): all by
+/// default.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AcceptedGiftTypes {
+    /// Unlimited regular gifts.
+    pub unlimited_gifts: bool,
+    /// Limited regular gifts.
+    pub limited_gifts: bool,
+    /// Upgraded gifts, and the transfers of upgraded gifts.
+    pub unique_gifts: bool,
+    /// Telegram Premium subscriptions.
+    pub premium_subscription: bool,
+    /// Gifts from channels.
+    pub gifts_from_channels: bool,
+}
+
+impl Default for AcceptedGiftTypes {
+    fn default() -> Self {
+        AcceptedGiftTypes {
+            unlimited_gifts: true,
+            limited_gifts: true,
+            unique_gifts: true,
+            premium_subscription: true,
+            gifts_from_channels: true,
+        }
+    }
+}
+
+impl AcceptedGiftTypes {
+    /// pyrofork `AcceptedGiftTypes._parse`: every gift without settings.
+    pub fn from_raw(disallowed: Option<&enums::DisallowedGiftsSettings>) -> AcceptedGiftTypes {
+        let Some(enums::DisallowedGiftsSettings::DisallowedGiftsSettings(d)) = disallowed else {
+            return AcceptedGiftTypes::default();
+        };
+        AcceptedGiftTypes {
+            unlimited_gifts: !d.disallow_unlimited_stargifts,
+            limited_gifts: !d.disallow_limited_stargifts,
+            unique_gifts: !d.disallow_unique_stargifts,
+            premium_subscription: !d.disallow_premium_gifts,
+            gifts_from_channels: !d.disallow_stargifts_from_channels,
+        }
+    }
+
+    /// pyrofork `AcceptedGiftTypes.write`: no settings when every gift is
+    /// accepted.
+    pub(crate) fn to_raw(self) -> Option<enums::DisallowedGiftsSettings> {
+        if self == AcceptedGiftTypes::default() {
+            return None;
+        }
+        Some(
+            pyrorust_tl::types::DisallowedGiftsSettings {
+                disallow_unlimited_stargifts: !self.unlimited_gifts,
+                disallow_limited_stargifts: !self.limited_gifts,
+                disallow_unique_stargifts: !self.unique_gifts,
+                disallow_premium_gifts: !self.premium_subscription,
+                disallow_stargifts_from_channels: !self.gifts_from_channels,
+            }
+            .into(),
+        )
+    }
+}

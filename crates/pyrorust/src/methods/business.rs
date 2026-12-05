@@ -10,8 +10,13 @@ use pyrorust_session::{InvocationError, Session};
 use pyrorust_tl::{enums, functions, types, RemoteCall};
 
 use crate::client::lock;
+use crate::methods::chat_members::{chats_by_id, users_by_id};
+use crate::methods::files::UploadSource;
+use crate::methods::gifts::GetChatGiftsOptions;
 use crate::types::rich_messages::input_user;
-use crate::types::{BotBusinessConnection, PreCheckoutQuery, ShippingOption, ShippingQuery};
+use crate::types::{
+    AcceptedGiftTypes, BotBusinessConnection, Gift, PreCheckoutQuery, ShippingOption, ShippingQuery,
+};
 use crate::{Client, ClientError, PeerRef};
 
 /// A connection that can't be read is not asked for again before this
@@ -550,5 +555,168 @@ impl PreCheckoutQuery {
         client
             .answer_pre_checkout_query(self.id, success, error)
             .await
+    }
+}
+
+/// Options of [`Client::set_business_account_profile_photo`], as
+/// pyrofork's keyword arguments: a photo or a video.
+#[derive(Debug, Clone, Default)]
+pub struct SetBusinessAccountProfilePhotoOptions {
+    /// A photo to upload.
+    pub photo: Option<UploadSource>,
+    /// A video to upload (square MPEG-4, up to 10 s).
+    pub video: Option<UploadSource>,
+    /// The second of the video shown as the photo.
+    pub video_start_ts: Option<f64>,
+    /// Set the public photo, shown to users the main one is hidden from.
+    pub is_public: bool,
+}
+
+impl Client {
+    /// The gifts of the business account (pyrofork
+    /// `get_business_account_gifts`, its generator collected, as D70; the
+    /// connection is read first). `sort_by_value` is pyrofork's
+    /// `sort_by_price`.
+    pub async fn get_business_account_gifts(
+        &self,
+        business_connection_id: &str,
+        options: GetChatGiftsOptions,
+    ) -> Result<Vec<Gift>, ClientError> {
+        let connection = self.get_business_connection(business_connection_id).await?;
+        let total = match options.limit.unsigned_abs() {
+            0 => i32::MAX as usize,
+            n => n as usize,
+        };
+        let limit = total.min(100) as i32;
+        let mut offset = options.offset;
+        let mut out = Vec::new();
+        loop {
+            let peer = self.resolve_peer(connection.user.id).await?;
+            let mut request = options.filter.request(peer, offset, limit);
+            request.sort_by_value = options.sort_by_value;
+            let enums::payments::SavedStarGifts::SavedStarGifts(r) = self
+                .invoke_through(Some(business_connection_id), &request, Some(60))
+                .await?;
+            if r.gifts.is_empty() {
+                return Ok(out);
+            }
+            let next_offset = r.next_offset;
+            let users = users_by_id(r.users);
+            let chats = chats_by_id(r.chats);
+            for enums::SavedStarGift::SavedStarGift(g) in &r.gifts {
+                out.push(Gift::from_saved(g, &users, &chats));
+                if out.len() >= total {
+                    return Ok(out);
+                }
+            }
+            match next_offset {
+                Some(next) if !next.is_empty() => offset = next,
+                _ => return Ok(out),
+            }
+        }
+    }
+
+    /// Deletes a regular gift of the business account without its Stars
+    /// (pyrofork `delete_business_account_gift`); the id is pyrofork's
+    /// owned gift id (as `craft_gift`'s).
+    pub async fn delete_business_account_gift(
+        &self,
+        business_connection_id: &str,
+        owned_gift_id: &str,
+    ) -> Result<bool, ClientError> {
+        let stargift = self.input_saved_star_gift(owned_gift_id).await?;
+        self.invoke_with_business_connection(
+            business_connection_id,
+            &functions::payments::DeleteStarGift { stargift },
+        )
+        .await
+    }
+
+    /// Sets which gifts the business account accepts and whether it shows
+    /// the gift button (pyrofork `set_business_account_gift_settings`: the
+    /// gift settings only, as TDLib sends them for bots).
+    pub async fn set_business_account_gift_settings(
+        &self,
+        business_connection_id: &str,
+        show_gift_button: bool,
+        accepted_gift_types: AcceptedGiftTypes,
+    ) -> Result<bool, ClientError> {
+        let settings = types::GlobalPrivacySettings {
+            archive_and_mute_new_noncontact_peers: false,
+            keep_archived_unmuted: false,
+            keep_archived_folders: false,
+            hide_read_marks: false,
+            new_noncontact_peers_require_premium: false,
+            display_gifts_button: show_gift_button,
+            noncontact_peers_paid_stars: None,
+            disallowed_gifts: accepted_gift_types.to_raw(),
+        };
+        self.invoke_with_business_connection(
+            business_connection_id,
+            &functions::account::SetGlobalPrivacySettings {
+                settings: settings.into(),
+            },
+        )
+        .await?;
+        Ok(true)
+    }
+
+    /// Sets the profile photo of the business account, a photo or a video
+    /// (pyrofork `set_business_account_profile_photo`): uploaded by the bot
+    /// for the account, as TDLib does. A file that is not on disk is
+    /// `InvalidArgument`, as is no photo and no video, both, or a start time
+    /// without a video or below 0 (pyrofork's ValueError).
+    pub async fn set_business_account_profile_photo(
+        &self,
+        business_connection_id: &str,
+        options: SetBusinessAccountProfilePhotoOptions,
+    ) -> Result<bool, ClientError> {
+        let invalid = ClientError::InvalidArgument;
+        if options.photo.is_none() == options.video.is_none() {
+            return Err(invalid("Pass either a photo or a video"));
+        }
+        if let Some(start) = options.video_start_ts {
+            if options.video.is_none() {
+                return Err(invalid("video_start_ts can only be used with a video"));
+            }
+            if start < 0.0 {
+                return Err(invalid("video_start_ts must not be negative"));
+            }
+        }
+        for file in [&options.photo, &options.video].into_iter().flatten() {
+            if let UploadSource::Path(path) = file {
+                if !path.is_file() {
+                    return Err(invalid(
+                        "The file must be the path of a local file or bytes",
+                    ));
+                }
+            }
+        }
+        let cached = lock(&self.inner.business_connections)
+            .get(&business_connection_id.to_string())
+            .cloned();
+        let connection = match cached {
+            Some(c) => c,
+            None => self.get_business_connection(business_connection_id).await?,
+        };
+        let bot = input_user(self.resolve_peer(connection.user.id).await?)?;
+        let file = match options.photo {
+            Some(photo) => Some(self.save_file(photo, None).await?),
+            None => None,
+        };
+        let video = match options.video {
+            Some(video) => Some(self.save_file(video, None).await?),
+            None => None,
+        };
+        self.invoke(&functions::photos::UploadProfilePhoto {
+            fallback: options.is_public,
+            bot: Some(bot),
+            file,
+            video,
+            video_start_ts: options.video_start_ts,
+            video_emoji_markup: None,
+        })
+        .await?;
+        Ok(true)
     }
 }

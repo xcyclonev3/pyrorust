@@ -290,6 +290,32 @@ impl Client {
         .await
     }
 
+    /// pyrofork `_get_input_saved_star_gift` (of craft_gift and
+    /// delete_business_account_gift): `-?<chat id>_<saved id>`, an upgraded
+    /// gift's link, or a message id read as Python's `int`.
+    pub(crate) async fn input_saved_star_gift(
+        &self,
+        id: &str,
+    ) -> Result<enums::InputSavedStarGift, ClientError> {
+        Ok(if let Some(c) = CRAFT_GIFT_RE.captures(id) {
+            types::InputSavedStarGiftChat {
+                peer: self.resolve_peer(chat_id(&c[1])?).await?,
+                saved_id: c[2].parse().map_err(|_| invalid("invalid saved gift id"))?,
+            }
+            .into()
+        } else if let Some(c) = UPGRADED_GIFT_RE.captures(id) {
+            types::InputSavedStarGiftSlug {
+                slug: c[1].to_string(),
+            }
+            .into()
+        } else {
+            types::InputSavedStarGiftUser {
+                msg_id: message_id(id)?,
+            }
+            .into()
+        })
+    }
+
     /// Crafts a new gift from received upgraded gifts (pyrofork
     /// `craft_gift`): the ids are `<chat id>_<saved id>`, gift links or
     /// message ids (read as Python's `int`). The errors TDLib takes as
@@ -300,23 +326,7 @@ impl Client {
     ) -> Result<Option<CraftGiftResult>, ClientError> {
         let mut stargift = Vec::with_capacity(owned_gift_ids.len());
         for id in owned_gift_ids {
-            stargift.push(if let Some(c) = CRAFT_GIFT_RE.captures(id) {
-                types::InputSavedStarGiftChat {
-                    peer: self.resolve_peer(chat_id(&c[1])?).await?,
-                    saved_id: c[2].parse().map_err(|_| invalid("invalid saved gift id"))?,
-                }
-                .into()
-            } else if let Some(c) = UPGRADED_GIFT_RE.captures(id) {
-                types::InputSavedStarGiftSlug {
-                    slug: c[1].to_string(),
-                }
-                .into()
-            } else {
-                types::InputSavedStarGiftUser {
-                    msg_id: message_id(id)?,
-                }
-                .into()
-            });
+            stargift.push(self.input_saved_star_gift(id).await?);
         }
         match self
             .invoke(&functions::payments::CraftStarGift { stargift })
