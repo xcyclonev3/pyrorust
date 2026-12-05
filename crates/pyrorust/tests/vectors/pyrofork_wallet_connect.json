@@ -1,0 +1,501 @@
+{
+ "cases": [
+  {
+   "case": "create session",
+   "result": {
+    "id": 1,
+    "dapp_client_id": "dapp",
+    "state": "PENDING",
+    "creation_date": 1700000000,
+    "nonce": "6e6f6e6365",
+    "wallet_client_id": "wallet",
+    "manifest": {
+     "url": "https://app.org",
+     "name": "App",
+     "icon": {
+      "url": "https://app.org/i.png",
+      "mime_type": "image/png",
+      "size": 1234,
+      "access_hash": 77,
+      "width": 64,
+      "height": 64,
+      "file_name": null
+     }
+    },
+    "manifest_error": null
+   },
+   "requests": [
+    "461093cc04646170700000001668747470733a2f2f6170702e6f72672f6d2e6a736f6e00"
+   ],
+   "answers": [
+    "c656651219000000010000000000000004646170700000000677616c6c657400056e6f6e6365000064922212010000000f68747470733a2f2f6170702e6f726703417070d10e571c1568747470733a2f2f6170702e6f72672f692e706e6700004d00000000000000d204000009696d6167652f706e67000015c4b51c010000005cc1376c400000004000000000f15365"
+   ]
+  },
+  {
+   "case": "sessions",
+   "result": [
+    {
+     "id": 1,
+     "dapp_client_id": "dapp",
+     "state": "PENDING",
+     "creation_date": 1700000000,
+     "nonce": "6e6f6e6365",
+     "wallet_client_id": "wallet",
+     "manifest": {
+      "url": "https://app.org",
+      "name": "App",
+      "icon": {
+       "url": "https://app.org/i.png",
+       "mime_type": "image/png",
+       "size": 1234,
+       "access_hash": 77,
+       "width": 64,
+       "height": 64,
+       "file_name": null
+      }
+     },
+     "manifest_error": null
+    },
+    {
+     "id": 2,
+     "dapp_client_id": "dapp",
+     "state": "CLOSING",
+     "creation_date": 1700000000,
+     "nonce": "6e6f6e6365",
+     "wallet_client_id": null,
+     "manifest": null,
+     "manifest_error": null
+    },
+    {
+     "id": 3,
+     "dapp_client_id": "dapp",
+     "state": "CLOSED",
+     "creation_date": 1700000000,
+     "nonce": "6e6f6e6365",
+     "wallet_client_id": null,
+     "manifest": null,
+     "manifest_error": 5
+    },
+    {
+     "id": 4,
+     "dapp_client_id": "dapp",
+     "state": "READY",
+     "creation_date": 1700000000,
+     "nonce": "6e6f6e6365",
+     "wallet_client_id": null,
+     "manifest": {
+      "url": "https://b.org",
+      "name": "B",
+      "icon": null
+     },
+     "manifest_error": null
+    }
+   ],
+   "requests": [
+    "6eb5ffa7"
+   ],
+   "answers": [
+    "96681f0e15c4b51c04000000c656651219000000010000000000000004646170700000000677616c6c657400056e6f6e6365000064922212010000000f68747470733a2f2f6170702e6f726703417070d10e571c1568747470733a2f2f6170702e6f72672f692e706e6700004d00000000000000d204000009696d6167652f706e67000015c4b51c010000005cc1376c400000004000000000f15365c65665122600000002000000000000000464617070000000056e6f6e636500000000000000f15365c65665122400000003000000000000000464617070000000056e6f6e636500000500000000f15365c65665121000000004000000000000000464617070000000056e6f6e6365000064922212000000000d68747470733a2f2f622e6f726700000142000000f15365"
+   ]
+  },
+  {
+   "case": "register key",
+   "result": {
+    "challenge": "6368616c6c656e6765",
+    "event_id": 9
+   },
+   "requests": [
+    "1ccf8b3301000000000000000677616c6c657400"
+   ],
+   "answers": [
+    "9396c84b096368616c6c656e676500000900000000000000"
+   ]
+  },
+  {
+   "case": "connect result",
+   "result": true,
+   "requests": [
+    "7907c0c203000000010000000000000006616e737765720004626f64790000000574726163650000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "connect result plain",
+   "result": false,
+   "requests": [
+    "7907c0c20000000001000000000000000161000001620000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "next event id",
+   "result": 12345678901,
+   "requests": [
+    "44725d770100000000000000"
+   ],
+   "answers": [
+    "e3642458351cdcdf02000000"
+   ]
+  },
+  {
+   "case": "session pending",
+   "result": {
+    "session": {
+     "id": 1,
+     "dapp_client_id": "dapp",
+     "state": "PENDING",
+     "creation_date": 1700000000,
+     "nonce": "6e6f6e6365",
+     "wallet_client_id": "wallet",
+     "manifest": {
+      "url": "https://app.org",
+      "name": "App",
+      "icon": {
+       "url": "https://app.org/i.png",
+       "mime_type": "image/png",
+       "size": 1234,
+       "access_hash": 77,
+       "width": 64,
+       "height": 64,
+       "file_name": null
+      }
+     },
+     "manifest_error": null
+    },
+    "requests": [
+     {
+      "session_id": 1,
+      "message_id": 1,
+      "body": "626f6479",
+      "expiration_date": 1700000000,
+      "topic": "t",
+      "trace_id": "x",
+      "dapp_name": null,
+      "is_accepted": null,
+      "is_rejected": null
+     },
+     {
+      "session_id": 1,
+      "message_id": 2,
+      "body": "626f6479",
+      "expiration_date": 1700000000,
+      "topic": null,
+      "trace_id": null,
+      "dapp_name": null,
+      "is_accepted": null,
+      "is_rejected": null
+     }
+    ]
+   },
+   "requests": [
+    "65e0ae11020000000100000000000000"
+   ],
+   "answers": [
+    "24f1c085c656651219000000010000000000000004646170700000000677616c6c657400056e6f6e6365000064922212010000000f68747470733a2f2f6170702e6f726703417070d10e571c1568747470733a2f2f6170702e6f72672f692e706e6700004d00000000000000d204000009696d6167652f706e67000015c4b51c010000005cc1376c400000004000000000f1536515c4b51c0200000013855fa10300000001000000000000000100000004626f647900000000f15365017400000178000013855fa10000000001000000000000000200000004626f647900000000f15365"
+   ]
+  },
+  {
+   "case": "dapp pending",
+   "result": {
+    "session": {
+     "id": 1,
+     "dapp_client_id": "dapp",
+     "state": "PENDING",
+     "creation_date": 1700000000,
+     "nonce": "6e6f6e6365",
+     "wallet_client_id": "wallet",
+     "manifest": {
+      "url": "https://app.org",
+      "name": "App",
+      "icon": {
+       "url": "https://app.org/i.png",
+       "mime_type": "image/png",
+       "size": 1234,
+       "access_hash": 77,
+       "width": 64,
+       "height": 64,
+       "file_name": null
+      }
+     },
+     "manifest_error": null
+    },
+    "requests": []
+   },
+   "requests": [
+    "65e0ae11010000000464617070000000"
+   ],
+   "answers": [
+    "24f1c085c656651219000000010000000000000004646170700000000677616c6c657400056e6f6e6365000064922212010000000f68747470733a2f2f6170702e6f726703417070d10e571c1568747470733a2f2f6170702e6f72672f692e706e6700004d00000000000000d204000009696d6167652f706e67000015c4b51c010000005cc1376c400000004000000000f1536515c4b51c00000000"
+   ]
+  },
+  {
+   "case": "claim",
+   "result": true,
+   "requests": [
+    "417bb566030000000100000000000000020000000372657106616e7377657200"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "claim plain",
+   "result": true,
+   "requests": [
+    "417bb5660000000001000000000000000200000003726571"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "answer",
+   "result": true,
+   "requests": [
+    "3c7dc6fa0100000001000000000000000200000004626f64790000000574726163650000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "answer refused",
+   "result": false,
+   "requests": [
+    "3c7dc6fa0000000001000000000000000200000004626f6479000000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "disconnect",
+   "result": true,
+   "requests": [
+    "ce613fd601000000010000000000000003627965"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "disconnect plain",
+   "result": true,
+   "requests": [
+    "ce613fd6000000000100000000000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "providers",
+   "result": [
+    {
+     "id": "ramp",
+     "name": "Ramp",
+     "cryptocurrencies": [
+      "TON",
+      "USDT"
+     ],
+     "supports_base_currencies": false,
+     "supports_limits": true,
+     "supports_quote": false
+    },
+    {
+     "id": "other",
+     "name": "Ramp",
+     "cryptocurrencies": [
+      "TON",
+      "USDT"
+     ],
+     "supports_base_currencies": true,
+     "supports_limits": false,
+     "supports_quote": true
+    }
+   ],
+   "requests": [
+    "dc003e3f00000000"
+   ],
+   "answers": [
+    "15c4b51c020000008275c20d020000000472616d700000000452616d7000000015c4b51c0200000003544f4e04555344540000008275c20d05000000056f7468657200000452616d7000000015c4b51c0200000003544f4e0455534454000000"
+   ]
+  },
+  {
+   "case": "providers of",
+   "result": [],
+   "requests": [
+    "dc003e3f0100000003544f4e"
+   ],
+   "answers": [
+    "15c4b51c00000000"
+   ]
+  },
+  {
+   "case": "base currencies",
+   "result": [
+    "USD",
+    "EUR"
+   ],
+   "requests": [
+    "f3ed8b1c0472616d7000000003544f4e"
+   ],
+   "answers": [
+    "15c4b51c020000000355534403455552"
+   ]
+  },
+  {
+   "case": "availability",
+   "result": {
+    "is_allowed": true,
+    "is_purchase_allowed": false,
+    "methods": [
+     {
+      "name": "card",
+      "is_available": true
+     },
+     {
+      "name": "bank",
+      "is_available": false
+     }
+    ],
+    "country_code": "US",
+    "state": "CA"
+   },
+   "requests": [
+    "5199c22e010000000472616d7000000003544f4e03555344"
+   ],
+   "answers": [
+    "7349c8f905000000025553000243410015c4b51c02000000a8c6c89e010000000463617264000000a8c6c89e000000000462616e6b000000"
+   ]
+  },
+  {
+   "case": "availability plain",
+   "result": {
+    "is_allowed": false,
+    "is_purchase_allowed": true,
+    "methods": [],
+    "country_code": "DE",
+    "state": null
+   },
+   "requests": [
+    "5199c22e000000000472616d7000000003544f4e"
+   ],
+   "answers": [
+    "7349c8f9020000000244450015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "limits",
+   "result": {
+    "payment_method": "card",
+    "base_currency": "USD",
+    "base_currency_min_amount": "1",
+    "base_currency_max_amount": "9",
+    "cryptocurrency_min_amount": "2",
+    "cryptocurrency_max_amount": "8"
+   },
+   "requests": [
+    "fd51e880010000000472616d7000000003544f4e035553440463617264000000"
+   ],
+   "answers": [
+    "7e67e27b03555344013100000139000001320000013800000463617264000000"
+   ]
+  },
+  {
+   "case": "limits plain",
+   "result": {
+    "payment_method": "",
+    "base_currency": "USD",
+    "base_currency_min_amount": "1",
+    "base_currency_max_amount": "9",
+    "cryptocurrency_min_amount": "2",
+    "cryptocurrency_max_amount": "8"
+   },
+   "requests": [
+    "fd51e880000000000472616d7000000003544f4e03555344"
+   ],
+   "answers": [
+    "7e67e27b035553440131000001390000013200000138000000000000"
+   ]
+  },
+  {
+   "case": "quote",
+   "result": {
+    "payment_method": "card",
+    "base_currency": "USD",
+    "base_currency_amount": "10",
+    "cryptocurrency": "TON",
+    "cryptocurrency_amount": "3",
+    "cryptocurrency_price": "3.3",
+    "fee_amount": "0.1",
+    "extra_fee_amount": "0.2",
+    "network_fee_amount": "0.3",
+    "total_amount": "10.6",
+    "expiration_date": 1700000000
+   },
+   "requests": [
+    "fa4566e0070000000472616d7000000003544f4e0355534402313000013300000463617264000000"
+   ],
+   "answers": [
+    "e911807a035553440231300003544f4e0133000003332e3303302e3103302e3203302e330431302e36000000046361726400000000f15365"
+   ]
+  },
+  {
+   "case": "quote plain",
+   "result": {
+    "payment_method": "card",
+    "base_currency": "USD",
+    "base_currency_amount": "10",
+    "cryptocurrency": "TON",
+    "cryptocurrency_amount": "3",
+    "cryptocurrency_price": "3.3",
+    "fee_amount": "0.1",
+    "extra_fee_amount": "0.2",
+    "network_fee_amount": "0.3",
+    "total_amount": "10.6",
+    "expiration_date": 1700000000
+   },
+   "requests": [
+    "fa4566e0000000000472616d7000000003544f4e03555344"
+   ],
+   "answers": [
+    "e911807a035553440231300003544f4e0133000003332e3303302e3103302e3203302e330431302e36000000046361726400000000f15365"
+   ]
+  },
+  {
+   "case": "payment session",
+   "result": {
+    "provider_id": "ramp",
+    "session_id": "s1",
+    "url": "https://pay",
+    "expiration_date": 1700000000
+   },
+   "requests": [
+    "f67c19a2ff0000000472616d7000000003544f4e0445516d6500000004636172640000000355534402313000016d0000046461726b0000000a68747470733a2f2f6f6b000c68747470733a2f2f6661696c00000001330000"
+   ],
+   "answers": [
+    "242ee4d10472616d70000000027331000b68747470733a2f2f70617900f15365"
+   ]
+  },
+  {
+   "case": "payment session plain",
+   "result": {
+    "provider_id": "ramp",
+    "session_id": "s2",
+    "url": "https://pay",
+    "expiration_date": null
+   },
+   "requests": [
+    "f67c19a2000000000472616d7000000003544f4e0445516d65000000"
+   ],
+   "answers": [
+    "242ee4d10472616d70000000027332000b68747470733a2f2f70617900000000"
+   ]
+  }
+ ]
+}

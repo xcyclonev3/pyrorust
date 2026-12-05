@@ -1,6 +1,7 @@
 //! The TON wallet (pyrofork `methods/wallet`): its state, transactions,
 //! NFTs and the wallets of users (D138); replacing and backing it up,
-//! transfers and TON Center requests (D139).
+//! transfers and TON Center requests (D139); TON Connect and on-ramp
+//! payments (D140).
 
 use std::collections::HashMap;
 
@@ -9,12 +10,41 @@ use pyrorust_tl::{enums, functions, types};
 use crate::client::{random_id, user_id};
 use crate::types::rich_messages::input_user;
 use crate::types::{
-    TonCenterStreamingApiUrl, TonNft, TonWalletBackupHolderDc, TonWalletGaslessTransfersInfo,
+    OnRampPaymentAvailability, OnRampPaymentLimits, OnRampPaymentQuote, OnRampPaymentSession,
+    OnRampProvider, TonCenterStreamingApiUrl, TonConnectChallenge, TonConnectRequests,
+    TonConnectSession, TonNft, TonWalletBackupHolderDc, TonWalletGaslessTransfersInfo,
     TonWalletOwnershipProof, TonWalletOwnershipProofChallenge, TonWalletSecretPhraseParts,
     TonWalletState, TonWalletTransaction, TonWalletTransferResult, UserTonWalletAddress,
     WalletBotBalance,
 };
 use crate::{Client, ClientError, PeerRef};
+
+/// The optional arguments of [`Client::create_on_ramp_payment_session`]
+/// (pyrofork's keyword arguments; empty ones are none, as pyrofork's).
+#[derive(Debug, Clone, Default)]
+pub struct CreateOnRampPaymentSessionOptions {
+    /// The way to pay.
+    pub payment_method_name: Option<String>,
+    /// The currency to pay with.
+    pub base_currency: Option<String>,
+    /// The amount to buy.
+    pub cryptocurrency_amount: Option<String>,
+    /// The amount to pay.
+    pub base_currency_amount: Option<String>,
+    /// The memo of the transfer.
+    pub memo: Option<String>,
+    /// The provider's page theme.
+    pub theme: Option<String>,
+    /// Where to go after paying.
+    pub success_return_url: Option<String>,
+    /// Where to go when paying fails.
+    pub fail_return_url: Option<String>,
+}
+
+/// pyrofork's `x or None` of a text.
+fn given(s: Option<&str>) -> Option<String> {
+    s.filter(|s| !s.is_empty()).map(str::to_string)
+}
 
 /// pyrofork's "no limit": `(1 << 31) - 1`.
 const ALL: usize = (1 << 31) - 1;
@@ -490,5 +520,278 @@ impl Client {
             .await?;
         let enums::DataJSON::DataJSON(data) = r.response;
         Ok(data.data)
+    }
+}
+
+impl Client {
+    /// Creates a TON Connect session with an app (pyrofork
+    /// `create_ton_connect_session`).
+    pub async fn create_ton_connect_session(
+        &self,
+        dapp_client_id: &str,
+        manifest_url: &str,
+    ) -> Result<TonConnectSession, ClientError> {
+        let session = self
+            .invoke(&functions::wallet::TonConnectCreateSession {
+                dapp_client_id: dapp_client_id.to_string(),
+                manifest_url: manifest_url.to_string(),
+            })
+            .await?;
+        Ok(TonConnectSession::from_raw(&session))
+    }
+
+    /// The account's TON Connect sessions (pyrofork `get_ton_connect_sessions`).
+    pub async fn get_ton_connect_sessions(&self) -> Result<Vec<TonConnectSession>, ClientError> {
+        let enums::wallet::TonConnectSessions::TonConnectSessions(r) = self
+            .invoke(&functions::wallet::TonConnectGetSessions {})
+            .await?;
+        Ok(r.sessions.iter().map(TonConnectSession::from_raw).collect())
+    }
+
+    /// Gives a session the wallet's client id; the challenge to answer
+    /// (pyrofork `set_ton_connect_session_wallet_client_id`).
+    pub async fn set_ton_connect_session_wallet_client_id(
+        &self,
+        session_id: i64,
+        wallet_client_id: &str,
+    ) -> Result<TonConnectChallenge, ClientError> {
+        let challenge = self
+            .invoke(&functions::wallet::TonConnectRegisterKey {
+                session_id,
+                client_id: wallet_client_id.to_string(),
+            })
+            .await?;
+        Ok(TonConnectChallenge::from_raw(&challenge))
+    }
+
+    /// Sends the result of connecting a session (pyrofork
+    /// `send_ton_connect_session_connect_result`).
+    pub async fn send_ton_connect_session_connect_result(
+        &self,
+        session_id: i64,
+        challenge_answer: &[u8],
+        body: &[u8],
+        is_error: bool,
+        trace_id: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        self.invoke(&functions::wallet::TonConnectSubmitConnectResult {
+            error: is_error,
+            session_id,
+            challenge_answer: challenge_answer.to_vec(),
+            body: body.to_vec(),
+            trace_id: given(trace_id),
+        })
+        .await
+    }
+
+    /// The id of a session's next event (pyrofork
+    /// `get_ton_connect_session_next_event_id`).
+    pub async fn get_ton_connect_session_next_event_id(
+        &self,
+        session_id: i64,
+    ) -> Result<i64, ClientError> {
+        let enums::TonConnectNextEventId::TonConnectNextEventId(r) = self
+            .invoke(&functions::wallet::TonConnectNextEventId { session_id })
+            .await?;
+        Ok(r.event_id)
+    }
+
+    /// The pending requests of a session (pyrofork
+    /// `get_ton_connect_session_pending_requests`).
+    pub async fn get_ton_connect_session_pending_requests(
+        &self,
+        session_id: i64,
+    ) -> Result<TonConnectRequests, ClientError> {
+        let pending = self
+            .invoke(&functions::wallet::TonConnectGetPending {
+                dapp_client_id: None,
+                session_id: Some(session_id),
+            })
+            .await?;
+        Ok(TonConnectRequests::from_raw(&pending))
+    }
+
+    /// The pending requests of an app (pyrofork
+    /// `get_ton_connect_dapp_pending_requests`).
+    pub async fn get_ton_connect_dapp_pending_requests(
+        &self,
+        dapp_client_id: &str,
+    ) -> Result<TonConnectRequests, ClientError> {
+        let pending = self
+            .invoke(&functions::wallet::TonConnectGetPending {
+                dapp_client_id: Some(dapp_client_id.to_string()),
+                session_id: None,
+            })
+            .await?;
+        Ok(TonConnectRequests::from_raw(&pending))
+    }
+
+    /// Claims a request of an app, or rejects it (pyrofork
+    /// `claim_ton_connect_request`).
+    pub async fn claim_ton_connect_request(
+        &self,
+        session_id: i64,
+        message_id: i32,
+        dapp_request_id: &str,
+        is_rejected: bool,
+        challenge_answer: Option<&[u8]>,
+    ) -> Result<bool, ClientError> {
+        self.invoke(&functions::wallet::TonConnectClaimRequest {
+            declined: is_rejected,
+            session_id,
+            msg_id: message_id,
+            app_request_id: dapp_request_id.to_string(),
+            challenge_answer: challenge_answer
+                .filter(|a| !a.is_empty())
+                .map(<[u8]>::to_vec),
+        })
+        .await
+    }
+
+    /// Answers a request of an app (pyrofork `answer_ton_connect_request`).
+    pub async fn answer_ton_connect_request(
+        &self,
+        session_id: i64,
+        message_id: i32,
+        body: &[u8],
+        trace_id: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        self.invoke(&functions::wallet::TonConnectSubmitResponse {
+            session_id,
+            msg_id: message_id,
+            body: body.to_vec(),
+            trace_id: given(trace_id),
+        })
+        .await
+    }
+
+    /// Closes a session (pyrofork `disconnect_ton_connect_session`).
+    pub async fn disconnect_ton_connect_session(
+        &self,
+        session_id: i64,
+        body: Option<&[u8]>,
+    ) -> Result<bool, ClientError> {
+        self.invoke(&functions::wallet::TonConnectCloseSession {
+            session_id,
+            body: body.filter(|b| !b.is_empty()).map(<[u8]>::to_vec),
+        })
+        .await
+    }
+
+    /// The providers that sell a cryptocurrency, all without one (pyrofork
+    /// `get_on_ramp_providers`).
+    pub async fn get_on_ramp_providers(
+        &self,
+        cryptocurrency: Option<&str>,
+    ) -> Result<Vec<OnRampProvider>, ClientError> {
+        let providers = self
+            .invoke(&functions::payments::GetOnrampProviders {
+                crypto_currency: given(cryptocurrency),
+            })
+            .await?;
+        Ok(providers.iter().map(OnRampProvider::from_raw).collect())
+    }
+
+    /// The currencies a provider takes for a cryptocurrency (pyrofork
+    /// `get_on_ramp_provider_base_currencies`).
+    pub async fn get_on_ramp_provider_base_currencies(
+        &self,
+        provider_id: &str,
+        cryptocurrency: &str,
+    ) -> Result<Vec<String>, ClientError> {
+        self.invoke(&functions::payments::GetOnrampBaseCurrencies {
+            provider: provider_id.to_string(),
+            crypto_currency: cryptocurrency.to_string(),
+        })
+        .await
+    }
+
+    /// Whether a cryptocurrency can be bought from a provider (pyrofork
+    /// `get_on_ramp_payment_availability`).
+    pub async fn get_on_ramp_payment_availability(
+        &self,
+        provider_id: &str,
+        cryptocurrency: &str,
+        base_currency: Option<&str>,
+    ) -> Result<OnRampPaymentAvailability, ClientError> {
+        let availability = self
+            .invoke(&functions::payments::GetOnrampAvailability {
+                provider: provider_id.to_string(),
+                crypto_currency: cryptocurrency.to_string(),
+                base_currency: given(base_currency),
+            })
+            .await?;
+        Ok(OnRampPaymentAvailability::from_raw(&availability))
+    }
+
+    /// How much can be bought (pyrofork `get_on_ramp_payment_limits`).
+    pub async fn get_on_ramp_payment_limits(
+        &self,
+        provider_id: &str,
+        cryptocurrency: &str,
+        base_currency: &str,
+        payment_method_name: Option<&str>,
+    ) -> Result<OnRampPaymentLimits, ClientError> {
+        let limits = self
+            .invoke(&functions::payments::GetOnrampLimits {
+                provider: provider_id.to_string(),
+                crypto_currency: cryptocurrency.to_string(),
+                base_currency: base_currency.to_string(),
+                payment_method: given(payment_method_name),
+            })
+            .await?;
+        Ok(OnRampPaymentLimits::from_raw(&limits))
+    }
+
+    /// The price of an amount bought or paid (pyrofork
+    /// `get_on_ramp_payment_quote`).
+    pub async fn get_on_ramp_payment_quote(
+        &self,
+        provider_id: &str,
+        cryptocurrency: &str,
+        base_currency: &str,
+        cryptocurrency_amount: Option<&str>,
+        base_currency_amount: Option<&str>,
+        payment_method_name: Option<&str>,
+    ) -> Result<OnRampPaymentQuote, ClientError> {
+        let quote = self
+            .invoke(&functions::payments::GetOnrampQuote {
+                provider: provider_id.to_string(),
+                crypto_currency: cryptocurrency.to_string(),
+                base_currency: base_currency.to_string(),
+                base_amount: given(base_currency_amount),
+                crypto_amount: given(cryptocurrency_amount),
+                payment_method: given(payment_method_name),
+            })
+            .await?;
+        Ok(OnRampPaymentQuote::from_raw(&quote))
+    }
+
+    /// Starts buying a cryptocurrency for `address` (pyrofork
+    /// `create_on_ramp_payment_session`).
+    pub async fn create_on_ramp_payment_session(
+        &self,
+        provider_id: &str,
+        cryptocurrency: &str,
+        address: &str,
+        options: CreateOnRampPaymentSessionOptions,
+    ) -> Result<OnRampPaymentSession, ClientError> {
+        let o = &options;
+        let session = self
+            .invoke(&functions::payments::CreateOnrampSession {
+                provider: provider_id.to_string(),
+                crypto_currency: cryptocurrency.to_string(),
+                address: address.to_string(),
+                payment_method: given(o.payment_method_name.as_deref()),
+                base_currency: given(o.base_currency.as_deref()),
+                base_amount: given(o.base_currency_amount.as_deref()),
+                memo: given(o.memo.as_deref()),
+                theme: given(o.theme.as_deref()),
+                success_return_url: given(o.success_return_url.as_deref()),
+                fail_return_url: given(o.fail_return_url.as_deref()),
+                crypto_amount: given(o.cryptocurrency_amount.as_deref()),
+            })
+            .await?;
+        Ok(OnRampPaymentSession::from_raw(&session))
     }
 }
