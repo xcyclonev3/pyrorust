@@ -15,6 +15,7 @@ hash) for the channels below, inputPeerChat(300) for -300, inputPeerSelf for
 """
 import asyncio
 import json
+import struct
 from io import BytesIO
 from pathlib import Path
 
@@ -116,11 +117,14 @@ SUPER_FULL = chat_full(channel_full(
         raw.types.ReactionEmoji(emoticon="👍"), raw.types.ReactionCustomEmoji(document_id=5),
         raw.types.ReactionPaid()]),
     wallpaper=WALLPAPER, bot_verification=VERIFICATION,
+    stories=R.PeerStories(peer=R.PeerChannel(channel_id=400), stories=[R.StoryItem(
+        id=21, date=DATE, expire_date=DATE + 86400, media=R.MessageMediaEmpty(), caption="s")]),
     share_theme=R.ShareThemeEmojiBackdrop(backdrop_id=3, emojis=[R.ReactionEmoji(emoticon="🔥"),
                                                                  R.ReactionCustomEmoji(document_id=6)]),
     stickerset=raw.types.StickerSet(id=1, access_hash=2, title="Set", short_name="set_name", count=0,
                                     hash=0)),
     [SUPER, LINKED, MONOFORUM], [ALICE])
+SUPER_STORY_CHAT = raw.types.messages.Chats(chats=[SUPER])
 SUPER_PINNED = raw.types.messages.ChannelMessages(
     pts=1, count=1, messages=[message(5, raw.types.PeerChannel(channel_id=400), "pinned")], topics=[],
     chats=[SUPER], users=[])
@@ -160,6 +164,11 @@ async def main():
     async def invoke(query, *args, **kwargs):
         captured.append(query)
         answer = queue.pop(0)
+        if isinstance(answer, list):
+            # A Vector<...> answer (users.getUsers).
+            data = struct.pack("<Ii", 0x1cb5c415, len(answer)) + b"".join(a.write() for a in answer)
+            answers.append(data.hex())
+            return [TLObject.read(BytesIO(a.write())) for a in answer]
         answers.append(answer.write().hex())
         return TLObject.read(BytesIO(answer.write()))
 
@@ -238,6 +247,8 @@ async def main():
             "wallpaper": [w.file_name, w.file_unique_id, w.file_size, w.mime_type] if w else None,
             "business_info": business(chat.business_info),
             "share_theme": share_theme(chat.share_theme),
+            "stories": [[type(x).__name__, x.id, ids(x.from_user), ids(x.sender_chat)] for x in chat.stories]
+            if chat.stories else None,
             "community_chats": [[c.chat.id, bool(c.can_view_history), bool(c.is_hidden)]
                                 for c in chat.community_chats] if chat.community_chats is not None else None,
         }}
@@ -246,7 +257,7 @@ async def main():
         return raw.types.Updates(updates=[], users=[], chats=[chat], date=0, seq=0)
 
     cases = [
-        ("supergroup", lambda: client.get_chat(SUPERGROUP), [SUPER_FULL, SUPER_PINNED]),
+        ("supergroup", lambda: client.get_chat(SUPERGROUP), [SUPER_FULL, SUPER_STORY_CHAT, SUPER_PINNED]),
         ("supergroup bare", lambda: client.get_chat(SUPERGROUP),
          [chat_full(channel_full(), [SUPER_OPEN])]),
         ("group", lambda: client.get_chat(GROUP), [GROUP_FULL, GROUP_PINNED]),
@@ -254,11 +265,14 @@ async def main():
             user_full(about="Hi", birthday=raw.types.Birthday(day=2, month=3, year=1990),
                       personal_channel_id=410, personal_channel_message=1, pinned_msg_id=11, folder_id=2,
                       stargifts_count=4, noforwards_peer_enabled=True, unofficial_security_risk=True,
-                      bot_manager_id=8, wallpaper=WALLPAPER, chats=[PERSONAL], share_theme=THEME_GIFT, **BUSINESS),
+                      bot_manager_id=8, wallpaper=WALLPAPER, chats=[PERSONAL], share_theme=THEME_GIFT,
+                      stories=R.PeerStories(peer=R.PeerUser(user_id=7), stories=[R.StoryItemDeleted(id=22)]),
+                      **BUSINESS),
             THEME_SET,
             raw.types.messages.Chats(chats=[PERSONAL]),
             raw.types.messages.Messages(messages=[message(11, raw.types.PeerUser(user_id=7), "dm pin")],
-                                        topics=[], chats=[], users=[ALICE])]),
+                                        topics=[], chats=[], users=[ALICE]),
+            [ALICE]]),
         ("me", lambda: client.get_chat("me"), [user_full(id=BOT_ID, birthday=raw.types.Birthday(day=1, month=1))]),
         ("user pinned zero", lambda: client.get_chat(8), [user_full(id=8, pinned_msg_id=0)]),
         ("business away", lambda: client.get_chat(8), [user_full(

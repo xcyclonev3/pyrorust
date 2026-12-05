@@ -10,7 +10,7 @@ use pyrorust_tl::enums;
 use crate::file_id::{FileId, FileLocation, FileType, FileUniqueId, PhotoSource, MAJOR, MINOR};
 use crate::types::{
     BotVerification, BusinessInfo, ChatPermissions, ChatReactions, ChatShareTheme, CommunityChat,
-    Document, Message, Photo, TonWalletCard, User,
+    Document, Message, Photo, StoryItem, TonWalletCard, User,
 };
 use crate::utils::get_channel_id;
 
@@ -464,6 +464,9 @@ pub struct Chat {
     /// The theme of the screen sharing a link to the user or channel
     /// (get_chat).
     pub share_theme: Option<Box<ChatShareTheme>>,
+    /// The user's or channel's active stories (get_chat; pyrofork: `None`
+    /// for none).
+    pub stories: Vec<StoryItem>,
 }
 
 /// pyrofork `Chat._parse_community_id`.
@@ -537,6 +540,7 @@ impl Chat {
             community_chats: Vec::new(),
             business_info: None,
             share_theme: None,
+            stories: Vec::new(),
         }
     }
 

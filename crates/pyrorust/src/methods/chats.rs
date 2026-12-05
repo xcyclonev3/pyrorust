@@ -108,7 +108,9 @@ impl Client {
             }
         }
         let peer = self.resolve_peer(chat).await?;
-        let (mut parsed, personal, pinned) = match &peer {
+        // The stories of a channel are read before its pinned message, a
+        // user's after (pyrofork `_parse_full`).
+        let (mut parsed, personal, pinned, stories) = match &peer {
             enums::InputPeer::InputPeerChannel(_) => {
                 let full = self
                     .invoke(&functions::channels::GetFullChannel {
@@ -116,7 +118,16 @@ impl Client {
                     })
                     .await?;
                 let pinned = pinned_of(&full);
-                (Chat::from_chat_full(&full), None, pinned)
+                let enums::messages::ChatFull::ChatFull(r) = &full;
+                let stories = match &r.full_chat {
+                    enums::ChatFull::ChannelFull(f) => f.stories.clone(),
+                    _ => None,
+                };
+                let mut parsed = Chat::from_chat_full(&full);
+                if let Some(stories) = &stories {
+                    parsed.stories = self.full_chat_stories(stories).await?;
+                }
+                (parsed, None, pinned, None)
             }
             enums::InputPeer::InputPeerUser(_) | enums::InputPeer::InputPeerSelf => {
                 let full = self
@@ -127,14 +138,19 @@ impl Client {
                 let enums::users::UserFull::UserFull(r) = &full;
                 let enums::UserFull::UserFull(f) = &r.full_user;
                 let (personal, pinned) = (f.personal_channel_id, f.pinned_msg_id);
-                (Chat::from_user_full(&full), personal, pinned)
+                (
+                    Chat::from_user_full(&full),
+                    personal,
+                    pinned,
+                    f.stories.clone(),
+                )
             }
             enums::InputPeer::InputPeerChat(c) => {
                 let full = self
                     .invoke(&functions::messages::GetFullChat { chat_id: c.chat_id })
                     .await?;
                 let pinned = pinned_of(&full);
-                (Chat::from_chat_full(&full), None, pinned)
+                (Chat::from_chat_full(&full), None, pinned, None)
             }
             _ => return Err(not_a_chat()),
         };
@@ -168,7 +184,22 @@ impl Client {
                 .next()
                 .map(Box::new);
         }
+        if let Some(stories) = &stories {
+            parsed.stories = self.full_chat_stories(stories).await?;
+        }
         Ok(parsed)
+    }
+
+    /// The stories of a full user or channel (pyrofork `_parse_full`: each
+    /// read with `Story._parse` and its requests). Boxed: a story may read a
+    /// chat with get_chat.
+    async fn full_chat_stories(
+        &self,
+        stories: &enums::PeerStories,
+    ) -> Result<Vec<crate::types::StoryItem>, ClientError> {
+        let enums::PeerStories::PeerStories(p) = stories;
+        let owner = crate::methods::stories::Owner::of_peer(&p.peer);
+        Box::pin(self.parse_stories(&p.stories, owner)).await
     }
 
     /// The preview of a chat the account can join by an invite link but

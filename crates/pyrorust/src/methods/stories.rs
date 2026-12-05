@@ -172,7 +172,7 @@ impl Client {
         Ok(StoryItem::Story(Box::new(story)))
     }
 
-    async fn parse_stories(
+    pub(crate) async fn parse_stories(
         &self,
         items: &[enums::StoryItem],
         owner: Owner,

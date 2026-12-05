@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 
 use pyrorust::types::{
     BusinessInfo, BusinessMessage, BusinessSchedule, Chat, ChatPreview, ChatShareTheme, ChatType,
-    MessageEntityType, Reaction, ReactionType,
+    MessageEntityType, Reaction, ReactionType, StoryItem,
 };
 use pyrorust::{ClientError, InputChatPermissions, PeerRef};
 use pyrorust_mtproto::transport::TransportKind;
@@ -29,7 +29,8 @@ const LINK: &str = "https://t.me/+AbCd_123";
 const DATE: i32 = 1_700_000_000;
 
 /// The requests of these methods, answered from the vectors.
-const REQUESTS: [u32; 10] = [
+const REQUESTS: [u32; 11] = [
+    functions::users::GetUsers::CONSTRUCTOR_ID,
     functions::messages::GetStickerSet::CONSTRUCTOR_ID,
     functions::messages::CheckChatInvite::CONSTRUCTOR_ID,
     functions::channels::GetFullChannel::CONSTRUCTOR_ID,
@@ -57,8 +58,9 @@ fn normalise(body: &[u8]) -> Vec<u8> {
         | functions::channels::GetMessages::CONSTRUCTOR_ID
         | functions::channels::EditBanned::CONSTRUCTOR_ID
         | functions::users::GetFullUser::CONSTRUCTOR_ID => 4,
-        // A vector of one channel.
-        functions::channels::GetChannels::CONSTRUCTOR_ID => 12,
+        // A vector of one channel or user.
+        functions::channels::GetChannels::CONSTRUCTOR_ID
+        | functions::users::GetUsers::CONSTRUCTOR_ID => 12,
         _ => return out,
     };
     for (from, to) in SWAPS {
@@ -204,6 +206,19 @@ fn described(chat: &Chat) -> Value {
             w.file_name, w.info.file_unique_id, w.info.file_size, w.info.mime_type
         ])),
         "business_info": chat.business_info.as_deref().map(business),
+        // pyrofork: none for none.
+        "stories": (!chat.stories.is_empty()).then(|| chat
+            .stories
+            .iter()
+            .map(|x| {
+                let (kind, id, user, sender) = match x {
+                    StoryItem::Story(s) => ("Story", s.id, &s.from_user, &s.sender_chat),
+                    StoryItem::Skipped(s) => ("StorySkipped", s.id, &s.from_user, &s.sender_chat),
+                    StoryItem::Deleted(s) => ("StoryDeleted", s.id, &s.from_user, &s.sender_chat),
+                };
+                json!([kind, id, user.as_ref().map(|u| u.id), sender.as_ref().map(|c| c.id)])
+            })
+            .collect::<Vec<_>>()),
         "share_theme": chat.share_theme.as_deref().map(|t| match t {
             ChatShareTheme::Emoji(e) => json!(["emoji", reactions(&e.emojis), e.background_backdrop_id]),
             ChatShareTheme::UniqueGift(g) => json!([
@@ -250,10 +265,15 @@ async fn requests_match_pyrofork() {
     let answers = queue.clone();
     let serve = responder(move |r: &ReceivedRequest| {
         let id = r.constructor_id();
-        if !REQUESTS.contains(&id) {
+        let mut answers = answers.lock().unwrap();
+        // The client's own users.getUsers at start (get_me) is the fake
+        // server's: only a case's answers are queued.
+        if !REQUESTS.contains(&id)
+            || (id == functions::users::GetUsers::CONSTRUCTOR_ID && answers.is_empty())
+        {
             return None;
         }
-        Some(vec![match answers.lock().unwrap().pop_front() {
+        Some(vec![match answers.pop_front() {
             Some(answer) => Reply::Result(answer),
             // A request pyrofork doesn't make fails instead of waiting.
             None => Reply::Error(400, format!("UNEXPECTED_{id:08x}")),
