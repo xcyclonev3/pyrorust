@@ -32,6 +32,11 @@ The first release will be 0.1.0. Nothing has been published yet.
   pipeline, transfers over a simulated network) and of the crypto, TL and
   MTProto layers.
 
+### Not ported
+
+- pyrofork's MongoStorage: a MongoDB backend implements the `Storage` trait
+  (D187).
+
 ### Fixed
 
 - HTML of entities whose length is `i32::MIN`, and peer ids out of range,
