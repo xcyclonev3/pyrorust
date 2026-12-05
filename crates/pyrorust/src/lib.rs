@@ -88,6 +88,7 @@ pub use methods::pyromod::{
 pub use methods::rich_messages::{SendRichMessageDraftOptions, SendRichMessageOptions};
 pub use methods::search::SearchGlobalOptions;
 pub use methods::stickers::{ReplaceStickerOptions, DEFAULT_STICKER_EMOJI};
+pub use methods::story_posts::{EditStoryOptions, ForwardStoryOptions, SendStoryOptions};
 pub use methods::text_composition::{
     ComposeRichMessageOptions, ComposeTextOptions, EditTextCompositionStyleOptions,
 };

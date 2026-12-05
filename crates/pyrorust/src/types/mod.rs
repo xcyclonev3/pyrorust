@@ -135,8 +135,9 @@ pub use stars::{
 };
 pub use sticker_set::{MaskPoint, MaskPosition, StickerFormat, StickerSet};
 pub use story::{
-    ExportedStoryLink, MediaArea, MediaAreaChannelPost, MediaAreaCoordinates, Story, StoryDeleted,
-    StoryForwardHeader, StoryItem, StoryPrivacy, StorySkipped, StoryViews,
+    ExportedStoryLink, InputMediaArea, InputMediaAreaChannelPost, MediaArea, MediaAreaChannelPost,
+    MediaAreaCoordinates, StoriesPrivacyRules, Story, StoryDeleted, StoryForwardHeader, StoryItem,
+    StoryPrivacy, StorySkipped, StoryViews,
 };
 pub use text_composition::{
     FixedText, TextCompositionStyle, TextCompositionStyleExample, TextCompositionStyleRef,

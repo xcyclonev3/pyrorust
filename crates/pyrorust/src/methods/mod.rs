@@ -40,6 +40,7 @@ pub mod rich_messages;
 pub mod search;
 pub mod stickers;
 pub mod stories;
+pub mod story_posts;
 pub mod text_composition;
 pub mod threads;
 pub mod todo;

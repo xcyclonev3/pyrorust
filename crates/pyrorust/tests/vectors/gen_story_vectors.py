@@ -162,6 +162,24 @@ def story(s):
             m and [m.file_id, m.duration, m.performer, m.title, m.file_name]]
 
 
+def deviations(client):
+    """D134: a skipped or deleted channel story asks for the channel's chat."""
+    get_chat = client.get_chat
+
+    async def channel_chat(chat_id):
+        return await get_chat(utils.get_channel_id(chat_id) if 0 < chat_id < 1000000000 else chat_id)
+
+    client.get_chat = channel_chat
+    for kind in (types.StorySkipped, types.StoryDeleted):
+        def patched(parse):
+            async def _parse(c, story, peer):
+                if isinstance(peer, r.InputPeerChannel):
+                    peer = r.PeerChannel(channel_id=peer.channel_id)
+                return await parse(c, story, peer)
+            return staticmethod(_parse)
+        kind._parse = patched(kind._parse)
+
+
 async def main():
     client = Client("golden", api_id=1, api_hash="x", in_memory=True, no_updates=True)
     await client.storage.open()
@@ -198,21 +216,7 @@ async def main():
     client.resolve_peer = resolve_peer
     client.invoke = invoke
 
-    # D134: a skipped or deleted channel story asks for the channel's chat.
-    get_chat = client.get_chat
-
-    async def channel_chat(chat_id):
-        return await get_chat(utils.get_channel_id(chat_id) if 0 < chat_id < 1000000000 else chat_id)
-
-    client.get_chat = channel_chat
-    for kind in (types.StorySkipped, types.StoryDeleted):
-        def patched(parse):
-            async def _parse(c, story, peer):
-                if isinstance(peer, r.InputPeerChannel):
-                    peer = r.PeerChannel(channel_id=peer.channel_id)
-                return await parse(c, story, peer)
-            return staticmethod(_parse)
-        kind._parse = patched(kind._parse)
+    deviations(client)
 
     async def collect(gen):
         return [x async for x in gen]

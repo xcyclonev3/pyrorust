@@ -7,6 +7,7 @@
 use pyrorust_tl::{enums, types};
 
 use crate::types::{Animation, Audio, Chat, MessageEntity, MessageMediaType, Photo, User, Video};
+use crate::PeerRef;
 
 /// Who can see a story (pyrofork `enums.StoryPrivacy`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -364,4 +365,54 @@ impl ExportedStoryLink {
             link: l.link.clone(),
         }
     }
+}
+
+/// Who can see a story to post (pyrofork `enums.StoriesPrivacyRules`,
+/// written by its `StoriesPrivacyRules` type).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum StoriesPrivacyRules {
+    /// Everyone.
+    Public,
+    /// Close friends.
+    CloseFriends,
+    /// Contacts.
+    Contacts,
+    /// Only the poster.
+    Private,
+    /// Everyone but contacts.
+    NoContacts,
+}
+
+impl StoriesPrivacyRules {
+    /// pyrofork `StoriesPrivacyRules.write`.
+    pub(crate) fn to_raw(self) -> enums::InputPrivacyRule {
+        use enums::InputPrivacyRule as R;
+        match self {
+            StoriesPrivacyRules::Public => R::InputPrivacyValueAllowAll,
+            StoriesPrivacyRules::CloseFriends => R::InputPrivacyValueAllowCloseFriends,
+            StoriesPrivacyRules::Contacts => R::InputPrivacyValueAllowContacts,
+            StoriesPrivacyRules::NoContacts => R::InputPrivacyValueDisallowContacts,
+            StoriesPrivacyRules::Private => R::InputPrivacyValueDisallowAll,
+        }
+    }
+}
+
+/// A channel post to show on a story (pyrofork
+/// `InputMediaAreaChannelPost`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct InputMediaAreaChannelPost {
+    /// Where it is (0 is the official apps' default, as pyrofork).
+    pub coordinates: MediaAreaCoordinates,
+    /// The channel.
+    pub chat: PeerRef,
+    /// The post's id.
+    pub message_id: i32,
+}
+
+/// An area to show on a story (pyrofork `InputMediaArea`).
+#[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
+pub enum InputMediaArea {
+    /// A channel post.
+    ChannelPost(InputMediaAreaChannelPost),
 }
