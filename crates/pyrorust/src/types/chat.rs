@@ -944,3 +944,36 @@ fn raw_chat_id(chat: &enums::Chat) -> i64 {
         enums::Chat::CommunityForbidden(x) => x.id,
     }
 }
+
+/// A backdrop of the share themes of chats (pyrofork
+/// `ChatShareThemeBackdrop`); colors are RGB.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChatShareThemeBackdrop {
+    /// Its identifier.
+    pub id: i32,
+    /// Its name.
+    pub name: String,
+    /// The color of the center.
+    pub center_color: i32,
+    /// The color of the edges.
+    pub edge_color: i32,
+    /// The color of the pattern.
+    pub pattern_color: i32,
+    /// The color of texts.
+    pub text_color: i32,
+}
+
+impl ChatShareThemeBackdrop {
+    /// pyrofork `ChatShareThemeBackdrop._parse`.
+    pub fn from_raw(backdrop: &enums::ShareThemeBackdropOption) -> Self {
+        let enums::ShareThemeBackdropOption::ShareThemeBackdropOption(b) = backdrop;
+        ChatShareThemeBackdrop {
+            id: b.backdrop_id,
+            name: b.name.clone(),
+            center_color: b.center_color,
+            edge_color: b.edge_color,
+            pattern_color: b.pattern_color,
+            text_color: b.text_color,
+        }
+    }
+}

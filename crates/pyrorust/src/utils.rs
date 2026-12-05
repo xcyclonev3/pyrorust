@@ -119,6 +119,45 @@ pub fn raw_peer_id(peer: &enums::Peer) -> i64 {
     }
 }
 
+/// Python's `json.dumps` of a dict of strings, with its defaults: `", "` and
+/// `": "` separators, non-ASCII characters escaped, keys in the given order.
+pub fn py_json_dumps(pairs: &[(&str, &str)]) -> String {
+    let mut out = String::from("{");
+    for (i, (key, value)) in pairs.iter().enumerate() {
+        if i > 0 {
+            out.push_str(", ");
+        }
+        write_py_json_string(key, &mut out);
+        out.push_str(": ");
+        write_py_json_string(value, &mut out);
+    }
+    out.push('}');
+    out
+}
+
+fn write_py_json_string(s: &str, out: &mut String) {
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
+            ' '..='~' => out.push(c),
+            _ => {
+                let mut units = [0u16; 2];
+                for unit in c.encode_utf16(&mut units) {
+                    out.push_str(&format!("\\u{unit:04x}"));
+                }
+            }
+        }
+    }
+    out.push('"');
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

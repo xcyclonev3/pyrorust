@@ -25,8 +25,8 @@ pub use auth::{NextCodeType, SentCode, SentCodeType};
 pub use business::{BotBusinessConnection, BusinessBotRights};
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};
 pub use chat::{
-    Birthday, Chat, ChatColor, ChatPhoto, ChatPreview, ChatType, ProfileColor, ReplyColor,
-    Restriction, Username,
+    Birthday, Chat, ChatColor, ChatPhoto, ChatPreview, ChatShareThemeBackdrop, ChatType,
+    ProfileColor, ReplyColor, Restriction, Username,
 };
 pub use chat_member::{
     ChatAdminWithInviteLinks, ChatInviteLink, ChatJoinRequest, ChatJoiner, ChatMember,
