@@ -14,7 +14,7 @@ use crate::types::{
     TodoTasksCompleted, TodoTasksIncompleted, TonConnectRequest, TonWalletTransfer, User, Venue,
     Video, VideoNote, Voice, Widget,
 };
-use crate::utils::{get_peer_type, peer_id, raw_peer_id, PeerType};
+use crate::utils::{get_channel_id, get_peer_type, peer_id, raw_peer_id, PeerType};
 
 /// The kind of media a message carries (pyrofork `enums.MessageMediaType`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -325,6 +325,30 @@ impl MessageOrigin {
     }
 }
 
+/// How a member joined, for the service messages of new members (pyrofork
+/// `enums.ChatJoinType`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum ChatJoinType {
+    /// Added to the chat.
+    ByAdd,
+    /// Joined with an invite link.
+    ByLink,
+    /// Accepted by an administrator.
+    ByRequest,
+    /// Joined from a community.
+    ByCommunity,
+}
+
+/// A user or a chat (pyrofork's `User | Chat` fields).
+#[derive(Debug, Clone, PartialEq)]
+pub enum MessageSender {
+    /// A user.
+    User(User),
+    /// A chat.
+    Chat(Box<Chat>),
+}
+
 /// A message.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Message {
@@ -477,6 +501,71 @@ pub struct Message {
     /// The rich message; when `is_full` is false, `get_full_rich_message`
     /// reads all of it.
     pub rich_message: Option<Box<RichMessage>>,
+    /// The sender's tag in the chat (pyrofork `sender_tag`, the raw `from_rank`).
+    pub sender_tag: Option<String>,
+    /// The language of the message's summary (pyrofork `summary_language_code`).
+    pub summary_language_code: Option<String>,
+    /// The id of the message's effect (pyrofork `effect_id`).
+    pub effect_id: Option<i64>,
+    /// The id of the story the message replies to.
+    pub reply_to_story_id: Option<i32>,
+    /// The poster of that story, a user.
+    pub reply_to_story_user_id: Option<i64>,
+    /// The poster of that story, a chat (pyrofork's `get_channel_id` of its
+    /// id, a basic group's too).
+    pub reply_to_story_chat_id: Option<i64>,
+    /// The chat of the replied message, when it is another chat (pyrofork:
+    /// `get_channel_id` of the peer's raw id, whatever its kind, D155).
+    pub reply_to_chat_id: Option<i64>,
+    /// The poll option the message replies to (pyrofork
+    /// `reply_to_poll_option_data`).
+    pub reply_to_poll_option_data: Option<Vec<u8>>,
+    /// The user or chat that called the bot in guest mode (pyrofork
+    /// `guest_bot_caller`; none when it didn't come along).
+    pub guest_bot_caller: Option<MessageSender>,
+    /// Service message: new members (pyrofork `new_chat_members`; added
+    /// users that are deleted are left out).
+    pub new_chat_members: Option<Vec<User>>,
+    /// Service message: how the new members joined.
+    pub chat_join_type: Option<ChatJoinType>,
+    /// Service message: a member was accepted by an administrator (pyrofork
+    /// `ChatJoinedByRequest()`).
+    pub chat_joined_by_request: bool,
+    /// Service message: a member left or was removed.
+    pub left_chat_member: Option<User>,
+    /// Service message: the chat's new title.
+    pub new_chat_title: Option<String>,
+    /// Service message: the chat's photo was deleted.
+    pub delete_chat_photo: bool,
+    /// Service message: the group became this supergroup.
+    pub migrate_to_chat_id: Option<i64>,
+    /// Service message: the supergroup was this group.
+    pub migrate_from_chat_id: Option<i64>,
+    /// Service message: the group was created.
+    pub group_chat_created: bool,
+    /// Service message: the channel was created.
+    pub channel_chat_created: bool,
+    /// Service message: boosts the sender applied to the chat.
+    pub boosts_applied: Option<i32>,
+    /// Service message: the contact signed up (pyrofork `ContactRegistered()`).
+    pub contact_registered: bool,
+    /// Service message: a screenshot was taken (pyrofork `ScreenshotTaken()`).
+    pub screenshot_taken: bool,
+    /// Service message: the sender used a token that waives the paid
+    /// messages (pyrofork `PaidMessagesWaived()`).
+    pub paid_messages_waived: bool,
+    /// Service message: the general topic was hidden.
+    pub general_topic_hidden: bool,
+    /// Service message: the general topic was shown again.
+    pub general_topic_unhidden: bool,
+    /// Service message: the topic was closed.
+    pub forum_topic_closed: bool,
+    /// Service message: the topic was reopened.
+    pub forum_topic_reopened: bool,
+    /// Service message: a video chat started.
+    pub video_chat_started: bool,
+    /// Service message: the chat was removed from its community.
+    pub chat_removed_from_community: bool,
 }
 
 /// The media kind of a raw media, and whether the message keeps it as media
@@ -599,6 +688,7 @@ impl Message {
                     ..Message::default()
                 };
                 Self::set_sender(&mut out, m.from_id.as_ref(), &m.peer_id, users, chats);
+                out.set_service_fields(m, users);
                 match &m.action {
                     enums::MessageAction::MessageActionChatEditPhoto(a) => {
                         out.new_chat_photo = Photo::from_raw(&a.photo, None).map(Box::new);
@@ -720,6 +810,17 @@ impl Message {
                 };
                 Self::set_sender(&mut out, m.from_id.as_ref(), &m.peer_id, users, chats);
                 Self::set_reply(&mut out, &m.reply_to);
+                out.sender_tag = m.from_rank.clone();
+                out.summary_language_code = m.summary_from_language.clone();
+                out.effect_id = m.effect;
+                out.guest_bot_caller = m.guestchat_via_from.as_ref().and_then(|p| match p {
+                    enums::Peer::PeerUser(u) => users
+                        .get(&u.user_id)
+                        .and_then(User::from_raw)
+                        .map(MessageSender::User),
+                    other => Chat::from_peer(other, users, chats)
+                        .map(|c| MessageSender::Chat(Box::new(c))),
+                });
                 if let Some(media) = &m.media {
                     out.set_media_objects(media);
                 }
@@ -789,9 +890,99 @@ impl Message {
         }
     }
 
+    /// The simple service payloads of pyrofork's `Message._parse`.
+    fn set_service_fields(
+        &mut self,
+        m: &pyrorust_tl::types::MessageService,
+        users: &HashMap<i64, enums::User>,
+    ) {
+        use enums::MessageAction as A;
+        match &m.action {
+            A::MessageActionChatAddUser(a) => {
+                self.new_chat_members = Some(
+                    a.users
+                        .iter()
+                        .filter_map(|id| User::from_id(users, *id))
+                        .collect(),
+                );
+                self.chat_join_type = Some(ChatJoinType::ByAdd);
+            }
+            A::MessageActionChatJoinedByLink(_) => {
+                // pyrofork: [the sender], [None] without one (left out here).
+                self.new_chat_members = Some(
+                    m.from_id
+                        .as_ref()
+                        .and_then(|p| User::from_id(users, raw_peer_id(p)))
+                        .into_iter()
+                        .collect(),
+                );
+                self.chat_join_type = Some(ChatJoinType::ByLink);
+            }
+            A::MessageActionChatJoinedByRequest => {
+                self.chat_joined_by_request = true;
+                self.chat_join_type = Some(ChatJoinType::ByRequest);
+            }
+            A::MessageActionChatJoinedViaCommunity(_) => {
+                self.new_chat_members = self.from_user.clone().map(|u| vec![u]);
+                self.chat_join_type = Some(ChatJoinType::ByCommunity);
+            }
+            A::MessageActionChatDeleteUser(a) => {
+                self.left_chat_member = User::from_id(users, a.user_id);
+            }
+            A::MessageActionChatEditTitle(a) => self.new_chat_title = Some(a.title.clone()),
+            A::MessageActionChatDeletePhoto => self.delete_chat_photo = true,
+            A::MessageActionChatMigrateTo(a) => {
+                self.migrate_to_chat_id = (a.channel_id != 0).then(|| get_channel_id(a.channel_id));
+            }
+            A::MessageActionChannelMigrateFrom(a) => {
+                self.migrate_from_chat_id = (a.chat_id != 0).then_some(-a.chat_id);
+            }
+            A::MessageActionChatCreate(_) => self.group_chat_created = true,
+            A::MessageActionChannelCreate(_) => self.channel_chat_created = true,
+            A::MessageActionBoostApply(a) => self.boosts_applied = Some(a.boosts),
+            A::MessageActionContactSignUp => self.contact_registered = true,
+            A::MessageActionScreenshotTaken => self.screenshot_taken = true,
+            A::MessageActionNoPaidMessagesTokenUsed => self.paid_messages_waived = true,
+            A::MessageActionTopicEdit(a) if a.title.is_none() => {
+                if a.hidden == Some(true) {
+                    self.general_topic_hidden = true;
+                } else if a.closed == Some(true) {
+                    self.forum_topic_closed = true;
+                } else if a.hidden.is_some() {
+                    self.general_topic_unhidden = true;
+                } else {
+                    self.forum_topic_reopened = true;
+                }
+            }
+            A::MessageActionGroupCall(a) if a.duration.is_none_or(|d| d == 0) => {
+                self.video_chat_started = true;
+            }
+            A::MessageActionChangeCommunity(a) if a.community_id.is_none_or(|c| c == 0) => {
+                self.chat_removed_from_community = true;
+            }
+            _ => {}
+        }
+    }
+
     /// pyrofork's reply / topic fields of a message.
     fn set_reply(out: &mut Message, reply: &Option<enums::MessageReplyHeader>) {
+        if let Some(enums::MessageReplyHeader::MessageReplyStoryHeader(h)) = reply {
+            out.reply_to_story_id = Some(h.story_id);
+            match &h.peer {
+                enums::Peer::PeerUser(p) => out.reply_to_story_user_id = Some(p.user_id),
+                // pyrofork: get_channel_id of the raw id, a basic group's too.
+                other => out.reply_to_story_chat_id = Some(get_channel_id(raw_peer_id(other))),
+            }
+        }
         if let Some(enums::MessageReplyHeader::MessageReplyHeader(h)) = reply {
+            out.reply_to_poll_option_data = h.poll_option.clone();
+            if let Some(peer) = &h.reply_to_peer_id {
+                // pyrofork: get_channel_id of the raw id, whatever the peer's kind.
+                let id = get_channel_id(raw_peer_id(peer));
+                if out.chat.as_ref().map(|c| c.id) != Some(id) {
+                    out.reply_to_chat_id = Some(id);
+                }
+            }
             if h.forum_topic {
                 // Right in a topic, the "reply" is the topic's first message: not a reply.
                 let thread = match h.reply_to_top_id {

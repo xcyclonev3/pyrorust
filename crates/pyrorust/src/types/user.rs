@@ -93,6 +93,21 @@ pub struct User {
 }
 
 impl User {
+    /// The user `id` of `users`, or, when it didn't come along, a user with
+    /// only its id; `None` for a deleted user (pyrofork `User._parse_id`).
+    pub(crate) fn from_id(
+        users: &std::collections::HashMap<i64, enums::User>,
+        id: i64,
+    ) -> Option<User> {
+        match users.get(&id) {
+            Some(user) => User::from_raw(user),
+            None => Some(User {
+                id,
+                ..User::default()
+            }),
+        }
+    }
+
     /// Parses a raw user (`None` for `userEmpty`, as pyrofork).
     pub fn from_raw(user: &enums::User) -> Option<User> {
         let enums::User::User(u) = user else {
