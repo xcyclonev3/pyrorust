@@ -1,6 +1,7 @@
-//! Rich messages (pyrofork `types/rich_messages`): what they are made of,
-//! as received.
+//! Rich messages (pyrofork `types/rich_messages`): as received, and to
+//! send.
 
+mod input;
 mod page_block;
 mod rich_text;
 
@@ -8,6 +9,10 @@ use std::collections::HashMap;
 
 use pyrorust_tl::enums;
 
+pub use input::{
+    InputPageBlock, InputPageBlockListItem, InputRichMessage, InputRichMessageMedia, RichMedia,
+    RichMessageSource,
+};
 pub use page_block::{
     PageBlock, PageBlockCaption, PageBlockHorizontalAlignment, PageBlockListItem,
     PageBlockRelatedArticle, PageBlockTableCell, PageBlockVerticalAlignment,

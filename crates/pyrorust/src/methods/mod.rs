@@ -18,4 +18,5 @@ pub mod media_group;
 pub mod media_misc;
 pub mod messages;
 pub mod polls;
+pub mod rich_messages;
 mod utilities;

@@ -104,6 +104,32 @@ impl Client {
         self.invoke_on_dc(dc_id(&id), &request).await
     }
 
+    /// Replaces an inline message with a rich message (pyrofork
+    /// `edit_inline_rich_message`); its media are uploaded for the account
+    /// itself.
+    pub async fn edit_inline_rich_message(
+        &self,
+        inline_message_id: &str,
+        rich_message: &crate::types::InputRichMessage,
+        reply_markup: Option<InlineKeyboardMarkup>,
+    ) -> Result<bool, ClientError> {
+        let id = unpack(inline_message_id)?;
+        let markup = reply_markup.map(ReplyMarkup::InlineKeyboard);
+        let reply_markup = self.reply_markup_to_raw(markup.as_ref()).await?;
+        let rich = rich_message.write(self, None, None).await?;
+        let request = functions::messages::EditInlineBotMessage {
+            no_webpage: false,
+            invert_media: false,
+            id: id.clone(),
+            message: None,
+            media: None,
+            reply_markup,
+            entities: None,
+            rich_message: Some(rich),
+        };
+        self.invoke_on_dc(dc_id(&id), &request).await
+    }
+
     /// Replaces the media of an inline message (pyrofork `edit_inline_media`).
     /// Uploads go through messages.uploadMedia for the account itself; a
     /// caption of `None` keeps the current one. MEDIA_EMPTY is tried again

@@ -60,7 +60,9 @@ pub use poll::{
     InputPollOption, Poll, PollMedia, PollOption, PollVoteStatistics, StatisticalGraph,
 };
 pub use rich_messages::{
-    InlineButton, PageBlock, PageBlockCaption, PageBlockHorizontalAlignment, PageBlockListItem,
-    PageBlockRelatedArticle, PageBlockTableCell, PageBlockVerticalAlignment, RichMessage, RichText,
+    InlineButton, InputPageBlock, InputPageBlockListItem, InputRichMessage, InputRichMessageMedia,
+    PageBlock, PageBlockCaption, PageBlockHorizontalAlignment, PageBlockListItem,
+    PageBlockRelatedArticle, PageBlockTableCell, PageBlockVerticalAlignment, RichMedia,
+    RichMessage, RichMessageSource, RichText,
 };
 pub use user::{User, UserStatus};
