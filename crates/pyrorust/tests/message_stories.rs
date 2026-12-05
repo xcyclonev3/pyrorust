@@ -192,3 +192,93 @@ async fn updates_read_their_story() {
         (Some(Some("Cid".to_string())), 5)
     );
 }
+
+/// The story a message of an update replies to (pyrofork `reply_to_story`):
+/// read with get_stories by a bot or a user, none when it can't be.
+#[tokio::test]
+async fn replied_stories_match_pyrofork() {
+    use pyrorust::dispatcher::{RawUpdate, Update};
+    use std::collections::HashMap;
+
+    let queue: Arc<Mutex<VecDeque<String>>> = Arc::default();
+    let as_user = Arc::new(AtomicBool::new(false));
+    let (answers, user_mode) = (queue.clone(), as_user.clone());
+    let serve = responder(move |r: &ReceivedRequest| {
+        let id = r.constructor_id();
+        if is_get_me(r) {
+            return user_mode.load(Ordering::SeqCst).then(|| {
+                vec![Reply::Result(
+                    vec![raw_user(7000, "Me", None, false)].to_bytes(),
+                )]
+            });
+        }
+        if !REQUESTS.contains(&id) {
+            return None;
+        }
+        Some(vec![match answers.lock().unwrap().pop_front() {
+            Some(answer) => match answer.strip_prefix("error:") {
+                Some(error) => {
+                    let (code, name) = error.split_once(':').unwrap();
+                    Reply::Error(code.parse().unwrap(), name.into())
+                }
+                None => Reply::Result(hex::decode(answer).unwrap()),
+            },
+            None => Reply::Error(400, format!("UNEXPECTED_{id:08x}")),
+        }])
+    });
+    let server = FakeServer::start(TransportKind::Abridged, serve)
+        .await
+        .unwrap();
+    let (bot_dir, user_dir) = (
+        WorkDir::new("replied-stories-bot"),
+        WorkDir::new("replied-stories-user"),
+    );
+    let bot = client(&server, &bot_dir).await;
+    as_user.store(true, Ordering::SeqCst);
+    let account: Client = client(&server, &user_dir).await;
+    let vectors: Value =
+        serde_json::from_str(include_str!("vectors/pyrofork_message_stories.json")).unwrap();
+    let cases = vectors["replies"].as_array().unwrap();
+    assert_eq!(cases.len(), 5);
+    for case in cases {
+        let name = case["case"].as_str().unwrap();
+        let client = if case["bot"].as_bool().unwrap() {
+            &bot
+        } else {
+            &account
+        };
+        *queue.lock().unwrap() = case["answers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|a| a.as_str().unwrap().to_string())
+            .collect();
+        let before = server.requests().len();
+        let raw = RawUpdate {
+            update: pyrorust_tl::Deserializable::from_bytes(
+                &hex::decode(case["update"].as_str().unwrap()).unwrap(),
+            )
+            .unwrap(),
+            users: HashMap::from([(8, raw_user(8, "Bob", None, false))]),
+            chats: HashMap::new(),
+        };
+        let Some(Update::NewMessage(m)) = client.parse_update(&raw).await else {
+            panic!("{name}: no message")
+        };
+        let got = json!(m.reply_to_story.as_deref().map(story));
+        assert_eq!(floats(got), floats(case["story"].clone()), "{name}");
+        let requests: Vec<String> = server.requests()[before..]
+            .iter()
+            .filter(|r| REQUESTS.contains(&r.constructor_id()) && !is_get_me(r))
+            .map(|r| hex::encode(normalise(&r.body)))
+            .collect();
+        let expected: Vec<String> = case["requests"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| hex::encode(normalise(&hex::decode(r.as_str().unwrap()).unwrap())))
+            .collect();
+        assert_eq!(requests, expected, "{name}");
+        assert!(queue.lock().unwrap().is_empty(), "{name}: answers left");
+    }
+}

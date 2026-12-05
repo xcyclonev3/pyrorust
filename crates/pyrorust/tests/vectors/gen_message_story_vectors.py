@@ -116,8 +116,36 @@ async def main():
         out.append({"case": name, "bot": account == "bot", "messages": [described(m) for m in result],
                     "requests": [q.write().hex() for q in captured], "answers": list(answers)})
 
-    OUT.write_text(json.dumps({"cases": out}, indent=1, ensure_ascii=False) + "\n")
-    print(f"{len(out)} cases -> {OUT}")
+    # The story a message of an update replies to (`reply_to_story`), read
+    # with get_stories by any account; none when it can't be read.
+    def story_reply(peer):
+        return r.Message(id=42, peer_id=user8, date=g.DATE, message="hi",
+                         reply_to=r.MessageReplyStoryHeader(peer=peer, story_id=5))
+
+    parse = client.dispatcher.update_parsers[r.UpdateNewMessage]
+    replies = []
+    for account, name, message, answer_queue in [
+        ("user", "reply to a story", story_reply(user8), [g.stories(g.FULL), [g.BOB]]),
+        ("bot", "reply to a story by a bot", story_reply(user8), [g.stories(g.FULL), [g.BOB]]),
+        ("user", "reply to a channel story", story_reply(other), [g.stories(g.DELETED), g.channel_full(500)]),
+        ("user", "reply to a missing story", story_reply(user8), [g.stories()]),
+        ("user", "reply to a story that fails", story_reply(user8), [error("STORY_ID_INVALID")]),
+    ]:
+        client.me = bot if account == "bot" else user
+        captured.clear()
+        answers.clear()
+        queue[:] = answer_queue
+        update = r.UpdateNewMessage(message=message, pts=1, pts_count=1)
+        parsed, _ = await parse(TLObject.read(BytesIO(update.write())),
+                                {8: TLObject.read(BytesIO(g.BOB.write()))}, {})
+        assert not queue, name
+        story = parsed.reply_to_story
+        replies.append({"case": name, "bot": account == "bot", "update": update.write().hex(),
+                        "story": g.story(story) if story else None,
+                        "requests": [q.write().hex() for q in captured], "answers": list(answers)})
+
+    OUT.write_text(json.dumps({"cases": out, "replies": replies}, indent=1, ensure_ascii=False) + "\n")
+    print(f"{len(out)} cases, {len(replies)} replies -> {OUT}")
 
 
 if __name__ == "__main__":

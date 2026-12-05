@@ -14,7 +14,7 @@ use crate::types::{
     GiftedPremium, Giveaway, GiveawayLaunched, GiveawayResult, Invoice, Location,
     ManagedBotCreated, MediaFile, MessageEntity, MessageReactions, MessageStory, PaidMedia,
     PaidMessagePriceChanged, PaymentRefunded, Photo, Poll, PollOption, ReplyMarkup, RequestedChats,
-    RichMessage, Sticker, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded,
+    RichMessage, Sticker, StoryItem, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded,
     TodoTasksCompleted, TodoTasksIncompleted, TonConnectRequest, TonWalletTransfer, User, Venue,
     Video, VideoChatEnded, VideoChatMembersInvited, VideoChatScheduled, VideoNote, Voice,
     WebAppData, WebPagePreview, Widget,
@@ -531,6 +531,9 @@ pub struct Message {
     pub effect_id: Option<i64>,
     /// The id of the story the message replies to.
     pub reply_to_story_id: Option<i32>,
+    /// That story, read for the messages of updates and the sent messages
+    /// (pyrofork `reply_to_story`, D164).
+    pub reply_to_story: Option<Box<StoryItem>>,
     /// The poster of that story, a user.
     pub reply_to_story_user_id: Option<i64>,
     /// The poster of that story, a chat (pyrofork's `get_channel_id` of its

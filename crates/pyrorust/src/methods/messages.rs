@@ -562,6 +562,22 @@ impl Client {
                     {
                         message.reply_to_message = Some(Box::new(reply));
                     }
+                } else if let Some(story_id) = message.reply_to_story_id {
+                    // pyrofork: get_stories of the poster, none when it fails.
+                    let poster = message
+                        .reply_to_story_user_id
+                        .or(message.reply_to_story_chat_id);
+                    if let Some(poster) = poster {
+                        // Boxed: reading a story may read a chat, and its pinned message.
+                        match Box::pin(self.get_stories(poster, &[story_id])).await {
+                            Ok(stories) => {
+                                message.reply_to_story = stories.into_iter().next().map(Box::new);
+                            }
+                            Err(error) => {
+                                tracing::debug!(%error, story_id, "the replied story can't be read");
+                            }
+                        }
+                    }
                 }
             }
             enums::Message::MessageService(m) => match &m.action {
