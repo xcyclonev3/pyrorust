@@ -10,7 +10,7 @@ use crate::types::{
     Animation, Audio, Chat, ChatType, Contact, Dice, Document, DocumentMedia, Downloadable, Game,
     Location, MediaFile, MessageEntity, MessageReactions, Photo, Poll, ReplyMarkup, RichMessage,
     Sticker, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted, TodoTasksIncompleted, User,
-    Venue, Video, VideoNote, Voice,
+    Venue, Video, VideoNote, Voice, Widget,
 };
 use crate::utils::{get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -434,6 +434,8 @@ pub struct Message {
     pub poll: Option<Box<Poll>>,
     /// The to-do list.
     pub todo: Option<TodoList>,
+    /// The HTML widget (boxed: it is large and rare).
+    pub widget: Option<Box<Widget>>,
     /// Service message: tasks added to a to-do list.
     pub todo_tasks_added: Option<TodoTasksAdded>,
     /// Service message: the chat's new photo (boxed: it is large and rare).
@@ -694,6 +696,7 @@ impl Message {
             M::MessageMediaContact(c) => self.contact = Some(Contact::from_raw(c)),
             M::MessageMediaVenue(v) => self.venue = Some(Venue::from_raw(v)),
             M::MessageMediaGame(g) => self.game = Some(Game::from_raw(g)),
+            M::MessageMediaWidget(w) => self.widget = Widget::from_raw(w).map(Box::new),
             M::MessageMediaDice(d) => {
                 self.dice = Some(Dice {
                     emoji: d.emoticon.clone(),

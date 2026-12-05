@@ -37,6 +37,7 @@ mod translation;
 mod user;
 mod user_settings;
 mod welcome_message;
+mod widget;
 
 pub use auth::{NextCodeType, SentCode, SentCodeType};
 pub use bot_command::{BotCommand, BotCommandScope};
@@ -116,3 +117,4 @@ pub use translation::{FormattedText, TranscribedAudio, TranslatedText};
 pub use user::{User, UserStatus};
 pub use user_settings::{EmojiStatus, WebBrowserSettings, WebDomainException};
 pub use welcome_message::WelcomeMessage;
+pub use widget::{decompress_widget_html, Widget, MAX_WIDGET_HTML_SIZE};

@@ -23,12 +23,14 @@ const MEDIA_TRIES: usize = 3;
 const MEDIA_EMPTY_WAIT: Duration = Duration::from_secs(1);
 
 /// The id of an inline message, or `InvalidArgument`.
-fn unpack(inline_message_id: &str) -> Result<enums::InputBotInlineMessageID, ClientError> {
+pub(crate) fn unpack(
+    inline_message_id: &str,
+) -> Result<enums::InputBotInlineMessageID, ClientError> {
     unpack_inline_message_id(inline_message_id)
         .ok_or(ClientError::InvalidArgument("invalid inline message id"))
 }
 
-fn dc_id(id: &enums::InputBotInlineMessageID) -> i32 {
+pub(crate) fn dc_id(id: &enums::InputBotInlineMessageID) -> i32 {
     match id {
         enums::InputBotInlineMessageID::InputBotInlineMessageID(i) => i.dc_id,
         enums::InputBotInlineMessageID::InputBotInlineMessageID64(i) => i.dc_id,
@@ -38,7 +40,7 @@ fn dc_id(id: &enums::InputBotInlineMessageID) -> i32 {
 impl Client {
     /// Runs `request` on `dc_id` (pyrofork `get_session(client, dc_id)`):
     /// with the client's session on its own data center.
-    async fn invoke_on_dc<R: RemoteCall>(
+    pub(crate) async fn invoke_on_dc<R: RemoteCall>(
         &self,
         dc_id: i32,
         request: &R,
