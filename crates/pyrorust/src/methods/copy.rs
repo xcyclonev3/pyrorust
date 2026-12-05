@@ -9,15 +9,17 @@ use crate::client::random_id;
 use crate::methods::messages::{GetMessagesOptions, MessageIds, RawMessages};
 use crate::methods::rich_messages::RichSource;
 use crate::methods::todo::SendTodoOptions;
+use crate::methods::web_page::SendWebPageOptions;
 use crate::parser::ParseMode;
 use crate::reply::ReplyParams;
+use crate::types::{AnyWebPage, InputPollOption, Poll, PollType, WebPagePreview};
 use crate::types::{
     InlineButtonAction, InlineKeyboardButton, InlineKeyboardMarkup, InputTodoTask, KeyboardButton,
     KeyboardButtonKind, Message, MessageEntity, MessageMediaType, ReplyKeyboardMarkup, ReplyMarkup,
     RichMessageCopy,
 };
-use crate::SendRichMessageOptions;
 use crate::{Client, ClientError, PeerRef, SendOptions};
+use crate::{SendGameOptions, SendPollOptions, SendRichMessageOptions};
 
 /// The keyboard of a copy (pyrofork's `reply_markup` of `copy_message`:
 /// not given, `None` or a markup).
@@ -92,7 +94,8 @@ impl Client {
             .into_iter()
             .next()
             .ok_or(ClientError::UnexpectedAnswer("no message read"))?;
-        message.copy(self, chat, options).await
+        // Boxed: the copy's future is large (every kind of message).
+        Box::pin(message.copy(self, chat, options)).await
     }
 
     /// pyrofork `copied_reply_markup`: the keyboard of a message this account
@@ -177,11 +180,12 @@ impl Message {
         self.outgoing || (me.is_some() && self.from_user.as_ref().map(|u| u.id) == me)
     }
 
-    /// Copies this message to `chat` (pyrofork `Message.copy`): text, the
-    /// media sent by file id (photos, live photos, videos, ...), contacts,
-    /// locations, venues and dice. Service and empty messages, and the media
-    /// pyrorust can't send yet (polls, games, link previews of their own,
-    /// stories, ...) are errors (D57).
+    /// Copies this message to `chat` (pyrofork `Message.copy`): text (its
+    /// link preview as the sender chose it), the media sent by file id
+    /// (photos, live photos, videos, ...), contacts, locations, venues,
+    /// dice, to-do lists, polls, games, link previews and stories (D184).
+    /// The mentions of users this account can't reach are left out. Service
+    /// and empty messages, and widgets, are errors.
     pub async fn copy(
         &self,
         client: &Client,
@@ -220,10 +224,41 @@ impl Message {
         if let Some(text) = &self.text {
             // What is kept from the original message isn't parsed; the
             // quote follows parse_mode.
+            let entities = client.reachable_entities(&self.entities).await?;
+            let preview = self.web_page_preview.as_deref();
+            // send_message can only show the preview of the text's first
+            // address, in the size Telegram chooses: a preview of another
+            // address or of a size the sender chose is sent as a link
+            // preview, as TDLib (pyrofork).
+            if let Some((preview, url)) = preview.and_then(|p| preview_url(p).map(|u| (p, u))) {
+                if preview.is_manual || preview.force_large_media || preview.force_small_media {
+                    let send = SendWebPageOptions {
+                        parse_mode: Some(ParseMode::Disabled),
+                        entities: Some(entities),
+                        large_media: large_media(preview),
+                        invert_media,
+                        disable_notification: options.disable_notification,
+                        message_thread_id: options.message_thread_id,
+                        reply_to_message_id: options.reply_to_message_id,
+                        reply_to_chat_id: options.reply_to_chat_id,
+                        quote_text: options.quote_text,
+                        quote_entities: options.quote_entities,
+                        quote_parse_mode: Some(options.parse_mode.unwrap_or(client.parse_mode())),
+                        schedule_date: options.schedule_date,
+                        protect_content: options.protect_content,
+                        allow_paid_broadcast: options.allow_paid_broadcast,
+                        reply_markup,
+                        ..SendWebPageOptions::default()
+                    };
+                    return Box::pin(client.send_web_page(chat, Some(&url), text, send))
+                        .await?
+                        .ok_or(NO_MESSAGE_SENT);
+                }
+            }
             let send = SendOptions {
                 parse_mode: Some(ParseMode::Disabled),
-                entities: Some(self.entities.clone()),
-                disable_web_page_preview: self.media != Some(MessageMediaType::WebPagePreview),
+                entities: Some(entities),
+                disable_web_page_preview: preview.is_none(),
                 disable_notification: options.disable_notification,
                 reply_to_message_id: options.reply_to_message_id,
                 message_thread_id: options.message_thread_id,
@@ -259,6 +294,20 @@ impl Message {
             return Err(ClientError::InvalidArgument(
                 "this message cannot be copied",
             ));
+        };
+        // The original caption isn't markup: its formatting comes from the
+        // entities, but the mentions of users this account can't reach.
+        let (caption, caption_entities, caption_parse_mode) = match options.caption.clone() {
+            Some(caption) => (
+                caption,
+                options.caption_entities.clone(),
+                options.parse_mode,
+            ),
+            None => (
+                self.caption.clone().unwrap_or_default(),
+                Some(client.reachable_entities(&self.entities).await?),
+                Some(ParseMode::Disabled),
+            ),
         };
         let base = SendMediaOptions {
             parse_mode: options.parse_mode,
@@ -355,13 +404,64 @@ impl Message {
                 };
                 return client.send_todo(chat, &t.title, &tasks, send).await;
             }
-            MessageMediaType::Poll
-            | MessageMediaType::Game
-            | MessageMediaType::WebPagePreview
-            | MessageMediaType::Story => {
-                return Err(ClientError::InvalidArgument(
-                    "polls, games, link previews and stories cannot be copied yet",
-                ))
+            MessageMediaType::Poll => {
+                let poll = self.poll.as_deref().ok_or(NO_CONTENT)?;
+                let description = PollDescription {
+                    text: caption,
+                    entities: caption_entities,
+                    parse_mode: caption_parse_mode,
+                };
+                return Box::pin(self.copy_poll(client, chat.into(), poll, description, base))
+                    .await;
+            }
+            MessageMediaType::Game => {
+                let game = self.game.as_deref().ok_or(NO_CONTENT)?;
+                let send = SendGameOptions {
+                    disable_notification: base.disable_notification,
+                    message_thread_id: base.message_thread_id,
+                    reply_to_message_id: base.reply_to_message_id,
+                    protect_content: base.protect_content,
+                    allow_paid_broadcast: base.allow_paid_broadcast,
+                    reply_markup: base.reply_markup,
+                    reply_to_chat_id: base.reply_to_chat_id,
+                    quote_text: base.quote_text,
+                    quote_entities: base.quote_entities,
+                    parse_mode: base.parse_mode,
+                    schedule_date: base.schedule_date,
+                    ..SendGameOptions::default()
+                };
+                return Box::pin(client.send_game(chat, &game.short_name, send))
+                    .await?
+                    .ok_or(NO_MESSAGE_SENT);
+            }
+            MessageMediaType::WebPagePreview => {
+                let preview = self.web_page_preview.as_deref().ok_or(NO_CONTENT)?;
+                let url = preview_url(preview).ok_or(NO_CONTENT)?;
+                let send = SendWebPageOptions {
+                    large_media: large_media(preview),
+                    invert_media,
+                    parse_mode: base.parse_mode,
+                    disable_notification: base.disable_notification,
+                    message_thread_id: base.message_thread_id,
+                    reply_to_message_id: base.reply_to_message_id,
+                    reply_to_chat_id: base.reply_to_chat_id,
+                    quote_text: base.quote_text,
+                    quote_entities: base.quote_entities,
+                    schedule_date: base.schedule_date,
+                    protect_content: base.protect_content,
+                    allow_paid_broadcast: base.allow_paid_broadcast,
+                    reply_markup: base.reply_markup,
+                    ..SendWebPageOptions::default()
+                };
+                return Box::pin(client.send_web_page(chat, Some(&url), "", send))
+                    .await?
+                    .ok_or(NO_MESSAGE_SENT);
+            }
+            MessageMediaType::Story => {
+                return Box::pin(self.copy_story(client, chat.into(), base)).await;
+            }
+            MessageMediaType::Widget => {
+                return Err(ClientError::InvalidArgument("widgets can't be copied"))
             }
             _ => return Err(ClientError::InvalidArgument("unknown media type")),
         };
@@ -383,20 +483,10 @@ impl Message {
             .as_ref()
             .and_then(|p| p.live_video.as_ref())
             .map(|v| crate::InputFile::FileId(v.info.file_id.clone()));
-        let (caption, caption_entities, parse_mode) = match options.caption {
-            Some(caption) => (caption, options.caption_entities, options.parse_mode),
-            // The original caption isn't markup: its formatting comes from
-            // the entities.
-            None => (
-                self.caption.clone().unwrap_or_default(),
-                Some(self.entities.clone()),
-                Some(ParseMode::Disabled),
-            ),
-        };
         let media_options = SendMediaOptions {
             caption: Some(caption),
             caption_entities,
-            parse_mode,
+            parse_mode: caption_parse_mode,
             quote_parse_mode: Some(options.parse_mode.unwrap_or(client.parse_mode())),
             live_video,
             ..media_options
@@ -582,3 +672,182 @@ fn is_bot(client: &Client) -> bool {
 /// A message whose media kind has no content (not made by pyrorust's
 /// parser).
 const NO_CONTENT: ClientError = ClientError::InvalidArgument("the message has no media content");
+/// Telegram's answer to the copy has no message (pyrofork gives `None`).
+const NO_MESSAGE_SENT: ClientError = ClientError::UnexpectedAnswer("no message sent");
+
+/// The address of a link preview, ready or not.
+fn preview_url(preview: &WebPagePreview) -> Option<String> {
+    match &preview.webpage {
+        AnyWebPage::WebPage(page) => Some(page.url.clone()),
+        AnyWebPage::Empty(page) => page.url.clone(),
+    }
+    .filter(|url| !url.is_empty())
+}
+
+/// The size of the media of a link preview as send_web_page takes it
+/// (pyrofork `web_page_large_media`): large, small or Telegram's choice.
+fn large_media(preview: &WebPagePreview) -> Option<bool> {
+    if preview.force_large_media {
+        Some(true)
+    } else if preview.force_small_media {
+        Some(false)
+    } else {
+        None
+    }
+}
+
+/// The description of a copied poll: the message's caption.
+struct PollDescription {
+    text: String,
+    entities: Option<Vec<MessageEntity>>,
+    parse_mode: Option<ParseMode>,
+}
+
+impl Message {
+    /// pyrofork's poll branch of `Message.copy`: the poll sent again with
+    /// its texts (not parsed, but the mentions it can't reach) and settings,
+    /// a quiz whose correct options aren't known as a regular poll; a poll
+    /// with public voters a channel refuses as an anonymous one.
+    async fn copy_poll(
+        &self,
+        client: &Client,
+        chat: PeerRef,
+        poll: &Poll,
+        description: PollDescription,
+        base: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        let mut kind = poll.kind.unwrap_or(PollType::Regular);
+        if kind == PollType::Quiz && poll.correct_option_ids.as_ref().is_none_or(Vec::is_empty) {
+            tracing::warn!(
+                chat_id = self.chat.as_ref().map(|c| c.id),
+                message_id = self.id,
+                "the correct options of this quiz aren't known: it's copied as a regular poll"
+            );
+            kind = PollType::Regular;
+        }
+        let mut options = Vec::with_capacity(poll.options.len());
+        for option in &poll.options {
+            options.push(InputPollOption {
+                text: option.text.clone(),
+                parse_mode: Some(ParseMode::Disabled),
+                entities: Some(client.reachable_entities(&option.entities).await?),
+                media: None,
+            });
+        }
+        let explanation_entities = poll.explanation_entities.as_deref().unwrap_or_default();
+        let send = SendPollOptions {
+            question_entities: Some(client.reachable_entities(&poll.question_entities).await?),
+            question_parse_mode: Some(ParseMode::Disabled),
+            // pyrofork passes the poll's own, `not None` making voters public.
+            is_anonymous: poll.is_anonymous.unwrap_or(false),
+            kind,
+            allows_multiple_answers: poll.allows_multiple_answers.unwrap_or(false),
+            correct_option_ids: poll.correct_option_ids.clone(),
+            explanation: poll.explanation.clone(),
+            explanation_entities: Some(client.reachable_entities(explanation_entities).await?),
+            explanation_parse_mode: Some(ParseMode::Disabled),
+            allows_revoting: poll.allows_revoting,
+            allow_adding_options: poll.allows_adding_options.unwrap_or(false),
+            shuffle_options: poll.shuffle_options.unwrap_or(false),
+            description: Some(description.text),
+            description_entities: description.entities,
+            description_parse_mode: description.parse_mode,
+            disable_notification: base.disable_notification,
+            protect_content: base.protect_content,
+            allow_paid_broadcast: base.allow_paid_broadcast,
+            message_thread_id: base.message_thread_id,
+            reply_to_message_id: base.reply_to_message_id,
+            reply_to_chat_id: base.reply_to_chat_id,
+            quote_text: base.quote_text,
+            quote_entities: base.quote_entities,
+            parse_mode: base.parse_mode,
+            schedule_date: base.schedule_date,
+            reply_markup: base.reply_markup,
+            ..SendPollOptions::default()
+        };
+        let sent = client
+            .send_poll(chat.clone(), &poll.question, options.clone(), send.clone())
+            .await;
+        match sent {
+            // Channels only have anonymous polls, in which users can't add
+            // options.
+            Err(e)
+                if e.rpc()
+                    .is_some_and(|r| r.id == "BROADCAST_PUBLIC_VOTERS_FORBIDDEN") =>
+            {
+                let send = SendPollOptions {
+                    is_anonymous: true,
+                    allow_adding_options: false,
+                    ..send
+                };
+                client.send_poll(chat, &poll.question, options, send).await
+            }
+            other => other,
+        }
+    }
+
+    /// pyrofork `Message._copy_story`: the story of the message as the media
+    /// of a new message.
+    async fn copy_story(
+        &self,
+        client: &Client,
+        chat: PeerRef,
+        base: SendMediaOptions,
+    ) -> Result<Message, ClientError> {
+        let story = self.story.as_deref().ok_or(NO_CONTENT)?;
+        let owner = story
+            .sender_chat
+            .as_ref()
+            .map(|c| c.id)
+            .or_else(|| story.from_user.as_ref().map(|u| u.id))
+            .ok_or(ClientError::InvalidArgument(
+                "the story of this message has no known owner",
+            ))?;
+        let peer = client.resolve_peer(chat).await?;
+        let owner = client.resolve_peer(owner).await?;
+        let params = ReplyParams {
+            reply_to_message_id: base.reply_to_message_id,
+            message_thread_id: base.message_thread_id,
+            reply_to_chat_id: base.reply_to_chat_id.as_ref(),
+            quote_text: base.quote_text.as_deref(),
+            quote_entities: base.quote_entities.as_deref(),
+            parse_mode: base.parse_mode,
+            ..ReplyParams::default()
+        };
+        let reply_to = client.reply_to(&peer, params).await?;
+        let request = functions::messages::SendMedia {
+            silent: base.disable_notification,
+            background: false,
+            clear_draft: false,
+            noforwards: base.protect_content,
+            update_stickersets_order: false,
+            invert_media: false,
+            allow_paid_floodskip: base.allow_paid_broadcast,
+            peer,
+            reply_to,
+            media: types::InputMediaStory {
+                peer: owner,
+                id: story.story_id,
+            }
+            .into(),
+            message: String::new(),
+            random_id: random_id(),
+            reply_markup: client
+                .reply_markup_to_raw(base.reply_markup.as_ref())
+                .await?,
+            entities: None,
+            schedule_date: base.schedule_date,
+            schedule_repeat_period: None,
+            send_as: None,
+            quick_reply_shortcut: None,
+            effect: None,
+            allow_paid_stars: None,
+            suggested_post: None,
+        };
+        let answer = client.invoke(&request).await?;
+        client
+            .message_from_updates(&answer, false)
+            .await?
+            .ok_or(NO_MESSAGE_SENT)
+    }
+}

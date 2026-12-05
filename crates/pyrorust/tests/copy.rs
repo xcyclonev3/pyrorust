@@ -1,7 +1,7 @@
 //! Copying messages (pyrofork `copy_message` / `Message.copy`): the send
-//! requests of copied texts, media, contacts, locations, venues, dice and
-//! keyboards, compared byte for byte with pyrofork's
-//! (tests/vectors/gen_copy_vectors.py).
+//! requests of copied texts and their link previews, media, contacts,
+//! locations, venues, dice, polls, games, stories and keyboards, compared
+//! byte for byte with pyrofork's (tests/vectors/gen_copy_vectors.py).
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -29,7 +29,7 @@ const SENDS: [u32; 2] = [
 ];
 
 /// Serves the messages of `answers` by id, knows no user but the bot itself
-/// and answers the sends with a new message.
+/// and users 997-999, and answers the sends with a new message.
 fn serve(answers: HashMap<i32, Vec<u8>>) -> pyrorust_session::testing::Responder {
     responder(move |r: &ReceivedRequest| match r.constructor_id() {
         functions::messages::GetMessages::CONSTRUCTOR_ID => {
@@ -44,7 +44,25 @@ fn serve(answers: HashMap<i32, Vec<u8>>) -> pyrorust_session::testing::Responder
             if q.id == [enums::InputUser::InputUserSelf] {
                 None
             } else {
-                Some(vec![Reply::Result(Vec::<enums::User>::new().to_bytes())])
+                // Telegram knows users 997-999 only.
+                let found: Vec<enums::User> =
+                    q.id.iter()
+                        .filter_map(|u| match u {
+                            enums::InputUser::InputUser(u) if (997..=999).contains(&u.user_id) => {
+                                Some(u.user_id)
+                            }
+                            _ => None,
+                        })
+                        .map(|id| {
+                            let enums::User::User(mut u) = common::raw_user(id, "F", None, false)
+                            else {
+                                unreachable!()
+                            };
+                            u.access_hash = Some(id * 10);
+                            enums::User::User(u)
+                        })
+                        .collect();
+                Some(vec![Reply::Result(found.to_bytes())])
             }
         }
         id if SENDS.contains(&id) => {
@@ -79,7 +97,7 @@ fn without_empty_quote(reply_to: &mut Option<enums::InputReplyTo>) {
     }
 }
 
-/// The request with random_id 0, and D47 / D50 applied to pyrofork's.
+/// The request with its random ids 0, and D47 / D50 applied to pyrofork's.
 fn normalized(body: &[u8], pyrofork: bool) -> Vec<u8> {
     let body = &if pyrofork {
         common::input_users(body)
@@ -98,6 +116,11 @@ fn normalized(body: &[u8], pyrofork: bool) -> Vec<u8> {
         functions::messages::SendMedia::CONSTRUCTOR_ID => {
             let mut q = functions::messages::SendMedia::from_bytes(body).unwrap();
             q.random_id = 0;
+            // A poll's id is random too.
+            if let enums::InputMedia::InputMediaPoll(m) = &mut q.media {
+                let enums::Poll::Poll(p) = &mut m.poll;
+                p.id = 0;
+            }
             if pyrofork {
                 without_empty_quote(&mut q.reply_to);
             }
@@ -182,6 +205,29 @@ fn options(name: &str) -> CopyOptions {
                 inline_keyboard: vec![vec![InlineKeyboardButton::callback("a", "d")]],
                 force_reply: false,
             })),
+            ..o()
+        },
+        "text_manual_preview" => CopyOptions {
+            reply_to_message_id: Some(42),
+            ..o()
+        },
+        "poll" => CopyOptions {
+            disable_notification: true,
+            ..o()
+        },
+        "poll_new_description" => CopyOptions {
+            caption: Some("<b>new</b>".into()),
+            parse_mode: Some(ParseMode::Html),
+            ..o()
+        },
+        "game" => CopyOptions {
+            reply_to_message_id: Some(42),
+            protect_content: true,
+            ..o()
+        },
+        "story" => CopyOptions {
+            reply_to_message_id: Some(42),
+            schedule_date: Some(common::DATE + 60),
             ..o()
         },
         _ => o(),
@@ -270,7 +316,7 @@ async fn copies_match_pyrofork() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 28);
+    assert_eq!(checked, 41);
     client.stop().await;
 }
 
@@ -295,11 +341,18 @@ async fn what_cannot_be_copied_is_an_error() {
         m.media = Some(media);
         enums::Message::Message(m)
     };
-    let story = types::MessageMediaStory {
-        via_mention: false,
-        peer: peer_user(777),
-        id: 5,
-        story: None,
+    // pyrofork: "Widgets can't be copied".
+    let widget = types::MessageMediaWidget {
+        is_copy: false,
+        can_query: false,
+        background_query: false,
+        width: 1,
+        height: 1,
+        payload: Vec::new(),
+        public_data: None,
+        public_data_hash: None,
+        chat_data: None,
+        widget_id: None,
     };
     let answers = HashMap::from([
         (
@@ -336,7 +389,7 @@ async fn what_cannot_be_copied_is_an_error() {
                 .into(),
             ),
         ),
-        (3, answer(with_media(3, story.into()))),
+        (3, answer(with_media(3, widget.into()))),
     ]);
     let server = FakeServer::start(TransportKind::Abridged, serve(answers))
         .await
@@ -354,5 +407,59 @@ async fn what_cannot_be_copied_is_an_error() {
         );
     }
     assert!(sends(&server).is_empty());
+    client.stop().await;
+}
+
+/// pyrofork: a poll whose voters are public, which a channel refuses
+/// (BROADCAST_PUBLIC_VOTERS_FORBIDDEN), is sent again as an anonymous poll
+/// in which users can't add options.
+#[tokio::test]
+async fn a_poll_a_channel_refuses_is_sent_again_anonymous() {
+    let v: serde_json::Value =
+        serde_json::from_str(include_str!("vectors/pyrofork_copy.json")).unwrap();
+    let poll = v["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["name"] == "poll")
+        .unwrap();
+    let answer = hex::decode(poll["answer"].as_str().unwrap()).unwrap();
+    let refused = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let first = refused.clone();
+    let inner = serve(HashMap::from([(54, answer)]));
+    let serve = responder(move |r: &ReceivedRequest| {
+        let id = r.constructor_id();
+        if id == functions::messages::SendMedia::CONSTRUCTOR_ID
+            && !first.swap(true, std::sync::atomic::Ordering::SeqCst)
+        {
+            return Some(vec![Reply::Error(
+                400,
+                "BROADCAST_PUBLIC_VOTERS_FORBIDDEN".into(),
+            )]);
+        }
+        Some(inner(r))
+    });
+    let server = FakeServer::start(TransportKind::Abridged, serve)
+        .await
+        .unwrap();
+    let dir = WorkDir::new("copy-poll-channel");
+    let client = started(&server, &dir).await;
+    known_user(&client).await;
+    client
+        .copy_message(PeerRef::Me, 777, 54, CopyOptions::default())
+        .await
+        .unwrap();
+    let polls: Vec<(bool, bool)> = sends(&server)
+        .iter()
+        .map(|r| {
+            let q = functions::messages::SendMedia::from_bytes(&r.body).unwrap();
+            let enums::InputMedia::InputMediaPoll(m) = q.media else {
+                panic!("not a poll")
+            };
+            let enums::Poll::Poll(p) = m.poll;
+            (p.public_voters, p.open_answers)
+        })
+        .collect();
+    assert_eq!(polls, [(true, true), (false, false)]);
     client.stop().await;
 }

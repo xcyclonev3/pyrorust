@@ -28,6 +28,10 @@ logging.disable(logging.CRITICAL)
 OUT = Path(__file__).resolve().parent / "pyrofork_copy.json"
 BOT_ID = 5_000_000_001
 USER = raw.types.User(id=777, access_hash=5439, first_name="U")
+# Users Telegram tells about (users.getUsers), each mentioned in one case only.
+FOUND = {i: raw.types.User(id=i, access_hash=i * 10, first_name="F") for i in (997, 998, 999)}
+# ... as a message brings them along: without an access hash this account can use.
+MIN_FOUND = [raw.types.User(id=i, access_hash=1, first_name="F", min=True) for i in FOUND]
 BOT = raw.types.User(id=BOT_ID, access_hash=1, first_name="Test bot", username="TestBot", bot=True,
                      bot_info_version=1, is_self=True)
 DATE = 1_700_000_000
@@ -76,6 +80,22 @@ OWN_BUTTONS = inline(
     [button("sw", raw.types.InlineButtonTypeSwitchInline(query="q", same_peer=True))],
     [button("web", raw.types.InlineButtonTypeWebView(url="https://w.x/"))],
 )
+
+
+def poll_text(text, *entities):
+    return raw.types.TextWithEntities(text=text, entities=list(entities))
+
+
+POLL = raw.types.Poll(
+    id=1, question=poll_text("Who? A B C", raw.types.MessageEntityMentionName(offset=5, length=1, user_id=777),
+                             raw.types.MessageEntityMentionName(offset=7, length=1, user_id=888),
+                             raw.types.MessageEntityMentionName(offset=9, length=1, user_id=997)),
+    answers=[raw.types.PollAnswer(text=poll_text("x", raw.types.MessageEntityBold(offset=0, length=1)), option=b"0"),
+             raw.types.PollAnswer(text=poll_text("y"), option=b"1")],
+    public_voters=True, multiple_choice=True, open_answers=True, shuffle_answers=True, hash=0)
+QUIZ = raw.types.Poll(id=2, question=poll_text("2+2?"), answers=[
+    raw.types.PollAnswer(text=poll_text("3"), option=b"0"), raw.types.PollAnswer(text=poll_text("4"), option=b"1")],
+    quiz=True, revoting_disabled=True, hash=0)
 
 
 def message(msg_id, text="", **fields):
@@ -154,6 +174,42 @@ CASES = [
         resize=True, placeholder="p")), {}),
     ("markup_set", message(43, "s", reply_markup=OTHER_BOT_BUTTONS),
      dict(reply_markup=types.InlineKeyboardMarkup([[types.InlineKeyboardButton("a", callback_data="d")]]))),
+    # A preview the sender chose (another address, a size): a link preview, as TDLib.
+    ("text_manual_preview", message(50, "see https://x.y", media=raw.types.MessageMediaWebPage(
+        webpage=raw.types.WebPage(id=2, url="https://other.z", display_url="other.z", hash=0), manual=True)),
+     dict(reply_to_message_id=42)),
+    ("text_large_preview", message(51, "see https://x.y", invert_media=True, media=raw.types.MessageMediaWebPage(
+        webpage=raw.types.WebPage(id=1, url="https://x.y", display_url="x.y", hash=0), force_large_media=True)),
+     {}),
+    ("text_found_mention", message(61, "hi C", entities=[
+        raw.types.MessageEntityMentionName(offset=3, length=1, user_id=999)]), {}),
+    ("text_small_preview", message(62, "see https://x.y", media=raw.types.MessageMediaWebPage(
+        webpage=raw.types.WebPage(id=1, url="https://x.y", display_url="x.y", hash=0), force_small_media=True)), {}),
+    ("text_small_pending_preview", message(52, "see https://x.y", media=raw.types.MessageMediaWebPage(
+        webpage=raw.types.WebPagePending(id=1, url="https://x.y", date=DATE), force_small_media=True)), {}),
+    ("caption_unreachable_mention", message(53, "a b c", entities=[
+        raw.types.MessageEntityMentionName(offset=0, length=1, user_id=777),
+        raw.types.MessageEntityMentionName(offset=2, length=1, user_id=888),
+        raw.types.MessageEntityMentionName(offset=4, length=1, user_id=998)],
+        media=raw.types.MessageMediaPhoto(photo=PHOTO)), {}),
+    ("poll", message(54, "about", entities=[raw.types.MessageEntityItalic(offset=0, length=5)],
+                     media=raw.types.MessageMediaPoll(poll=POLL, results=raw.types.PollResults())),
+     dict(disable_notification=True)),
+    ("poll_new_description", message(55, "about", media=raw.types.MessageMediaPoll(
+        poll=POLL, results=raw.types.PollResults())), dict(caption="<b>new</b>", parse_mode=enums.ParseMode.HTML)),
+    ("quiz", message(56, "", media=raw.types.MessageMediaPoll(poll=QUIZ, results=raw.types.PollResults(
+        results=[raw.types.PollAnswerVoters(option=b"1", correct=True)], solution="because",
+        solution_entities=[raw.types.MessageEntityBold(offset=0, length=3)]))), {}),
+    ("quiz_without_answer", message(57, "", media=raw.types.MessageMediaPoll(
+        poll=QUIZ, results=raw.types.PollResults())), {}),
+    ("game", message(58, "", media=raw.types.MessageMediaGame(game=raw.types.Game(
+        id=5, access_hash=6, short_name="tetris", title="T", description="d", photo=PHOTO))),
+     dict(reply_to_message_id=42, protect_content=True)),
+    ("web_page_only", message(59, "", invert_media=True, media=raw.types.MessageMediaWebPage(
+        webpage=raw.types.WebPage(id=1, url="https://x.y", display_url="x.y", hash=0), force_small_media=True)),
+     {}),
+    ("story", message(60, "", media=raw.types.MessageMediaStory(peer=raw.types.PeerUser(user_id=777), id=5)),
+     dict(reply_to_message_id=42, schedule_date=datetime.fromtimestamp(DATE + 60, timezone.utc))),
 ]
 
 
@@ -172,18 +228,22 @@ async def main():
     captured = []
     current = {}
 
+    real_resolve_peer = client.resolve_peer
+
     async def resolve_peer(peer_id):
         if peer_id in ("me", "self", BOT_ID):
             return raw.types.InputPeerSelf()
         if peer_id == 777:
             return raw.types.InputPeerUser(user_id=777, access_hash=5439)
-        raise KeyError(peer_id)
+        # The users users.getUsers found, from the storage.
+        return await real_resolve_peer(peer_id)
 
     async def invoke(query, *args, **kwargs):
         if isinstance(query, raw.functions.messages.GetMessages):
             return wire(current["answer"])
         if isinstance(query, raw.functions.users.GetUsers):
-            return []
+            # Telegram knows users 997-999 only.
+            return [FOUND[u.user_id] for u in query.id if u.user_id in FOUND]
         captured.append(query)
         update = [raw.types.UpdateNewMessage(message=raw.types.MessageEmpty(id=1), pts=0, pts_count=0)]
         return raw.types.Updates(updates=update, users=[], chats=[], date=0, seq=0)
@@ -196,7 +256,8 @@ async def main():
         kwargs = dict(kwargs)
         chat = kwargs.pop("chat", "me")
         method = kwargs.pop("method", "copy_message")
-        current["answer"] = raw.types.messages.Messages(messages=[msg], chats=[], users=[USER, BOT], topics=[])
+        current["answer"] = raw.types.messages.Messages(messages=[msg], chats=[], users=[USER, BOT, *MIN_FOUND],
+                                                        topics=[])
         captured.clear()
         if method == "copy":
             parsed = await client.get_messages(777, msg.id, replies=0)
