@@ -9,6 +9,7 @@
      "m30",
      false,
      false,
+     null,
      null
     ],
     [
@@ -17,6 +18,7 @@
      "m29",
      false,
      false,
+     null,
      null
     ],
     [
@@ -25,6 +27,7 @@
      "m28",
      false,
      false,
+     null,
      null
     ]
    ],
@@ -46,6 +49,7 @@
      "m30",
      false,
      false,
+     null,
      null
     ],
     [
@@ -54,6 +58,7 @@
      "m29",
      false,
      false,
+     null,
      null
     ],
     [
@@ -62,6 +67,7 @@
      "m28",
      false,
      false,
+     null,
      null
     ],
     [
@@ -70,6 +76,7 @@
      "m27",
      false,
      false,
+     null,
      null
     ],
     [
@@ -78,6 +85,7 @@
      "m26",
      false,
      false,
+     null,
      null
     ]
    ],
@@ -101,6 +109,7 @@
      "m30",
      false,
      false,
+     null,
      null
     ],
     [
@@ -109,6 +118,7 @@
      "m29",
      false,
      false,
+     null,
      null
     ]
    ],
@@ -128,6 +138,7 @@
      "m30",
      false,
      false,
+     null,
      null
     ],
     [
@@ -136,6 +147,7 @@
      "m29",
      false,
      false,
+     null,
      null
     ],
     [
@@ -144,6 +156,7 @@
      "m28",
      false,
      false,
+     null,
      null
     ],
     [
@@ -152,6 +165,7 @@
      "m27",
      false,
      false,
+     null,
      null
     ]
    ],
@@ -173,6 +187,7 @@
      "m30",
      false,
      false,
+     null,
      null
     ],
     [
@@ -181,6 +196,7 @@
      "m29",
      false,
      false,
+     null,
      null
     ]
    ],
@@ -202,6 +218,7 @@
      "m10",
      false,
      false,
+     null,
      null
     ],
     [
@@ -210,6 +227,7 @@
      "m11",
      false,
      false,
+     null,
      null
     ],
     [
@@ -218,6 +236,7 @@
      "m12",
      false,
      false,
+     null,
      null
     ],
     [
@@ -226,6 +245,7 @@
      "m13",
      false,
      false,
+     null,
      null
     ]
    ],
@@ -247,6 +267,7 @@
      "m40",
      false,
      false,
+     null,
      null
     ],
     [
@@ -255,6 +276,7 @@
      "m39",
      false,
      false,
+     null,
      null
     ]
    ],
@@ -276,7 +298,8 @@
      "m30",
      false,
      false,
-     29
+     29,
+     null
     ],
     [
      29,
@@ -284,6 +307,7 @@
      null,
      false,
      false,
+     null,
      null
     ],
     [
@@ -292,6 +316,7 @@
      null,
      true,
      false,
+     null,
      null
     ]
    ],
@@ -312,6 +337,41 @@
    ],
    "answers": [
     "eae7731d15c4b51c0000000015c4b51c0000000015c4b51c0000000015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "reactions",
+   "messages": [
+    [
+     30,
+     8,
+     "m30",
+     false,
+     false,
+     null,
+     [
+      [
+       [
+        "EMOJI",
+        "\ud83d\udc4d",
+        2,
+        1
+       ]
+      ],
+      [
+       [
+        4,
+        8
+       ]
+      ]
+     ]
+    ]
+   ],
+   "requests": [
+    "c5e623444ca5e8dd080000000000000038000000000000000000000000000000000000000100000000000000000000000000000000000000"
+   ],
+   "answers": [
+    "eae7731d15c4b51c01000000d3b9007600001000000000001e00000022175159080000000000000000f15365036d33300b9f330a1000000015c4b51c0100000080cbd1a30100000001000000b886221b04f09f918d0000000200000015c4b51c010000005aa9a34b090000002217515908000000000000000400000015c4b51c0000000015c4b51c0000000015c4b51c0100000083ccb8b103000000000000000800000000000000380000000000000003426f62"
    ]
   },
   {

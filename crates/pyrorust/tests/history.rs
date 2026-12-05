@@ -44,12 +44,25 @@ fn messages(list: Vec<Message>) -> Value {
         m.empty,
         m.service.is_some(),
         m.reply_to_message_id,
+        m.reactions.as_ref().map(|r| json!([
+            r.reactions.iter().map(|x| json!([
+                format!("{:?}", x.kind).to_uppercase(),
+                x.emoji,
+                x.count,
+                x.chosen_order,
+            ])).collect::<Vec<_>>(),
+            r.top_reactors.iter().map(|t| json!([
+                t.amount,
+                t.from_user.as_ref().map(|u| u.id),
+            ])).collect::<Vec<_>>(),
+        ])),
     ])).collect::<Vec<_>>()})
 }
 
 fn options(name: &str) -> GetChatHistoryOptions {
     let limit = match name {
         "limit" => 2,
+        "reactions" => 1,
         "limit across pages" | "every option" => 4,
         "limit over a page" => 150,
         _ => 0,
@@ -97,7 +110,7 @@ async fn requests_match_pyrofork() {
     let vectors: Value =
         serde_json::from_str(include_str!("vectors/pyrofork_history.json")).unwrap();
     let cases = vectors["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 13);
+    assert_eq!(cases.len(), 14);
     for case in cases {
         let name = case["case"].as_str().unwrap();
         *queue.lock().unwrap() = case["answers"]

@@ -96,6 +96,11 @@ async def main():
         ("channel", history(SUPERGROUP, limit=0), [page(SUPERGROUP, [40, 39]), page(SUPERGROUP, [])]),
         ("service and empty", history(), [mixed, EMPTY]),
         ("empty", history(), [EMPTY]),
+        ("reactions", history(limit=1), [r.messages.Messages(messages=[r.Message(
+            id=30, peer_id=peer(8), date=DATE, message="m30", reactions=r.MessageReactions(
+                results=[r.ReactionCount(reaction=r.ReactionEmoji(emoticon="👍"), count=2, chosen_order=1)],
+                top_reactors=[r.MessageReactor(peer_id=r.PeerUser(user_id=8), count=4, top=True)]))],
+            topics=[], chats=[], users=[BOB])]),
         ("count all", lambda: client.get_chat_history_count(8), [page(8, [30, 29])]),
         ("count slice", lambda: client.get_chat_history_count(8), [page(8, [30], 57)]),
         ("count channel", lambda: client.get_chat_history_count(SUPERGROUP), [page(SUPERGROUP, [40], 99)]),
@@ -107,7 +112,10 @@ async def main():
         if isinstance(result, int):
             return {"value": result}
         return {"messages": [[m.id, m.chat.id if m.chat else None, m.text, bool(m.empty), bool(m.service),
-                              m.reply_to_message_id] for m in result]}
+                              m.reply_to_message_id, m.reactions and [
+                                  [[x.type.name, x.emoji, x.count, x.chosen_order] for x in m.reactions.reactions],
+                                  [[t.amount, t.from_user.id if t.from_user else None]
+                                   for t in m.reactions.top_reactors]]] for m in result]}
 
     data = []
     for name, call, replies in cases:

@@ -23,6 +23,7 @@ mod message;
 mod message_entity;
 mod messages_filter;
 mod poll;
+mod reaction;
 mod report;
 pub(crate) mod rich_messages;
 mod user;
@@ -80,6 +81,7 @@ pub use messages_filter::MessagesFilter;
 pub use poll::{
     InputPollOption, Poll, PollMedia, PollOption, PollVoteStatistics, StatisticalGraph,
 };
+pub use reaction::{MessageReactions, MessageReactor, Reaction, ReactionEmoji, ReactionType};
 pub use report::{ReportOption, ReportResult, ReportResultType};
 pub(crate) use rich_messages::RichMessageCopy;
 pub use rich_messages::{

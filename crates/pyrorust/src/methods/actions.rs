@@ -1,9 +1,10 @@
-//! What the account shows it is doing in a chat (pyrofork
-//! `methods/messages/send_chat_action.py`).
+//! What the account shows it is doing in a chat, and its reactions
+//! (pyrofork `methods/messages/send_chat_action.py` and `send_reaction.py`).
 
 use pyrorust_tl::{enums, functions, types};
 
-use crate::types::ChatAction;
+use crate::methods::chat_members::{chats_by_id, users_by_id};
+use crate::types::{ChatAction, MessageReactions, ReactionEmoji};
 use crate::{Client, ClientError, PeerRef};
 
 /// Options of [`Client::send_chat_action`], as pyrofork's keyword
@@ -21,6 +22,21 @@ pub struct SendChatActionOptions {
     /// The JSON of the interaction (TriggerEmojiAnimation): required, see
     /// D103.
     pub emoji_message_interaction: Option<String>,
+}
+
+/// Options of [`Client::send_reaction`], as pyrofork's keyword arguments.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SendReactionOptions {
+    /// The message reacted to.
+    pub message_id: Option<i32>,
+    /// The story reacted to (when there is no `message_id`).
+    pub story_id: Option<i32>,
+    /// The reactions; none removes the account's reactions.
+    pub emoji: Vec<ReactionEmoji>,
+    /// A big reaction (messages).
+    pub big: bool,
+    /// Adds the reactions to the recent ones.
+    pub add_to_recent: bool,
 }
 
 impl Client {
@@ -87,5 +103,60 @@ impl Client {
             .as_deref()
             .filter(|id| !id.is_empty());
         self.invoke_through(business, &request, None).await
+    }
+
+    /// Reacts to a message or, without one, a story (pyrofork
+    /// `send_reaction`): the message's reactions from the answer's
+    /// updateMessageReactions (`None` without one, and for stories);
+    /// `InvalidArgument` before any request with neither.
+    pub async fn send_reaction(
+        &self,
+        chat: impl Into<PeerRef>,
+        options: SendReactionOptions,
+    ) -> Result<Option<MessageReactions>, ClientError> {
+        if let Some(msg_id) = options.message_id {
+            let reaction: Vec<enums::Reaction> =
+                options.emoji.iter().map(ReactionEmoji::to_raw).collect();
+            let answer = self
+                .invoke(&functions::messages::SendReaction {
+                    big: options.big,
+                    add_to_recent: options.add_to_recent,
+                    peer: self.resolve_peer(chat).await?,
+                    msg_id,
+                    reaction: (!reaction.is_empty()).then_some(reaction),
+                })
+                .await?;
+            let (updates, users, chats) = match answer {
+                enums::Updates::Updates(u) => (u.updates, u.users, u.chats),
+                enums::Updates::UpdatesCombined(u) => (u.updates, u.users, u.chats),
+                enums::Updates::UpdateShort(u) => (vec![u.update], Vec::new(), Vec::new()),
+                _ => (Vec::new(), Vec::new(), Vec::new()),
+            };
+            let (users, chats) = (users_by_id(users), chats_by_id(chats));
+            return Ok(updates.iter().find_map(|u| match u {
+                enums::Update::UpdateMessageReactions(u) => {
+                    Some(MessageReactions::from_raw(&u.reactions, &users, &chats))
+                }
+                _ => None,
+            }));
+        }
+        let Some(story_id) = options.story_id else {
+            return Err(ClientError::InvalidArgument(
+                "You need to pass one of message_id!",
+            ));
+        };
+        let reaction = match options.emoji.as_slice() {
+            [] => enums::Reaction::ReactionEmpty,
+            [emoji] => emoji.to_raw(),
+            _ => return Err(ClientError::InvalidArgument("a story takes one reaction")),
+        };
+        self.invoke(&functions::stories::SendReaction {
+            add_to_recent: options.add_to_recent,
+            peer: self.resolve_peer(chat).await?,
+            story_id,
+            reaction,
+        })
+        .await?;
+        Ok(None)
     }
 }
