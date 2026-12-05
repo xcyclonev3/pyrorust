@@ -370,6 +370,17 @@ impl Client {
         }
     }
 
+    /// The message that launched a giveaway (pyrofork `GiveawayResult._parse`'s
+    /// read_related_message), none when it can't be read.
+    async fn giveaway_message(&self, g: &types::MessageMediaGiveawayResults) -> Option<Message> {
+        self.read_related_message(
+            get_channel_id(g.channel_id),
+            MessageIds::Ids(vec![g.launch_msg_id]),
+            1,
+        )
+        .await
+    }
+
     /// The parts of pyrofork's `Message._parse` that read other messages
     /// (with `replies=1`, as for updates): the replied message, the pinned
     /// message of a pin, the message of a to-do or game score service.
@@ -388,15 +399,24 @@ impl Client {
             enums::Message::Message(m) => {
                 if let Some(enums::MessageMedia::MessageMediaGiveawayResults(g)) = &m.media {
                     // pyrofork GiveawayResult._parse: the giveaway's message.
-                    let launch = self
-                        .read_related_message(
-                            get_channel_id(g.channel_id),
-                            MessageIds::Ids(vec![g.launch_msg_id]),
-                            1,
-                        )
-                        .await;
+                    let launch = self.giveaway_message(g).await;
                     if let Some(result) = &mut message.giveaway_result {
                         result.giveaway_message = launch.map(Box::new);
+                    }
+                }
+                if let Some(enums::MessageReplyHeader::MessageReplyHeader(h)) = &m.reply_to {
+                    if let Some(enums::MessageMedia::MessageMediaGiveawayResults(g)) =
+                        &h.reply_media
+                    {
+                        // The same, for the replied message of another chat.
+                        let launch = self.giveaway_message(g).await;
+                        if let Some(result) = message
+                            .external_reply
+                            .as_mut()
+                            .and_then(|e| e.giveaway_result.as_mut())
+                        {
+                            result.giveaway_message = launch.map(Box::new);
+                        }
                     }
                 }
                 if let Some(reply_id) = message.reply_to_message_id {

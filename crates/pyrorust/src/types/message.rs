@@ -9,14 +9,15 @@ use crate::parser;
 use crate::types::{
     AlternativeVideo, Animation, Audio, BotAllowed, Chat, ChatHasProtectedContentDisableRequested,
     ChatHasProtectedContentToggled, ChatOwnerChanged, ChatOwnerLeft, ChatTheme, ChatType, Contact,
-    Dice, Document, DocumentMedia, Downloadable, ForumTopicCreated, ForumTopicEdited, Game,
-    GameHighScore, Gift, GiftCode, GiftedPremium, Giveaway, GiveawayLaunched, GiveawayResult,
-    Invoice, Location, ManagedBotCreated, MediaFile, MessageEntity, MessageReactions, MessageStory,
-    PaidMedia, PaidMessagePriceChanged, PaymentRefunded, Photo, Poll, PollOption, ReplyMarkup,
-    RequestedChats, RichMessage, Sticker, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded,
-    TodoTasksCompleted, TodoTasksIncompleted, TonConnectRequest, TonWalletTransfer, User, Venue,
-    Video, VideoChatEnded, VideoChatMembersInvited, VideoChatScheduled, VideoNote, Voice,
-    WebAppData, WebPagePreview, Widget,
+    Dice, Document, DocumentMedia, Downloadable, ExternalReplyInfo, ForumTopicCreated,
+    ForumTopicEdited, Game, GameHighScore, Gift, GiftCode, GiftedPremium, Giveaway,
+    GiveawayLaunched, GiveawayResult, Invoice, Location, ManagedBotCreated, MediaFile,
+    MessageEntity, MessageReactions, MessageStory, PaidMedia, PaidMessagePriceChanged,
+    PaymentRefunded, Photo, Poll, PollOption, ReplyMarkup, RequestedChats, RichMessage, Sticker,
+    SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted,
+    TodoTasksIncompleted, TonConnectRequest, TonWalletTransfer, User, Venue, Video, VideoChatEnded,
+    VideoChatMembersInvited, VideoChatScheduled, VideoNote, Voice, WebAppData, WebPagePreview,
+    Widget,
 };
 use crate::utils::{get_channel_id, get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -472,8 +473,8 @@ pub struct Message {
     pub venue: Option<Venue>,
     /// The dice.
     pub dice: Option<Dice>,
-    /// The game.
-    pub game: Option<Game>,
+    /// The game (boxed: it is large and rare).
+    pub game: Option<Box<Game>>,
     /// The invoice (boxed: it is large and rare).
     pub invoice: Option<Box<Invoice>>,
     /// Service message: a star gift (boxed: it is large and rare).
@@ -633,6 +634,9 @@ pub struct Message {
     pub giveaway_result: Option<Box<GiveawayResult>>,
     /// The quoted part of the replied message (pyrofork `quote`).
     pub quote: Option<Box<TextQuote>>,
+    /// The replied message, when it is in another chat or is a forward
+    /// (boxed: it is large).
+    pub external_reply: Option<Box<ExternalReplyInfo>>,
     /// Service message: chats or users shared with the bot.
     pub chats_shared: Option<Box<RequestedChats>>,
     /// Service message: a game score (pyrofork `GameHighScore._parse_action`:
@@ -642,7 +646,7 @@ pub struct Message {
 
 /// The media kind of a raw media, and whether the message keeps it as media
 /// (pyrofork's `media` variable, which decides text vs caption).
-fn media_type(media: &enums::MessageMedia) -> (Option<MessageMediaType>, bool) {
+pub(super) fn media_type(media: &enums::MessageMedia) -> (Option<MessageMediaType>, bool) {
     use enums::MessageMedia as M;
     use MessageMediaType as T;
     let kind = match media {
@@ -708,7 +712,7 @@ fn document_type(attributes: &[enums::DocumentAttribute]) -> MessageMediaType {
 }
 
 /// pyrofork's `has_media_spoiler`: photos, animations and videos only.
-fn media_spoiler(media: &enums::MessageMedia, kind: Option<MessageMediaType>) -> bool {
+pub(super) fn media_spoiler(media: &enums::MessageMedia, kind: Option<MessageMediaType>) -> bool {
     match (media, kind) {
         (enums::MessageMedia::MessageMediaPhoto(p), _) => p.spoiler,
         (
@@ -883,6 +887,10 @@ impl Message {
                 };
                 Self::set_sender(&mut out, m.from_id.as_ref(), &m.peer_id, users, chats);
                 Self::set_reply(&mut out, &m.reply_to);
+                if let Some(enums::MessageReplyHeader::MessageReplyHeader(h)) = &m.reply_to {
+                    out.external_reply =
+                        ExternalReplyInfo::from_header(h, users, chats).map(Box::new);
+                }
                 out.sender_tag = m.from_rank.clone();
                 out.summary_language_code = m.summary_from_language.clone();
                 out.effect_id = m.effect;
@@ -899,7 +907,7 @@ impl Message {
                     })
                     .map(Box::new);
                 if let Some(media) = &m.media {
-                    out.set_media_objects(media);
+                    out.set_media_objects(media, users, chats);
                 }
                 if let Some(enums::MessageMedia::MessageMediaStory(s)) = &m.media {
                     out.story = Some(Box::new(MessageStory::from_raw(s, users, chats)));
@@ -916,34 +924,39 @@ impl Message {
                         out.alternative_videos = (!alternatives.is_empty()).then_some(alternatives);
                     }
                 }
-                if let Some(enums::MessageMedia::MessageMediaGiveaway(g)) = &m.media {
-                    out.giveaway = Some(Box::new(Giveaway::from_raw(g, chats)));
-                }
-                if let Some(enums::MessageMedia::MessageMediaGiveawayResults(g)) = &m.media {
-                    out.giveaway_result =
-                        Some(Box::new(GiveawayResult::from_media(g, users, chats)));
-                }
                 if let Some(enums::MessageMedia::MessageMediaToDo(t)) = &m.media {
                     out.todo = Some(TodoList::from_raw(t, users));
-                }
-                if let Some(enums::MessageMedia::MessageMediaPoll(p)) = &m.media {
-                    out.poll = Some(Box::new(Poll::from_raw(
-                        &p.poll,
-                        &p.results,
-                        p.attached_media.as_ref(),
-                        users,
-                        chats,
-                    )));
                 }
                 out
             }
         }
     }
 
-    /// The media objects of pyrofork's `Message._parse`.
-    fn set_media_objects(&mut self, media: &enums::MessageMedia) {
+    /// The media objects of pyrofork's `Message._parse` (its
+    /// `ExternalReplyInfo._parse` too).
+    pub(super) fn set_media_objects(
+        &mut self,
+        media: &enums::MessageMedia,
+        users: &HashMap<i64, enums::User>,
+        chats: &HashMap<i64, enums::Chat>,
+    ) {
         use enums::MessageMedia as M;
         match media {
+            M::MessageMediaGiveaway(g) => {
+                self.giveaway = Some(Box::new(Giveaway::from_raw(g, chats)));
+            }
+            M::MessageMediaGiveawayResults(g) => {
+                self.giveaway_result = Some(Box::new(GiveawayResult::from_media(g, users, chats)));
+            }
+            M::MessageMediaPoll(p) => {
+                self.poll = Some(Box::new(Poll::from_raw(
+                    &p.poll,
+                    &p.results,
+                    p.attached_media.as_ref(),
+                    users,
+                    chats,
+                )));
+            }
             M::MessageMediaPhoto(p) => {
                 self.photo = p
                     .photo
@@ -959,7 +972,7 @@ impl Message {
             M::MessageMediaGeoLive(g) => self.location = Location::from_raw(&g.geo, Some(g)),
             M::MessageMediaContact(c) => self.contact = Some(Contact::from_raw(c)),
             M::MessageMediaVenue(v) => self.venue = Some(Venue::from_raw(v)),
-            M::MessageMediaGame(g) => self.game = Some(Game::from_raw(g)),
+            M::MessageMediaGame(g) => self.game = Some(Box::new(Game::from_raw(g))),
             M::MessageMediaInvoice(i) => self.invoice = Some(Box::new(Invoice::from_raw(i))),
             M::MessageMediaPaidMedia(p) => self.paid_media = Some(Box::new(PaidMedia::from_raw(p))),
             M::MessageMediaWidget(w) => self.widget = Widget::from_raw(w).map(Box::new),
@@ -974,7 +987,7 @@ impl Message {
                     match DocumentMedia::from_raw(doc, d.ttl_seconds) {
                         DocumentMedia::Animation(a) => self.animation = Some(a),
                         DocumentMedia::Sticker(s) => self.sticker = Some(s),
-                        DocumentMedia::Video(v) => self.video = Some(v),
+                        DocumentMedia::Video(v) => self.video = Some(v.with_cover(d)),
                         DocumentMedia::VideoNote(v) => self.video_note = Some(v),
                         DocumentMedia::Voice(v) => self.voice = Some(v),
                         DocumentMedia::Audio(a) => self.audio = Some(a),

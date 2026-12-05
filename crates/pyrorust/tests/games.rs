@@ -91,7 +91,7 @@ fn message(m: Option<Message>) -> Value {
             "GAME"
         }),
         m.scheduled,
-        game(&m.game),
+        game(&m.game.map(|g| *g)),
     ]))})
 }
 

@@ -89,6 +89,10 @@ pub struct Video {
     pub supports_streaming: bool,
     /// Self-destruct timer.
     pub ttl_seconds: Option<i32>,
+    /// Its cover (boxed: it is rare).
+    pub cover: Option<Box<Photo>>,
+    /// Where it starts playing, in seconds.
+    pub start_timestamp: Option<i32>,
 }
 
 /// A round video note (pyrofork `types.VideoNote`).
@@ -503,6 +507,8 @@ impl Video {
             file_name,
             supports_streaming: video.is_some_and(|v| v.supports_streaming),
             ttl_seconds,
+            cover: None,
+            start_timestamp: None,
         }
     }
 }
@@ -782,7 +788,21 @@ impl Video {
             file_name,
             supports_streaming: v.supports_streaming,
             ttl_seconds,
+            cover: None,
+            start_timestamp: None,
         }
+    }
+
+    /// The cover and start of a message's video (pyrofork `Video._parse`'s
+    /// `cover` and `start_timestamp`).
+    pub(crate) fn with_cover(mut self, media: &types::MessageMediaDocument) -> Video {
+        self.cover = media
+            .video_cover
+            .as_ref()
+            .and_then(|p| Photo::from_raw(p, None))
+            .map(Box::new);
+        self.start_timestamp = media.video_timestamp;
+        self
     }
 }
 

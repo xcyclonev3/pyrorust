@@ -11,9 +11,9 @@ mod common;
 use std::collections::HashMap;
 
 use pyrorust::types::{
-    AlternativeVideo, AnyWebPage, BotAllowed, Chat, ChatJoinType, ChatType, Document, Giveaway,
-    GiveawayResult, Message, MessageSender, PollOption, RequestedChats, TextQuote, User,
-    WebPagePreview,
+    AlternativeVideo, AnyWebPage, BotAllowed, Chat, ChatJoinType, ChatType, Document,
+    ExternalReplyInfo, Giveaway, GiveawayResult, Message, MessageOrigin, MessageSender, PollOption,
+    RequestedChats, TextQuote, User, Video, WebPagePreview,
 };
 use pyrorust::{RawUpdate, Update};
 use pyrorust_mtproto::transport::TransportKind;
@@ -109,9 +109,7 @@ fn web_page_preview(p: &WebPagePreview) -> Value {
             w.animation
                 .as_ref()
                 .map(|a| media("Animation", &a.info, &a.file_name)),
-            w.video
-                .as_ref()
-                .map(|v| media("Video", &v.info, &v.file_name)),
+            w.video.as_ref().map(video),
             w.embed_url,
             w.embed_type,
             w.embed_width,
@@ -129,6 +127,114 @@ fn web_page_preview(p: &WebPagePreview) -> Value {
         p.invert_media,
         p.is_safe,
         p.is_manual
+    ])
+}
+
+/// gen_message_field_vectors.py's Video: unique id, file name, cover and
+/// start.
+fn video(v: &Video) -> Value {
+    json!([
+        "Video",
+        v.info.file_unique_id,
+        v.file_name,
+        v.cover.as_ref().map(|c| c.file_unique_id.clone()),
+        v.start_timestamp
+    ])
+}
+
+/// pyrofork's name of a media kind (`VideoNote` -> `VIDEO_NOTE`).
+fn media_name(kind: impl std::fmt::Debug) -> String {
+    let mut out = String::new();
+    for (i, c) in format!("{kind:?}").chars().enumerate() {
+        if c.is_uppercase() && i > 0 {
+            out.push('_');
+        }
+        out.push(c.to_ascii_uppercase());
+    }
+    out
+}
+
+fn origin(o: &MessageOrigin) -> Value {
+    match o {
+        MessageOrigin::User { date, sender_user } => {
+            json!(["MessageOriginUser", date, user(sender_user)])
+        }
+        MessageOrigin::HiddenUser {
+            date,
+            sender_user_name,
+        } => json!(["MessageOriginHiddenUser", date, sender_user_name]),
+        MessageOrigin::Chat {
+            date,
+            sender_chat,
+            author_signature,
+        } => json!([
+            "MessageOriginChat",
+            date,
+            sender_chat.as_ref().map(chat),
+            author_signature
+        ]),
+        MessageOrigin::Channel {
+            date,
+            chat: c,
+            message_id,
+            author_signature,
+        } => json!([
+            "MessageOriginChannel",
+            date,
+            c.as_ref().map(chat),
+            message_id,
+            author_signature
+        ]),
+        MessageOrigin::Import {
+            date,
+            sender_user_name,
+        } => json!(["MessageOriginImport", date, sender_user_name]),
+        other => panic!("unknown origin {other:?}"),
+    }
+}
+
+fn external_reply(e: &ExternalReplyInfo) -> Value {
+    let file =
+        |kind: &str, info: &pyrorust::types::DocumentInfo| json!([kind, info.file_unique_id]);
+    json!([
+        e.origin.as_ref().map(origin),
+        e.chat.as_ref().map(chat),
+        e.message_id,
+        e.media.map(media_name),
+        e.animation
+            .as_ref()
+            .map(|a| json!(["Animation", a.info.file_unique_id, a.file_name])),
+        e.audio
+            .as_ref()
+            .map(|a| json!(["Audio", a.info.file_unique_id, a.file_name])),
+        document(&e.document),
+        e.paid_media
+            .as_ref()
+            .map(|p| json!([p.stars_amount, p.extended_media.len()])),
+        photo(&e.photo),
+        e.sticker.as_ref().map(|s| file("Sticker", &s.info)),
+        e.story.as_ref().map(|s| json!([s.id, s.caption])),
+        e.video.as_ref().map(video),
+        e.video_note.as_ref().map(|v| file("VideoNote", &v.info)),
+        e.voice.as_ref().map(|v| file("Voice", &v.info)),
+        e.has_media_spoiler,
+        e.contact
+            .as_ref()
+            .map(|c| json!([c.phone_number, c.first_name])),
+        e.dice.as_ref().map(|d| json!([d.emoji, d.value])),
+        e.game.as_ref().map(|g| json!([g.id, g.title])),
+        e.giveaway.as_deref().map(giveaway),
+        e.giveaway_result.as_deref().map(giveaway_result),
+        e.invoice
+            .as_ref()
+            .map(|i| json!([i.title, i.currency, i.total_amount])),
+        e.location
+            .as_ref()
+            .map(|l| json!([l.longitude, l.latitude])),
+        e.poll
+            .as_ref()
+            .map(|p| json!([p.id.to_string(), p.question])),
+        e.venue.as_ref().map(|v| json!([v.title, v.address])),
     ])
 }
 
@@ -409,6 +515,11 @@ fn describe(m: &Message) -> Value {
         "web_page_preview",
         json!(m.web_page_preview.as_deref().map(web_page_preview)),
     );
+    put("video", json!(m.video.as_ref().map(video)));
+    put(
+        "external_reply",
+        json!(m.external_reply.as_deref().map(external_reply)),
+    );
     put(
         "alternative_videos",
         json!(m
@@ -434,6 +545,15 @@ fn expected(case: &Value) -> Value {
     if let Some(theme) = fields.get_mut("chat_theme_updated") {
         *theme = json!([case["theme_emoticon"]]);
     }
+    if let Some(Value::Array(e)) = fields.get_mut("external_reply") {
+        // A bool here: pyrofork's None is false.
+        if e[14].is_null() {
+            e[14] = json!(false);
+        }
+        if let Some(Value::Array(paid)) = e.get_mut(7) {
+            paid[1] = json!(paid[1].as_array().map_or(0, Vec::len));
+        }
+    }
     fields
 }
 
@@ -450,8 +570,41 @@ fn expected_difference(case: &str, fields: &Value) -> Option<Value> {
             fields["giveaway_result"][4] = json!([7]);
             return Some(fields);
         }
+        // pyrofork passes the users as `hide_winners` (D160).
+        "external reply giveaway results" => {
+            fields["external_reply"][19] = json!([
+                ["chat", -1_000_000_000_400_i64, "CHANNEL", "Chan"],
+                null,
+                1,
+                0,
+                [7],
+                null,
+                null,
+                9,
+                false,
+                false,
+                false,
+                false
+            ]);
+            return Some(fields);
+        }
         _ => {}
     }
+    // pyrofork fails on a story: it parses the media as a story item (D160).
+    let story = |story: Value| {
+        let mut reply = vec![Value::Null; 24];
+        reply[0] = json!(["MessageOriginUser", 3, 7]);
+        reply[1] = json!(["chat", -1_000_000_000_400_i64, "CHANNEL", "Chan"]);
+        reply[2] = json!(5);
+        reply[3] = json!("STORY");
+        reply[10] = story;
+        reply[14] = json!(false);
+        json!({
+            "external_reply": reply,
+            "reply_to_chat_id": -1_000_000_000_400_i64,
+            "reply_to_message_id": 5
+        })
+    };
     match case {
         // pyrofork's [None]: a user that isn't there is left out.
         "joined by link without sender" => {
@@ -461,6 +614,8 @@ fn expected_difference(case: &str, fields: &Value) -> Option<Value> {
         "quote without offset and text" => {
             Some(json!({"quote": [null, null, 0, true], "reply_to_message_id": 4}))
         }
+        "external reply story" => Some(story(Value::Null)),
+        "external reply story with item" => Some(story(json!([3, "c"]))),
         _ => None,
     }
 }
@@ -541,17 +696,22 @@ fn message_fields_parse_like_pyrofork() {
         })
         .collect();
     let cases = vectors["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 255);
+    assert_eq!(cases.len(), 287);
     let mut compared = 0;
     for case in cases {
         let name = case["case"].as_str().unwrap();
-        if case.get("error").is_some() {
-            // pyrofork fails on it; tests/messages.rs checks what pyrorust does.
-            continue;
-        }
+        let want = if case.get("error").is_some() {
+            // pyrofork fails on it: what pyrorust does instead, if this test
+            // checks it (else tests/messages.rs does).
+            match expected_difference(name, &Value::Null) {
+                Some(want) => want,
+                None => continue,
+            }
+        } else {
+            expected_difference(name, &expected(case)).unwrap_or_else(|| expected(case))
+        };
         let raw: enums::Message = read(case["raw"].as_str().unwrap());
         let got = describe(&Message::from_raw(&raw, &users, &chats));
-        let want = expected_difference(name, &expected(case)).unwrap_or_else(|| expected(case));
         assert_eq!(got, want, "{name}");
         compared += 1;
     }
@@ -596,12 +756,15 @@ async fn giveaway_results_read_their_giveaway() {
     use std::sync::Arc;
 
     let vectors = vectors();
-    let raw = vectors["cases"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|c| c["case"] == "giveaway results")
-        .unwrap();
+    let case = |name: &str| {
+        vectors["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["case"] == name)
+            .unwrap()
+            .clone()
+    };
     let channel: enums::Chat = read(vectors["chats"][0].as_str().unwrap());
     let fails = Arc::new(AtomicBool::new(false));
     let failing = fails.clone();
@@ -643,7 +806,13 @@ async fn giveaway_results_read_their_giveaway() {
     client
         .fetch_peers(&[], std::slice::from_ref(&channel))
         .unwrap();
-    for (failing, want) in [(false, Some(9)), (true, None)] {
+    for (name, failing, want) in [
+        ("giveaway results", false, Some(9)),
+        ("giveaway results", true, None),
+        ("external reply giveaway results", false, Some(9)),
+        ("external reply giveaway results", true, None),
+    ] {
+        let raw = case(name);
         fails.store(failing, Ordering::SeqCst);
         let update = RawUpdate {
             update: types::UpdateNewMessage {
@@ -658,7 +827,11 @@ async fn giveaway_results_read_their_giveaway() {
         let Some(Update::NewMessage(m)) = client.parse_update(&update).await else {
             panic!("no message")
         };
-        let launch = m.giveaway_result.unwrap().giveaway_message;
+        let result = match m.external_reply {
+            Some(reply) => reply.giveaway_result,
+            None => m.giveaway_result,
+        };
+        let launch = result.unwrap().giveaway_message;
         assert_eq!(launch.as_ref().map(|l| l.id), want);
         if let Some(launch) = launch {
             assert_eq!(launch.chat.map(|c| c.id), Some(-1_000_000_000_400));

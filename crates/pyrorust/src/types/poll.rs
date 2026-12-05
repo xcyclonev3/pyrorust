@@ -97,6 +97,8 @@ fn round_video(doc: &types::Document) -> Video {
         file_name,
         supports_streaming: video.is_some_and(|v| v.supports_streaming),
         ttl_seconds: None,
+        cover: None,
+        start_timestamp: None,
     }
 }
 

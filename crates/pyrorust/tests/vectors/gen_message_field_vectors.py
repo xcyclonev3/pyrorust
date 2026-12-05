@@ -49,7 +49,8 @@ FIELDS = ("new_chat_members", "chat_join_type", "chat_joined_by_request", "left_
           "poll_option_added", "poll_option_deleted", "chat_added_to_community", "chat_joined_from_community",
           "managed_bot_created", "chat_owner_left", "chat_owner_changed", "chat_has_protected_content_toggled",
           "chat_has_protected_content_disable_requested", "game_high_score", "quote", "chats_shared", "giveaway",
-          "giveaway_result", "web_page_preview", "alternative_videos")
+          "giveaway_result", "web_page_preview", "alternative_videos",
+          "video", "external_reply")
 # The fields of the payload objects, in this order.
 OBJECTS = {
     "ForumTopicCreated": ("id", "title", "icon_color", "custom_emoji_id"),
@@ -82,6 +83,17 @@ OBJECTS = {
     "AlternativeVideo": ("file_id", "file_unique_id", "width", "height", "codec", "duration", "file_name",
                          "mime_type", "file_size", "supports_streaming", "date", "thumbs"),
     "Thumbnail": ("file_unique_id", "width", "height"),
+    "ExternalReplyInfo": ("origin", "chat", "message_id", "media", "animation", "audio", "document", "paid_media",
+                          "photo", "sticker", "story", "video", "video_note", "voice", "has_media_spoiler", "contact",
+                          "dice", "game", "giveaway", "giveaway_result", "invoice", "location", "poll", "venue"),
+    "PaidMedia": ("stars_amount", "extended_media"),
+    "Invoice": ("title", "currency", "total_amount"),
+    "Game": ("id", "title"),
+    "Poll": ("id", "question"),
+    "Contact": ("phone_number", "first_name"),
+    "Location": ("longitude", "latitude"),
+    "Venue": ("title", "address"),
+    "Dice": ("emoji", "value"),
     "TextQuote": ("text", "entities", "position", "is_manual"),
     "RequestedChats": ("button_id", "chats", "users"),
     "RequestedChat": ("chat_id", "chat_type", "name", "username", "photo"),
@@ -102,7 +114,14 @@ def describe(value):
         return ["chat", value.id, value.type.name, value.title]
     if isinstance(value, types.MessageEntity):
         return [value.type.name, value.offset, value.length]
-    if isinstance(value, (types.Audio, types.Animation, types.Video)):
+    if isinstance(value, types.MessageOrigin):
+        return [type(value).__name__] + [describe(v) for k, v in vars(value).items()
+                                         if not k.startswith("_") and k != "type"]
+    if isinstance(value, types.Video):
+        return ["Video", value.file_unique_id, value.file_name, describe(value.cover), value.start_timestamp]
+    if isinstance(value, (types.Sticker, types.VideoNote, types.Voice)):
+        return [type(value).__name__, value.file_unique_id]
+    if isinstance(value, (types.Audio, types.Animation)):
         return [type(value).__name__, value.file_unique_id, value.file_name]
     if isinstance(value, types.Photo):
         return value.file_unique_id
@@ -346,6 +365,68 @@ emit("video with unusable alternatives", plain(media=r.MessageMediaDocument(
 emit("round video with alternatives", plain(media=r.MessageMediaDocument(
     document=document(37, r.DocumentAttributeVideo(duration=2.5, w=240, h=240, round_message=True)),
     alt_documents=[document(38, VIDEO_ATTR, mime="video/mp4")])))
+
+def external(media=None, peer=r.PeerChannel(channel_id=400), origin=None, msg_id=5):
+    return plain(reply_to=r.MessageReplyHeader(
+        reply_from=origin or r.MessageFwdHeader(date=3, from_id=r.PeerUser(user_id=7)),
+        reply_to_peer_id=peer, reply_to_msg_id=msg_id, reply_media=media))
+
+
+GEO = r.GeoPoint(long=1.5, lat=2.5, access_hash=1)
+emit("video with cover", plain(media=r.MessageMediaDocument(
+    document=document(40, VIDEO_ATTR, mime="video/mp4"), video_cover=PHOTO, video_timestamp=12)))
+emit("external reply without media", external())
+emit("external reply of a hidden user", external(origin=r.MessageFwdHeader(date=3, from_name="Hidden"), peer=None,
+                                                 msg_id=None))
+emit("external reply of a channel post", external(origin=r.MessageFwdHeader(
+    date=3, from_id=r.PeerChannel(channel_id=400), channel_post=9, post_author="Au")))
+emit("external reply of an unknown chat", external(peer=r.PeerChannel(channel_id=401)))
+emit("external reply of a user chat", external(peer=r.PeerUser(user_id=7)))
+emit("external reply without origin", plain(reply_to=r.MessageReplyHeader(reply_to_msg_id=5,
+                                                                           reply_to_peer_id=r.PeerChannel(channel_id=400))))
+emit("external reply photo", external(r.MessageMediaPhoto(photo=PHOTO, spoiler=True, ttl_seconds=4)))
+emit("external reply empty photo", external(r.MessageMediaPhoto()))
+emit("external reply geo", external(r.MessageMediaGeo(geo=GEO)))
+emit("external reply live geo", external(r.MessageMediaGeoLive(geo=GEO, period=60)))
+emit("external reply contact", external(r.MessageMediaContact(phone_number="1", first_name="F", last_name="L",
+                                                              vcard="", user_id=7)))
+emit("external reply venue", external(r.MessageMediaVenue(geo=GEO, title="V", address="Ad", provider="p",
+                                                          venue_id="i", venue_type="t")))
+emit("external reply game", external(r.MessageMediaGame(game=r.Game(id=8, access_hash=1, short_name="g",
+                                                                    title="G", description="d", photo=PHOTO))))
+emit("external reply giveaway", external(r.MessageMediaGiveaway(channels=[400], quantity=2, until_date=9)))
+emit("external reply invoice", external(r.MessageMediaInvoice(title="I", description="d", currency="USD",
+                                                              total_amount=5, start_param="s")))
+emit("external reply poll", external(r.MessageMediaPoll(
+    poll=r.Poll(id=9, question=r.TextWithEntities(text="Q?", entities=[]), hash=0,
+                answers=[r.PollAnswer(text=r.TextWithEntities(text="a", entities=[]), option=b"0")]),
+    results=r.PollResults())))
+emit("external reply dice", external(r.MessageMediaDice(value=3, emoticon="🎲")))
+emit("external reply paid media", external(r.MessageMediaPaidMedia(stars_amount=5, extended_media=[])))
+emit("external reply animation", external(r.MessageMediaDocument(
+    document=document(41, r.DocumentAttributeAnimated(), VIDEO_ATTR, mime="video/mp4"), spoiler=True)))
+emit("external reply sticker", external(r.MessageMediaDocument(document=document(
+    42, r.DocumentAttributeSticker(alt="x", stickerset=r.InputStickerSetEmpty()),
+    r.DocumentAttributeImageSize(w=5, h=5), mime="image/webp"), spoiler=True)))
+emit("external reply video", external(r.MessageMediaDocument(
+    document=document(43, VIDEO_ATTR, r.DocumentAttributeFilename(file_name="e.mp4"), mime="video/mp4"),
+    spoiler=True, ttl_seconds=3, video_cover=PHOTO, video_timestamp=4)))
+emit("external reply video note", external(r.MessageMediaDocument(document=document(
+    44, r.DocumentAttributeVideo(duration=1, w=1, h=1, round_message=True)), spoiler=True)))
+emit("external reply voice", external(r.MessageMediaDocument(document=document(
+    45, r.DocumentAttributeAudio(duration=1, voice=True)))))
+emit("external reply audio", external(r.MessageMediaDocument(document=document(
+    46, r.DocumentAttributeAudio(duration=1), r.DocumentAttributeFilename(file_name="s.mp3")))))
+emit("external reply file", external(r.MessageMediaDocument(document=document(
+    47, r.DocumentAttributeFilename(file_name="f.txt")))))
+emit("external reply empty document", external(r.MessageMediaDocument()))
+emit("external reply web page", external(r.MessageMediaWebPage(webpage=page())))
+emit("external reply story", external(r.MessageMediaStory(peer=r.PeerUser(user_id=7), id=3)))
+emit("external reply story with item", external(r.MessageMediaStory(peer=r.PeerUser(user_id=7), id=3, story=r.StoryItem(
+    id=3, date=1, expire_date=2, caption="c", media=r.MessageMediaPhoto(photo=PHOTO)))))
+emit("external reply giveaway results", external(r.MessageMediaGiveawayResults(
+    channel_id=400, launch_msg_id=9, winners_count=1, unclaimed_count=0, winners=[7], until_date=9)))
+emit("external reply unsupported", external(r.MessageMediaUnsupported()))
 
 emit("tag and summary", plain(from_rank="Designer", summary_from_language="en"))
 emit("effect", plain(effect=5_000_000_000_123))
