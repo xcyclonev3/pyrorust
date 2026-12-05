@@ -1,6 +1,7 @@
 //! Bot methods (port of pyrogram/methods/bots): answering callback and
 //! inline queries, bot commands, the bot's info, menu button and default
-//! administrator rights, bot usernames, verifications and emoji statuses.
+//! administrator rights, bot usernames, verifications and emoji statuses,
+//! the bots a user manages.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -8,8 +9,8 @@ use crate::file_id::{FileId, FileLocation};
 use crate::methods::media_misc::accuracy_radius;
 use crate::parser::ParseMode;
 use crate::types::{
-    BotCommand, BotCommandScope, BotInfo, ChatPrivileges, InlineKeyboardMarkup, InlineQueryResult,
-    InputMessageContent, MenuButton, MessageEntity, ReplyMarkup,
+    BotAccessSettings, BotCommand, BotCommandScope, BotInfo, ChatPrivileges, InlineKeyboardMarkup,
+    InlineQueryResult, InputMessageContent, MenuButton, MessageEntity, ReplyMarkup, User,
 };
 use crate::utils::input_user;
 use crate::{Client, ClientError, PeerRef, SendOptions};
@@ -1138,5 +1139,115 @@ impl Client {
             emoji_status,
         })
         .await
+    }
+
+    /// The bots the user owns (pyrofork `get_owned_bots`; deleted ones are
+    /// left out).
+    pub async fn get_owned_bots(&self) -> Result<Vec<User>, ClientError> {
+        let bots = self.invoke(&functions::bots::GetAdminedBots {}).await?;
+        Ok(bots.iter().filter_map(User::from_raw).collect())
+    }
+
+    /// The bots Telegram recommends with a bot (pyrofork `get_similar_bots`;
+    /// deleted ones are left out).
+    pub async fn get_similar_bots(
+        &self,
+        bot: impl Into<PeerRef>,
+    ) -> Result<Vec<User>, ClientError> {
+        let bot = input_bot(self, bot.into()).await?;
+        let users = match self
+            .invoke(&functions::bots::GetBotRecommendations { bot })
+            .await?
+        {
+            enums::users::Users::Users(u) => u.users,
+            enums::users::Users::UsersSlice(u) => u.users,
+        };
+        Ok(users.iter().filter_map(User::from_raw).collect())
+    }
+
+    /// The token of a bot the user manages, a new one with `revoke`
+    /// (pyrofork `get_managed_bot_token`).
+    pub async fn get_managed_bot_token(
+        &self,
+        bot_id: impl Into<PeerRef>,
+        revoke: bool,
+    ) -> Result<String, ClientError> {
+        let bot = input_bot(self, bot_id.into()).await?;
+        let enums::bots::ExportedBotToken::ExportedBotToken(r) = self
+            .invoke(&functions::bots::ExportBotToken { bot, revoke })
+            .await?;
+        Ok(r.token)
+    }
+
+    /// Who may use a bot the user manages (pyrofork
+    /// `get_managed_bot_access_settings`).
+    pub async fn get_managed_bot_access_settings(
+        &self,
+        bot_id: impl Into<PeerRef>,
+    ) -> Result<BotAccessSettings, ClientError> {
+        let bot = input_bot(self, bot_id.into()).await?;
+        let settings = self
+            .invoke(&functions::bots::GetAccessSettings { bot })
+            .await?;
+        Ok(BotAccessSettings::from_raw(&settings))
+    }
+
+    /// Sets who may use a bot the user manages: with `is_restricted`, only
+    /// the users added (pyrofork `set_managed_bot_access_settings`).
+    pub async fn set_managed_bot_access_settings<P: Into<PeerRef>>(
+        &self,
+        bot_id: impl Into<PeerRef>,
+        is_restricted: bool,
+        added_user_ids: impl IntoIterator<Item = P>,
+    ) -> Result<bool, ClientError> {
+        let bot = input_bot(self, bot_id.into()).await?;
+        let mut add_users = Vec::new();
+        for user in added_user_ids {
+            add_users.push(input_bot(self, user.into()).await?);
+        }
+        self.invoke(&functions::bots::EditAccessSettings {
+            restricted: is_restricted,
+            bot,
+            add_users: (!add_users.is_empty()).then_some(add_users),
+        })
+        .await
+    }
+
+    /// Creates a bot managed by another bot, which the user owns (pyrofork
+    /// `create_bot`); the new bot is cached, to be used right away. `None`
+    /// for a deleted user.
+    pub async fn create_bot(
+        &self,
+        manager_bot_id: impl Into<PeerRef>,
+        name: &str,
+        username: &str,
+        via_link: bool,
+    ) -> Result<Option<User>, ClientError> {
+        let manager_id = input_bot(self, manager_bot_id.into()).await?;
+        let user = self
+            .invoke(&functions::bots::CreateBot {
+                via_deeplink: via_link,
+                name: name.to_string(),
+                username: username.to_string(),
+                manager_id,
+            })
+            .await?;
+        self.fetch_peers([&user], [])?;
+        Ok(User::from_raw(&user))
+    }
+
+    /// Invites users to a bot (pyrofork `invite_users_to_bot`).
+    pub async fn invite_users_to_bot<P: Into<PeerRef>>(
+        &self,
+        bot_id: impl Into<PeerRef>,
+        user_ids: impl IntoIterator<Item = P>,
+    ) -> Result<bool, ClientError> {
+        let bot = input_bot(self, bot_id.into()).await?;
+        let mut users = Vec::new();
+        for user in user_ids {
+            users.push(input_bot(self, user.into()).await?);
+        }
+        self.invoke(&functions::messages::InviteUsersToBot { bot, users })
+            .await
     }
 }

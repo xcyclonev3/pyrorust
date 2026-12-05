@@ -1,8 +1,10 @@
-//! A bot's name and descriptions, and its menu button (pyrofork
-//! `types/bots_and_keyboards/bot_info.py`, `menu_button*.py` and
-//! `web_app_info.py`).
+//! A bot's name and descriptions, its menu button, and who may use a
+//! managed bot (pyrofork `types/bots_and_keyboards/bot_info.py`,
+//! `menu_button*.py`, `web_app_info.py` and `bot_access_settings.py`).
 
 use pyrorust_tl::{enums, types};
+
+use crate::types::User;
 
 /// The name and descriptions of a bot in a language (pyrofork `BotInfo`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -79,6 +81,32 @@ impl MenuButton {
                 text: b.text.clone(),
                 web_app: WebAppInfo { url: b.url.clone() },
             },
+        }
+    }
+}
+
+/// Who may use a bot the user manages (pyrofork `BotAccessSettings`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct BotAccessSettings {
+    /// Only the added users may use it.
+    pub is_restricted: bool,
+    /// The users added (`None` for none).
+    pub added_users: Option<Vec<User>>,
+}
+
+impl BotAccessSettings {
+    /// pyrofork `BotAccessSettings._parse` (deleted users left out).
+    pub fn from_raw(settings: &enums::bots::AccessSettings) -> Self {
+        let enums::bots::AccessSettings::AccessSettings(s) = settings;
+        let added: Vec<User> = s
+            .add_users
+            .iter()
+            .flatten()
+            .filter_map(User::from_raw)
+            .collect();
+        BotAccessSettings {
+            is_restricted: s.restricted,
+            added_users: (!added.is_empty()).then_some(added),
         }
     }
 }
