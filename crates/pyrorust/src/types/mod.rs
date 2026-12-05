@@ -27,6 +27,7 @@ mod reaction;
 mod read_participant;
 mod report;
 pub(crate) mod rich_messages;
+mod todo;
 mod user;
 mod welcome_message;
 
@@ -91,6 +92,10 @@ pub use rich_messages::{
     PageBlock, PageBlockCaption, PageBlockHorizontalAlignment, PageBlockListItem,
     PageBlockRelatedArticle, PageBlockTableCell, PageBlockVerticalAlignment, RichMedia,
     RichMessage, RichMessageSource, RichText,
+};
+pub use todo::{
+    ChecklistTask, InputTodoTask, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted,
+    TodoTasksIncompleted,
 };
 pub use user::{User, UserStatus};
 pub use welcome_message::WelcomeMessage;

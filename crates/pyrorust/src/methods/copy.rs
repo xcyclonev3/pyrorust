@@ -8,10 +8,11 @@ use pyrorust_tl::{enums, functions, types};
 use crate::client::random_id;
 use crate::methods::messages::{GetMessagesOptions, MessageIds, RawMessages};
 use crate::methods::rich_messages::RichSource;
+use crate::methods::todo::SendTodoOptions;
 use crate::parser::ParseMode;
 use crate::reply::ReplyParams;
 use crate::types::{
-    InlineButtonAction, InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton,
+    InlineButtonAction, InlineKeyboardButton, InlineKeyboardMarkup, InputTodoTask, KeyboardButton,
     KeyboardButtonKind, Message, MessageEntity, MessageMediaType, ReplyKeyboardMarkup, ReplyMarkup,
     RichMessageCopy,
 };
@@ -320,6 +321,41 @@ impl Message {
                 // Telegram rolls it again: only the emoji can be the same.
                 let d = self.dice.as_ref().ok_or(NO_CONTENT)?;
                 return client.send_dice(chat, &d.emoji, base).await;
+            }
+            MessageMediaType::Todo => {
+                // What is kept from the list isn't parsed; the quote
+                // follows parse_mode.
+                let t = self.todo.as_ref().ok_or(NO_CONTENT)?;
+                let entities = client.reachable_entities(&t.entities).await?;
+                let mut tasks = Vec::with_capacity(t.tasks.len());
+                for task in &t.tasks {
+                    tasks.push(InputTodoTask {
+                        title: task.title.clone(),
+                        entities: Some(client.reachable_entities(&task.entities).await?),
+                        id: None,
+                    });
+                }
+                let send = SendTodoOptions {
+                    entities: Some(entities),
+                    can_append: t.can_append,
+                    can_complete: t.can_complete,
+                    parse_mode: Some(ParseMode::Disabled),
+                    quote_parse_mode: Some(
+                        options.parse_mode.unwrap_or(client.config().parse_mode),
+                    ),
+                    disable_notification: base.disable_notification,
+                    message_thread_id: base.message_thread_id,
+                    reply_to_message_id: base.reply_to_message_id,
+                    reply_to_chat_id: base.reply_to_chat_id,
+                    quote_text: base.quote_text,
+                    quote_entities: base.quote_entities,
+                    schedule_date: base.schedule_date,
+                    protect_content: base.protect_content,
+                    allow_paid_broadcast: base.allow_paid_broadcast,
+                    reply_markup: base.reply_markup,
+                    ..SendTodoOptions::default()
+                };
+                return client.send_todo(chat, &t.title, &tasks, send).await;
             }
             MessageMediaType::Poll
             | MessageMediaType::Game

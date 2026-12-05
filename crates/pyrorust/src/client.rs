@@ -1136,6 +1136,29 @@ impl Client {
         Ok(reachable)
     }
 
+    /// pyrofork `utils.reachable_entities`: the entities but the mentions
+    /// of users that can't be reached ([`Client::reachable_users`]), which
+    /// must not keep a message from being copied.
+    pub(crate) async fn reachable_entities(
+        &self,
+        entities: &[MessageEntity],
+    ) -> Result<Vec<MessageEntity>, ClientError> {
+        let mentioned = entities
+            .iter()
+            .filter(|e| e.kind == crate::types::MessageEntityType::TextMention)
+            .filter_map(|e| e.user_id)
+            .collect();
+        let reachable = self.reachable_users(mentioned).await?;
+        Ok(entities
+            .iter()
+            .filter(|e| {
+                e.kind != crate::types::MessageEntityType::TextMention
+                    || e.user_id.is_some_and(|id| reachable.contains(&id))
+            })
+            .cloned()
+            .collect())
+    }
+
     pub(crate) fn parse_text(
         &self,
         text: &str,

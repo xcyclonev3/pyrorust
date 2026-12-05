@@ -9,7 +9,8 @@ use crate::parser;
 use crate::types::{
     Animation, Audio, Chat, ChatType, Contact, Dice, Document, DocumentMedia, Downloadable, Game,
     Location, MediaFile, MessageEntity, MessageReactions, Photo, Poll, ReplyMarkup, RichMessage,
-    Sticker, User, Venue, Video, VideoNote, Voice,
+    Sticker, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted, TodoTasksIncompleted, User,
+    Venue, Video, VideoNote, Voice,
 };
 use crate::utils::{get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -431,6 +432,15 @@ pub struct Message {
     pub reactions: Option<MessageReactions>,
     /// The poll (boxed: it is large and rare).
     pub poll: Option<Box<Poll>>,
+    /// The to-do list.
+    pub todo: Option<TodoList>,
+    /// Service message: tasks added to a to-do list.
+    pub todo_tasks_added: Option<TodoTasksAdded>,
+    /// Service message: tasks marked as done (with
+    /// `todo_tasks_incompleted`, when some were marked as not done too).
+    pub todo_tasks_completed: Option<TodoTasksCompleted>,
+    /// Service message: tasks marked as not done.
+    pub todo_tasks_incompleted: Option<TodoTasksIncompleted>,
     /// The rich message; when `is_full` is false, `get_full_rich_message`
     /// reads all of it.
     pub rich_message: Option<Box<RichMessage>>,
@@ -556,6 +566,29 @@ impl Message {
                     ..Message::default()
                 };
                 Self::set_sender(&mut out, m.from_id.as_ref(), &m.peer_id, users, chats);
+                match &m.action {
+                    enums::MessageAction::MessageActionTodoCompletions(a) => {
+                        out.todo_tasks_completed = Some(TodoTasksCompleted {
+                            ids: a.completed.clone(),
+                        })
+                        .filter(|t| !t.ids.is_empty());
+                        out.todo_tasks_incompleted = Some(TodoTasksIncompleted {
+                            ids: a.incompleted.clone(),
+                        })
+                        .filter(|t| !t.ids.is_empty());
+                    }
+                    enums::MessageAction::MessageActionTodoAppendTasks(a) => {
+                        let none = HashMap::new();
+                        out.todo_tasks_added = Some(TodoTasksAdded {
+                            tasks: a
+                                .list
+                                .iter()
+                                .map(|t| TodoTask::from_raw(t, &HashMap::new(), &none))
+                                .collect(),
+                        });
+                    }
+                    _ => {}
+                }
                 out
             }
             enums::Message::Message(m) => {
@@ -618,6 +651,9 @@ impl Message {
                 Self::set_reply(&mut out, &m.reply_to);
                 if let Some(media) = &m.media {
                     out.set_media_objects(media);
+                }
+                if let Some(enums::MessageMedia::MessageMediaToDo(t)) = &m.media {
+                    out.todo = Some(TodoList::from_raw(t, users));
                 }
                 if let Some(enums::MessageMedia::MessageMediaPoll(p)) = &m.media {
                     out.poll = Some(Box::new(Poll::from_raw(

@@ -96,7 +96,7 @@ impl Client {
 
     /// pyrofork `edit_raw_media` for a message of a chat: the edited
     /// message, `None` when the answer has none.
-    async fn edit_raw_media(
+    pub(crate) async fn edit_raw_media(
         &self,
         chat: PeerRef,
         message_id: i32,
