@@ -13,7 +13,8 @@ use pyrorust_mtproto::encryption::random_bytes;
 use pyrorust_session::InvocationError;
 use pyrorust_tl::{enums, functions, types};
 
-use crate::types::{SentCode, User};
+use crate::methods::bots::{accepted_url, url_auth_info};
+use crate::types::{LoginUrlInfo, SentCode, User};
 use crate::{Client, ClientError};
 
 /// A boxed future, for [`LoginInput`] implementations.
@@ -328,6 +329,45 @@ impl Client {
             s.set_is_bot(Some(false))
         })??;
         Ok(user)
+    }
+
+    /// What to do with an external link the user opened, as
+    /// [`Client::get_login_url_info`] does for login buttons (pyrofork
+    /// `get_external_link_info`).
+    pub async fn get_external_link_info(&self, link: &str) -> Result<LoginUrlInfo, ClientError> {
+        let request = functions::messages::RequestUrlAuth {
+            peer: None,
+            msg_id: None,
+            button_id: None,
+            url: Some(link.to_string()),
+            in_app_origin: None,
+        };
+        url_auth_info(self.invoke(&request).await, link.to_string())
+    }
+
+    /// The URL that logs the user in on the website of an external link,
+    /// `None` when only a notification about the login has to be shown
+    /// (pyrofork `get_external_link`; see
+    /// [`Client::get_external_link_info`] first).
+    pub async fn get_external_link(
+        &self,
+        link: &str,
+        allow_write_access: bool,
+        allow_phone_number_access: bool,
+    ) -> Result<Option<String>, ClientError> {
+        let result = self
+            .invoke(&functions::messages::AcceptUrlAuth {
+                write_allowed: allow_write_access,
+                share_phone_number: allow_phone_number_access,
+                peer: None,
+                msg_id: None,
+                button_id: None,
+                url: Some(link.to_string()),
+                match_code: None,
+                tonconnect_session: None,
+            })
+            .await?;
+        accepted_url(result, link.to_string())
     }
 }
 

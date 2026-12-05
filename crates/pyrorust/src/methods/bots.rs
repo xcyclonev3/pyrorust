@@ -10,13 +10,14 @@ use pyrorust_tl::{enums, functions, types};
 use crate::client::random_id;
 use crate::file_id::{FileId, FileLocation};
 use crate::methods::media_misc::accuracy_radius;
+use crate::methods::messages::{GetMessagesOptions, MessageIds};
 use crate::parser::ParseMode;
 use crate::reply::ReplyParams;
 use crate::types::{
     pack_inline_message_id, BotAccessSettings, BotCommand, BotCommandScope, BotInfo,
-    ChatJoinResultType, ChatPrivileges, CollectibleItemInfo, GameHighScore, InlineKeyboardMarkup,
-    InlineQueryResult, InputMessageContent, MenuButton, Message, MessageEntity, ReplyMarkup,
-    SentWebAppMessage, User,
+    ChatJoinResultType, ChatPrivileges, CollectibleItemInfo, GameHighScore, InlineButtonAction,
+    InlineKeyboardMarkup, InlineQueryResult, InputMessageContent, LoginUrlInfo, MenuButton,
+    Message, MessageEntity, ReplyMarkup, SentWebAppMessage, User,
 };
 use crate::utils::input_user;
 use crate::{Client, ClientError, PeerRef, SendOptions};
@@ -1715,7 +1716,147 @@ impl Client {
             .await?;
         Ok(CollectibleItemInfo::from_raw(&info))
     }
+
+    /// pyrofork `get_login_button_url`: the URL of the login button
+    /// `button_id` of a message (read without replies), which is opened as
+    /// an ordinary link when the user can't be logged in with it.
+    async fn login_button_url(
+        &self,
+        chat: PeerRef,
+        message_id: i32,
+        button_id: i32,
+    ) -> Result<String, ClientError> {
+        let messages = self
+            .get_messages(
+                chat,
+                MessageIds::Ids(vec![message_id]),
+                GetMessagesOptions {
+                    replies: 0,
+                    ..GetMessagesOptions::default()
+                },
+            )
+            .await?;
+        let Some(ReplyMarkup::InlineKeyboard(markup)) =
+            messages.into_iter().next().and_then(|m| m.reply_markup)
+        else {
+            return Err(ClientError::InvalidArgument(
+                "The message has no inline keyboard.",
+            ));
+        };
+        markup
+            .inline_keyboard
+            .into_iter()
+            .flatten()
+            .find_map(|button| match button.action {
+                InlineButtonAction::LoginUrl(login) if login.button_id == Some(button_id) => {
+                    Some(login.url)
+                }
+                _ => None,
+            })
+            .ok_or(ClientError::InvalidArgument(
+                "The message has no login button with the given button_id.",
+            ))
+    }
+
+    /// What to do with the login button `button_id` of a message the user
+    /// pressed (pyrofork `get_login_url_info`): a confirmation to ask for,
+    /// then [`Client::get_login_url`], or a URL to open. A button that
+    /// can't log the user in is an ordinary link to open, as in the
+    /// official apps; `URL_EXPIRED` and `URL_INVALID` are errors.
+    pub async fn get_login_url_info(
+        &self,
+        chat: impl Into<PeerRef>,
+        message_id: i32,
+        button_id: i32,
+    ) -> Result<LoginUrlInfo, ClientError> {
+        let chat = chat.into();
+        let url = self
+            .login_button_url(chat.clone(), message_id, button_id)
+            .await?;
+        let peer = self.resolve_peer(chat).await?;
+        let request = functions::messages::RequestUrlAuth {
+            peer: Some(peer),
+            msg_id: Some(message_id),
+            button_id: Some(button_id),
+            url: None,
+            in_app_origin: None,
+        };
+        url_auth_info(self.invoke(&request).await, url)
+    }
+
+    /// The URL that logs the user in on the website of the login button
+    /// `button_id` of a message, `None` when only a notification about the
+    /// login has to be shown (pyrofork `get_login_url`; see
+    /// [`Client::get_login_url_info`] first). On an error the button is
+    /// an ordinary link.
+    pub async fn get_login_url(
+        &self,
+        chat: impl Into<PeerRef>,
+        message_id: i32,
+        button_id: i32,
+        allow_write_access: bool,
+        allow_phone_number_access: bool,
+    ) -> Result<Option<String>, ClientError> {
+        let chat = chat.into();
+        let url = self
+            .login_button_url(chat.clone(), message_id, button_id)
+            .await?;
+        let peer = self.resolve_peer(chat).await?;
+        let result = self
+            .invoke(&functions::messages::AcceptUrlAuth {
+                write_allowed: allow_write_access,
+                share_phone_number: allow_phone_number_access,
+                peer: Some(peer),
+                msg_id: Some(message_id),
+                button_id: Some(button_id),
+                url: None,
+                match_code: None,
+                tonconnect_session: None,
+            })
+            .await?;
+        accepted_url(result, url)
+    }
 }
 
 /// pyrofork's default `timeout` of `request_callback_answer`.
 pub const REQUEST_CALLBACK_ANSWER_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// pyrofork's `messages.requestUrlAuth` answer of `get_login_url_info` and
+/// `get_external_link_info`: a URL Telegram can't log the user in with
+/// (another bad request or forbidden) is opened as an ordinary link.
+pub(crate) fn url_auth_info(
+    result: Result<enums::UrlAuthResult, ClientError>,
+    url: String,
+) -> Result<LoginUrlInfo, ClientError> {
+    match result {
+        Ok(result) => Ok(LoginUrlInfo::from_raw(&result, &url)),
+        Err(e)
+            if e.rpc()
+                .is_some_and(|r| r.id == "URL_EXPIRED" || r.id == "URL_INVALID") =>
+        {
+            Err(e)
+        }
+        Err(e) if e.rpc().is_some_and(|r| r.code == 400 || r.code == 403) => {
+            Ok(LoginUrlInfo::Open {
+                url: Some(url),
+                skip_confirmation: false,
+            })
+        }
+        Err(e) => Err(e),
+    }
+}
+
+/// pyrofork `LoginUrlInfo._parse_url`: the URL to open after
+/// `messages.acceptUrlAuth`, as TDLib gives it.
+pub(crate) fn accepted_url(
+    result: enums::UrlAuthResult,
+    url: String,
+) -> Result<Option<String>, ClientError> {
+    match result {
+        enums::UrlAuthResult::UrlAuthResultAccepted(a) => Ok(a.url),
+        enums::UrlAuthResult::UrlAuthResultDefault => Ok(Some(url)),
+        enums::UrlAuthResult::UrlAuthResultRequest(_) => Err(ClientError::UnexpectedAnswer(
+            "Unexpected authorization request received while accepting the authorization",
+        )),
+    }
+}

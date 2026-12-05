@@ -29,7 +29,7 @@ mod welcome_message;
 pub use auth::{NextCodeType, SentCode, SentCodeType};
 pub use bot_command::{BotCommand, BotCommandScope};
 pub use bot_info::{
-    BotAccessSettings, BotInfo, ChatJoinResultType, CollectibleItemInfo, MenuButton,
+    BotAccessSettings, BotInfo, ChatJoinResultType, CollectibleItemInfo, LoginUrlInfo, MenuButton,
     SentWebAppMessage, WebAppInfo,
 };
 pub use business::{BotBusinessConnection, BusinessBotRights};

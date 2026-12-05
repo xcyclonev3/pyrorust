@@ -174,3 +174,58 @@ impl CollectibleItemInfo {
         }
     }
 }
+
+/// What to do with a login button or an external link (pyrofork
+/// `LoginUrlInfo`: `LoginUrlInfoOpen` or `LoginUrlInfoRequestConfirmation`).
+#[derive(Debug, Clone, PartialEq)]
+pub enum LoginUrlInfo {
+    /// An HTTP URL needs to be opened (pyrofork `LoginUrlInfoOpen`).
+    Open {
+        /// The URL to open; `None` when the user is already logged in and
+        /// only a notification about it has to be shown.
+        url: Option<String>,
+        /// No ordinary open URL confirmation is needed.
+        skip_confirmation: bool,
+    },
+    /// The user needs to confirm the authorization; if they agree,
+    /// `get_login_url` or `get_external_link` gives the URL to open,
+    /// otherwise `url` is opened as an ordinary link (pyrofork
+    /// `LoginUrlInfoRequestConfirmation`).
+    RequestConfirmation {
+        /// The URL to open.
+        url: String,
+        /// The domain of the URL.
+        domain: String,
+        /// The bot that authorizes the user (`None` for an empty one, as
+        /// pyrofork's `User._parse`).
+        bot: Option<Box<User>>,
+        /// Ask for the permission to the bot to message the user.
+        request_write_access: bool,
+        /// Ask for the permission to share the user's phone number.
+        request_phone_number_access: bool,
+    },
+}
+
+impl LoginUrlInfo {
+    /// pyrofork `LoginUrlInfo._parse`: what `messages.requestUrlAuth`
+    /// answered for `url`.
+    pub fn from_raw(result: &enums::UrlAuthResult, url: &str) -> Self {
+        match result {
+            enums::UrlAuthResult::UrlAuthResultRequest(r) => LoginUrlInfo::RequestConfirmation {
+                url: url.to_string(),
+                domain: r.domain.clone(),
+                bot: User::from_raw(&r.bot).map(Box::new),
+                request_write_access: r.request_write_access,
+                request_phone_number_access: r.request_phone_number,
+            },
+            enums::UrlAuthResult::UrlAuthResultAccepted(a) => LoginUrlInfo::Open {
+                url: a.url.clone(),
+                skip_confirmation: true,
+            },
+            enums::UrlAuthResult::UrlAuthResultDefault => LoginUrlInfo::Open {
+                url: Some(url.to_string()),
+                skip_confirmation: false,
+            },
+        }
+    }
+}
