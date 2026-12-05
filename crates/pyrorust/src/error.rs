@@ -44,6 +44,10 @@ pub enum ClientError {
     /// A transfer's progress callback stopped it (pyrofork `StopTransmission`).
     #[error("transmission stopped")]
     TransmissionStopped,
+    /// Nothing came in time (pyrofork's `asyncio.TimeoutError` of
+    /// `wait_for_message` and `wait_for_callback_query`).
+    #[error("timed out")]
+    Timeout,
     /// Telegram answered with something this version does not handle.
     #[error("unexpected answer: {0}")]
     UnexpectedAnswer(&'static str),

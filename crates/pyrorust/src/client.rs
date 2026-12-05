@@ -263,6 +263,8 @@ pub(crate) struct Inner {
     pub(crate) unreadable_business_connections: Mutex<HashMap<String, std::time::Instant>>,
     /// One read of a connection at a time, for all the requests waiting for it.
     pub(crate) business_connection_lookups: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
+    /// The conversations waiting for updates (pyromod).
+    pub(crate) pyromod: crate::methods::pyromod::Pyromod,
 }
 
 /// A Telegram client (cheap to clone; clones share everything).
@@ -315,6 +317,7 @@ impl Client {
                 business_connections: Mutex::new(crate::cache::Cache::new(business_cache_size)),
                 unreadable_business_connections: Mutex::new(HashMap::new()),
                 business_connection_lookups: Mutex::new(HashMap::new()),
+                pyromod: crate::methods::pyromod::Pyromod::default(),
             }),
         }
     }

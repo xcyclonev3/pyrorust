@@ -32,6 +32,7 @@ pub mod password;
 pub mod phone;
 pub mod polls;
 pub mod posts;
+pub mod pyromod;
 pub mod rich_messages;
 pub mod search;
 pub mod stickers;

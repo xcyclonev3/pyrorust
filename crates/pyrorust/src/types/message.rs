@@ -365,6 +365,9 @@ pub struct Message {
     pub is_topic_message: bool,
     /// The message it replies to, when read (`Client::get_messages`, updates).
     pub reply_to_message: Option<Box<Message>>,
+    /// The question of an answer [`Message::ask`] returns (pyrofork
+    /// `request`).
+    pub request: Option<Box<Message>>,
     /// The pinned message of a pin service message, when read.
     pub pinned_message: Option<Box<Message>>,
     /// Media kind, if any.

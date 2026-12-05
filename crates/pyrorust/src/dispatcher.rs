@@ -733,8 +733,23 @@ impl Dispatcher {
     }
 
     /// Offers one update to the handlers (pyrofork `_dispatch_to_handlers`).
+    /// pyromod's conversations take their updates before the handlers of
+    /// group 0 (pyrofork's conversation handler is the first of group 0,
+    /// which is always there).
     pub async fn dispatch(&self, client: &Client, raw: &RawUpdate, parsed: Option<&Update>) {
-        'groups: for handlers in self.groups.values() {
+        let no_handlers = Vec::new();
+        let groups = self
+            .groups
+            .range(..0)
+            .chain(std::iter::once((
+                &0,
+                self.groups.get(&0).unwrap_or(&no_handlers),
+            )))
+            .chain(self.groups.range(1..));
+        'groups: for (group, handlers) in groups {
+            if *group == 0 && client.take_conversation_update(parsed) {
+                continue;
+            }
             for handler in handlers {
                 let Some(future) = handler.run(client, raw, parsed) else {
                     continue;
