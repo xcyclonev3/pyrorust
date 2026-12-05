@@ -1232,14 +1232,14 @@ impl Client {
         for chat in chats {
             let record = match chat {
                 enums::Chat::Chat(c) => PeerRecord {
-                    id: -c.id,
+                    id: c.id.wrapping_neg(),
                     access_hash: 0,
                     kind: PeerKind::Group,
                     username: None,
                     phone_number: None,
                 },
                 enums::Chat::ChatForbidden(c) => PeerRecord {
-                    id: -c.id,
+                    id: c.id.wrapping_neg(),
                     access_hash: 0,
                     kind: PeerKind::Group,
                     username: None,

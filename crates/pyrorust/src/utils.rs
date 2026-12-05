@@ -40,16 +40,17 @@ pub fn get_peer_type(peer_id: i64) -> Option<PeerType> {
     None
 }
 
-/// pyrofork `get_channel_id` (works both ways).
+/// pyrofork `get_channel_id` (works both ways). Ids no channel has, which
+/// Python's integers hold, wrap instead of panicking.
 pub fn get_channel_id(peer_id: i64) -> i64 {
-    MAX_CHANNEL_ID - peer_id
+    MAX_CHANNEL_ID.wrapping_sub(peer_id)
 }
 
 /// pyrofork `get_peer_id` of a `Peer`.
 pub fn peer_id(peer: &enums::Peer) -> i64 {
     match peer {
         enums::Peer::PeerUser(p) => p.user_id,
-        enums::Peer::PeerChat(p) => -p.chat_id,
+        enums::Peer::PeerChat(p) => p.chat_id.wrapping_neg(),
         enums::Peer::PeerChannel(p) => get_channel_id(p.channel_id),
     }
 }
@@ -58,7 +59,7 @@ pub fn peer_id(peer: &enums::Peer) -> i64 {
 pub fn input_peer_id(peer: &enums::InputPeer) -> Option<i64> {
     match peer {
         enums::InputPeer::InputPeerUser(p) => Some(p.user_id),
-        enums::InputPeer::InputPeerChat(p) => Some(-p.chat_id),
+        enums::InputPeer::InputPeerChat(p) => Some(p.chat_id.wrapping_neg()),
         enums::InputPeer::InputPeerChannel(p) => Some(get_channel_id(p.channel_id)),
         _ => None,
     }

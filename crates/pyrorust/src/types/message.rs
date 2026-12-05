@@ -1083,7 +1083,7 @@ impl Message {
                 self.migrate_to_chat_id = (a.channel_id != 0).then(|| get_channel_id(a.channel_id));
             }
             A::MessageActionChannelMigrateFrom(a) => {
-                self.migrate_from_chat_id = (a.chat_id != 0).then_some(-a.chat_id);
+                self.migrate_from_chat_id = (a.chat_id != 0).then_some(a.chat_id.wrapping_neg());
             }
             A::MessageActionChatCreate(_) => self.group_chat_created = true,
             A::MessageActionChannelCreate(_) => self.channel_chat_created = true,

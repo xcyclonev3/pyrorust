@@ -224,7 +224,7 @@ impl Client {
     fn invite_chat(&self, chat: &enums::Chat) -> Result<PeerRef, ClientError> {
         self.fetch_peers(&[], std::slice::from_ref(chat))?;
         match chat {
-            enums::Chat::Chat(c) => Ok(PeerRef::Id(-c.id)),
+            enums::Chat::Chat(c) => Ok(PeerRef::Id(c.id.wrapping_neg())),
             enums::Chat::Channel(c) => Ok(PeerRef::Id(get_channel_id(c.id))),
             _ => Err(not_a_chat()),
         }

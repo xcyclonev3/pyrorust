@@ -255,14 +255,19 @@ pub fn b64_decode(text: &str) -> Result<Vec<u8>, FileIdError> {
     Ok(out)
 }
 
-/// Zero-run-length encoding: each run of zeros becomes `0, count`.
+/// Zero-run-length encoding: each run of zeros becomes `0, count`. A run
+/// longer than 255 becomes several (`0, 255, 0, rest`), which every decoder
+/// reads back; pyrofork fails on it (`bytes must be in range(0, 256)`, D185).
 pub fn rle_encode(data: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(data.len());
     let mut zeros = 0u8;
     for &b in data {
         if b == 0 {
-            // pyrofork counts in an unbounded int; runs over 255 cannot occur in file ids.
-            zeros = zeros.saturating_add(1);
+            if zeros == u8::MAX {
+                out.extend([0, zeros]);
+                zeros = 0;
+            }
+            zeros += 1;
         } else {
             if zeros > 0 {
                 out.extend([0, zeros]);

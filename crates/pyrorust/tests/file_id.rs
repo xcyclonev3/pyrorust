@@ -226,3 +226,27 @@ fn random_ids_from_pyrofork_roundtrip() {
     }
     assert_eq!(n, 120);
 }
+
+#[test]
+fn zero_runs_longer_than_255_are_encoded_in_pieces() {
+    use pyrorust::file_id::{rle_decode, rle_encode};
+    for n in [254usize, 255, 256, 510, 511, 1000] {
+        let mut data = vec![7u8];
+        data.extend(vec![0u8; n]);
+        data.push(9);
+        let encoded = rle_encode(&data);
+        assert!(encoded.len() < 16, "{n}: {encoded:?}");
+        assert_eq!(rle_decode(&encoded), data, "{n}");
+    }
+    // pyrofork's encoding where it has one (runs up to 255).
+    assert_eq!(rle_encode(&[1, 0, 0, 0, 2, 0]), [1, 0, 3, 2, 0, 1]);
+    // A photo id with a file reference of 300 zeros (pyrofork can't encode
+    // it, D185) is read back as written.
+    let mut id = FileId::decode(
+        "AgACAgIAAx0CAAGgr9AAAgmZX7b7IPLRl8NcV3EJkzHwI1gwT-oAAq2nMRuBpLlJPJY-URZfhTkgfeqKEAADAQADAgADbQADAZ8BAAEeBA",
+    )
+    .unwrap();
+    id.file_reference = vec![0; 300];
+    let again = FileId::decode(&id.encode()).unwrap();
+    assert_eq!(again, id);
+}

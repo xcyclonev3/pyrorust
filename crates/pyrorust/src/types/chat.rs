@@ -620,7 +620,7 @@ impl Chat {
     pub fn from_raw(chat: &enums::Chat) -> Option<Chat> {
         Some(match chat {
             enums::Chat::Chat(c) => {
-                let id = -c.id;
+                let id = c.id.wrapping_neg();
                 Chat {
                     title: Some(c.title.clone()),
                     is_creator: c.creator,
@@ -637,7 +637,7 @@ impl Chat {
             }
             enums::Chat::ChatForbidden(c) => Chat {
                 title: Some(c.title.clone()),
-                ..Chat::new(-c.id, ChatType::Group)
+                ..Chat::new(c.id.wrapping_neg(), ChatType::Group)
             },
             enums::Chat::Channel(c) => {
                 let id = get_channel_id(c.id);
@@ -731,7 +731,7 @@ impl Chat {
     pub fn minimal(peer: &enums::Peer) -> Chat {
         match peer {
             enums::Peer::PeerUser(p) => Chat::new(p.user_id, ChatType::Private),
-            enums::Peer::PeerChat(p) => Chat::new(-p.chat_id, ChatType::Group),
+            enums::Peer::PeerChat(p) => Chat::new(p.chat_id.wrapping_neg(), ChatType::Group),
             enums::Peer::PeerChannel(p) => {
                 Chat::new(get_channel_id(p.channel_id), ChatType::Supergroup)
             }
@@ -915,7 +915,7 @@ impl Chat {
                 return chat;
             }
             enums::ChatFull::ChatFull(f) => {
-                let mut chat = parsed(f.id, Chat::new(-f.id, ChatType::Group));
+                let mut chat = parsed(f.id, Chat::new(f.id.wrapping_neg(), ChatType::Group));
                 chat.description = Some(f.about.clone()).filter(|a| !a.is_empty());
                 chat.has_welcome_messages = f.has_welcome_messages;
                 if let enums::ChatParticipants::ChatParticipants(p) = &f.participants {

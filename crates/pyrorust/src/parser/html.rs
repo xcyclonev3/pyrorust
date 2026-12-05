@@ -560,7 +560,7 @@ fn escape16(units: &[u16]) -> Vec<u16> {
 pub fn unparse(text: &str, entities: &[MessageEntity]) -> String {
     let units: Vec<u16> = text.encode_utf16().collect();
     let mut sorted: Vec<&MessageEntity> = entities.iter().collect();
-    sorted.sort_by_key(|e| (e.offset, -e.length));
+    sorted.sort_by_key(|e| (e.offset, std::cmp::Reverse(e.length)));
     let mut offsets: Vec<(Vec<u16>, usize)> = Vec::new();
 
     fn recursive(

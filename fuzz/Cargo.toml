@@ -1,0 +1,74 @@
+[package]
+name = "pyrorust-fuzz"
+description = "cargo-fuzz targets: TL, transport framing, MTProto packets, file ids, session strings, text parsers."
+version = "0.0.0"
+edition = "2021"
+license = "LGPL-3.0-or-later"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# Not a member of the repository's workspace: built with nightly by cargo-fuzz.
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+pyrorust = { path = "../crates/pyrorust" }
+pyrorust-mtproto = { path = "../crates/pyrorust-mtproto" }
+pyrorust-storage = { path = "../crates/pyrorust-storage" }
+pyrorust-tl = { path = "../crates/pyrorust-tl" }
+
+[profile.release]
+debug = 1
+# Overflows are bugs here too: the fuzzer stops on them.
+overflow-checks = true
+
+[[bin]]
+name = "tl_any"
+path = "fuzz_targets/tl_any.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "transport"
+path = "fuzz_targets/transport.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mtproto_packet"
+path = "fuzz_targets/mtproto_packet.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "message"
+path = "fuzz_targets/message.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "text_parser"
+path = "fuzz_targets/text_parser.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "file_id"
+path = "fuzz_targets/file_id.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "session_string"
+path = "fuzz_targets/session_string.rs"
+test = false
+doc = false
+bench = false
