@@ -1,10 +1,13 @@
-//! The messages of a chat and searches in it (pyrofork
-//! `methods/messages/get_chat_history.py`, `get_chat_history_count.py`,
-//! `search_messages.py` and `search_messages_count.py`).
+//! The messages of a chat, searches in it, reading and deleting its history
+//! and its scheduled messages (pyrofork `methods/messages/get_chat_history.py`,
+//! `get_chat_history_count.py`, `search_messages.py`,
+//! `search_messages_count.py`, `read_chat_history.py`,
+//! `delete_chat_history.py`, `get_scheduled_messages.py` and
+//! `delete_scheduled_messages.py`).
 
-use pyrorust_tl::{enums, functions};
+use pyrorust_tl::{enums, functions, types};
 
-use crate::methods::messages::RawMessages;
+use crate::methods::messages::{GetMessagesOptions, MessageIds, RawMessages};
 use crate::types::{Message, MessagesFilter};
 use crate::{Client, ClientError, PeerRef};
 
@@ -46,6 +49,24 @@ pub struct SearchMessagesOptions {
     pub from_user: Option<PeerRef>,
     /// Only the messages of this thread or forum topic.
     pub thread_id: Option<i32>,
+}
+
+/// Options of [`Client::delete_chat_history`], as pyrofork's keyword
+/// arguments.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct DeleteChatHistoryOptions {
+    /// Only the messages up to this one (0: all of them).
+    pub max_id: i32,
+    /// For everyone, not only for this account.
+    pub revoke: bool,
+    /// Only clears the history (not in channels and supergroups).
+    pub just_clear: bool,
+    /// Only the messages sent from this date (unix time; not in channels
+    /// and supergroups).
+    pub min_date: Option<i32>,
+    /// Only the messages sent up to this date (unix time; not in channels
+    /// and supergroups).
+    pub max_date: Option<i32>,
 }
 
 /// pyrofork's `sleep_threshold` of each page of `get_chat_history` and
@@ -215,6 +236,167 @@ impl Client {
     ) -> Result<i32, ClientError> {
         let request = self.search_request(chat.into(), &options, 0, 1).await?;
         Ok(messages_count(self.invoke(&request).await?))
+    }
+
+    /// Marks the messages of a chat up to `max_id` (0: all of them) as read
+    /// (pyrofork `read_chat_history`): channels.readHistory in channels
+    /// and supergroups, messages.readHistory elsewhere.
+    pub async fn read_chat_history(
+        &self,
+        chat: impl Into<PeerRef>,
+        max_id: i32,
+    ) -> Result<bool, ClientError> {
+        match self.resolve_peer(chat).await? {
+            enums::InputPeer::InputPeerChannel(c) => {
+                self.invoke(&functions::channels::ReadHistory {
+                    channel: types::InputChannel {
+                        channel_id: c.channel_id,
+                        access_hash: c.access_hash,
+                    }
+                    .into(),
+                    max_id,
+                })
+                .await?;
+            }
+            peer => {
+                self.invoke(&functions::messages::ReadHistory { peer, max_id })
+                    .await?;
+            }
+        }
+        Ok(true)
+    }
+
+    /// Deletes the history of a chat (pyrofork `delete_chat_history`):
+    /// channels.deleteHistory in channels and supergroups, giving how many
+    /// messages the first update of the answer deletes; messages.deleteHistory
+    /// elsewhere, giving its `pts_count`.
+    pub async fn delete_chat_history(
+        &self,
+        chat: impl Into<PeerRef>,
+        options: DeleteChatHistoryOptions,
+    ) -> Result<i32, ClientError> {
+        match self.resolve_peer(chat).await? {
+            enums::InputPeer::InputPeerChannel(c) => {
+                let updates = self
+                    .invoke(&functions::channels::DeleteHistory {
+                        for_everyone: options.revoke,
+                        channel: types::InputChannel {
+                            channel_id: c.channel_id,
+                            access_hash: c.access_hash,
+                        }
+                        .into(),
+                        max_id: options.max_id,
+                    })
+                    .await?;
+                let first = match &updates {
+                    enums::Updates::Updates(u) => u.updates.first(),
+                    enums::Updates::UpdatesCombined(u) => u.updates.first(),
+                    _ => None,
+                };
+                let deleted = match first {
+                    Some(enums::Update::UpdateDeleteChannelMessages(u)) => u.messages.len(),
+                    Some(enums::Update::UpdateDeleteMessages(u)) => u.messages.len(),
+                    _ => 0,
+                };
+                Ok(i32::try_from(deleted).unwrap_or(i32::MAX))
+            }
+            peer => {
+                let enums::messages::AffectedHistory::AffectedHistory(r) = self
+                    .invoke(&functions::messages::DeleteHistory {
+                        just_clear: options.just_clear,
+                        revoke: options.revoke,
+                        peer,
+                        max_id: options.max_id,
+                        min_date: options.min_date,
+                        max_date: options.max_date,
+                    })
+                    .await?;
+                Ok(r.pts_count)
+            }
+        }
+    }
+
+    /// Scheduled messages of a chat (pyrofork `get_scheduled_messages`,
+    /// flood waits all waited out). As pyrofork's `parse_messages` with
+    /// `is_scheduled`, the message each one replies to in its chat (not an
+    /// external reply) is read on its own, without its replies.
+    pub async fn get_scheduled_messages(
+        &self,
+        chat: impl Into<PeerRef>,
+        message_ids: impl IntoIterator<Item = i32>,
+    ) -> Result<Vec<Message>, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let answer = self
+            .invoke_with_sleep_threshold(
+                &functions::messages::GetScheduledMessages {
+                    peer,
+                    id: message_ids.into_iter().collect(),
+                },
+                -1,
+            )
+            .await?;
+        let raw = RawMessages::from(answer);
+        let external: Vec<bool> = raw
+            .messages
+            .iter()
+            .map(|m| {
+                matches!(m, enums::Message::Message(m) if matches!(
+                    &m.reply_to,
+                    Some(enums::MessageReplyHeader::MessageReplyHeader(h)) if h.reply_from.is_some()
+                ))
+            })
+            .collect();
+        let mut messages = self.parse_messages(raw, 0, -1).await?;
+        for (message, external) in messages.iter_mut().zip(external) {
+            let (false, Some(reply_id), Some(chat)) =
+                (external, message.reply_to_message_id, message.chat.as_ref())
+            else {
+                continue;
+            };
+            let replied = self
+                .get_messages(
+                    chat.id,
+                    MessageIds::Ids(vec![reply_id]),
+                    GetMessagesOptions {
+                        replies: 0,
+                        sleep_threshold: -1,
+                    },
+                )
+                .await?;
+            message.reply_to_message = replied.into_iter().next().map(Box::new);
+        }
+        Ok(messages)
+    }
+
+    /// Deletes scheduled messages of a chat; the ids the answer says were
+    /// deleted (pyrofork `delete_scheduled_messages`; none when Telegram
+    /// answers that there were too many updates).
+    pub async fn delete_scheduled_messages(
+        &self,
+        chat: impl Into<PeerRef>,
+        message_ids: impl IntoIterator<Item = i32>,
+    ) -> Result<Vec<i32>, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let answer = self
+            .invoke(&functions::messages::DeleteScheduledMessages {
+                peer,
+                id: message_ids.into_iter().collect(),
+            })
+            .await?;
+        let updates = match answer {
+            enums::Updates::Updates(u) => u.updates,
+            enums::Updates::UpdatesCombined(u) => u.updates,
+            enums::Updates::UpdateShort(u) => vec![u.update],
+            _ => Vec::new(),
+        };
+        Ok(updates
+            .into_iter()
+            .filter_map(|u| match u {
+                enums::Update::UpdateDeleteScheduledMessages(u) => Some(u.messages),
+                _ => None,
+            })
+            .flatten()
+            .collect())
     }
 }
 

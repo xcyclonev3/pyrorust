@@ -52,7 +52,9 @@ pub use methods::ephemeral_messages::{
 pub use methods::files::{download_path, DownloadOptions, FileDownload, Progress, UploadSource};
 pub use methods::folders::UpdateFolderOptions;
 pub use methods::forward::ForwardOptions;
-pub use methods::history::{GetChatHistoryOptions, SearchMessagesOptions};
+pub use methods::history::{
+    DeleteChatHistoryOptions, GetChatHistoryOptions, SearchMessagesOptions,
+};
 pub use methods::input_media::{EditMessageMediaOptions, SendMediaGroupOptions};
 pub use methods::invite_links::{CreateChatInviteLinkOptions, EditChatInviteLinkOptions};
 pub use methods::media::{
