@@ -232,6 +232,45 @@ impl StoryItem {
     }
 }
 
+/// The story of a message (pyrofork `MessageStory`, D136): its poster, read
+/// from the message's users and chats (else from Telegram), and its id; for
+/// a user account, the story itself (pyrofork's `Message.story` is then the
+/// story instead).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MessageStory {
+    /// The user who posted it.
+    pub from_user: Option<User>,
+    /// The channel that posted it.
+    pub sender_chat: Option<Chat>,
+    /// Its id.
+    pub story_id: i32,
+    /// The story, read with get_stories when the account is a user.
+    pub story: Option<Box<StoryItem>>,
+}
+
+impl MessageStory {
+    /// The part of pyrofork's `MessageStory._parse` that needs no request.
+    pub(crate) fn from_raw(
+        s: &types::MessageMediaStory,
+        users: &std::collections::HashMap<i64, enums::User>,
+        chats: &std::collections::HashMap<i64, enums::Chat>,
+    ) -> MessageStory {
+        let (from_user, sender_chat) = match &s.peer {
+            enums::Peer::PeerChannel(p) => {
+                (None, chats.get(&p.channel_id).and_then(Chat::from_raw))
+            }
+            enums::Peer::PeerUser(p) => (users.get(&p.user_id).and_then(User::from_raw), None),
+            enums::Peer::PeerChat(_) => (None, None),
+        };
+        MessageStory {
+            from_user,
+            sender_chat,
+            story_id: s.id,
+            story: None,
+        }
+    }
+}
+
 /// A link to a story (pyrofork `ExportedStoryLink`).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ExportedStoryLink {

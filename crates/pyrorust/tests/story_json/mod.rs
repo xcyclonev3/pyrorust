@@ -204,6 +204,7 @@ pub fn normalise(body: &[u8]) -> Vec<u8> {
         _ if id == functions::users::GetUsers::CONSTRUCTOR_ID => 12,
         _ if id == functions::channels::GetChannels::CONSTRUCTOR_ID => 12,
         _ if id == functions::channels::GetFullChannel::CONSTRUCTOR_ID => 4,
+        _ if id == functions::channels::GetMessages::CONSTRUCTOR_ID => 4,
         _ => return body,
     };
     for (peer, input) in [

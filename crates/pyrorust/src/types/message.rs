@@ -9,9 +9,9 @@ use crate::parser;
 use crate::types::{
     Animation, Audio, Chat, ChatType, Contact, Dice, Document, DocumentMedia, Downloadable, Game,
     Gift, GiftCode, GiftedPremium, Invoice, Location, MediaFile, MessageEntity, MessageReactions,
-    PaidMedia, PaidMessagePriceChanged, PaymentRefunded, Photo, Poll, ReplyMarkup, RichMessage,
-    Sticker, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted,
-    TodoTasksIncompleted, User, Venue, Video, VideoNote, Voice, Widget,
+    MessageStory, PaidMedia, PaidMessagePriceChanged, PaymentRefunded, Photo, Poll, ReplyMarkup,
+    RichMessage, Sticker, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded,
+    TodoTasksCompleted, TodoTasksIncompleted, User, Venue, Video, VideoNote, Voice, Widget,
 };
 use crate::utils::{get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -456,6 +456,9 @@ pub struct Message {
     pub todo: Option<TodoList>,
     /// The HTML widget (boxed: it is large and rare).
     pub widget: Option<Box<Widget>>,
+    /// The story of the message (pyrofork `Message.story`, D136): its poster
+    /// and id, and the story itself when the account is a user.
+    pub story: Option<Box<MessageStory>>,
     /// Service message: tasks added to a to-do list.
     pub todo_tasks_added: Option<TodoTasksAdded>,
     /// Service message: the chat's new photo (boxed: it is large and rare).
@@ -706,6 +709,9 @@ impl Message {
                 Self::set_reply(&mut out, &m.reply_to);
                 if let Some(media) = &m.media {
                     out.set_media_objects(media);
+                }
+                if let Some(enums::MessageMedia::MessageMediaStory(s)) = &m.media {
+                    out.story = Some(Box::new(MessageStory::from_raw(s, users, chats)));
                 }
                 if let Some(enums::MessageMedia::MessageMediaToDo(t)) = &m.media {
                     out.todo = Some(TodoList::from_raw(t, users));

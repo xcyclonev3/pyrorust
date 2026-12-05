@@ -7,10 +7,10 @@
 use pyrorust_tl::{enums, functions};
 
 use crate::types::{
-    Chat, ExportedStoryLink, MediaArea, MediaAreaChannelPost, MediaAreaCoordinates, Story,
+    Chat, ExportedStoryLink, MediaArea, MediaAreaChannelPost, MediaAreaCoordinates, Message, Story,
     StoryDeleted, StoryForwardHeader, StoryItem, StorySkipped, User,
 };
-use crate::utils::{get_channel_id, input_channel};
+use crate::utils::{get_channel_id, input_channel, peer_id};
 use crate::{Client, ClientError, PeerRef};
 
 /// Whose story it is, from the peer pyrofork parses it with.
@@ -182,6 +182,46 @@ impl Client {
             out.push(self.parse_story(item, owner).await?);
         }
         Ok(out)
+    }
+
+    /// The rest of pyrofork's `MessageStory._parse`: the poster when the
+    /// message doesn't carry it, then, for a user account, the story itself.
+    /// A failure leaves what was read, as pyrofork's (logged).
+    pub(crate) async fn complete_message_story(&self, raw: &enums::Message, message: &mut Message) {
+        let enums::Message::Message(m) = raw else {
+            return;
+        };
+        let Some(enums::MessageMedia::MessageMediaStory(s)) = &m.media else {
+            return;
+        };
+        let Some(story) = message.story.as_deref_mut() else {
+            return;
+        };
+        let result: Result<(), ClientError> = async {
+            match &s.peer {
+                enums::Peer::PeerChannel(p) if story.sender_chat.is_none() => {
+                    story.sender_chat = self.story_channel(p.channel_id).await?;
+                }
+                enums::Peer::PeerUser(p) if story.from_user.is_none() => {
+                    story.from_user = self.story_user(p.user_id).await?;
+                }
+                _ => {}
+            }
+            let is_bot = match self.me() {
+                Some(me) => me.is_bot,
+                None => matches!(self.with_storage(|s| s.is_bot()), Ok(Ok(Some(true)))),
+            };
+            if !is_bot {
+                // Boxed: reading a story may read a chat, and its pinned message.
+                let read = Box::pin(self.get_stories(peer_id(&s.peer), &[s.id])).await?;
+                story.story = read.into_iter().next().map(Box::new);
+            }
+            Ok(())
+        }
+        .await;
+        if let Err(error) = result {
+            tracing::debug!(%error, story_id = s.id, "the story of a message can't be read");
+        }
     }
 
     /// Stories of a chat by id (pyrofork `get_stories`; one id is a list of

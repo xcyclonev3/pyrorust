@@ -277,6 +277,9 @@ impl Client {
             .iter()
             .map(|m| Message::from_raw(m, &users, &chats))
             .collect();
+        for (raw, message) in raw.messages.iter().zip(parsed.iter_mut()) {
+            self.complete_message_story(raw, message).await;
+        }
         for message in &parsed {
             self.cache_message(message);
         }
@@ -377,6 +380,7 @@ impl Client {
         users: &HashMap<i64, enums::User>,
         chats: &HashMap<i64, enums::Chat>,
     ) -> Message {
+        self.complete_message_story(raw, &mut message).await;
         let Some(chat_id) = message.chat.as_ref().map(|c| c.id) else {
             return message;
         };
