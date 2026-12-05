@@ -38,6 +38,7 @@ pub mod posts;
 pub mod pyromod;
 pub mod rich_messages;
 pub mod search;
+pub mod sticker_names;
 pub mod stickers;
 pub mod stories;
 pub mod story_posts;

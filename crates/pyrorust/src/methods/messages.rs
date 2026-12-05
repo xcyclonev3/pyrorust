@@ -319,6 +319,7 @@ impl Client {
             }
             self.forget_edited_topic(raw, message);
             self.complete_message_story(raw, message).await;
+            self.name_message_stickers(message).await;
         }
         for message in &parsed {
             self.cache_message(message);
@@ -512,6 +513,7 @@ impl Client {
     ) -> Message {
         self.forget_edited_topic(raw, &message);
         self.complete_message_story(raw, &mut message).await;
+        self.name_message_media(&mut message).await;
         let Some(chat_id) = message.chat.as_ref().map(|c| c.id) else {
             return message;
         };
@@ -539,6 +541,7 @@ impl Client {
                         }
                     }
                 }
+                self.name_external_reply(&mut message).await;
                 if let Some(thread) = topic_thread(raw, &message).filter(|_| fetch_topic) {
                     message.topic = self
                         .read_message_topic(chat_id, message.id, thread)

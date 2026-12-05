@@ -173,11 +173,12 @@ impl Client {
                     self.invoke_with_sleep_threshold(&request, 60).await?;
                 let users = users_by_id(r.users);
                 let chats = chats_by_id(r.chats);
-                let gifts = r
+                let mut gifts: Vec<Gift> = r
                     .gifts
                     .iter()
                     .map(|g| Gift::from_raw(g, &users, &chats))
                     .collect();
+                self.name_gifts(&mut gifts).await;
                 Ok((gifts, r.next_offset))
             }
         })
@@ -280,11 +281,12 @@ impl Client {
                 .await?;
             let users = users_by_id(r.users);
             let chats = chats_by_id(r.chats);
-            let gifts = r
+            let mut gifts: Vec<Gift> = r
                 .gifts
                 .iter()
                 .map(|enums::SavedStarGift::SavedStarGift(g)| Gift::from_saved(g, &users, &chats))
                 .collect();
+            self.name_gifts(&mut gifts).await;
             Ok((gifts, r.next_offset))
         })
         .await
@@ -332,7 +334,13 @@ impl Client {
             .invoke(&functions::payments::CraftStarGift { stargift })
             .await
         {
-            Ok(updates) => Ok(CraftGiftResult::from_updates(&updates)),
+            Ok(updates) => {
+                let mut result = CraftGiftResult::from_updates(&updates);
+                if let Some(gift) = result.as_mut().and_then(|r| r.gift.as_mut()) {
+                    self.name_gift(gift).await;
+                }
+                Ok(result)
+            }
             Err(e) => match e.rpc().and_then(CraftGiftResult::from_error) {
                 Some(result) => Ok(Some(result)),
                 None => Err(e),

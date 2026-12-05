@@ -9,6 +9,7 @@ use std::hash::Hash;
 #[derive(Debug, Clone)]
 pub struct Cache<K, V> {
     capacity: usize,
+    dropped: usize,
     next: u64,
     entries: HashMap<K, (u64, V)>,
     order: BTreeMap<u64, K>,
@@ -17,8 +18,16 @@ pub struct Cache<K, V> {
 impl<K: Hash + Eq + Clone, V> Cache<K, V> {
     /// An empty cache keeping at most `capacity` entries.
     pub fn new(capacity: usize) -> Self {
+        Self::dropping(capacity, capacity / 2 + 1)
+    }
+
+    /// An empty cache keeping at most `capacity` entries, dropping the
+    /// oldest `dropped` when it grows past it (pyrofork `Sticker.cache`:
+    /// 250 and 50).
+    pub fn dropping(capacity: usize, dropped: usize) -> Self {
         Cache {
             capacity,
+            dropped,
             next: 0,
             entries: HashMap::new(),
             order: BTreeMap::new(),
@@ -30,8 +39,8 @@ impl<K: Hash + Eq + Clone, V> Cache<K, V> {
         self.entries.get(key).map(|(_, v)| v)
     }
 
-    /// Sets `key` (as the newest entry), then drops the oldest
-    /// `capacity / 2 + 1` entries if the cache is over capacity.
+    /// Sets `key` (as the newest entry), then drops the oldest entries
+    /// (`capacity / 2 + 1` by default) if the cache is over capacity.
     pub fn insert(&mut self, key: K, value: V) {
         if let Some((stamp, _)) = self.entries.remove(&key) {
             self.order.remove(&stamp);
@@ -41,7 +50,7 @@ impl<K: Hash + Eq + Clone, V> Cache<K, V> {
         self.order.insert(stamp, key.clone());
         self.entries.insert(key, (stamp, value));
         if self.entries.len() > self.capacity {
-            for _ in 0..(self.capacity / 2 + 1) {
+            for _ in 0..self.dropped {
                 let Some((_, oldest)) = self.order.pop_first() else {
                     break;
                 };

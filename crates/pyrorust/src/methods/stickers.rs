@@ -129,7 +129,8 @@ impl Client {
     }
 
     /// The custom emoji stickers a forum topic can have as icon (pyrofork
-    /// `get_forum_topic_icon_stickers`; without their set's name, D112).
+    /// `get_forum_topic_icon_stickers`): the set's name is kept, as
+    /// pyrofork's, so only the stickers of other sets read theirs (D165).
     pub async fn get_forum_topic_icon_stickers(&self) -> Result<Vec<Sticker>, ClientError> {
         let answer = self
             .invoke(&functions::messages::GetStickerSet {
@@ -142,13 +143,17 @@ impl Client {
                 "the sticker set was not modified",
             ));
         };
-        Ok(r.documents
+        self.keep_sticker_set_name(&r.set);
+        let mut stickers: Vec<Sticker> = r
+            .documents
             .iter()
             .filter_map(|d| match d {
                 enums::Document::Document(d) => Sticker::from_document(d),
                 enums::Document::DocumentEmpty(_) => None,
             })
-            .collect())
+            .collect();
+        self.name_stickers(&mut stickers).await;
+        Ok(stickers)
     }
 
     /// Sets the sticker set of a supergroup (pyrofork

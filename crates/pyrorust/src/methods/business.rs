@@ -603,8 +603,16 @@ impl Client {
             let next_offset = r.next_offset;
             let users = users_by_id(r.users);
             let chats = chats_by_id(r.chats);
-            for enums::SavedStarGift::SavedStarGift(g) in &r.gifts {
-                out.push(Gift::from_saved(g, &users, &chats));
+            // pyrofork parses the whole page (reading its sticker set names)
+            // before it yields the gifts.
+            let mut page: Vec<Gift> = r
+                .gifts
+                .iter()
+                .map(|enums::SavedStarGift::SavedStarGift(g)| Gift::from_saved(g, &users, &chats))
+                .collect();
+            self.name_gifts(&mut page).await;
+            for gift in page {
+                out.push(gift);
                 if out.len() >= total {
                     return Ok(out);
                 }

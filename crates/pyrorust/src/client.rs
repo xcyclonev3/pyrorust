@@ -239,6 +239,11 @@ type Packet = RawUpdate;
 /// Topics kept for the messages of updates (pyrofork `MAX_TOPIC_CACHE_SIZE`).
 const MAX_TOPIC_CACHE_SIZE: usize = 1000;
 
+/// Sticker set names kept (pyrofork `Sticker.cache`: past 250, the oldest
+/// 50 are dropped).
+const MAX_STICKER_SET_NAMES: usize = 250;
+const DROPPED_STICKER_SET_NAMES: usize = 50;
+
 /// A topic read for the messages of updates (none when it couldn't be),
 /// and when it expires.
 pub(crate) type TopicEntry = (std::time::Instant, Option<crate::types::ForumTopic>);
@@ -278,6 +283,9 @@ pub(crate) struct Inner {
     /// The topics read for the messages of updates, by (chat id, thread id),
     /// with when they expire (pyrofork `topic_cache`).
     pub(crate) topic_cache: Mutex<crate::cache::Cache<(i64, i32), TopicEntry>>,
+    /// The names of the sticker sets read, by set id and access hash
+    /// (pyrofork `Sticker.cache`, kept per client: D165).
+    pub(crate) sticker_set_names: Mutex<crate::cache::Cache<(i64, i64), String>>,
     /// Sessions for file transfers by data center, kept for the next ones
     /// (pyrofork `media_sessions`).
     pub(crate) media_sessions: tokio::sync::Mutex<HashMap<i32, Session>>,
@@ -349,6 +357,10 @@ impl Client {
                 message_cache: Mutex::new(crate::cache::Cache::new(cache_size)),
                 reads_flood_until: Mutex::new(None),
                 topic_cache: Mutex::new(crate::cache::Cache::new(MAX_TOPIC_CACHE_SIZE)),
+                sticker_set_names: Mutex::new(crate::cache::Cache::dropping(
+                    MAX_STICKER_SET_NAMES,
+                    DROPPED_STICKER_SET_NAMES,
+                )),
                 media_sessions: tokio::sync::Mutex::new(HashMap::new()),
                 dc_sessions: tokio::sync::Mutex::new(HashMap::new()),
                 business_connections: Mutex::new(crate::cache::Cache::new(business_cache_size)),
@@ -655,6 +667,24 @@ impl Client {
             query.message = Some(Box::new(
                 self.callback_message(q, &raw.users, &raw.chats).await,
             ));
+        }
+        // The names of the sticker sets, where pyrofork parses stickers.
+        match &mut parsed {
+            Update::Poll(poll) => self.name_poll(poll).await,
+            Update::GuestQuery(query) => {
+                for message in query.reference_messages.iter_mut().flatten() {
+                    self.name_message_stickers(message).await;
+                }
+                self.name_message_stickers(&mut query.message).await;
+            }
+            Update::CallbackQuery(query)
+                if matches!(raw.update, U::UpdateBusinessBotCallbackQuery(_)) =>
+            {
+                if let Some(message) = &mut query.message {
+                    self.name_message_stickers(message).await;
+                }
+            }
+            _ => {}
         }
         if let (
             Some(raw_message),

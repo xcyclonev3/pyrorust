@@ -120,13 +120,16 @@ impl Client {
         let enums::payments::StarGifts::StarGifts(r) = answer else {
             return Err(ClientError::UnexpectedAnswer("starGiftsNotModified"));
         };
-        Ok(r.gifts
+        let mut gifts: Vec<Gift> = r
+            .gifts
             .iter()
             .filter_map(|g| match g {
                 enums::StarGift::StarGift(g) => Some(Gift::from_regular(g)),
                 enums::StarGift::StarGiftUnique(_) => None,
             })
-            .collect())
+            .collect();
+        self.name_gifts(&mut gifts).await;
+        Ok(gifts)
     }
 
     /// Reads the payment form of a Stars invoice and pays it (pyrofork's
@@ -214,8 +217,16 @@ impl Client {
             let next_offset = r.next_offset;
             let users = users_by_id(r.users);
             let chats = chats_by_id(r.chats);
-            for enums::SavedStarGift::SavedStarGift(g) in &r.gifts {
-                out.push(Gift::from_saved(g, &users, &chats));
+            // pyrofork parses the whole page (reading its sticker set names)
+            // before it yields the gifts.
+            let mut page: Vec<Gift> = r
+                .gifts
+                .iter()
+                .map(|enums::SavedStarGift::SavedStarGift(g)| Gift::from_saved(g, &users, &chats))
+                .collect();
+            self.name_gifts(&mut page).await;
+            for gift in page {
+                out.push(gift);
                 if out.len() >= total {
                     return Ok(out);
                 }
@@ -388,7 +399,9 @@ impl Client {
             .await?;
         let users = users_by_id(r.users);
         let chats = chats_by_id(r.chats);
-        Ok(Gift::from_raw(&r.gift, &users, &chats))
+        let mut gift = Gift::from_raw(&r.gift, &users, &chats);
+        self.name_gift(&mut gift).await;
+        Ok(gift)
     }
 }
 

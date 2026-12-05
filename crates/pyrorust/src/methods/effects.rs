@@ -56,13 +56,17 @@ impl Client {
                 enums::Document::DocumentEmpty(_) => None,
             })
             .collect();
-        Ok(r.effects
-            .iter()
-            .map(|e| {
-                let enums::AvailableEffect::AvailableEffect(raw) = e;
-                AvailableEffect::from_raw(e, documents.get(&raw.effect_sticker_id).copied())
-            })
-            .collect())
+        let mut effects = Vec::with_capacity(r.effects.len());
+        for e in &r.effects {
+            let enums::AvailableEffect::AvailableEffect(raw) = e;
+            let mut effect =
+                AvailableEffect::from_raw(e, documents.get(&raw.effect_sticker_id).copied());
+            if let Some(sticker) = &mut effect.sticker {
+                self.name_sticker(sticker).await;
+            }
+            effects.push(effect);
+        }
+        Ok(effects)
     }
 
     /// The stickers of custom emojis (pyrofork `get_custom_emoji_stickers`;
@@ -77,7 +81,7 @@ impl Client {
                 document_id: custom_emoji_ids.to_vec(),
             })
             .await?;
-        documents
+        let mut stickers = documents
             .iter()
             .map(|d| match d {
                 enums::Document::Document(d) => Sticker::from_document(d),
@@ -88,7 +92,9 @@ impl Client {
                     "a custom emoji that isn't a sticker",
                 ))
             })
-            .collect()
+            .collect::<Result<Vec<_>, _>>()?;
+        self.name_stickers(&mut stickers).await;
+        Ok(stickers)
     }
 
     /// The state of the stake dice game (pyrofork `get_stake_dice_state`).

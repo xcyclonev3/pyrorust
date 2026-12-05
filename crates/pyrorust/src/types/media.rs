@@ -147,8 +147,7 @@ pub struct Voice {
     pub waveform: Option<Vec<u8>>,
 }
 
-/// A sticker (pyrofork `types.Sticker`, without the set name pyrofork reads
-/// from Telegram: see `set_id`).
+/// A sticker (pyrofork `types.Sticker`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Sticker {
     /// Ids, type, size, date, thumbnails.
@@ -171,8 +170,11 @@ pub struct Sticker {
     pub mask_position: Option<MaskPosition>,
     /// Original file name.
     pub file_name: Option<String>,
-    /// The id and access hash of its set (pyrofork reads its name from them).
+    /// The id and access hash of its set.
     pub set_id: Option<(i64, i64)>,
+    /// The short name of its set, read by the client from `set_id` (none
+    /// when it can't be read, or before the client reads it: D165).
+    pub set_name: Option<String>,
 }
 
 /// A shared contact (pyrofork `types.Contact`).
@@ -612,6 +614,7 @@ impl Sticker {
             mask_position,
             file_name: document_file_name(doc),
             set_id,
+            set_name: None,
         })
     }
 }
