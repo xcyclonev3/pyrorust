@@ -12,6 +12,7 @@ pub mod ephemeral_messages;
 pub mod files;
 pub mod folders;
 pub mod forward;
+pub mod history;
 pub mod inline_edit;
 pub mod input_media;
 pub mod invite_links;
