@@ -181,12 +181,13 @@ impl Client {
             let (text, entities) = match caption {
                 Some(caption) => self.parse_caption(caption, options.parse_mode, None)?,
                 // The original text isn't markup: its formatting comes from
-                // the entities.
+                // the entities, but the mentions of users this account can't
+                // reach (pyrofork `utils.reachable_entities`).
                 None => self.parse_text(
                     message.caption.as_deref().unwrap_or(""),
                     &SendOptions {
                         parse_mode: Some(ParseMode::Disabled),
-                        entities: Some(message.entities.clone()),
+                        entities: Some(self.reachable_entities(&message.entities).await?),
                         ..SendOptions::default()
                     },
                 )?,
