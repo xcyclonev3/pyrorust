@@ -10,6 +10,7 @@ mod chat_action;
 mod chat_event;
 mod chat_member;
 mod dialog;
+mod effects;
 mod ephemeral_message;
 mod folder;
 mod forum_topic;
@@ -52,6 +53,7 @@ pub use chat_member::{
     ChatMemberStatus, ChatMemberUpdated, ChatMembersFilter, ChatPermissions,
 };
 pub use dialog::{Dialog, DraftMessage};
+pub use effects::{AvailableEffect, StakeDiceState};
 pub use ephemeral_message::EphemeralMessage;
 pub use folder::{ExportedFolderLink, Folder, FolderColor, FolderUpdate};
 pub use forum_topic::{ForumTopic, Peer};

@@ -552,6 +552,54 @@ pub enum DocumentMedia {
     Document(Document),
 }
 
+impl Sticker {
+    /// pyrofork `Sticker._parse` of a document: its sticker attribute, else
+    /// its custom emoji attribute (whose `text_color` is
+    /// `needs_repainting`, and the document id `custom_emoji_id`); `None`
+    /// with neither (pyrofork: KeyError).
+    pub fn from_document(doc: &types::Document) -> Option<Sticker> {
+        use enums::DocumentAttribute as D;
+        let sticker = doc.attributes.iter().rev().find_map(|a| match a {
+            D::DocumentAttributeSticker(s) => Some((s.alt.clone(), &s.stickerset, None)),
+            _ => None,
+        });
+        let emoji = || {
+            doc.attributes.iter().rev().find_map(|a| match a {
+                D::DocumentAttributeCustomEmoji(e) => {
+                    Some((e.alt.clone(), &e.stickerset, Some(e.text_color)))
+                }
+                _ => None,
+            })
+        };
+        let (alt, set, repaint) = sticker.or_else(emoji)?;
+        let video = doc.attributes.iter().rev().find_map(|a| match a {
+            D::DocumentAttributeVideo(v) => Some((v.w, v.h)),
+            _ => None,
+        });
+        let image = doc.attributes.iter().rev().find_map(|a| match a {
+            D::DocumentAttributeImageSize(s) => Some((s.w, s.h)),
+            _ => None,
+        });
+        let (width, height) = image.or(video).unwrap_or((512, 512));
+        let set_id = match set {
+            enums::InputStickerSet::InputStickerSetID(s) => Some((s.id, s.access_hash)),
+            _ => None,
+        };
+        Some(Sticker {
+            info: DocumentInfo::new(doc, FileType::Sticker, true),
+            width,
+            height,
+            is_animated: doc.mime_type == "application/x-tgsticker",
+            is_video: doc.mime_type == "video/webm",
+            emoji: Some(alt).filter(|a| !a.is_empty()),
+            custom_emoji_id: repaint.map(|_| doc.id),
+            needs_repainting: repaint,
+            file_name: document_file_name(doc),
+            set_id,
+        })
+    }
+}
+
 impl DocumentMedia {
     /// pyrofork's document branch of `Message._parse`.
     pub fn from_raw(doc: &types::Document, ttl_seconds: Option<i32>) -> DocumentMedia {
@@ -568,35 +616,12 @@ impl DocumentMedia {
         if last(&|a| matches!(a, D::DocumentAttributeAnimated)).is_some() {
             return DocumentMedia::Animation(Animation::from_document(doc, video, file_name));
         }
-        let sticker = doc.attributes.iter().rev().find_map(|a| match a {
-            D::DocumentAttributeSticker(s) => Some((s.alt.clone(), &s.stickerset)),
-            _ => None,
-        });
         // pyrofork types a document as a sticker by its sticker attribute, and
         // then reads that attribute (custom emoji attributes come second).
-        if let Some((alt, set)) = sticker {
-            let repaint: Option<bool> = None;
-            let image = doc.attributes.iter().rev().find_map(|a| match a {
-                D::DocumentAttributeImageSize(s) => Some((s.w, s.h)),
-                _ => None,
-            });
-            let (width, height) = image.or(video.map(|v| (v.w, v.h))).unwrap_or((512, 512));
-            let set_id = match set {
-                enums::InputStickerSet::InputStickerSetID(s) => Some((s.id, s.access_hash)),
-                _ => None,
-            };
-            return DocumentMedia::Sticker(Sticker {
-                info: DocumentInfo::new(doc, FileType::Sticker, true),
-                width,
-                height,
-                is_animated: doc.mime_type == "application/x-tgsticker",
-                is_video: doc.mime_type == "video/webm",
-                emoji: Some(alt).filter(|a| !a.is_empty()),
-                custom_emoji_id: repaint.map(|_| doc.id),
-                needs_repainting: repaint,
-                file_name,
-                set_id,
-            });
+        if last(&|a| matches!(a, D::DocumentAttributeSticker(_))).is_some() {
+            if let Some(sticker) = Sticker::from_document(doc) {
+                return DocumentMedia::Sticker(sticker);
+            }
         }
         if let Some(v) = video {
             return if v.round_message {

@@ -10,6 +10,7 @@ pub mod chats;
 pub mod copy;
 pub mod dialogs;
 pub mod drafts;
+pub mod effects;
 pub mod ephemeral_messages;
 pub mod files;
 pub mod folders;
