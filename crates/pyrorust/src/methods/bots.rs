@@ -2,21 +2,49 @@
 //! inline queries, bot commands, the bot's info, menu button and default
 //! administrator rights, bot usernames, verifications and emoji statuses,
 //! the bots a user manages, answers to web app, guest and join request
-//! queries, callback answers.
+//! queries, callback answers, inline bot results.
 
 use pyrorust_tl::{enums, functions, types};
 
+use crate::client::random_id;
 use crate::file_id::{FileId, FileLocation};
 use crate::methods::media_misc::accuracy_radius;
 use crate::parser::ParseMode;
+use crate::reply::ReplyParams;
 use crate::types::{
     pack_inline_message_id, BotAccessSettings, BotCommand, BotCommandScope, BotInfo,
     ChatJoinResultType, ChatPrivileges, InlineKeyboardMarkup, InlineQueryResult,
-    InputMessageContent, MenuButton, MessageEntity, ReplyMarkup, SentWebAppMessage, User,
+    InputMessageContent, MenuButton, Message, MessageEntity, ReplyMarkup, SentWebAppMessage, User,
 };
 use crate::utils::input_user;
 use crate::{Client, ClientError, PeerRef, SendOptions};
 use pyrorust_errors::RpcErrorKind;
+
+/// Options of [`Client::send_inline_bot_result`], as pyrofork's keyword
+/// arguments.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SendInlineBotResultOptions {
+    /// Send silently.
+    pub disable_notification: bool,
+    /// Send in this forum topic / thread.
+    pub message_thread_id: Option<i32>,
+    /// Reply to this message.
+    pub reply_to_message_id: Option<i32>,
+    /// The chat of the replied message, when it is another chat.
+    pub reply_to_chat_id: Option<PeerRef>,
+    /// Reply to this story of the chat.
+    pub reply_to_story_id: Option<i32>,
+    /// The quoted part of the replied message.
+    pub quote_text: Option<String>,
+    /// How to parse the quote (the client's default without one).
+    pub parse_mode: Option<ParseMode>,
+    /// The entities of the quote, instead of parsing it.
+    pub quote_entities: Option<Vec<MessageEntity>>,
+    /// Where the quote starts in the replied message (UTF-16 units).
+    pub quote_offset: Option<i32>,
+    /// Schedule the message (unix time).
+    pub schedule_date: Option<i32>,
+}
 
 /// What [`Client::set_bot_info`] changes, as pyrofork's keyword
 /// arguments: what is `None` stays.
@@ -1355,6 +1383,84 @@ impl Client {
             timeout,
         )
         .await
+    }
+
+    /// The results of an inline bot for a query, as Telegram gives them
+    /// (pyrofork `get_inline_bot_results`, which returns the raw type too);
+    /// the location only with both coordinates. A bot that doesn't answer
+    /// in time is the RPC error Timeout (-503), retried as a 503 first, as
+    /// pyrofork (its TimeoutError for it is never raised).
+    pub async fn get_inline_bot_results(
+        &self,
+        bot: impl Into<PeerRef>,
+        query: &str,
+        offset: &str,
+        latitude: Option<f64>,
+        longitude: Option<f64>,
+    ) -> Result<enums::messages::BotResults, ClientError> {
+        let bot = input_bot(self, bot.into()).await?;
+        let geo_point = match (latitude, longitude) {
+            (Some(lat), Some(long)) => Some(
+                types::InputGeoPoint {
+                    lat,
+                    long,
+                    accuracy_radius: None,
+                }
+                .into(),
+            ),
+            _ => None,
+        };
+        self.invoke(&functions::messages::GetInlineBotResults {
+            bot,
+            peer: enums::InputPeer::InputPeerSelf,
+            geo_point,
+            query: query.to_string(),
+            offset: offset.to_string(),
+        })
+        .await
+    }
+
+    /// Sends a result of an inline bot's answer as a message (pyrofork
+    /// `send_inline_bot_result`): the message sent, `None` when the answer
+    /// has none.
+    pub async fn send_inline_bot_result(
+        &self,
+        chat: impl Into<PeerRef>,
+        query_id: i64,
+        result_id: &str,
+        options: SendInlineBotResultOptions,
+    ) -> Result<Option<Message>, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let params = ReplyParams {
+            reply_to_message_id: options.reply_to_message_id,
+            message_thread_id: options.message_thread_id,
+            reply_to_story_id: options.reply_to_story_id,
+            reply_to_chat_id: options.reply_to_chat_id.as_ref(),
+            quote_text: options.quote_text.as_deref(),
+            quote_entities: options.quote_entities.as_deref(),
+            quote_offset: options.quote_offset,
+            parse_mode: options.parse_mode,
+            ..ReplyParams::default()
+        };
+        let reply_to = self.reply_to(&peer, params).await?;
+        let answer = self
+            .invoke(&functions::messages::SendInlineBotResult {
+                silent: options.disable_notification,
+                background: false,
+                clear_draft: false,
+                hide_via: false,
+                peer,
+                reply_to,
+                random_id: random_id(),
+                query_id,
+                id: result_id.to_string(),
+                schedule_date: options.schedule_date,
+                send_as: None,
+                quick_reply_shortcut: None,
+                allow_paid_stars: None,
+            })
+            .await?;
+        Ok(self.new_messages(&answer, false).await.into_iter().next())
     }
 }
 
