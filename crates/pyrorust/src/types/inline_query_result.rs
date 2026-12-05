@@ -3,7 +3,7 @@
 //! [`crate::Client::answer_inline_query`].
 
 use crate::parser::ParseMode;
-use crate::types::{InlineKeyboardMarkup, InputRichMessage, MessageEntity};
+use crate::types::{InlineKeyboardMarkup, InputRichMessage, LabeledPrice, MessageEntity};
 
 /// A text message (pyrofork `InputTextMessageContent`).
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -88,6 +88,74 @@ pub struct InputRichMessageContent {
     pub rich_message: InputRichMessage,
 }
 
+/// An invoice (pyrofork `InputInvoiceMessageContent`, D166).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct InputInvoiceMessageContent {
+    /// The product's name.
+    pub title: String,
+    /// Its description.
+    pub description: String,
+    /// The bot's own payload, which the payment updates carry (pyrofork's
+    /// `str` is its UTF-8 bytes).
+    pub payload: Vec<u8>,
+    /// The currency (`XTR` for Telegram Stars).
+    pub currency: String,
+    /// The parts of the price.
+    pub prices: Vec<LabeledPrice>,
+    /// The payment provider's token (sent empty when `None`; pyrofork
+    /// needs one, an empty one for Telegram Stars).
+    pub provider_token: Option<String>,
+    /// The most a tip can be (not sent, as pyrofork's).
+    pub max_tip_amount: Option<i64>,
+    /// The tips suggested (not sent, as pyrofork's).
+    pub suggested_tip_amounts: Option<Vec<i64>>,
+    /// JSON data for the payment provider (`{}` when `None`).
+    pub provider_data: Option<String>,
+    /// A photo of the product, by URL: its size, width and height are
+    /// needed with it.
+    pub photo_url: Option<String>,
+    /// The photo's size in bytes.
+    pub photo_size: Option<i32>,
+    /// The photo's width.
+    pub photo_width: Option<i32>,
+    /// The photo's height.
+    pub photo_height: Option<i32>,
+    /// Ask for the user's name.
+    pub need_name: bool,
+    /// Ask for their phone number.
+    pub need_phone_number: bool,
+    /// Ask for their email address.
+    pub need_email: bool,
+    /// Ask for their shipping address.
+    pub need_shipping_address: bool,
+    /// Give their phone number to the provider.
+    pub send_phone_number_to_provider: bool,
+    /// Give their email address to the provider.
+    pub send_email_to_provider: bool,
+    /// The price depends on the shipping method.
+    pub is_flexible: bool,
+}
+
+impl InputInvoiceMessageContent {
+    /// An invoice with pyrofork's defaults.
+    pub fn new(
+        title: impl Into<String>,
+        description: impl Into<String>,
+        payload: impl Into<Vec<u8>>,
+        currency: impl Into<String>,
+        prices: Vec<LabeledPrice>,
+    ) -> Self {
+        InputInvoiceMessageContent {
+            title: title.into(),
+            description: description.into(),
+            payload: payload.into(),
+            currency: currency.into(),
+            prices,
+            ..Self::default()
+        }
+    }
+}
+
 /// What a chosen result sends instead of its own media (pyrofork
 /// `InputMessageContent`).
 #[derive(Debug, Clone, PartialEq)]
@@ -102,6 +170,8 @@ pub enum InputMessageContent {
     Contact(InputContactMessageContent),
     /// A rich message.
     Rich(InputRichMessageContent),
+    /// An invoice (boxed: it is large).
+    Invoice(Box<InputInvoiceMessageContent>),
 }
 
 macro_rules! content_from {
@@ -121,6 +191,12 @@ content_from!(
     Contact(InputContactMessageContent),
     Rich(InputRichMessageContent)
 );
+
+impl From<InputInvoiceMessageContent> for InputMessageContent {
+    fn from(c: InputInvoiceMessageContent) -> Self {
+        InputMessageContent::Invoice(Box::new(c))
+    }
+}
 
 /// A link to an article or web page (pyrofork `InlineQueryResultArticle`).
 #[derive(Debug, Clone, PartialEq, Default)]

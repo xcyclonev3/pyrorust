@@ -109,6 +109,18 @@ async def main():
                                        T.InputPageBlockParagraph("p")]), is_rtl=True)), id="30", reply_markup=kb),
                   T.InlineQueryResultPhoto("https://e.com/p.jpg", id="31", input_message_content=T.InputRichMessageContent(
                       T.InputRichMessage(T.RichMessageSourceHtml("<b>h</b>"))))], {}),
+        # pyrofork writes neither max_tip_amount nor suggested_tip_amounts, and needs a provider token (D166).
+        ("invoice", [
+            T.InlineQueryResultArticle("I", T.InputInvoiceMessageContent(
+                "T", "D", b"\x00p", "USD", [T.LabeledPrice("a", 100), T.LabeledPrice("b", 5)],
+                provider_token="tok", max_tip_amount=50, suggested_tip_amounts=[10, 20],
+                provider_data='{"k":1}', photo_url="https://e.com/i.jpg", photo_size=9, photo_width=3,
+                photo_height=4, need_name=True, need_phone_number=True, need_email=True,
+                need_shipping_address=True, send_phone_number_to_provider=True, send_email_to_provider=True,
+                is_flexible=True), id="32", reply_markup=kb),
+            T.InlineQueryResultArticle("S", T.InputInvoiceMessageContent(
+                "Stars", "D", "payload", "XTR", [T.LabeledPrice("s", 1)], provider_token=""), id="33"),
+        ], {}),
         ("defaults", [], {}),
     ]
 

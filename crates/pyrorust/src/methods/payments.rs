@@ -645,7 +645,7 @@ impl Client {
     }
 }
 
-fn data_json(data: Option<String>) -> enums::DataJSON {
+pub(crate) fn data_json(data: Option<String>) -> enums::DataJSON {
     types::DataJSON {
         data: data
             .filter(|d| !d.is_empty())

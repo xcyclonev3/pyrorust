@@ -13,8 +13,9 @@ use pyrorust::types::{
     InlineQueryResultCachedPhoto, InlineQueryResultContact, InlineQueryResultDocument,
     InlineQueryResultLocation, InlineQueryResultPhoto, InlineQueryResultVenue,
     InlineQueryResultVideo, InlineQueryResultVoice, InputContactMessageContent,
-    InputLocationMessageContent, InputMessageContent, InputPageBlock, InputRichMessage,
-    InputRichMessageContent, InputTextMessageContent, InputVenueMessageContent, RichMessageSource,
+    InputInvoiceMessageContent, InputLocationMessageContent, InputMessageContent, InputPageBlock,
+    InputRichMessage, InputRichMessageContent, InputTextMessageContent, InputVenueMessageContent,
+    LabeledPrice, RichMessageSource,
 };
 use pyrorust::InputFile;
 use pyrorust::{AnswerInlineQueryOptions, ClientError};
@@ -434,6 +435,59 @@ async fn requests_match_pyrofork() {
                 }
                 .into(),
             ],
+            "invoice" => vec![
+                InlineQueryResultArticle {
+                    id: id("32"),
+                    title: "I".into(),
+                    input_message_content: Some(
+                        InputInvoiceMessageContent {
+                            provider_token: Some("tok".into()),
+                            max_tip_amount: Some(50),
+                            suggested_tip_amounts: Some(vec![10, 20]),
+                            provider_data: Some(r#"{"k":1}"#.into()),
+                            photo_url: Some("https://e.com/i.jpg".into()),
+                            photo_size: Some(9),
+                            photo_width: Some(3),
+                            photo_height: Some(4),
+                            need_name: true,
+                            need_phone_number: true,
+                            need_email: true,
+                            need_shipping_address: true,
+                            send_phone_number_to_provider: true,
+                            send_email_to_provider: true,
+                            is_flexible: true,
+                            ..InputInvoiceMessageContent::new(
+                                "T",
+                                "D",
+                                b"\x00p".to_vec(),
+                                "USD",
+                                vec![LabeledPrice::new("a", 100), LabeledPrice::new("b", 5)],
+                            )
+                        }
+                        .into(),
+                    ),
+                    reply_markup: kb(),
+                    ..InlineQueryResultArticle::default()
+                }
+                .into(),
+                InlineQueryResultArticle {
+                    id: id("33"),
+                    title: "S".into(),
+                    // pyrofork's empty token for Stars is pyrorust's none.
+                    input_message_content: Some(
+                        InputInvoiceMessageContent::new(
+                            "Stars",
+                            "D",
+                            "payload",
+                            "XTR",
+                            vec![LabeledPrice::new("s", 1)],
+                        )
+                        .into(),
+                    ),
+                    ..InlineQueryResultArticle::default()
+                }
+                .into(),
+            ],
             "defaults" => vec![],
             other => panic!("no Rust case for {other}"),
         };
@@ -455,7 +509,7 @@ async fn requests_match_pyrofork() {
         );
         checked += 1;
     }
-    assert_eq!(checked, 16);
+    assert_eq!(checked, 17);
     client.stop().await;
 }
 
@@ -508,5 +562,41 @@ async fn results_without_id_get_a_random_uuid() {
         matches!(result, Err(ClientError::InvalidArgument(_))),
         "{result:?}"
     );
+    client.stop().await;
+}
+
+/// pyrofork fails on an invoice photo without its size, width and height;
+/// pyrorust refuses it before anything is sent (D166).
+#[tokio::test]
+async fn an_invoice_photo_needs_its_size() {
+    let (client, server, _dir) = setup("inline-results-invoice-photo").await;
+    for (size, width, height) in [
+        (None, Some(1), Some(1)),
+        (Some(1), None, Some(1)),
+        (Some(1), Some(1), None),
+    ] {
+        let content = InputInvoiceMessageContent {
+            photo_url: Some("https://e.com/i.jpg".into()),
+            photo_size: size,
+            photo_width: width,
+            photo_height: height,
+            ..InputInvoiceMessageContent::new("T", "D", "p", "XTR", vec![LabeledPrice::new("s", 1)])
+        };
+        let article: InlineQueryResult = InlineQueryResultArticle {
+            title: "A".into(),
+            input_message_content: Some(content.into()),
+            ..InlineQueryResultArticle::default()
+        }
+        .into();
+        let error = client
+            .answer_inline_query(1, vec![article], Default::default())
+            .await
+            .unwrap_err();
+        assert!(
+            matches!(error, pyrorust::ClientError::InvalidArgument(_)),
+            "{error:?}"
+        );
+    }
+    assert!(sent::<functions::messages::SetInlineBotResults>(&server).is_empty());
     client.stop().await;
 }

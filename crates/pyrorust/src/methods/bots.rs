@@ -398,6 +398,63 @@ impl Client {
                 reply_markup,
             }
             .into(),
+            InputMessageContent::Invoice(i) => {
+                let photo = match &i.photo_url {
+                    None => None,
+                    Some(url) => {
+                        // pyrofork fails without them.
+                        let (Some(size), Some(w), Some(h)) =
+                            (i.photo_size, i.photo_width, i.photo_height)
+                        else {
+                            return Err(ClientError::InvalidArgument(
+                                "an invoice photo needs its size, width and height",
+                            ));
+                        };
+                        Some(
+                            types::InputWebDocument {
+                                url: url.clone(),
+                                size,
+                                mime_type: "image/jpg".into(),
+                                attributes: vec![types::DocumentAttributeImageSize { w, h }.into()],
+                            }
+                            .into(),
+                        )
+                    }
+                };
+                types::InputBotInlineMessageMediaInvoice {
+                    title: i.title.clone(),
+                    description: i.description.clone(),
+                    photo,
+                    invoice: types::Invoice {
+                        test: self.inner.config.test_mode,
+                        name_requested: i.need_name,
+                        phone_requested: i.need_phone_number,
+                        email_requested: i.need_email,
+                        shipping_address_requested: i.need_shipping_address,
+                        flexible: i.is_flexible,
+                        phone_to_provider: i.send_phone_number_to_provider,
+                        email_to_provider: i.send_email_to_provider,
+                        recurring: false,
+                        currency: i.currency.clone(),
+                        prices: i
+                            .prices
+                            .iter()
+                            .map(crate::types::LabeledPrice::to_raw)
+                            .collect(),
+                        // pyrofork doesn't send the tips.
+                        max_tip_amount: None,
+                        suggested_tip_amounts: None,
+                        terms_url: None,
+                        subscription_period: None,
+                    }
+                    .into(),
+                    payload: i.payload.clone(),
+                    provider: i.provider_token.clone().unwrap_or_default(),
+                    provider_data: crate::methods::payments::data_json(i.provider_data.clone()),
+                    reply_markup,
+                }
+                .into()
+            }
             InputMessageContent::Rich(r) => {
                 let rich_message = r.rich_message.write(self, None, None).await?;
                 types::InputBotInlineMessageRichMessage {
