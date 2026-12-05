@@ -33,7 +33,7 @@ pub(crate) fn users_by_id(users: Vec<enums::User>) -> HashMap<i64, enums::User> 
         .collect()
 }
 
-fn chats_by_id(chats: Vec<enums::Chat>) -> HashMap<i64, enums::Chat> {
+pub(crate) fn chats_by_id(chats: Vec<enums::Chat>) -> HashMap<i64, enums::Chat> {
     chats
         .into_iter()
         .map(|c| {

@@ -1,14 +1,15 @@
 //! More chat methods (pyrofork `methods/chats/set_chat_photo.py`,
 //! `get_guard_bot_web_app_url.py`,
 //! `process_chat_protected_content_disable_request.py` and
-//! `get_chat_share_theme_backdrops.py`).
+//! `get_chat_share_theme_backdrops.py` and `get_chat_event_log.py`).
 
 use pyrorust_tl::{enums, functions, types};
 
 use crate::file_id::FileType;
+use crate::methods::chat_members::{chats_by_id, users_by_id};
 use crate::methods::media::{input_media_from_file_id, InputFile};
-use crate::types::{ChatShareThemeBackdrop, Message};
-use crate::utils::{input_channel, py_json_dumps};
+use crate::types::{ChatEvent, ChatEventFilter, ChatShareThemeBackdrop, Message};
+use crate::utils::{input_channel, input_user, py_json_dumps};
 use crate::{Client, ClientError, PeerRef};
 
 /// What [`Client::set_chat_photo`] sets: a photo, a video or an emoji (in
@@ -26,6 +27,27 @@ pub struct SetChatPhotoOptions {
     pub video: Option<InputFile>,
     /// The second of the video shown as a still.
     pub video_start_ts: Option<f64>,
+}
+
+/// What [`Client::get_chat_event_log`] reads, as pyrofork's keyword
+/// arguments.
+#[derive(Debug, Clone, Default)]
+pub struct GetChatEventLogOptions {
+    /// Only the events with this text.
+    pub query: String,
+    /// The events before this event id (0: from the latest).
+    pub offset_id: i64,
+    /// At most this many events (0: all).
+    pub limit: i32,
+    /// Only the events of these kinds.
+    pub filters: Option<ChatEventFilter>,
+    /// Only the events of these users (empty: every user's, as pyrofork).
+    pub user_ids: Option<Vec<PeerRef>>,
+}
+
+/// The event log is of supergroups and channels only.
+fn not_a_channel() -> ClientError {
+    ClientError::InvalidArgument("the chat id belongs to a user or chat")
 }
 
 /// pyrofork's ValueError of set_chat_photo for a user.
@@ -177,5 +199,69 @@ impl Client {
                 .collect(),
             enums::ShareThemeBackdrops::ShareThemeBackdropsNotModified => Vec::new(),
         })
+    }
+
+    /// The actions of the members and administrators of a supergroup or
+    /// channel in the last 48 hours, newest first (pyrofork's generator
+    /// `get_chat_event_log`, collected, D87): at most `limit` (0: all),
+    /// 100 a request.
+    pub async fn get_chat_event_log(
+        &self,
+        chat: impl Into<PeerRef>,
+        options: GetChatEventLogOptions,
+    ) -> Result<Vec<ChatEvent>, ClientError> {
+        let channel = input_channel(&self.resolve_peer(chat).await?).ok_or_else(not_a_channel)?;
+        // pyrofork's empty list leaves the flag unset: every user's events.
+        let admins = match options.user_ids.filter(|ids| !ids.is_empty()) {
+            None => None,
+            Some(ids) => {
+                let mut admins = Vec::with_capacity(ids.len());
+                for id in ids {
+                    let peer = self.resolve_peer(id).await?;
+                    admins.push(input_user(&peer).ok_or(ClientError::InvalidArgument(
+                        "the user id must belong to a user",
+                    ))?);
+                }
+                Some(admins)
+            }
+        };
+        let total = match options.limit.unsigned_abs() {
+            0 => 1usize << 31,
+            n => n as usize,
+        };
+        let limit = total.min(100) as i32;
+        let mut max_id = options.offset_id;
+        let mut out = Vec::new();
+        loop {
+            let enums::channels::AdminLogResults::AdminLogResults(r) = self
+                .invoke(&functions::channels::GetAdminLog {
+                    channel: channel.clone(),
+                    q: options.query.clone(),
+                    events_filter: options.filters.map(ChatEventFilter::to_raw),
+                    admins: admins.clone(),
+                    max_id,
+                    min_id: 0,
+                    limit,
+                })
+                .await?;
+            let Some(enums::ChannelAdminLogEvent::ChannelAdminLogEvent(last)) = r.events.last()
+            else {
+                return Ok(out);
+            };
+            max_id = last.id;
+            let (users, chats) = (users_by_id(r.users), chats_by_id(r.chats));
+            for event in &r.events {
+                let (mut parsed, messages) = ChatEvent::from_raw(event, &users, &chats);
+                for (place, raw) in messages {
+                    let message = Message::from_raw(raw, &users, &chats);
+                    let message = self.complete_message(raw, message, &users, &chats).await;
+                    parsed.set_message(place, message);
+                }
+                out.push(parsed);
+                if out.len() >= total {
+                    return Ok(out);
+                }
+            }
+        }
     }
 }
