@@ -28,6 +28,7 @@ pub mod rich_messages;
 pub mod search;
 pub mod threads;
 pub mod todo;
+pub mod translations;
 pub mod users;
 mod utilities;
 pub mod welcome_messages;

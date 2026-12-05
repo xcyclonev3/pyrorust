@@ -1,0 +1,258 @@
+{
+ "audio_file_id": "CQACAgIAAwNyZWZvAAfeAAceBA",
+ "voice_file_id": "AwACAgIAAwNyZWZvAAfeAAceBA",
+ "cases": [
+  {
+   "case": "translate text",
+   "translations": [
+    [
+     "hola mundo",
+     [
+      [
+       "BOLD",
+       0,
+       4
+      ],
+      [
+       "TEXT_MENTION",
+       5,
+       5
+      ]
+     ]
+    ]
+   ],
+   "requests": [
+    "45c3eea50200000015c4b51c0100000046311f750b68656c6c6f20776f726c6415c4b51c01000000c90b61bd000000000500000002657300"
+   ],
+   "answers": [
+    "f832db3315c4b51c0100000046311f750a686f6c61206d756e646f0015c4b51c02000000c90b61bd000000000400000040117bdc05000000050000000800000000000000"
+   ]
+  },
+  {
+   "case": "translate text every option",
+   "translations": [
+    [
+     null,
+     null
+    ]
+   ],
+   "requests": [
+    "45c3eea50600000015c4b51c0100000046311f750761202a2a622a2a15c4b51c01000000c90b61bd00000000010000000264650006666f726d616c00"
+   ],
+   "answers": [
+    "f832db3315c4b51c0100000046311f750000000015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "translate text entities",
+   "translations": [
+    [
+     "xy",
+     null
+    ]
+   ],
+   "requests": [
+    "45c3eea50200000015c4b51c0100000046311f750261620015c4b51c01000000c90b61bd000000000200000002667200"
+   ],
+   "answers": [
+    "f832db3315c4b51c0100000046311f750278790015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "translate text empty entities",
+   "translations": [
+    [
+     "xy",
+     null
+    ]
+   ],
+   "requests": [
+    "45c3eea50200000015c4b51c0100000046311f750261620015c4b51c01000000c90b61bd000000000200000002667200"
+   ],
+   "answers": [
+    "f832db3315c4b51c0100000046311f750278790015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "translate messages",
+   "translations": [
+    [
+     "hola mundo",
+     [
+      [
+       "BOLD",
+       0,
+       4
+      ],
+      [
+       "TEXT_MENTION",
+       5,
+       5
+      ]
+     ]
+    ],
+    [
+     "dos",
+     null
+    ]
+   ],
+   "requests": [
+    "45c3eea505000000fcbbbc279001000000000000040000000000000015c4b51c020000000400000005000000026573000663617375616c00"
+   ],
+   "answers": [
+    "f832db3315c4b51c0200000046311f750a686f6c61206d756e646f0015c4b51c02000000c90b61bd000000000400000040117bdc0500000005000000080000000000000046311f7503646f7315c4b51c00000000"
+   ]
+  },
+  {
+   "case": "translate message",
+   "translations": [
+    [
+     "uno",
+     null
+    ]
+   ],
+   "requests": [
+    "45c3eea5010000004ca5e8dd0800000000000000380000000000000015c4b51c010000000400000002657300"
+   ],
+   "answers": [
+    "f832db3315c4b51c0100000046311f7503756e6f15c4b51c00000000"
+   ]
+  },
+  {
+   "case": "translate nothing",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "translate none",
+   "translations": [],
+   "requests": [
+    "45c3eea50200000015c4b51c0100000046311f750178000015c4b51c0000000002657300"
+   ],
+   "answers": [
+    "f832db3315c4b51c00000000"
+   ]
+  },
+  {
+   "case": "transcribe",
+   "transcription": [
+    77,
+    "hello there",
+    true,
+    2,
+    1800000000
+   ],
+   "requests": [
+    "499a9e264ca5e8dd0800000000000000380000000000000028000000"
+   ],
+   "answers": [
+    "57d9b9cf030000004d000000000000000b68656c6c6f2074686572650200000000d2496b"
+   ]
+  },
+  {
+   "case": "transcribe done",
+   "transcription": [
+    78,
+    "done",
+    false,
+    null,
+    null
+   ],
+   "requests": [
+    "499a9e26fcbbbc279001000000000000040000000000000029000000"
+   ],
+   "answers": [
+    "57d9b9cf000000004e0000000000000004646f6e65000000"
+   ]
+  },
+  {
+   "case": "summarize",
+   "text": [
+    "hola mundo",
+    [
+     [
+      "BOLD",
+      0,
+      4
+     ],
+     [
+      "TEXT_MENTION",
+      5,
+      5
+     ]
+    ]
+   ],
+   "requests": [
+    "46d3bbab000000004ca5e8dd0800000000000000380000000000000028000000"
+   ],
+   "answers": [
+    "46311f750a686f6c61206d756e646f0015c4b51c02000000c90b61bd000000000400000040117bdc05000000050000000800000000000000"
+   ]
+  },
+  {
+   "case": "summarize every option",
+   "text": [
+    "riassunto",
+    null
+   ],
+   "requests": [
+    "46d3bbab05000000fcbbbc279001000000000000040000000000000029000000026974000663617375616c00"
+   ],
+   "answers": [
+    "46311f75097269617373756e746f000015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "summarize neutral",
+   "text": [
+    "",
+    null
+   ],
+   "requests": [
+    "46d3bbab000000004ca5e8dd0800000000000000380000000000000028000000"
+   ],
+   "answers": [
+    "46311f750000000015c4b51c00000000"
+   ]
+  },
+  {
+   "case": "listen",
+   "value": true,
+   "requests": [
+    "19d8bcdd75b5bf1a6f00000000000000de00000000000000037265661e000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "listen short",
+   "value": true,
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "listen minimum",
+   "value": false,
+   "requests": [
+    "19d8bcdd75b5bf1a6f00000000000000de000000000000000372656603000000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "listen negative",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "listen voice",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  }
+ ]
+}

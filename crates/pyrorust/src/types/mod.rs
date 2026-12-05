@@ -28,6 +28,7 @@ mod read_participant;
 mod report;
 pub(crate) mod rich_messages;
 mod todo;
+mod translation;
 mod user;
 mod welcome_message;
 
@@ -97,5 +98,6 @@ pub use todo::{
     ChecklistTask, InputTodoTask, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted,
     TodoTasksIncompleted,
 };
+pub use translation::{FormattedText, TranscribedAudio, TranslatedText};
 pub use user::{User, UserStatus};
 pub use welcome_message::WelcomeMessage;
