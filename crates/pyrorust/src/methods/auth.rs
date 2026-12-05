@@ -189,32 +189,7 @@ impl Client {
     ) -> Result<enums::InputCheckPasswordSRP, ClientError> {
         let enums::account::Password::Password(p) =
             self.invoke(&functions::account::GetPassword {}).await?;
-        let (Some(algo), Some(srp_b), Some(srp_id)) = (p.current_algo, p.srp_B, p.srp_id) else {
-            return Err(ClientError::UnexpectedAnswer("the account has no password"));
-        };
-        let enums::PasswordKdfAlgo::PasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow(algo) = algo
-        else {
-            return Err(ClientError::UnexpectedAnswer("unknown password algorithm"));
-        };
-        let params = SrpParams {
-            salt1: &algo.salt1,
-            salt2: &algo.salt2,
-            g: algo.g,
-            p: &algo.p,
-            srp_b: &srp_b,
-        };
-        let answer = srp_answer(&params, password.as_bytes(), || {
-            let mut a = [0u8; 256];
-            random_bytes(&mut a).map_err(|_| pyrorust_crypto::CryptoError::EmptyData)?;
-            Ok(a)
-        })
-        .map_err(|e| ClientError::Auth(e.to_string()))?;
-        Ok(types::InputCheckPasswordSRP {
-            srp_id,
-            A: answer.a.to_vec(),
-            M1: answer.m1.to_vec(),
-        }
-        .into())
+        srp_check(&p, password)
     }
 
     /// Completes a login with the two-step verification password (pyrofork
@@ -383,4 +358,40 @@ fn sent_code(sent: enums::auth::SentCode) -> Result<SentCode, ClientError> {
             "auth.sentCodePaymentRequired: this number needs Telegram Premium to log in",
         )),
     }
+}
+
+/// The SRP proof of the two-step verification password with the parameters
+/// of an account.password answer (pyrofork `utils.compute_password_check`).
+pub(crate) fn srp_check(
+    p: &types::account::Password,
+    password: &str,
+) -> Result<enums::InputCheckPasswordSRP, ClientError> {
+    let (Some(algo), Some(srp_b), Some(srp_id)) = (&p.current_algo, &p.srp_B, p.srp_id) else {
+        return Err(ClientError::UnexpectedAnswer("the account has no password"));
+    };
+    let enums::PasswordKdfAlgo::PasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow(
+        algo,
+    ) = algo
+    else {
+        return Err(ClientError::UnexpectedAnswer("unknown password algorithm"));
+    };
+    let params = SrpParams {
+        salt1: &algo.salt1,
+        salt2: &algo.salt2,
+        g: algo.g,
+        p: &algo.p,
+        srp_b,
+    };
+    let answer = srp_answer(&params, password.as_bytes(), || {
+        let mut a = [0u8; 256];
+        random_bytes(&mut a).map_err(|_| pyrorust_crypto::CryptoError::EmptyData)?;
+        Ok(a)
+    })
+    .map_err(|e| ClientError::Auth(e.to_string()))?;
+    Ok(types::InputCheckPasswordSRP {
+        srp_id,
+        A: answer.a.to_vec(),
+        M1: answer.m1.to_vec(),
+    }
+    .into())
 }

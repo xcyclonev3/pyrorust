@@ -27,6 +27,7 @@ pub mod media_group;
 pub mod media_misc;
 pub mod message_edits;
 pub mod messages;
+pub mod password;
 pub mod polls;
 pub mod posts;
 pub mod rich_messages;
