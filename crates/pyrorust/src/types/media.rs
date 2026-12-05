@@ -685,6 +685,61 @@ pub(crate) fn document_file_name(doc: &types::Document) -> Option<String> {
 }
 
 impl Animation {
+    /// pyrofork `Animation._parse_chat_animation`: the biggest video of a
+    /// profile photo, `None` without one. The file name has a random
+    /// number, as pyrofork's.
+    pub fn from_chat_animation(photo: &enums::Photo) -> Option<Animation> {
+        let enums::Photo::Photo(p) = photo else {
+            return None;
+        };
+        let mut sizes: Vec<&types::VideoSize> = p
+            .video_sizes
+            .iter()
+            .flatten()
+            .filter_map(|v| match v {
+                enums::VideoSize::VideoSize(v) => Some(v.as_ref()),
+                _ => None,
+            })
+            .collect();
+        sizes.sort_by_key(|v| v.size);
+        let video = sizes.pop()?;
+        Some(Animation {
+            info: DocumentInfo {
+                file_id: FileId {
+                    major: MAJOR,
+                    minor: MINOR,
+                    file_type: FileType::Photo,
+                    dc_id: p.dc_id,
+                    file_reference: p.file_reference.clone(),
+                    location: FileLocation::Photo {
+                        media_id: p.id,
+                        access_hash: p.access_hash,
+                        volume_id: 0,
+                        source: PhotoSource::Thumbnail {
+                            thumbnail_file_type: FileType::Photo as i32,
+                            thumbnail_size: size_letter(&video.r#type),
+                            local_id: 0,
+                        },
+                    },
+                }
+                .encode(),
+                file_unique_id: unique_id(p.id),
+                mime_type: "video/mp4".into(),
+                file_size: i64::from(video.size),
+                date: p.date,
+                thumbs: Vec::new(),
+            },
+            width: video.w,
+            height: video.h,
+            duration: 0.0,
+            file_name: Some(format!(
+                "chat_video_{}_{}.mp4",
+                p.date,
+                crate::client::random_id()
+            )),
+        })
+    }
+
     /// pyrofork `Animation._parse`.
     pub(crate) fn from_document(
         doc: &types::Document,

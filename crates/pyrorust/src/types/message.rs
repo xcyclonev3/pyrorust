@@ -436,6 +436,8 @@ pub struct Message {
     pub todo: Option<TodoList>,
     /// Service message: tasks added to a to-do list.
     pub todo_tasks_added: Option<TodoTasksAdded>,
+    /// Service message: the chat's new photo (boxed: it is large and rare).
+    pub new_chat_photo: Option<Box<Photo>>,
     /// Service message: tasks marked as done (with
     /// `todo_tasks_incompleted`, when some were marked as not done too).
     pub todo_tasks_completed: Option<TodoTasksCompleted>,
@@ -567,6 +569,9 @@ impl Message {
                 };
                 Self::set_sender(&mut out, m.from_id.as_ref(), &m.peer_id, users, chats);
                 match &m.action {
+                    enums::MessageAction::MessageActionChatEditPhoto(a) => {
+                        out.new_chat_photo = Photo::from_raw(&a.photo, None).map(Box::new);
+                    }
                     enums::MessageAction::MessageActionTodoCompletions(a) => {
                         out.todo_tasks_completed = Some(TodoTasksCompleted {
                             ids: a.completed.clone(),
@@ -787,7 +792,7 @@ impl Downloadable for Message {
     /// The message's media, in pyrofork's order: audio, document, photo,
     /// sticker, animation, video, voice, video note.
     fn media_file(&self) -> Option<MediaFile> {
-        let found: [Option<&dyn Downloadable>; 8] = [
+        let found: [Option<&dyn Downloadable>; 9] = [
             self.audio.as_ref().map(|m| m as &dyn Downloadable),
             self.document.as_ref().map(|m| m as &dyn Downloadable),
             self.photo.as_ref().map(|m| m as &dyn Downloadable),
@@ -796,6 +801,9 @@ impl Downloadable for Message {
             self.video.as_ref().map(|m| m as &dyn Downloadable),
             self.voice.as_ref().map(|m| m as &dyn Downloadable),
             self.video_note.as_ref().map(|m| m as &dyn Downloadable),
+            self.new_chat_photo
+                .as_deref()
+                .map(|m| m as &dyn Downloadable),
         ];
         found.into_iter().flatten().find_map(|m| m.media_file())
     }

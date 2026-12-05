@@ -6,6 +6,7 @@ pub mod bots;
 pub mod business;
 pub mod chat_extras;
 pub mod chat_members;
+pub mod chat_photos;
 pub mod chats;
 pub mod copy;
 pub mod dialogs;
