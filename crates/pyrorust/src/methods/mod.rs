@@ -19,6 +19,7 @@ pub mod files;
 pub mod folders;
 pub mod forums;
 pub mod forward;
+pub mod gift_extras;
 pub mod gifts;
 pub mod history;
 pub mod inline_edit;

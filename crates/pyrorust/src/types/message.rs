@@ -8,9 +8,9 @@ use pyrorust_tl::enums;
 use crate::parser;
 use crate::types::{
     Animation, Audio, Chat, ChatType, Contact, Dice, Document, DocumentMedia, Downloadable, Game,
-    Invoice, Location, MediaFile, MessageEntity, MessageReactions, Photo, Poll, ReplyMarkup,
-    RichMessage, Sticker, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted,
-    TodoTasksIncompleted, User, Venue, Video, VideoNote, Voice, Widget,
+    Gift, GiftCode, GiftedPremium, Invoice, Location, MediaFile, MessageEntity, MessageReactions,
+    Photo, Poll, ReplyMarkup, RichMessage, Sticker, TodoList, TodoTask, TodoTasksAdded,
+    TodoTasksCompleted, TodoTasksIncompleted, User, Venue, Video, VideoNote, Voice, Widget,
 };
 use crate::utils::{get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -433,6 +433,12 @@ pub struct Message {
     pub game: Option<Game>,
     /// The invoice (boxed: it is large and rare).
     pub invoice: Option<Box<Invoice>>,
+    /// Service message: a star gift (boxed: it is large and rare).
+    pub gift: Option<Box<Gift>>,
+    /// Service message: a Premium gift code.
+    pub gift_code: Option<Box<GiftCode>>,
+    /// Service message: Premium given to the other user.
+    pub gifted_premium: Option<Box<GiftedPremium>>,
     /// The reactions to it.
     pub reactions: Option<MessageReactions>,
     /// The poll (boxed: it is large and rare).
@@ -598,6 +604,20 @@ impl Message {
                                 .map(|t| TodoTask::from_raw(t, &HashMap::new(), &none))
                                 .collect(),
                         });
+                    }
+                    enums::MessageAction::MessageActionStarGift(_)
+                    | enums::MessageAction::MessageActionStarGiftUnique(_) => {
+                        out.gift = Gift::from_action(m, users, chats).map(Box::new);
+                    }
+                    enums::MessageAction::MessageActionGiftCode(a) => {
+                        out.gift_code = Some(Box::new(GiftCode::from_raw(a, chats)));
+                    }
+                    // pyrofork reads the sender's id: without a sender, it fails.
+                    enums::MessageAction::MessageActionGiftPremium(a) => {
+                        out.gifted_premium = out
+                            .from_user
+                            .as_ref()
+                            .map(|u| Box::new(GiftedPremium::from_raw(a, u.id)));
                     }
                     _ => {}
                 }

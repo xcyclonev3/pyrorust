@@ -17,6 +17,7 @@ mod folder;
 mod forum_topic;
 mod game;
 mod gift;
+mod gift_extras;
 mod group_call_member;
 mod inline_query;
 mod inline_query_result;
@@ -70,6 +71,10 @@ pub use folder::{ExportedFolderLink, Folder, FolderColor, FolderUpdate};
 pub use forum_topic::{ForumTopic, ForumTopicCreated, Peer};
 pub use game::{Game, GameHighScore};
 pub use gift::{Gift, GiftAttribute, GiftAttributeRarityType, GiftAttributeType};
+pub use gift_extras::{
+    premium_month_count, CheckedGiftCode, CraftGiftResult, CraftGiftResultType, GiftCode,
+    GiftForResaleOrder, GiftedPremium, UpgradedGiftAttributeId,
+};
 pub use group_call_member::GroupCallMember;
 pub use inline_query::{ChosenInlineResult, InlineQuery};
 pub use inline_query_result::{

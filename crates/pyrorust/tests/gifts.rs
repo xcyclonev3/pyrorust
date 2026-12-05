@@ -6,18 +6,20 @@
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
 mod common;
+mod gift_json;
 
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use pyrorust::types::{Gift, GiftAttribute, MessageEntity, MessageEntityType, Sticker};
+use pyrorust::types::{MessageEntity, MessageEntityType};
 use pyrorust::{ChatGiftsFilter, ClientError, GetChatGiftsOptions, PeerRef, SendGiftOptions};
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
-use pyrorust_tl::{enums, functions, Deserializable, Identifiable};
+use pyrorust_tl::{functions, Identifiable};
 use serde_json::{json, Value};
 
-use common::{golden, raw_user, responder, started, WorkDir};
+use common::{raw_user, responder, started, WorkDir};
+use gift_json::{channel, gift, gifts, invalid};
 
 const CHANNEL: i64 = -1_000_000_000_400;
 const REQUESTS: [u32; 11] = [
@@ -33,141 +35,6 @@ const REQUESTS: [u32; 11] = [
     functions::payments::GetUniqueStarGift::CONSTRUCTOR_ID,
     functions::payments::GetStarGifts::CONSTRUCTOR_ID,
 ];
-
-fn channel(id: i64, access_hash: i64) -> enums::Chat {
-    let enums::Chat::Channel(mut c) =
-        enums::Chat::from_bytes(&golden("types.channel unset")).unwrap()
-    else {
-        panic!("not a channel")
-    };
-    c.id = id;
-    c.access_hash = Some(access_hash);
-    c.megagroup = true;
-    c.title = "Super".into();
-    enums::Chat::Channel(c)
-}
-
-/// `OriginalDetails` → `ORIGINAL_DETAILS`, as pyrofork's enum names.
-fn name<T: std::fmt::Debug>(value: T) -> String {
-    let mut out = String::new();
-    for (i, c) in format!("{value:?}").chars().enumerate() {
-        if c.is_uppercase() && i > 0 {
-            out.push('_');
-        }
-        out.push(c.to_ascii_uppercase());
-    }
-    out
-}
-
-fn entities(e: &[MessageEntity]) -> Value {
-    if e.is_empty() {
-        return Value::Null;
-    }
-    json!(e
-        .iter()
-        .map(|x| json!([name(x.kind), x.offset, x.length]))
-        .collect::<Vec<_>>())
-}
-
-fn sticker(s: &Option<Sticker>) -> Value {
-    s.as_ref().map_or(Value::Null, |s| {
-        json!([
-            s.info.file_id,
-            s.info.file_unique_id,
-            s.width,
-            s.height,
-            s.emoji,
-            s.is_animated,
-            s.is_video
-        ])
-    })
-}
-
-fn attribute(a: &GiftAttribute) -> Value {
-    json!([
-        name(a.kind),
-        a.name,
-        a.rarity,
-        a.date,
-        a.caption,
-        entities(&a.caption_entities),
-        a.from_user.as_ref().map(|u| u.id),
-        a.to_user.as_ref().map(|u| u.id),
-        sticker(&a.sticker),
-        a.center_color,
-        a.edge_color,
-        a.pattern_color,
-        a.text_color,
-        a.rarity_type.map(name),
-        a.is_crafted,
-    ])
-}
-
-fn gift(g: &Gift) -> Value {
-    let owner = g
-        .owner
-        .as_ref()
-        .map(|c| json!([c.id, name(c.kind), c.title.clone().or(c.first_name.clone())]));
-    let attributes = if g.attributes.is_empty() {
-        Value::Null
-    } else {
-        json!(g.attributes.iter().map(attribute).collect::<Vec<_>>())
-    };
-    json!([
-        g.id,
-        sticker(&g.sticker),
-        g.caption,
-        entities(&g.caption_entities),
-        g.message_id,
-        g.saved_id,
-        g.date,
-        g.first_sale_date,
-        g.last_sale_date,
-        g.from_user.as_ref().map(|u| u.id),
-        owner,
-        g.owner_name,
-        g.owner_address,
-        g.ton_address,
-        g.price,
-        g.convert_price,
-        g.upgrade_price,
-        g.transfer_price,
-        g.upgrade_message_id,
-        g.name,
-        g.title,
-        g.collectible_id,
-        attributes,
-        g.available_amount,
-        g.resale_amount,
-        g.total_amount,
-        g.can_upgrade,
-        g.can_export_at,
-        g.is_limited,
-        g.is_name_hidden,
-        g.is_saved,
-        g.is_sold_out,
-        g.is_converted,
-        g.is_upgraded,
-        g.is_refunded,
-        g.is_transferred,
-        g.is_birthday,
-        g.regular_gift_id,
-        g.is_burned,
-        g.is_crafted,
-        g.craft_probability_per_mille,
-        g.can_craft_at,
-        g.link(),
-    ])
-}
-
-fn gifts(list: Vec<Gift>) -> Value {
-    json!({"gifts": list.iter().map(gift).collect::<Vec<_>>()})
-}
-
-fn invalid<T: std::fmt::Debug>(r: Result<T, ClientError>, error: &str) -> Value {
-    assert!(matches!(r, Err(ClientError::InvalidArgument(_))), "{r:?}");
-    json!({"error": error})
-}
 
 #[tokio::test]
 async fn requests_match_pyrofork() {
