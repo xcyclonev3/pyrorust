@@ -8,8 +8,8 @@ use pyrorust_tl::enums;
 use crate::parser;
 use crate::types::{
     Animation, Audio, Chat, ChatType, Contact, Dice, Document, DocumentMedia, Downloadable,
-    Location, MediaFile, MessageEntity, Photo, Poll, ReplyMarkup, Sticker, User, Venue, Video,
-    VideoNote, Voice,
+    Location, MediaFile, MessageEntity, Photo, Poll, ReplyMarkup, RichMessage, Sticker, User,
+    Venue, Video, VideoNote, Voice,
 };
 use crate::utils::{get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -424,6 +424,9 @@ pub struct Message {
     pub dice: Option<Dice>,
     /// The poll (boxed: it is large and rare).
     pub poll: Option<Box<Poll>>,
+    /// The rich message; when `is_full` is false, `get_full_rich_message`
+    /// reads all of it.
+    pub rich_message: Option<Box<RichMessage>>,
 }
 
 /// The media kind of a raw media, and whether the message keeps it as media
@@ -589,6 +592,10 @@ impl Message {
                     has_protected_content: m.noforwards,
                     from_scheduled: m.from_scheduled,
                     reply_markup: m.reply_markup.as_ref().map(ReplyMarkup::from_raw),
+                    rich_message: m
+                        .rich_message
+                        .as_ref()
+                        .map(|r| Box::new(RichMessage::from_raw(r))),
                     forward_origin: m
                         .fwd_from
                         .as_ref()

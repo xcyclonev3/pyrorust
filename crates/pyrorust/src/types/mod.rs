@@ -15,6 +15,7 @@ mod media;
 mod message;
 mod message_entity;
 mod poll;
+mod rich_messages;
 mod user;
 
 pub use auth::{NextCodeType, SentCode, SentCodeType};
@@ -57,5 +58,9 @@ pub use message::{Message, MessageMediaType, MessageOrigin, MessageServiceType};
 pub use message_entity::{MessageEntity, MessageEntityType};
 pub use poll::{
     InputPollOption, Poll, PollMedia, PollOption, PollVoteStatistics, StatisticalGraph,
+};
+pub use rich_messages::{
+    InlineButton, PageBlock, PageBlockCaption, PageBlockHorizontalAlignment, PageBlockListItem,
+    PageBlockRelatedArticle, PageBlockTableCell, PageBlockVerticalAlignment, RichMessage, RichText,
 };
 pub use user::{User, UserStatus};

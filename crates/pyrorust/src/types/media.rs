@@ -566,13 +566,7 @@ impl DocumentMedia {
             _ => None,
         });
         if last(&|a| matches!(a, D::DocumentAttributeAnimated)).is_some() {
-            return DocumentMedia::Animation(Animation {
-                info: DocumentInfo::new(doc, FileType::Animation, true),
-                width: video.map_or(0, |v| v.w),
-                height: video.map_or(0, |v| v.h),
-                duration: video.map_or(0.0, |v| v.duration),
-                file_name,
-            });
+            return DocumentMedia::Animation(Animation::from_document(doc, video, file_name));
         }
         let sticker = doc.attributes.iter().rev().find_map(|a| match a {
             D::DocumentAttributeSticker(s) => Some((s.alt.clone(), &s.stickerset)),
@@ -612,15 +606,7 @@ impl DocumentMedia {
                     duration: v.duration,
                 })
             } else {
-                DocumentMedia::Video(Video {
-                    info: DocumentInfo::new(doc, FileType::Video, true),
-                    width: v.w,
-                    height: v.h,
-                    duration: v.duration,
-                    file_name,
-                    supports_streaming: v.supports_streaming,
-                    ttl_seconds,
-                })
+                DocumentMedia::Video(Video::from_document(doc, v, file_name, ttl_seconds))
             };
         }
         let audio = doc.attributes.iter().rev().find_map(|a| match a {
@@ -628,22 +614,122 @@ impl DocumentMedia {
             _ => None,
         });
         match audio {
-            Some(a) if a.voice => DocumentMedia::Voice(Voice {
-                info: DocumentInfo::new(doc, FileType::Voice, false),
-                duration: a.duration,
-                waveform: a.waveform.clone(),
-            }),
-            Some(a) => DocumentMedia::Audio(Audio {
-                info: DocumentInfo::new(doc, FileType::Audio, true),
-                duration: a.duration,
-                performer: a.performer.clone(),
-                title: a.title.clone(),
-                file_name,
-            }),
-            None => DocumentMedia::Document(Document {
-                info: DocumentInfo::new(doc, FileType::Document, true),
-                file_name,
-            }),
+            Some(a) if a.voice => DocumentMedia::Voice(Voice::from_document(doc, a)),
+            Some(a) => DocumentMedia::Audio(Audio::from_document(doc, a, file_name)),
+            None => DocumentMedia::Document(Document::from_document(doc, file_name)),
+        }
+    }
+
+    /// pyrofork `parse_rich_message_document`: the media of a rich message
+    /// (no stickers or video notes: a round video is a video).
+    pub(crate) fn from_rich_document(doc: &types::Document) -> DocumentMedia {
+        use enums::DocumentAttribute as D;
+        let file_name = document_file_name(doc);
+        let video = doc.attributes.iter().rev().find_map(|a| match a {
+            D::DocumentAttributeVideo(v) => Some(v.as_ref()),
+            _ => None,
+        });
+        if doc
+            .attributes
+            .iter()
+            .any(|a| matches!(a, D::DocumentAttributeAnimated))
+        {
+            return DocumentMedia::Animation(Animation::from_document(doc, video, file_name));
+        }
+        if let Some(v) = video {
+            return DocumentMedia::Video(Video::from_document(doc, v, file_name, None));
+        }
+        let audio = doc.attributes.iter().rev().find_map(|a| match a {
+            D::DocumentAttributeAudio(a) => Some(a.as_ref()),
+            _ => None,
+        });
+        match audio {
+            Some(a) if a.voice => DocumentMedia::Voice(Voice::from_document(doc, a)),
+            Some(a) => DocumentMedia::Audio(Audio::from_document(doc, a, file_name)),
+            None => DocumentMedia::Document(Document::from_document(doc, file_name)),
+        }
+    }
+}
+
+/// The file name of a document (pyrofork reads its last filename attribute).
+pub(crate) fn document_file_name(doc: &types::Document) -> Option<String> {
+    doc.attributes.iter().rev().find_map(|a| match a {
+        enums::DocumentAttribute::DocumentAttributeFilename(f) => Some(f.file_name.clone()),
+        _ => None,
+    })
+}
+
+impl Animation {
+    /// pyrofork `Animation._parse`.
+    pub(crate) fn from_document(
+        doc: &types::Document,
+        video: Option<&types::DocumentAttributeVideo>,
+        file_name: Option<String>,
+    ) -> Animation {
+        Animation {
+            info: DocumentInfo::new(doc, FileType::Animation, true),
+            width: video.map_or(0, |v| v.w),
+            height: video.map_or(0, |v| v.h),
+            duration: video.map_or(0.0, |v| v.duration),
+            file_name,
+        }
+    }
+}
+
+impl Video {
+    /// pyrofork `Video._parse`.
+    pub(crate) fn from_document(
+        doc: &types::Document,
+        v: &types::DocumentAttributeVideo,
+        file_name: Option<String>,
+        ttl_seconds: Option<i32>,
+    ) -> Video {
+        Video {
+            info: DocumentInfo::new(doc, FileType::Video, true),
+            width: v.w,
+            height: v.h,
+            duration: v.duration,
+            file_name,
+            supports_streaming: v.supports_streaming,
+            ttl_seconds,
+        }
+    }
+}
+
+impl Voice {
+    /// pyrofork `Voice._parse`.
+    pub(crate) fn from_document(doc: &types::Document, a: &types::DocumentAttributeAudio) -> Voice {
+        Voice {
+            info: DocumentInfo::new(doc, FileType::Voice, false),
+            duration: a.duration,
+            waveform: a.waveform.clone(),
+        }
+    }
+}
+
+impl Audio {
+    /// pyrofork `Audio._parse`.
+    pub(crate) fn from_document(
+        doc: &types::Document,
+        a: &types::DocumentAttributeAudio,
+        file_name: Option<String>,
+    ) -> Audio {
+        Audio {
+            info: DocumentInfo::new(doc, FileType::Audio, true),
+            duration: a.duration,
+            performer: a.performer.clone(),
+            title: a.title.clone(),
+            file_name,
+        }
+    }
+}
+
+impl Document {
+    /// pyrofork `Document._parse`.
+    pub(crate) fn from_document(doc: &types::Document, file_name: Option<String>) -> Document {
+        Document {
+            info: DocumentInfo::new(doc, FileType::Document, true),
+            file_name,
         }
     }
 }

@@ -2,10 +2,9 @@
 
 use pyrorust_tl::{enums, types};
 
-use crate::types::{Chat, Message, MessageEntity};
+use crate::types::{Chat, Message, MessageEntity, RichMessage};
 
-/// A message draft (pyrofork `DraftMessage`; its `rich_message` comes with
-/// the rich message types, D76).
+/// A message draft (pyrofork `DraftMessage`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct DraftMessage {
     /// When the draft was saved (unix time).
@@ -24,6 +23,8 @@ pub struct DraftMessage {
     pub invert_media: bool,
     /// The effect of the message once sent.
     pub effect_id: Option<i64>,
+    /// The rich message of a rich message draft.
+    pub rich_message: Option<Box<RichMessage>>,
 }
 
 impl DraftMessage {
@@ -50,6 +51,10 @@ impl DraftMessage {
             disable_web_page_preview: d.no_webpage,
             invert_media: d.invert_media,
             effect_id: d.effect,
+            rich_message: d
+                .rich_message
+                .as_ref()
+                .map(|r| Box::new(RichMessage::from_raw(r))),
         })
     }
 }

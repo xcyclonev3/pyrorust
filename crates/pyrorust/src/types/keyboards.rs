@@ -23,6 +23,8 @@ pub enum ButtonStyle {
     Danger,
     /// Green.
     Success,
+    /// Shown as a link: callback buttons of rich messages only.
+    Link,
 }
 
 /// pyrofork `utils.parse_button_style`.

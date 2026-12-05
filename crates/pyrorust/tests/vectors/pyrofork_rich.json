@@ -1,0 +1,2375 @@
+[
+ {
+  "name": "many blocks",
+  "kind": "rich",
+  "raw": "8b9df3ba0300000015c4b51c1e0000002f07ffbae0944674055469746c650000a9412a68c4ab2467e094467405536d616c6c000066077a46d760627e15c4b51c21000000e094467403486920c4ab24679ca512d9e094467403796f75c42226c1e09446740175000095bbf89be094467401730000b9193f6ce09446740166000004856aede094467401320000015efbc7e09446740133000021864b03e0944674016d0000625d2a4ce09446740668696464656e0044cf24cde094467406406475726f7600ea249551e094467405236e657773000001189e7be09446740424555344000000d329ff02e0944674062f737461727400aa836aace09446740d742e6d652f7079726f6772616d00005da456c5e0944674056140622e6300008967c224e0944674072b3132333435362d8156b9e094467410343234323432343234323432343234320000006aa3d23ce09446740545516162630000fcfba901e094467405506176656c000007000000000000002b5eb4a530000000e094467408746f6d6f72726f770000007c57336250cb8696e0944674036e6577e0944674036f6c6497ac2e9d03785e32c05661a2050000000000000004f09f9880000000c184283ce094467404736974650000001468747470733a2f2f74656c656772616d2e6f72670000000900000000000000d60d5adee0944674046d61696c0000000e6d65406578616d706c652e6f7267006a96cb1ce09446740463616c6c000000042b313030000000c184283ce09446740773656374696f6e04237365630000000000000000000000c184283ce094467408736565206e6f746500000005236e6f746500000000000000000000c184283ce094467403746f7001230000000000000000000062375535e094467408746865206e6f7465000000046e6f7465000000623755354f823ddc04686572650000004fcf1c086b000000000000001000000010000000d69cc7af01000000e0944674044f70656e000000d4f8a4ec1368747470733a2f2f6578616d706c652e6f7267bd10c60308000000b0370dce03736563200c085906653d6d635e3200e2a3293ce09446740b5468696e6b696e672e2e2e3ed970c0e0944674087072696e7428312900000006707974686f6e0099098748e09446740362796588b120db1180e8e415c4b51c020000003c68582f03000000e094467404646f6e65000000aa67ca630200000015c4b51c00000000c1f6d61f0300000015c4b51c040000008911031500000000e094467401630000f0d5f28f040000000137000015c4b51c0100000066077a46e0944674017800008911031518000000e094467405726f6d616e00000e000000014900008911031500000000e0944674046e6578740000000300000001610000c1f6d61f0400000015c4b51c020000008911031508000000e0944674036f6e65020000008911031500000000e0944674047a65726f0000000b67d16600000000e09446740571756f746500004f823ddc0b67d16601000000e09446740a6c6f6e672071756f746500e094467406417574686f720096f813260000000015c4b51c0100000066077a46e094467401710000e09446740643726564697400d356444fe09446740470756c6c0000004f823ddc60c559170200000065000000000000005776746fe094467407412070686f746fe0944674026d6500b6e78f7c0300000066000000000000005776746f4f823ddc4f823ddcb6e78f7c0700000067000000000000005776746f4f823ddc4f823ddcea61438068000000000000005776746fe0944674064120736f6e67004f823ddcea61438069000000000000005776746f4f823ddc4f823ddca33bfa386a000000000000005776746fe094467406412066696c65004f823ddca33bfa38e7030000000000005776746f4f823ddc4f823ddc4dfaa06515c4b51c0100000060c559170000000065000000000000005776746f4f823ddc4f823ddc5776746f4f823ddc4f823ddc82ea4dbf05000000e0944674055461626c65000015c4b51c01000000e5c5c0e015c4b51c020000006a6b5634cb000000e094467401680000020000006a6b563400000000ed8b76760100000015c4b51c0100000066077a46e094467402696e00e0944674044d6f7265000000f63e4fa463f6a2b200000000000000000000f83f000000000000044000000000000000000a0000002c010000c80000005776746f4f823ddc4f823ddc1803646d0200000015c4b51c0300000088542a6901000000e0944674044461746100000038bc55290000000002636200bd10c6030100000088542a6900000000d760627e15c4b51c02000000c05661a20800000000000000012a0000e094467404436f707900000072321db4067365637265740088542a6900000000e0944674024d6500cf3fa33f07000000000000008a7e56137f614b57af2f224800000000000000000000f03f00000000000000400100000001000000010000005776746f4f823ddc4f823ddc15c4b51c01000000657a19fb0000000065000000000000000100000000000000017200000100000015c4b51c01000000608ec775016d000040010000f0000000e80300000200000015c4b51c06000000d8c4d48f0000000066000000000000000200000000000000017200000100000009766964656f2f6d703400000a000000000000000200000015c4b51c01000000487cc5430000000000000000000008408002000068010000d8c4d48f0000000067000000000000000200000000000000017200000100000009766964656f2f6d703400000a000000000000000200000015c4b51c02000000487cc54300000000000000000000f03f40010000b40000003989b511d8c4d48f000000006800000000000000020000000000000001720000010000000a617564696f2f6d706567000a000000000000000200000015c4b51c02000000c6f95298030000003c00000004536f6e670000000442616e640000006800591508736f6e672e6d7033000000d8c4d48f0000000069000000000000000200000000000000017200000100000009617564696f2f6f676700000a000000000000000200000015c4b51c01000000c6f952980004000005000000d8c4d48f000000006a00000000000000020000000000000001720000010000000f6170706c69636174696f6e2f7064660a000000000000000200000015c4b51c01000000680059150a7265706f72742e70646600d8c4d48f000000006b000000000000000200000000000000017200000100000009696d6167652f706e6700000a000000000000000200000015c4b51c01000000680059150869636f6e2e706e67000000",
+  "want": {
+   "_": "RichMessage",
+   "blocks": [
+    {
+     "_": "PageBlockSectionHeading",
+     "text": {
+      "_": "RichTextPlain",
+      "text": "Title"
+     },
+     "size": 1
+    },
+    {
+     "_": "PageBlockSectionHeading",
+     "text": {
+      "_": "RichTextBold",
+      "text": {
+       "_": "RichTextPlain",
+       "text": "Small"
+      }
+     },
+     "size": 6
+    },
+    {
+     "_": "PageBlockParagraph",
+     "text": {
+      "_": "RichTexts",
+      "texts": [
+       {
+        "_": "RichTextPlain",
+        "text": "Hi "
+       },
+       {
+        "_": "RichTextBold",
+        "text": {
+         "_": "RichTextItalic",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "you"
+         }
+        }
+       },
+       {
+        "_": "RichTextUnderline",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "u"
+        }
+       },
+       {
+        "_": "RichTextStrikethrough",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "s"
+        }
+       },
+       {
+        "_": "RichTextFixed",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "f"
+        }
+       },
+       {
+        "_": "RichTextSubscript",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "2"
+        }
+       },
+       {
+        "_": "RichTextSuperscript",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "3"
+        }
+       },
+       {
+        "_": "RichTextMarked",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "m"
+        }
+       },
+       {
+        "_": "RichTextSpoiler",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "hidden"
+        }
+       },
+       {
+        "_": "RichTextMention",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "@durov"
+        },
+        "username": "durov"
+       },
+       {
+        "_": "RichTextHashtag",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "#news"
+        },
+        "hashtag": "news"
+       },
+       {
+        "_": "RichTextCashtag",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "$USD"
+        },
+        "cashtag": "USD"
+       },
+       {
+        "_": "RichTextBotCommand",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "/start"
+        },
+        "bot_command": "start"
+       },
+       {
+        "_": "RichTextUrl",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "t.me/pyrogram"
+        },
+        "url": "t.me/pyrogram",
+        "is_cached": false
+       },
+       {
+        "_": "RichTextEmailAddress",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "a@b.c"
+        },
+        "email_address": "a@b.c"
+       },
+       {
+        "_": "RichTextPhoneNumber",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "+123456"
+        },
+        "phone_number": "+123456"
+       },
+       {
+        "_": "RichTextBankCardNumber",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "4242424242424242"
+        },
+        "bank_card_number": "4242424242424242"
+       },
+       {
+        "_": "RichTextTonAddress",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "EQabc"
+        },
+        "address": "EQabc"
+       },
+       {
+        "_": "RichTextMentionName",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "Pavel"
+        },
+        "user_id": 7
+       },
+       {
+        "_": "RichTextDateTime",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "tomorrow"
+        },
+        "date": 1647531900,
+        "relative": false,
+        "short_time": false,
+        "long_time": false,
+        "short_date": false,
+        "long_date": true,
+        "day_of_week": true
+       },
+       {
+        "_": "RichTextDiff",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "new"
+        },
+        "old_text": {
+         "_": "RichTextPlain",
+         "text": "old"
+        }
+       },
+       {
+        "_": "RichTextMathematicalExpression",
+        "expression": "x^2"
+       },
+       {
+        "_": "RichTextCustomEmoji",
+        "custom_emoji_id": 5,
+        "alternative_text": "😀"
+       },
+       {
+        "_": "RichTextUrl",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "site"
+        },
+        "url": "https://telegram.org",
+        "is_cached": true
+       },
+       {
+        "_": "RichTextEmailAddress",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "mail"
+        },
+        "email_address": "me@example.org"
+       },
+       {
+        "_": "RichTextPhoneNumber",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "call"
+        },
+        "phone_number": "+100"
+       },
+       {
+        "_": "RichTextAnchorLink",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "section"
+        },
+        "anchor_name": "sec",
+        "url": "#sec"
+       },
+       {
+        "_": "RichTextReferenceLink",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "see note"
+        },
+        "reference_name": "note",
+        "url": "#note"
+       },
+       {
+        "_": "RichTextAnchorLink",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "top"
+        },
+        "anchor_name": "",
+        "url": "#"
+       },
+       {
+        "_": "RichTextReference",
+        "name": "note",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "the note"
+        }
+       },
+       {
+        "_": "RichTextAnchor",
+        "name": "here"
+       },
+       {
+        "_": "RichTextIcon",
+        "document": {
+         "_": "Document",
+         "file_id": "BQACAgIAAwFyAAJrAAcCAAceBA",
+         "file_unique_id": "AgADawAH",
+         "file_name": "icon.png"
+        },
+        "width": 16,
+        "height": 16
+       },
+       {
+        "_": "RichTextButton",
+        "button": {
+         "_": "InlineButton",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "Open"
+         },
+         "style": "LINK",
+         "callback_data": null,
+         "url": "https://example.org",
+         "web_app": null,
+         "login_url": null,
+         "user_id": null,
+         "switch_inline_query": null,
+         "switch_inline_query_current_chat": null,
+         "requires_password": null,
+         "copy_text": null,
+         "is_disabled": null
+        }
+       }
+      ]
+     }
+    },
+    {
+     "_": "PageBlockAnchor",
+     "name": "sec"
+    },
+    {
+     "_": "PageBlockMathematicalExpression",
+     "expression": "e=mc^2"
+    },
+    {
+     "_": "PageBlockThinking",
+     "text": {
+      "_": "RichTextPlain",
+      "text": "Thinking..."
+     }
+    },
+    {
+     "_": "PageBlockPreformatted",
+     "text": {
+      "_": "RichTextPlain",
+      "text": "print(1)"
+     },
+     "language": "python"
+    },
+    {
+     "_": "PageBlockFooter",
+     "footer": {
+      "_": "RichTextPlain",
+      "text": "bye"
+     }
+    },
+    {
+     "_": "PageBlockDivider"
+    },
+    {
+     "_": "PageBlockList",
+     "items": [
+      {
+       "_": "PageBlockListItem",
+       "label": "•",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "done"
+         }
+        }
+       ],
+       "has_checkbox": true,
+       "is_checked": true,
+       "value": 0,
+       "type": ""
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "•",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": ""
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 0,
+       "type": ""
+      }
+     ]
+    },
+    {
+     "_": "PageBlockList",
+     "items": [
+      {
+       "_": "PageBlockListItem",
+       "label": "c.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "c"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 3,
+       "type": "a"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "7.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "x"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 4,
+       "type": "a"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "XIV.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "roman"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 14,
+       "type": "I"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "o.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "next"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 15,
+       "type": "a"
+      }
+     ]
+    },
+    {
+     "_": "PageBlockList",
+     "items": [
+      {
+       "_": "PageBlockListItem",
+       "label": "2.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "one"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 2,
+       "type": "1"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "1.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "zero"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 1,
+       "type": "1"
+      }
+     ]
+    },
+    {
+     "_": "PageBlockBlockQuote",
+     "blocks": [
+      {
+       "_": "PageBlockParagraph",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "quote"
+       }
+      }
+     ],
+     "credit": null
+    },
+    {
+     "_": "PageBlockExpandableBlockQuote",
+     "blocks": [
+      {
+       "_": "PageBlockParagraph",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "long quote"
+       }
+      }
+     ],
+     "text": {
+      "_": "RichTextPlain",
+      "text": "long quote"
+     },
+     "credit": {
+      "_": "RichTextPlain",
+      "text": "Author"
+     }
+    },
+    {
+     "_": "PageBlockBlockQuote",
+     "blocks": [
+      {
+       "_": "PageBlockParagraph",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "q"
+       }
+      }
+     ],
+     "credit": {
+      "_": "RichTextPlain",
+      "text": "Credit"
+     }
+    },
+    {
+     "_": "PageBlockPullQuote",
+     "text": {
+      "_": "RichTextPlain",
+      "text": "pull"
+     },
+     "credit": null
+    },
+    {
+     "_": "PageBlockPhoto",
+     "photo": {
+      "_": "Photo",
+      "file_id": "AgACAgIAAwFyAAJlAAcBAA8BAAMCAANtAAceBA",
+      "file_unique_id": "AgADZQAH",
+      "width": 320,
+      "height": 240
+     },
+     "caption": {
+      "_": "PageBlockCaption",
+      "text": {
+       "_": "RichTextPlain",
+       "text": "A photo"
+      },
+      "credit": {
+       "_": "RichTextPlain",
+       "text": "me"
+      }
+     },
+     "url": null,
+     "has_spoiler": true
+    },
+    {
+     "_": "PageBlockVideo",
+     "video": {
+      "_": "Video",
+      "file_id": "BAACAgIAAwFyAAJmAAcCAAceBA",
+      "file_unique_id": "AgADZgAH",
+      "width": 640,
+      "height": 360,
+      "duration": 3.0,
+      "file_name": null
+     },
+     "caption": null,
+     "need_autoplay": true,
+     "is_looped": true,
+     "has_spoiler": false
+    },
+    {
+     "_": "PageBlockAnimation",
+     "animation": {
+      "_": "Animation",
+      "file_id": "CgACAgIAAwFyAAJnAAcCAAceBA",
+      "file_unique_id": "AgADZwAH",
+      "width": 320,
+      "height": 180,
+      "duration": 1.0,
+      "file_name": null
+     },
+     "caption": null,
+     "need_autoplay": true,
+     "has_spoiler": true
+    },
+    {
+     "_": "PageBlockAudio",
+     "audio": {
+      "_": "Audio",
+      "file_id": "CQACAgIAAwFyAAJoAAcCAAceBA",
+      "file_unique_id": "AgADaAAH",
+      "duration": 60,
+      "title": "Song",
+      "performer": "Band",
+      "file_name": "song.mp3"
+     },
+     "caption": {
+      "_": "PageBlockCaption",
+      "text": {
+       "_": "RichTextPlain",
+       "text": "A song"
+      },
+      "credit": null
+     }
+    },
+    {
+     "_": "PageBlockVoiceNote",
+     "voice_note": {
+      "_": "Voice",
+      "file_id": "AwACAgIAAwFyAAJpAAcCAAceBA",
+      "file_unique_id": "AgADaQAH",
+      "duration": 5
+     },
+     "caption": null
+    },
+    {
+     "_": "PageBlockDocument",
+     "document": {
+      "_": "Document",
+      "file_id": "BQACAgIAAwFyAAJqAAcCAAceBA",
+      "file_unique_id": "AgADagAH",
+      "file_name": "report.pdf"
+     },
+     "caption": {
+      "_": "PageBlockCaption",
+      "text": {
+       "_": "RichTextPlain",
+       "text": "A file"
+      },
+      "credit": null
+     }
+    },
+    {
+     "_": "PageBlockUnsupported"
+    },
+    {
+     "_": "PageBlockCollage",
+     "blocks": [
+      {
+       "_": "PageBlockPhoto",
+       "photo": {
+        "_": "Photo",
+        "file_id": "AgACAgIAAwFyAAJlAAcBAA8BAAMCAANtAAceBA",
+        "file_unique_id": "AgADZQAH",
+        "width": 320,
+        "height": 240
+       },
+       "caption": null,
+       "url": null,
+       "has_spoiler": false
+      }
+     ],
+     "caption": null
+    },
+    {
+     "_": "PageBlockTable",
+     "caption": {
+      "_": "RichTextPlain",
+      "text": "Table"
+     },
+     "cells": [
+      [
+       {
+        "_": "PageBlockTableCell",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "h"
+        },
+        "is_header": true,
+        "colspan": 2,
+        "rowspan": 1,
+        "align": "CENTER",
+        "valign": "BOTTOM"
+       },
+       {
+        "_": "PageBlockTableCell",
+        "text": null,
+        "is_header": false,
+        "colspan": 1,
+        "rowspan": 1,
+        "align": "LEFT",
+        "valign": "TOP"
+       }
+      ]
+     ],
+     "is_bordered": true,
+     "is_striped": false,
+     "is_compact": true
+    },
+    {
+     "_": "PageBlockDetails",
+     "header": {
+      "_": "RichTextPlain",
+      "text": "More"
+     },
+     "blocks": [
+      {
+       "_": "PageBlockParagraph",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "in"
+       }
+      }
+     ],
+     "is_open": true
+    },
+    {
+     "_": "PageBlockMap",
+     "location": {
+      "_": "Location",
+      "latitude": 2.5,
+      "longitude": 1.5
+     },
+     "zoom": 10,
+     "width": 300,
+     "height": 200,
+     "caption": null
+    },
+    {
+     "_": "PageBlockButtonRow",
+     "buttons": [
+      {
+       "_": "InlineButton",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "Data"
+       },
+       "style": "PRIMARY",
+       "callback_data": "cb",
+       "url": null,
+       "web_app": null,
+       "login_url": null,
+       "user_id": null,
+       "switch_inline_query": null,
+       "switch_inline_query_current_chat": null,
+       "requires_password": false,
+       "copy_text": null,
+       "is_disabled": null
+      },
+      {
+       "_": "InlineButton",
+       "text": {
+        "_": "RichTexts",
+        "texts": [
+         {
+          "_": "RichTextCustomEmoji",
+          "custom_emoji_id": 8,
+          "alternative_text": "*"
+         },
+         {
+          "_": "RichTextPlain",
+          "text": "Copy"
+         }
+        ]
+       },
+       "style": null,
+       "callback_data": null,
+       "url": null,
+       "web_app": null,
+       "login_url": null,
+       "user_id": null,
+       "switch_inline_query": null,
+       "switch_inline_query_current_chat": null,
+       "requires_password": null,
+       "copy_text": "secret",
+       "is_disabled": null
+      },
+      {
+       "_": "InlineButton",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "Me"
+       },
+       "style": null,
+       "callback_data": null,
+       "url": null,
+       "web_app": null,
+       "login_url": null,
+       "user_id": 7,
+       "switch_inline_query": null,
+       "switch_inline_query_current_chat": null,
+       "requires_password": null,
+       "copy_text": null,
+       "is_disabled": null
+      }
+     ],
+     "align": "CENTER"
+    },
+    {
+     "_": "PageBlockUnsupported"
+    },
+    {
+     "_": "PageBlockUnsupported"
+    }
+   ],
+   "is_rtl": true,
+   "is_full": false
+  }
+ },
+ {
+  "name": "instant view",
+  "kind": "rich",
+  "raw": "8b9df3ba0000000015c4b51c0c000000fdc3ab70e0944674015400001f9afa8fe094467401530000e0e5afbae09446740141000000f15365ec64d0bfe094467401480000e1b62bf1e0944674025348009083141ee0944674014b00000033f23960c559170100000065000000000000005776746f4f823ddc4f823ddc0e68747470733a2f2f742e6d652f78000100000000000000c58d71a8330000000d68747470733a2f2f652e6f7267000065000000000000000a000000140000005776746fe094467405656d62656400004f823ddc0ba859f20d68747470733a2f2f702e6f726700000000000000000000000000000000000003426f620000000015c4b51c0100000066077a46e094467404706f73740000005776746f4f823ddc4f823ddc90951f0315c4b51c000000005776746f4f823ddc4f823ddcb55117ef4052d17a60200000000000007b000000000000000100000000000000044e657773000000046e6577730000001c01c13700000000965a1116e09446740752656c6174656415c4b51c0100000008dc90b3150000000d68747470733a2f2f722e6f72670000000000000000000001520000650000000000000000f1536515c4b51c01000000657a19fb0000000065000000000000000100000000000000017200000100000015c4b51c01000000608ec775016d000040010000f0000000e80300000200000015c4b51c00000000",
+  "want": {
+   "_": "RichMessage",
+   "blocks": [
+    {
+     "_": "PageBlockTitle",
+     "title": {
+      "_": "RichTextPlain",
+      "text": "T"
+     }
+    },
+    {
+     "_": "PageBlockSubtitle",
+     "subtitle": {
+      "_": "RichTextPlain",
+      "text": "S"
+     }
+    },
+    {
+     "_": "PageBlockAuthorDate",
+     "author": {
+      "_": "RichTextPlain",
+      "text": "A"
+     },
+     "publish_date": 1700000000
+    },
+    {
+     "_": "PageBlockHeader",
+     "header": {
+      "_": "RichTextPlain",
+      "text": "H"
+     }
+    },
+    {
+     "_": "PageBlockSubheader",
+     "subheader": {
+      "_": "RichTextPlain",
+      "text": "SH"
+     }
+    },
+    {
+     "_": "PageBlockKicker",
+     "kicker": {
+      "_": "RichTextPlain",
+      "text": "K"
+     }
+    },
+    {
+     "_": "PageBlockCover",
+     "cover": {
+      "_": "PageBlockPhoto",
+      "photo": {
+       "_": "Photo",
+       "file_id": "AgACAgIAAwFyAAJlAAcBAA8BAAMCAANtAAceBA",
+       "file_unique_id": "AgADZQAH",
+       "width": 320,
+       "height": 240
+      },
+      "caption": null,
+      "url": "https://t.me/x",
+      "has_spoiler": false
+     }
+    },
+    {
+     "_": "PageBlockEmbedded",
+     "url": "https://e.org",
+     "html": null,
+     "poster_photo": {
+      "_": "Photo",
+      "file_id": "AgACAgIAAwFyAAJlAAcBAA8BAAMCAANtAAceBA",
+      "file_unique_id": "AgADZQAH",
+      "width": 320,
+      "height": 240
+     },
+     "width": 10,
+     "height": 20,
+     "caption": {
+      "_": "PageBlockCaption",
+      "text": {
+       "_": "RichTextPlain",
+       "text": "embed"
+      },
+      "credit": null
+     },
+     "is_full_width": true,
+     "allow_scrolling": false
+    },
+    {
+     "_": "PageBlockEmbeddedPost",
+     "url": "https://p.org",
+     "author": "Bob",
+     "author_photo": null,
+     "date": null,
+     "blocks": [
+      {
+       "_": "PageBlockParagraph",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "post"
+       }
+      }
+     ],
+     "caption": null
+    },
+    {
+     "_": "PageBlockSlideshow",
+     "blocks": [],
+     "caption": null
+    },
+    {
+     "_": "PageBlockChatLink",
+     "chat": {
+      "_": "Chat",
+      "id": -1000000000123,
+      "title": "News",
+      "type": "CHANNEL"
+     }
+    },
+    {
+     "_": "PageBlockRelatedArticles",
+     "header": {
+      "_": "RichTextPlain",
+      "text": "Related"
+     },
+     "articles": [
+      {
+       "_": "PageBlockRelatedArticle",
+       "url": "https://r.org",
+       "title": "R",
+       "description": null,
+       "photo": {
+        "_": "Photo",
+        "file_id": "AgACAgIAAwFyAAJlAAcBAA8BAAMCAANtAAceBA",
+        "file_unique_id": "AgADZQAH",
+        "width": 320,
+        "height": 240
+       },
+       "author": null,
+       "publish_date": 1700000000
+      }
+     ]
+    }
+   ],
+   "is_rtl": false,
+   "is_full": true
+  }
+ },
+ {
+  "name": "anchors",
+  "kind": "rich",
+  "raw": "8b9df3ba0000000015c4b51c0b00000066077a46d760627e15c4b51c0c000000c184283ce09446740671756f7465640006236125323062000000000000000000c184283ce094467407756e69636f64650e2325433325413974254333254139000000000000000000c184283ce09446740a6261642065736361706500052378255a5a00000000000000000000c184283ce094467407756e6b6e6f776e08236e6f77686572650000000000000000000000c184283ce09446740a66697273742077696e730004236475700000000000000000000000c184283ce094467408696e207461626c65000000052363656c6c00000000000000000000c184283ce09446740a696e2064657461696c730004236465740000000000000000000000c184283ce09446740a696e2063617074696f6e0004236361700000000000000000000000c184283ce094467409696e20627574746f6e0000042362746e0000000000000000000000c184283ce09446740b7261772070657263656e7405233130302500000000000000000000c184283ce09446740a6e6f742061206c696e6b001a68747470733a2f2f6578616d706c652e6f72672f236125323062000000000000000000c184283ce09446740b706c757320657363617065062361252b4662000000000000000000b0370dce03610f62b0370dce03612062b0370dce05c3a974c3a90000b0370dce0364757066077a4662375535e0944674056c6174657200000364757066077a4662375535e094467403706374043130302500000082ea4dbf020000004f823ddc15c4b51c01000000e5c5c0e015c4b51c010000006a6b56348000000062375535e09446740863656c6c207265660000000463656c6c000000ed8b76760000000015c4b51c01000000b0370dce0364657462375535e094467407646574207265660364657460c559170000000000000000000000005776746f4f823ddc623755354f823ddc036361701803646d0000000015c4b51c0100000088542a6900000000c4ab246762375535e0944674016200000362746ed4f8a4ec0d68747470733a2f2f622e6f7267000015c4b51c0000000015c4b51c00000000",
+  "want": {
+   "_": "RichMessage",
+   "blocks": [
+    {
+     "_": "PageBlockParagraph",
+     "text": {
+      "_": "RichTexts",
+      "texts": [
+       {
+        "_": "RichTextAnchorLink",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "quoted"
+        },
+        "anchor_name": "a b",
+        "url": "#a%20b"
+       },
+       {
+        "_": "RichTextAnchorLink",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "unicode"
+        },
+        "anchor_name": "été",
+        "url": "#%C3%A9t%C3%A9"
+       },
+       {
+        "_": "RichTextUrl",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "bad escape"
+        },
+        "url": "#x%ZZ",
+        "is_cached": false
+       },
+       {
+        "_": "RichTextUrl",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "unknown"
+        },
+        "url": "#nowhere",
+        "is_cached": false
+       },
+       {
+        "_": "RichTextAnchorLink",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "first wins"
+        },
+        "anchor_name": "dup",
+        "url": "#dup"
+       },
+       {
+        "_": "RichTextReferenceLink",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "in table"
+        },
+        "reference_name": "cell",
+        "url": "#cell"
+       },
+       {
+        "_": "RichTextAnchorLink",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "in details"
+        },
+        "anchor_name": "det",
+        "url": "#det"
+       },
+       {
+        "_": "RichTextAnchorLink",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "in caption"
+        },
+        "anchor_name": "cap",
+        "url": "#cap"
+       },
+       {
+        "_": "RichTextReferenceLink",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "in button"
+        },
+        "reference_name": "btn",
+        "url": "#btn"
+       },
+       {
+        "_": "RichTextReferenceLink",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "raw percent"
+        },
+        "reference_name": "100%",
+        "url": "#100%"
+       },
+       {
+        "_": "RichTextUrl",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "not a link"
+        },
+        "url": "https://example.org/#a%20b",
+        "is_cached": false
+       },
+       {
+        "_": "RichTextUrl",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "plus escape"
+        },
+        "url": "#a%+Fb",
+        "is_cached": false
+       }
+      ]
+     }
+    },
+    {
+     "_": "PageBlockAnchor",
+     "name": "a\u000fb"
+    },
+    {
+     "_": "PageBlockAnchor",
+     "name": "a b"
+    },
+    {
+     "_": "PageBlockAnchor",
+     "name": "été"
+    },
+    {
+     "_": "PageBlockAnchor",
+     "name": "dup"
+    },
+    {
+     "_": "PageBlockParagraph",
+     "text": {
+      "_": "RichTextReference",
+      "name": "dup",
+      "text": {
+       "_": "RichTextPlain",
+       "text": "later"
+      }
+     }
+    },
+    {
+     "_": "PageBlockParagraph",
+     "text": {
+      "_": "RichTextReference",
+      "name": "100%",
+      "text": {
+       "_": "RichTextPlain",
+       "text": "pct"
+      }
+     }
+    },
+    {
+     "_": "PageBlockTable",
+     "caption": null,
+     "cells": [
+      [
+       {
+        "_": "PageBlockTableCell",
+        "text": {
+         "_": "RichTextReference",
+         "name": "cell",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "cell ref"
+         }
+        },
+        "is_header": false,
+        "colspan": 1,
+        "rowspan": 1,
+        "align": "LEFT",
+        "valign": "TOP"
+       }
+      ]
+     ],
+     "is_bordered": false,
+     "is_striped": true,
+     "is_compact": false
+    },
+    {
+     "_": "PageBlockDetails",
+     "header": {
+      "_": "RichTextReference",
+      "name": "det",
+      "text": {
+       "_": "RichTextPlain",
+       "text": "det ref"
+      }
+     },
+     "blocks": [
+      {
+       "_": "PageBlockAnchor",
+       "name": "det"
+      }
+     ],
+     "is_open": false
+    },
+    {
+     "_": "PageBlockPhoto",
+     "photo": null,
+     "caption": {
+      "_": "PageBlockCaption",
+      "text": {
+       "_": "RichTextPlain",
+       "text": ""
+      },
+      "credit": {
+       "_": "RichTextAnchor",
+       "name": "cap"
+      }
+     },
+     "url": null,
+     "has_spoiler": false
+    },
+    {
+     "_": "PageBlockButtonRow",
+     "buttons": [
+      {
+       "_": "InlineButton",
+       "text": {
+        "_": "RichTextBold",
+        "text": {
+         "_": "RichTextReference",
+         "name": "btn",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "b"
+         }
+        }
+       },
+       "style": null,
+       "callback_data": null,
+       "url": "https://b.org",
+       "web_app": null,
+       "login_url": null,
+       "user_id": null,
+       "switch_inline_query": null,
+       "switch_inline_query_current_chat": null,
+       "requires_password": null,
+       "copy_text": null,
+       "is_disabled": null
+      }
+     ],
+     "align": null
+    }
+   ],
+   "is_rtl": false,
+   "is_full": true
+  }
+ },
+ {
+  "name": "lists",
+  "kind": "rich",
+  "raw": "8b9df3ba0000000015c4b51c06000000c1f6d61f0300000015c4b51c0b0000008911031500000000e0944674047a65726f0000008911031508000000e0944674026161001b0000008911031508000000e094467403626967be0200008911031518000000e0944674056c6f77657200001c00000001610000891103150400000002352e00e094467406646f74746564008911031510000000e09446740a656d707479207479706500000000008911031510000000e0944674086261642074797065000000026969008911031518000000e094467409726f6d616e206269670000a00f0000016900008911031518000000e094467405726f6d616e00009f0f0000016900008911031502000000e09446740e636865636b6564206e6f20626f7800f0d5f28f0100000015c4b51c000000000000000001410000c1f6d61f0700000015c4b51c040000008911031500000000e0944674036f6e658911031500000000e0944674047a65726f0000008911031500000000e0944674056d696e75730000891103150400000000000000e094467409656d707479206e756d00000100000001490000c1f6d61f0200000015c4b51c010000008911031500000000e0944674036f6e6501780000c1f6d61f0200000015c4b51c010000008911031500000000e0944674036f6e6502614100c1f6d61f0200000015c4b51c010000008911031500000000e0944674036f6e65000000001180e8e415c4b51c01000000aa67ca630300000015c4b51c0200000066077a46e09446740161000088b120db15c4b51c0000000015c4b51c00000000",
+  "want": {
+   "_": "RichMessage",
+   "blocks": [
+    {
+     "_": "PageBlockList",
+     "items": [
+      {
+       "_": "PageBlockListItem",
+       "label": "0.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "zero"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 0,
+       "type": "A"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "AA.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "aa"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 27,
+       "type": "A"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "ZZ.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "big"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 702,
+       "type": "A"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "ab.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "lower"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 28,
+       "type": "a"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "5.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "dotted"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 29,
+       "type": "A"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "AD.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "empty type"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 30,
+       "type": "A"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "31.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "bad type"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 31,
+       "type": "1"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "4000.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "roman big"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 4000,
+       "type": "i"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "mmmcmxcix.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "roman"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 3999,
+       "type": "i"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "EWV.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "checked no box"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 4000,
+       "type": "A"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "EWW.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": ""
+         }
+        }
+       ],
+       "has_checkbox": true,
+       "is_checked": false,
+       "value": 4001,
+       "type": "A"
+      }
+     ]
+    },
+    {
+     "_": "PageBlockList",
+     "items": [
+      {
+       "_": "PageBlockListItem",
+       "label": "I.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "one"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 1,
+       "type": "I"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "0.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "zero"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 0,
+       "type": "I"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "-1.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "minus"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": -1,
+       "type": "I"
+      },
+      {
+       "_": "PageBlockListItem",
+       "label": "-2.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "empty num"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": -2,
+       "type": "I"
+      }
+     ]
+    },
+    {
+     "_": "PageBlockList",
+     "items": [
+      {
+       "_": "PageBlockListItem",
+       "label": "1.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "one"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 1,
+       "type": "1"
+      }
+     ]
+    },
+    {
+     "_": "PageBlockList",
+     "items": [
+      {
+       "_": "PageBlockListItem",
+       "label": "1.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "one"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 1,
+       "type": "1"
+      }
+     ]
+    },
+    {
+     "_": "PageBlockList",
+     "items": [
+      {
+       "_": "PageBlockListItem",
+       "label": "1.",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "one"
+         }
+        }
+       ],
+       "has_checkbox": false,
+       "is_checked": false,
+       "value": 1,
+       "type": "1"
+      }
+     ]
+    },
+    {
+     "_": "PageBlockList",
+     "items": [
+      {
+       "_": "PageBlockListItem",
+       "label": "•",
+       "blocks": [
+        {
+         "_": "PageBlockParagraph",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "a"
+         }
+        },
+        {
+         "_": "PageBlockDivider"
+        }
+       ],
+       "has_checkbox": true,
+       "is_checked": true,
+       "value": 0,
+       "type": ""
+      }
+     ]
+    }
+   ],
+   "is_rtl": false,
+   "is_full": true
+  }
+ },
+ {
+  "name": "buttons",
+  "kind": "rich",
+  "raw": "8b9df3ba0000000015c4b51c030000001803646d0100000015c4b51c0500000088542a6901000000e09446740142000038bc55290100000002ff0000bd10c6030200000088542a6901000000e094467401420000a22dd0bf0100000002476f001168747470733a2f2f6c6f67696e2e6f7267000003000000bd10c6030400000088542a6901000000e094467401420000f53f77930100000001710000bd10c6030000000088542a6900000000e094467401420000f53f7793000000000271320088542a6900000000e094467401420000b4b5ca3b0f68747470733a2f2f6170702e6f72671803646d0400000015c4b51c0400000088542a6900000000e0944674014200009d70d35c88542a6900000000e0944674014200009d6138a488542a6900000000e0944674014200005acef353c65811f20900000000000000010000000000000088542a6900000000e09446740142000038bc552900000000000000001803646d0000000015c4b51c0000000015c4b51c0000000015c4b51c00000000",
+  "want": {
+   "_": "RichMessage",
+   "blocks": [
+    {
+     "_": "PageBlockButtonRow",
+     "buttons": [
+      {
+       "_": "InlineButton",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "B"
+       },
+       "style": "DANGER",
+       "callback_data": {
+        "bytes": "ff00"
+       },
+       "url": null,
+       "web_app": null,
+       "login_url": null,
+       "user_id": null,
+       "switch_inline_query": null,
+       "switch_inline_query_current_chat": null,
+       "requires_password": true,
+       "copy_text": null,
+       "is_disabled": null
+      },
+      {
+       "_": "InlineButton",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "B"
+       },
+       "style": "SUCCESS",
+       "callback_data": null,
+       "url": null,
+       "web_app": null,
+       "login_url": {
+        "_": "LoginUrl",
+        "url": "https://login.org",
+        "forward_text": "Go",
+        "button_id": 3
+       },
+       "user_id": null,
+       "switch_inline_query": null,
+       "switch_inline_query_current_chat": null,
+       "requires_password": null,
+       "copy_text": null,
+       "is_disabled": null
+      },
+      {
+       "_": "InlineButton",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "B"
+       },
+       "style": "DEFAULT",
+       "callback_data": null,
+       "url": null,
+       "web_app": null,
+       "login_url": null,
+       "user_id": null,
+       "switch_inline_query": null,
+       "switch_inline_query_current_chat": "q",
+       "requires_password": null,
+       "copy_text": null,
+       "is_disabled": null
+      },
+      {
+       "_": "InlineButton",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "B"
+       },
+       "style": null,
+       "callback_data": null,
+       "url": null,
+       "web_app": null,
+       "login_url": null,
+       "user_id": null,
+       "switch_inline_query": "q2",
+       "switch_inline_query_current_chat": null,
+       "requires_password": null,
+       "copy_text": null,
+       "is_disabled": null
+      },
+      {
+       "_": "InlineButton",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "B"
+       },
+       "style": null,
+       "callback_data": null,
+       "url": null,
+       "web_app": {
+        "_": "WebAppInfo",
+        "url": "https://app.org"
+       },
+       "login_url": null,
+       "user_id": null,
+       "switch_inline_query": null,
+       "switch_inline_query_current_chat": null,
+       "requires_password": null,
+       "copy_text": null,
+       "is_disabled": null
+      }
+     ],
+     "align": "LEFT"
+    },
+    {
+     "_": "PageBlockButtonRow",
+     "buttons": [
+      {
+       "_": "InlineButton",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "B"
+       },
+       "style": null,
+       "callback_data": null,
+       "url": null,
+       "web_app": null,
+       "login_url": null,
+       "user_id": null,
+       "switch_inline_query": null,
+       "switch_inline_query_current_chat": null,
+       "requires_password": null,
+       "copy_text": null,
+       "is_disabled": null
+      },
+      {
+       "_": "InlineButton",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "B"
+       },
+       "style": null,
+       "callback_data": null,
+       "url": null,
+       "web_app": null,
+       "login_url": null,
+       "user_id": null,
+       "switch_inline_query": null,
+       "switch_inline_query_current_chat": null,
+       "requires_password": null,
+       "copy_text": null,
+       "is_disabled": true
+      },
+      {
+       "_": "InlineButton",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "B"
+       },
+       "style": null,
+       "callback_data": null,
+       "url": null,
+       "web_app": null,
+       "login_url": null,
+       "user_id": null,
+       "switch_inline_query": null,
+       "switch_inline_query_current_chat": null,
+       "requires_password": null,
+       "copy_text": null,
+       "is_disabled": null
+      },
+      {
+       "_": "InlineButton",
+       "text": {
+        "_": "RichTextPlain",
+        "text": "B"
+       },
+       "style": null,
+       "callback_data": "",
+       "url": null,
+       "web_app": null,
+       "login_url": null,
+       "user_id": null,
+       "switch_inline_query": null,
+       "switch_inline_query_current_chat": null,
+       "requires_password": false,
+       "copy_text": null,
+       "is_disabled": null
+      }
+     ],
+     "align": "RIGHT"
+    },
+    {
+     "_": "PageBlockButtonRow",
+     "buttons": [],
+     "align": null
+    }
+   ],
+   "is_rtl": false,
+   "is_full": true
+  }
+ },
+ {
+  "name": "media",
+  "kind": "rich",
+  "raw": "8b9df3ba0000000015c4b51c13000000b6e78f7c0000000068000000000000005776746fe094467400000000e09446740b6f6e6c7920637265646974b6e78f7c0000000009030000000000005776746f4f823ddc4f823ddcb6e78f7c000000006c000000000000005776746f4f823ddc4f823ddcea61438066000000000000005776746f4f823ddc4f823ddca33bfa3866000000000000005776746f4f823ddc4f823ddc60c559170000000066000000000000005776746f4f823ddc4f823ddc60c559170100000065000000000000005776746f4f823ddc4f823ddc0d68747470733a2f2f782e6f726700000400000000000000c58d71a80c000000083c623e783c2f623e0000005776746f4f823ddc4f823ddc0ba859f20d68747470733a2f2f702e6f726700000000000000000000650000000000000003416e6e01f1536515c4b51c000000005776746fe094467404706f73740000004f823ddc965a11164f823ddc15c4b51c0200000008dc90b30e0000000e68747470733a2f2f72312e6f72670000000000000000000144000000000000000000000241750008dc90b3140000000e68747470733a2f2f72322e6f72670000000000000000006a0000000000000000000000f63e4fa45fdd17110100000002000000030000005776746fe0944674036d61704f823ddcb55117efd593d417000000003700000000000000050000000000000004476f6e65000000b55117ef56f2cb41000000002c010000000000000547726f757000001c01c13703000000010000000100000082ea4dbf00000000e09446740154000015c4b51c01000000e5c5c0e015c4b51c020000006a6b5634b60000004f823ddc00000000fdffffff6a6b563484000000e094467401720000040000000033f2390033f23988b120db60c559170000000000000000000000005776746fe094467400000000e09446740000000082ea4dbf00000000e09446740000000015c4b51c01000000e5c5c0e015c4b51c010000006a6b563480000000e09446740000000066077a4662375535e0944674000000000b656d70747920706c61696e66077a46d760627e15c4b51c050000004fcf1c08e70300000000000001000000020000004fcf1c08660000000000000003000000040000004f823ddce094467400000000d760627e15c4b51c0000000015c4b51c030000002db231236600000000000000657a19fb0000000065000000000000000100000000000000017200000100000015c4b51c01000000608ec775016d000040010000f0000000e803000002000000657a19fb0000000000000000000000000100000000000000017200000100000015c4b51c01000000608ec775016d000040010000f0000000e80300000200000015c4b51c08000000d8c4d48f0000000066000000000000000200000000000000017200000100000009766964656f2f6d703400000a000000000000000200000015c4b51c01000000487cc5430000000000000000000008408002000068010000d8c4d48f0000000067000000000000000200000000000000017200000100000009766964656f2f6d703400000a000000000000000200000015c4b51c02000000487cc54300000000000000000000f03f40010000b40000003989b511d8c4d48f000000006800000000000000020000000000000001720000010000000a617564696f2f6d706567000a000000000000000200000015c4b51c02000000c6f95298030000003c00000004536f6e670000000442616e640000006800591508736f6e672e6d7033000000d8c4d48f0000000069000000000000000200000000000000017200000100000009617564696f2f6f676700000a000000000000000200000015c4b51c01000000c6f952980004000005000000d8c4d48f000000006a00000000000000020000000000000001720000010000000f6170706c69636174696f6e2f7064660a000000000000000200000015c4b51c01000000680059150a7265706f72742e70646600d8c4d48f000000006b000000000000000200000000000000017200000100000009696d6167652f706e6700000a000000000000000200000015c4b51c01000000680059150869636f6e2e706e6700000071c8f8360903000000000000d8c4d48f000000006c000000000000000200000000000000017200000100000009766964656f2f6d703400000a000000000000000200000015c4b51c02000000487cc543010000000000000000000040f0000000f00000006800591509726f756e642e6d70340000",
+  "want": {
+   "_": "RichMessage",
+   "blocks": [
+    {
+     "_": "PageBlockVideo",
+     "video": null,
+     "caption": {
+      "_": "PageBlockCaption",
+      "text": {
+       "_": "RichTextPlain",
+       "text": ""
+      },
+      "credit": {
+       "_": "RichTextPlain",
+       "text": "only credit"
+      }
+     },
+     "need_autoplay": false,
+     "is_looped": false,
+     "has_spoiler": false
+    },
+    {
+     "_": "PageBlockVideo",
+     "video": null,
+     "caption": null,
+     "need_autoplay": false,
+     "is_looped": false,
+     "has_spoiler": false
+    },
+    {
+     "_": "PageBlockVideo",
+     "video": {
+      "_": "Video",
+      "file_id": "BAACAgIAAwFyAAJsAAcCAAceBA",
+      "file_unique_id": "AgADbAAH",
+      "width": 240,
+      "height": 240,
+      "duration": 2.0,
+      "file_name": "round.mp4"
+     },
+     "caption": null,
+     "need_autoplay": false,
+     "is_looped": false,
+     "has_spoiler": false
+    },
+    {
+     "_": "PageBlockAudio",
+     "audio": null,
+     "caption": null
+    },
+    {
+     "_": "PageBlockDocument",
+     "document": {
+      "_": "Document",
+      "file_id": "BQACAgIAAwFyAAJmAAcCAAceBA",
+      "file_unique_id": "AgADZgAH",
+      "file_name": null
+     },
+     "caption": null
+    },
+    {
+     "_": "PageBlockPhoto",
+     "photo": null,
+     "caption": null,
+     "url": null,
+     "has_spoiler": false
+    },
+    {
+     "_": "PageBlockPhoto",
+     "photo": {
+      "_": "Photo",
+      "file_id": "AgACAgIAAwFyAAJlAAcBAA8BAAMCAANtAAceBA",
+      "file_unique_id": "AgADZQAH",
+      "width": 320,
+      "height": 240
+     },
+     "caption": null,
+     "url": "https://x.org",
+     "has_spoiler": false
+    },
+    {
+     "_": "PageBlockEmbedded",
+     "url": null,
+     "html": "<b>x</b>",
+     "poster_photo": null,
+     "width": null,
+     "height": null,
+     "caption": null,
+     "is_full_width": false,
+     "allow_scrolling": true
+    },
+    {
+     "_": "PageBlockEmbeddedPost",
+     "url": "https://p.org",
+     "author": "Ann",
+     "author_photo": {
+      "_": "Photo",
+      "file_id": "AgACAgIAAwFyAAJlAAcBAA8BAAMCAANtAAceBA",
+      "file_unique_id": "AgADZQAH",
+      "width": 320,
+      "height": 240
+     },
+     "date": 1700000001,
+     "blocks": [],
+     "caption": {
+      "_": "PageBlockCaption",
+      "text": {
+       "_": "RichTextPlain",
+       "text": "post"
+      },
+      "credit": null
+     }
+    },
+    {
+     "_": "PageBlockRelatedArticles",
+     "header": {
+      "_": "RichTextPlain",
+      "text": ""
+     },
+     "articles": [
+      {
+       "_": "PageBlockRelatedArticle",
+       "url": "https://r1.org",
+       "title": null,
+       "description": "D",
+       "photo": null,
+       "author": "Au",
+       "publish_date": null
+      },
+      {
+       "_": "PageBlockRelatedArticle",
+       "url": "https://r2.org",
+       "title": null,
+       "description": null,
+       "photo": null,
+       "author": null,
+       "publish_date": null
+      }
+     ]
+    },
+    {
+     "_": "PageBlockMap",
+     "location": null,
+     "zoom": 1,
+     "width": 2,
+     "height": 3,
+     "caption": {
+      "_": "PageBlockCaption",
+      "text": {
+       "_": "RichTextPlain",
+       "text": "map"
+      },
+      "credit": null
+     }
+    },
+    {
+     "_": "PageBlockChatLink",
+     "chat": {
+      "_": "Chat",
+      "id": -1000000000055,
+      "title": "Gone",
+      "type": "GROUP"
+     }
+    },
+    {
+     "_": "PageBlockChatLink",
+     "chat": {
+      "_": "Chat",
+      "id": -300,
+      "title": "Group",
+      "type": "GROUP"
+     }
+    },
+    {
+     "_": "PageBlockTable",
+     "caption": {
+      "_": "RichTextPlain",
+      "text": "T"
+     },
+     "cells": [
+      [
+       {
+        "_": "PageBlockTableCell",
+        "text": null,
+        "is_header": false,
+        "colspan": 1,
+        "rowspan": 1,
+        "align": "RIGHT",
+        "valign": "MIDDLE"
+       },
+       {
+        "_": "PageBlockTableCell",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "r"
+        },
+        "is_header": false,
+        "colspan": 1,
+        "rowspan": 4,
+        "align": "LEFT",
+        "valign": "TOP"
+       }
+      ]
+     ],
+     "is_bordered": false,
+     "is_striped": false,
+     "is_compact": false
+    },
+    {
+     "_": "PageBlockCover",
+     "cover": {
+      "_": "PageBlockCover",
+      "cover": {
+       "_": "PageBlockDivider"
+      }
+     }
+    },
+    {
+     "_": "PageBlockPhoto",
+     "photo": null,
+     "caption": null,
+     "url": null,
+     "has_spoiler": false
+    },
+    {
+     "_": "PageBlockTable",
+     "caption": null,
+     "cells": [
+      [
+       {
+        "_": "PageBlockTableCell",
+        "text": null,
+        "is_header": false,
+        "colspan": 1,
+        "rowspan": 1,
+        "align": "LEFT",
+        "valign": "TOP"
+       }
+      ]
+     ],
+     "is_bordered": false,
+     "is_striped": false,
+     "is_compact": false
+    },
+    {
+     "_": "PageBlockParagraph",
+     "text": {
+      "_": "RichTextAnchor",
+      "name": "empty plain"
+     }
+    },
+    {
+     "_": "PageBlockParagraph",
+     "text": {
+      "_": "RichTexts",
+      "texts": [
+       {
+        "_": "RichTextIcon",
+        "document": null,
+        "width": 1,
+        "height": 2
+       },
+       {
+        "_": "RichTextIcon",
+        "document": {
+         "_": "Document",
+         "file_id": "BQACAgIAAwFyAAJmAAcCAAceBA",
+         "file_unique_id": "AgADZgAH",
+         "file_name": null
+        },
+        "width": 3,
+        "height": 4
+       },
+       {
+        "_": "RichTextPlain",
+        "text": ""
+       },
+       {
+        "_": "RichTextPlain",
+        "text": ""
+       },
+       {
+        "_": "RichTexts",
+        "texts": []
+       }
+      ]
+     }
+    }
+   ],
+   "is_rtl": false,
+   "is_full": true
+  }
+ },
+ {
+  "name": "texts",
+  "kind": "rich",
+  "raw": "8b9df3ba0000000015c4b51c0900000066077a46d760627e15c4b51c0c00000044cf24cdd760627e15c4b51c02000000e094467401400000c4ab2467e09446740178000044cf24cde0944674066e6f626f647900ea24955150cb8696e094467402236100e09446740162000001189e7bc05661a2010000000000000002244500d329ff0297ac2e9d042f636d64000000aa836aac4fcf1c08010000000000000001000000010000005da456c54f823ddc2d8156b9c184283ce094467404343030300000000175000000000000000000006aa3d23c62375535e09446740154000003746f6e8967c224d69cc7af00000000e0944674022b3100d4f8a4ec0d68747470733a2f2f782e6f726700002b5eb4a50f000000e09446740164000005000000c184283c4f823ddc1168747470733a2f2f656d7074792e6f72670000010000000000000066077a464f823ddcd356444fe094467401700000e09446740163000096f813260100000015c4b51c000000004f823ddce0e5afba4f823ddc00000000ec2a6b09e094467401320000ad31e767e0944674013300002b7732b5e0944674013400006a6cbedbe09446740135000015c4b51c0000000015c4b51c00000000",
+  "want": {
+   "_": "RichMessage",
+   "blocks": [
+    {
+     "_": "PageBlockParagraph",
+     "text": {
+      "_": "RichTexts",
+      "texts": [
+       {
+        "_": "RichTextMention",
+        "text": {
+         "_": "RichTexts",
+         "texts": [
+          {
+           "_": "RichTextPlain",
+           "text": "@"
+          },
+          {
+           "_": "RichTextBold",
+           "text": {
+            "_": "RichTextPlain",
+            "text": "x"
+           }
+          }
+         ]
+        },
+        "username": "x"
+       },
+       {
+        "_": "RichTextMention",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "nobody"
+        },
+        "username": "nobody"
+       },
+       {
+        "_": "RichTextHashtag",
+        "text": {
+         "_": "RichTextDiff",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "#a"
+         },
+         "old_text": {
+          "_": "RichTextPlain",
+          "text": "b"
+         }
+        },
+        "hashtag": "ab"
+       },
+       {
+        "_": "RichTextCashtag",
+        "text": {
+         "_": "RichTextCustomEmoji",
+         "custom_emoji_id": 1,
+         "alternative_text": "$E"
+        },
+        "cashtag": "E"
+       },
+       {
+        "_": "RichTextBotCommand",
+        "text": {
+         "_": "RichTextMathematicalExpression",
+         "expression": "/cmd"
+        },
+        "bot_command": "cmd"
+       },
+       {
+        "_": "RichTextUrl",
+        "text": {
+         "_": "RichTextIcon",
+         "document": null,
+         "width": 1,
+         "height": 1
+        },
+        "url": "",
+        "is_cached": false
+       },
+       {
+        "_": "RichTextEmailAddress",
+        "text": {
+         "_": "RichTextPlain",
+         "text": ""
+        },
+        "email_address": ""
+       },
+       {
+        "_": "RichTextBankCardNumber",
+        "text": {
+         "_": "RichTextUrl",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "4000"
+         },
+         "url": "u",
+         "is_cached": false
+        },
+        "bank_card_number": "4000"
+       },
+       {
+        "_": "RichTextTonAddress",
+        "text": {
+         "_": "RichTextReference",
+         "name": "ton",
+         "text": {
+          "_": "RichTextPlain",
+          "text": "T"
+         }
+        },
+        "address": "T"
+       },
+       {
+        "_": "RichTextPhoneNumber",
+        "text": {
+         "_": "RichTextButton",
+         "button": {
+          "_": "InlineButton",
+          "text": {
+           "_": "RichTextPlain",
+           "text": "+1"
+          },
+          "style": null,
+          "callback_data": null,
+          "url": "https://x.org",
+          "web_app": null,
+          "login_url": null,
+          "user_id": null,
+          "switch_inline_query": null,
+          "switch_inline_query_current_chat": null,
+          "requires_password": null,
+          "copy_text": null,
+          "is_disabled": null
+         }
+        },
+        "phone_number": "+1"
+       },
+       {
+        "_": "RichTextDateTime",
+        "text": {
+         "_": "RichTextPlain",
+         "text": "d"
+        },
+        "date": 5,
+        "relative": true,
+        "short_time": true,
+        "long_time": true,
+        "short_date": true,
+        "long_date": false,
+        "day_of_week": false
+       },
+       {
+        "_": "RichTextUrl",
+        "text": {
+         "_": "RichTextPlain",
+         "text": ""
+        },
+        "url": "https://empty.org",
+        "is_cached": true
+       }
+      ]
+     }
+    },
+    {
+     "_": "PageBlockParagraph",
+     "text": {
+      "_": "RichTextPlain",
+      "text": ""
+     }
+    },
+    {
+     "_": "PageBlockPullQuote",
+     "text": {
+      "_": "RichTextPlain",
+      "text": "p"
+     },
+     "credit": {
+      "_": "RichTextPlain",
+      "text": "c"
+     }
+    },
+    {
+     "_": "PageBlockExpandableBlockQuote",
+     "blocks": [],
+     "text": null,
+     "credit": null
+    },
+    {
+     "_": "PageBlockAuthorDate",
+     "author": {
+      "_": "RichTextPlain",
+      "text": ""
+     },
+     "publish_date": null
+    },
+    {
+     "_": "PageBlockSectionHeading",
+     "text": {
+      "_": "RichTextPlain",
+      "text": "2"
+     },
+     "size": 2
+    },
+    {
+     "_": "PageBlockSectionHeading",
+     "text": {
+      "_": "RichTextPlain",
+      "text": "3"
+     },
+     "size": 3
+    },
+    {
+     "_": "PageBlockSectionHeading",
+     "text": {
+      "_": "RichTextPlain",
+      "text": "4"
+     },
+     "size": 4
+    },
+    {
+     "_": "PageBlockSectionHeading",
+     "text": {
+      "_": "RichTextPlain",
+      "text": "5"
+     },
+     "size": 5
+    }
+   ],
+   "is_rtl": false,
+   "is_full": true
+  }
+ },
+ {
+  "name": "message",
+  "kind": "message",
+  "raw": "d3b9007600000000002000000100000022175159070000000000000001000000000000008b9df3ba0000000015c4b51c0100000066077a46e09446740268690015c4b51c0000000015c4b51c00000000",
+  "want": {
+   "_": "RichMessage",
+   "blocks": [
+    {
+     "_": "PageBlockParagraph",
+     "text": {
+      "_": "RichTextPlain",
+      "text": "hi"
+     }
+    }
+   ],
+   "is_rtl": false,
+   "is_full": true
+  }
+ },
+ {
+  "name": "message without",
+  "kind": "message",
+  "raw": "d3b900760000000000000000020000002217515907000000000000000100000001780000",
+  "want": null
+ },
+ {
+  "name": "draft",
+  "kind": "draft",
+  "raw": "fad4b19c0002000000000000030000008b9df3ba0000000015c4b51c0100000066077a46e09446740268690015c4b51c0000000015c4b51c00000000",
+  "want": {
+   "_": "RichMessage",
+   "blocks": [
+    {
+     "_": "PageBlockParagraph",
+     "text": {
+      "_": "RichTextPlain",
+      "text": "hi"
+     }
+    }
+   ],
+   "is_rtl": false,
+   "is_full": true
+  },
+  "text": null
+ }
+]
