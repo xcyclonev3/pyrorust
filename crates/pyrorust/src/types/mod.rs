@@ -6,6 +6,7 @@ mod bot_info;
 mod business;
 mod callback_query;
 mod chat;
+mod chat_action;
 mod chat_event;
 mod chat_member;
 mod dialog;
@@ -39,6 +40,7 @@ pub use chat::{
     Birthday, Chat, ChatColor, ChatPhoto, ChatPreview, ChatShareThemeBackdrop, ChatType,
     ProfileColor, ReplyColor, Restriction, Username,
 };
+pub use chat_action::ChatAction;
 pub use chat_event::{ChatEvent, ChatEventAction, ChatEventFilter};
 pub use chat_member::{
     ChatAdminWithInviteLinks, ChatInviteLink, ChatJoinRequest, ChatJoiner, ChatMember,

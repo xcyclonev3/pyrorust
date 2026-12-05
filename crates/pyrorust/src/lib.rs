@@ -36,6 +36,7 @@ pub use dispatcher::{
     DeletedBusinessMessages, Dispatcher, Handler, HandlerError, RawUpdate, SharedError, Update,
 };
 pub use error::ClientError;
+pub use methods::actions::SendChatActionOptions;
 pub use methods::auth::{LoginFuture, LoginInput, StaticLogin};
 pub use methods::bots::{
     AnswerCallbackOptions, AnswerInlineQueryOptions, SendGameOptions, SendInlineBotResultOptions,

@@ -1,0 +1,232 @@
+{
+ "cases": [
+  {
+   "case": "action TYPING",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd080000000000000038000000000000004e74bf16"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action UPLOAD_PHOTO",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd08000000000000003800000000000000264ad3d100000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action RECORD_VIDEO",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd080000000000000038000000000000006fd687a1"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action UPLOAD_VIDEO",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd08000000000000003800000000000000ec3a76e900000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action RECORD_AUDIO",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd08000000000000003800000000000000f7732fd5"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action UPLOAD_AUDIO",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd08000000000000003800000000000000abd751f300000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action UPLOAD_DOCUMENT",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd08000000000000003800000000000000e4d90caa00000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action FIND_LOCATION",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd08000000000000003800000000000000a18b6f17"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action RECORD_VIDEO_NOTE",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd08000000000000003800000000000000bc7ff288"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action UPLOAD_VIDEO_NOTE",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd08000000000000003800000000000000661c3e2400000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action PLAYING",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd08000000000000003800000000000000488f6add"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action CHOOSE_CONTACT",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd080000000000000038000000000000006fbc8c62"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action SPEAKING",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd0800000000000000380000000000000085222cd9"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action IMPORT_HISTORY",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd080000000000000038000000000000004692dadb00000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action CHOOSE_STICKER",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd08000000000000003800000000000000b1c65ab0"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "action CANCEL",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd08000000000000003800000000000000f5c85efd"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "watch emoji",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd080000000000000038000000000000002e9065b604f09f8e89000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "watch emoji without emoji",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "trigger emoji",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd08000000000000003800000000000000cb2b972504f09f8e8900000028000000048d747d1b7b2276223a312c2261223a5b7b2274223a302c2269223a337d5d7d"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "trigger emoji without emoji",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "trigger emoji without message",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "in a thread",
+   "value": true,
+   "requests": [
+    "e23e9458010000004ca5e8dd08000000000000003800000000000000030000004e74bf16"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "business",
+   "value": true,
+   "requests": [
+    "8e9f28dd03626331e23e9458000000004ca5e8dd08000000000000003800000000000000264ad3d100000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "empty business",
+   "value": true,
+   "requests": [
+    "e23e9458000000004ca5e8dd08000000000000003800000000000000f5c85efd"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  }
+ ]
+}
