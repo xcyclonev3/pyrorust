@@ -10,10 +10,10 @@ use crate::types::{
     Animation, Audio, BotAllowed, Chat, ChatHasProtectedContentDisableRequested,
     ChatHasProtectedContentToggled, ChatOwnerChanged, ChatOwnerLeft, ChatTheme, ChatType, Contact,
     Dice, Document, DocumentMedia, Downloadable, ForumTopicCreated, ForumTopicEdited, Game,
-    GameHighScore, Gift, GiftCode, GiftedPremium, GiveawayLaunched, Invoice, Location,
-    ManagedBotCreated, MediaFile, MessageEntity, MessageReactions, MessageStory, PaidMedia,
-    PaidMessagePriceChanged, PaymentRefunded, Photo, Poll, PollOption, ReplyMarkup, RequestedChats,
-    RichMessage, Sticker, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded,
+    GameHighScore, Gift, GiftCode, GiftedPremium, Giveaway, GiveawayLaunched, GiveawayResult,
+    Invoice, Location, ManagedBotCreated, MediaFile, MessageEntity, MessageReactions, MessageStory,
+    PaidMedia, PaidMessagePriceChanged, PaymentRefunded, Photo, Poll, PollOption, ReplyMarkup,
+    RequestedChats, RichMessage, Sticker, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded,
     TodoTasksCompleted, TodoTasksIncompleted, TonConnectRequest, TonWalletTransfer, User, Venue,
     Video, VideoChatEnded, VideoChatMembersInvited, VideoChatScheduled, VideoNote, Voice,
     WebAppData, Widget,
@@ -622,6 +622,11 @@ pub struct Message {
     /// Service message: a member asked to turn the content protection off.
     pub chat_has_protected_content_disable_requested:
         Option<ChatHasProtectedContentDisableRequested>,
+    /// The giveaway (boxed: it is large and rare).
+    pub giveaway: Option<Box<Giveaway>>,
+    /// The result of a giveaway: the message with its winners, or the
+    /// service message (boxed: it is large and rare).
+    pub giveaway_result: Option<Box<GiveawayResult>>,
     /// The quoted part of the replied message (pyrofork `quote`).
     pub quote: Option<Box<TextQuote>>,
     /// Service message: chats or users shared with the bot.
@@ -895,6 +900,13 @@ impl Message {
                 if let Some(enums::MessageMedia::MessageMediaStory(s)) = &m.media {
                     out.story = Some(Box::new(MessageStory::from_raw(s, users, chats)));
                 }
+                if let Some(enums::MessageMedia::MessageMediaGiveaway(g)) = &m.media {
+                    out.giveaway = Some(Box::new(Giveaway::from_raw(g, chats)));
+                }
+                if let Some(enums::MessageMedia::MessageMediaGiveawayResults(g)) = &m.media {
+                    out.giveaway_result =
+                        Some(Box::new(GiveawayResult::from_media(g, users, chats)));
+                }
                 if let Some(enums::MessageMedia::MessageMediaToDo(t)) = &m.media {
                     out.todo = Some(TodoList::from_raw(t, users));
                 }
@@ -1104,6 +1116,9 @@ impl Message {
                     a.button_id,
                     &a.peers,
                 )));
+            }
+            A::MessageActionGiveawayResults(a) => {
+                self.giveaway_result = Some(Box::new(GiveawayResult::from_action(a)));
             }
             A::MessageActionGiveawayLaunch(a) => {
                 self.giveaway_launched = Some(GiveawayLaunched { stars: a.stars });

@@ -48,7 +48,8 @@ FIELDS = ("new_chat_members", "chat_join_type", "chat_joined_by_request", "left_
           "video_chat_members_invited", "web_app_data", "chat_theme_updated", "bot_allowed", "giveaway_launched",
           "poll_option_added", "poll_option_deleted", "chat_added_to_community", "chat_joined_from_community",
           "managed_bot_created", "chat_owner_left", "chat_owner_changed", "chat_has_protected_content_toggled",
-          "chat_has_protected_content_disable_requested", "game_high_score", "quote", "chats_shared")
+          "chat_has_protected_content_disable_requested", "game_high_score", "quote", "chats_shared", "giveaway",
+          "giveaway_result")
 # The fields of the payload objects, in this order.
 OBJECTS = {
     "ForumTopicCreated": ("id", "title", "icon_color", "custom_emoji_id"),
@@ -69,6 +70,10 @@ OBJECTS = {
                                        "new_has_protected_content"),
     "ChatHasProtectedContentDisableRequested": ("is_expired",),
     "GameHighScore": ("user", "score", "position"),
+    "Giveaway": ("chats", "quantity", "months", "stars", "expire_date", "new_subscribers", "additional_price",
+                 "allowed_countries", "is_winners_hidden"),
+    "GiveawayResult": ("chat", "giveaway_message", "quantity", "unclaimed_quantity", "winners", "months", "stars",
+                       "expire_date", "new_subscribers", "is_refunded", "is_star_giveaway", "is_winners_hidden"),
     "TextQuote": ("text", "entities", "position", "is_manual"),
     "RequestedChats": ("button_id", "chats", "users"),
     "RequestedChat": ("chat_id", "chat_type", "name", "username", "photo"),
@@ -272,6 +277,22 @@ emit("shared with the bot", service(r.MessageActionRequestedPeerSentMe(button_id
     r.RequestedPeerUser(user_id=8)])))
 emit("chats shared with the bot", service(r.MessageActionRequestedPeerSentMe(button_id=7, peers=[
     r.RequestedPeerChannel(channel_id=401)])))
+
+emit("giveaway media", plain(media=r.MessageMediaGiveaway(
+    channels=[400], quantity=3, until_date=1_700_000_000, months=6, countries_iso2=["ID", "US"],
+    prize_description="extra", only_new_subscribers=True, winners_are_visible=True)))
+emit("stars giveaway", plain(media=r.MessageMediaGiveaway(channels=[400], quantity=1, until_date=5, stars=1000)))
+emit("giveaway of an unknown channel", plain(media=r.MessageMediaGiveaway(channels=[401], quantity=1, until_date=5)))
+emit("giveaway results", plain(media=r.MessageMediaGiveawayResults(
+    channel_id=400, launch_msg_id=9, winners_count=2, unclaimed_count=1, winners=[7, 99], months=3,
+    until_date=1_700_000_100, only_new_subscribers=True, refunded=True, prize_description="p")))
+emit("stars giveaway results", plain(media=r.MessageMediaGiveawayResults(
+    channel_id=400, launch_msg_id=9, winners_count=1, unclaimed_count=0, winners=[7], stars=500, until_date=6)))
+emit("giveaway results of an unknown channel", plain(media=r.MessageMediaGiveawayResults(
+    channel_id=401, launch_msg_id=9, winners_count=1, unclaimed_count=0, winners=[], until_date=6)))
+emit("giveaway results service", service(r.MessageActionGiveawayResults(winners_count=4, unclaimed_count=2)))
+emit("stars giveaway results service", service(r.MessageActionGiveawayResults(winners_count=4, unclaimed_count=0,
+                                                                              stars=True)))
 
 emit("tag and summary", plain(from_rank="Designer", summary_from_language="en"))
 emit("effect", plain(effect=5_000_000_000_123))

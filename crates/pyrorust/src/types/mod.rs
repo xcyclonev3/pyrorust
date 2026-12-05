@@ -19,6 +19,7 @@ mod forum_topic;
 mod game;
 mod gift;
 mod gift_extras;
+mod giveaway;
 mod group_call_member;
 mod inline_query;
 mod inline_query_result;
@@ -87,6 +88,7 @@ pub use gift_extras::{
     premium_month_count, CheckedGiftCode, CraftGiftResult, CraftGiftResultType, GiftCode,
     GiftForResaleOrder, GiftedPremium, UpgradedGiftAttributeId,
 };
+pub use giveaway::{Giveaway, GiveawayResult};
 pub use group_call_member::GroupCallMember;
 pub use inline_query::{ChosenInlineResult, InlineQuery};
 pub use inline_query_result::{

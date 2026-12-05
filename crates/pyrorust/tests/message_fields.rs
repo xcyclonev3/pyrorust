@@ -11,8 +11,8 @@ mod common;
 use std::collections::HashMap;
 
 use pyrorust::types::{
-    BotAllowed, Chat, ChatJoinType, ChatType, Document, Message, MessageSender, PollOption,
-    RequestedChats, TextQuote, User,
+    BotAllowed, Chat, ChatJoinType, ChatType, Document, Giveaway, GiveawayResult, Message,
+    MessageSender, PollOption, RequestedChats, TextQuote, User,
 };
 use pyrorust::{RawUpdate, Update};
 use pyrorust_mtproto::transport::TransportKind;
@@ -120,6 +120,39 @@ fn shared(r: &RequestedChats) -> Value {
                 photo(&u.photo)
             ]))
             .collect::<Vec<_>>()),
+    ])
+}
+
+fn giveaway(g: &Giveaway) -> Value {
+    json!([
+        g.chats.iter().map(chat).collect::<Vec<_>>(),
+        g.quantity,
+        g.months,
+        g.stars,
+        g.expire_date,
+        g.new_subscribers,
+        g.additional_price,
+        g.allowed_countries,
+        g.is_winners_hidden,
+    ])
+}
+
+fn giveaway_result(g: &GiveawayResult) -> Value {
+    json!([
+        g.chat.as_deref().map(chat),
+        g.giveaway_message.as_ref().map(|m| m.id),
+        g.quantity,
+        g.unclaimed_quantity,
+        g.winners
+            .as_ref()
+            .map(|w| w.iter().map(|u| u.id).collect::<Vec<_>>()),
+        g.months,
+        g.stars,
+        g.expire_date,
+        g.new_subscribers,
+        g.is_refunded,
+        g.is_star_giveaway,
+        g.is_winners_hidden,
     ])
 }
 
@@ -297,6 +330,11 @@ fn describe(m: &Message) -> Value {
     );
     put("quote", json!(m.quote.as_deref().map(quote)));
     put("chats_shared", json!(m.chats_shared.as_deref().map(shared)));
+    put("giveaway", json!(m.giveaway.as_deref().map(giveaway)));
+    put(
+        "giveaway_result",
+        json!(m.giveaway_result.as_deref().map(giveaway_result)),
+    );
     Value::Object(out)
 }
 
@@ -318,8 +356,21 @@ fn expected(case: &Value) -> Value {
     fields
 }
 
-/// Where pyrorust differs on purpose (D155).
-fn expected_difference(case: &str) -> Option<Value> {
+/// Where pyrorust differs on purpose (D155, D157, D158).
+fn expected_difference(case: &str, fields: &Value) -> Option<Value> {
+    let mut fields = fields.clone();
+    match case {
+        // pyrofork's None for a channel or winner that didn't come along: left out.
+        "giveaway of an unknown channel" => {
+            fields["giveaway"][0] = json!([]);
+            return Some(fields);
+        }
+        "giveaway results" => {
+            fields["giveaway_result"][4] = json!([7]);
+            return Some(fields);
+        }
+        _ => {}
+    }
     match case {
         // pyrofork's [None]: a user that isn't there is left out.
         "joined by link without sender" => {
@@ -409,7 +460,7 @@ fn message_fields_parse_like_pyrofork() {
         })
         .collect();
     let cases = vectors["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 236);
+    assert_eq!(cases.len(), 244);
     let mut compared = 0;
     for case in cases {
         let name = case["case"].as_str().unwrap();
@@ -419,7 +470,7 @@ fn message_fields_parse_like_pyrofork() {
         }
         let raw: enums::Message = read(case["raw"].as_str().unwrap());
         let got = describe(&Message::from_raw(&raw, &users, &chats));
-        let want = expected_difference(name).unwrap_or_else(|| expected(case));
+        let want = expected_difference(name, &expected(case)).unwrap_or_else(|| expected(case));
         assert_eq!(got, want, "{name}");
         compared += 1;
     }
@@ -452,4 +503,114 @@ fn requested_users_have_full_names() {
     assert_eq!(user(Some(""), Some("B")).full_name().as_deref(), Some("B"));
     assert_eq!(user(Some("A"), None).full_name().as_deref(), Some("A"));
     assert_eq!(user(None, None).full_name(), None);
+}
+
+/// pyrofork reads the giveaway's message of a result (get_messages of the
+/// channel, with its replies), None when it can't.
+#[tokio::test]
+async fn giveaway_results_read_their_giveaway() {
+    use pyrorust_session::testing::Reply;
+    use pyrorust_tl::{functions, Identifiable, Serializable};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Arc;
+
+    let vectors = vectors();
+    let raw = vectors["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["case"] == "giveaway results")
+        .unwrap();
+    let channel: enums::Chat = read(vectors["chats"][0].as_str().unwrap());
+    let fails = Arc::new(AtomicBool::new(false));
+    let failing = fails.clone();
+    let answer_channel = channel.clone();
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(move |r| {
+            (r.constructor_id() == functions::channels::GetMessages::CONSTRUCTOR_ID).then(|| {
+                let get = <functions::channels::GetMessages as Deserializable>::from_bytes(&r.body)
+                    .unwrap();
+                assert_eq!(get.id, vec![types::InputMessageID { id: 9 }.into()]);
+                if failing.load(Ordering::SeqCst) {
+                    return vec![Reply::Error(400, "CHANNEL_PRIVATE".into())];
+                }
+                let answer: enums::messages::Messages = types::messages::ChannelMessages {
+                    inexact: false,
+                    pts: 1,
+                    count: 1,
+                    offset_id_offset: None,
+                    messages: vec![common::raw_message(
+                        9,
+                        types::PeerChannel { channel_id: 400 }.into(),
+                        "launch",
+                        false,
+                    )],
+                    topics: vec![],
+                    chats: vec![answer_channel.clone()],
+                    users: vec![],
+                }
+                .into();
+                vec![Reply::Result(answer.to_bytes())]
+            })
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("giveaway-result");
+    let client = started(&server, &dir).await;
+    client
+        .fetch_peers(&[], std::slice::from_ref(&channel))
+        .unwrap();
+    for (failing, want) in [(false, Some(9)), (true, None)] {
+        fails.store(failing, Ordering::SeqCst);
+        let update = RawUpdate {
+            update: types::UpdateNewMessage {
+                message: read(raw["raw"].as_str().unwrap()),
+                pts: 1,
+                pts_count: 1,
+            }
+            .into(),
+            users: users(&vectors),
+            chats: [(400, channel.clone())].into_iter().collect(),
+        };
+        let Some(Update::NewMessage(m)) = client.parse_update(&update).await else {
+            panic!("no message")
+        };
+        let launch = m.giveaway_result.unwrap().giveaway_message;
+        assert_eq!(launch.as_ref().map(|l| l.id), want);
+        if let Some(launch) = launch {
+            assert_eq!(launch.chat.map(|c| c.id), Some(-1_000_000_000_400));
+            assert_eq!(launch.text.as_deref(), Some("launch"));
+        }
+    }
+    client.stop().await;
+}
+
+/// pyrofork: `countries_iso2 if len(countries_iso2) > 0 else None` (pyrogram
+/// never writes an empty list, Telegram may).
+#[test]
+fn an_empty_country_list_is_none() {
+    let giveaway = |countries: Option<Vec<String>>| {
+        Giveaway::from_raw(
+            &types::MessageMediaGiveaway {
+                only_new_subscribers: false,
+                winners_are_visible: false,
+                channels: vec![],
+                countries_iso2: countries,
+                prize_description: None,
+                quantity: 1,
+                months: None,
+                stars: None,
+                until_date: 5,
+            },
+            &HashMap::new(),
+        )
+        .allowed_countries
+    };
+    assert_eq!(giveaway(Some(vec![])), None);
+    assert_eq!(
+        giveaway(Some(vec!["ID".into()])),
+        Some(vec!["ID".to_string()])
+    );
 }

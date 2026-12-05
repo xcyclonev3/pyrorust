@@ -385,7 +385,20 @@ impl Client {
             return message;
         };
         match raw {
-            enums::Message::Message(_) => {
+            enums::Message::Message(m) => {
+                if let Some(enums::MessageMedia::MessageMediaGiveawayResults(g)) = &m.media {
+                    // pyrofork GiveawayResult._parse: the giveaway's message.
+                    let launch = self
+                        .read_related_message(
+                            get_channel_id(g.channel_id),
+                            MessageIds::Ids(vec![g.launch_msg_id]),
+                            1,
+                        )
+                        .await;
+                    if let Some(result) = &mut message.giveaway_result {
+                        result.giveaway_message = launch.map(Box::new);
+                    }
+                }
                 if let Some(reply_id) = message.reply_to_message_id {
                     let reply = match self.cached_message(chat_id, reply_id) {
                         Some(cached) => Some(cached),
