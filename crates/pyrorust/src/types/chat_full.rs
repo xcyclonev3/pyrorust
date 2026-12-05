@@ -1,11 +1,12 @@
 //! The parts of a full chat get_chat reads (pyrofork `ChatReactions`,
-//! `BotVerification` and `CommunityChat`, D167).
+//! `BotVerification` and `CommunityChat`, D167; `ChatShareTheme`,
+//! `ChatShareThemeEmoji` and `ChatShareThemeUniqueGift`, D169).
 
 use std::collections::HashMap;
 
 use pyrorust_tl::enums;
 
-use crate::types::{Chat, MessageEntity, Reaction, User};
+use crate::types::{Chat, Gift, MessageEntity, Reaction, User};
 
 /// The reactions a chat allows (pyrofork `ChatReactions`).
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -92,5 +93,57 @@ impl CommunityChat {
             can_view_history: p.can_view_history,
             is_hidden: p.visible == Some(false),
         })
+    }
+}
+
+/// The theme of the screen sharing a link to a user or a chat (pyrofork
+/// `ChatShareTheme`).
+#[derive(Debug, Clone, PartialEq)]
+pub enum ChatShareTheme {
+    /// Emoji on a background (pyrofork `ChatShareThemeEmoji`).
+    Emoji(ChatShareThemeEmoji),
+    /// A unique gift the user or chat owns (pyrofork
+    /// `ChatShareThemeUniqueGift`; its stickers' set names are read by
+    /// get_chat).
+    UniqueGift(Box<Gift>),
+}
+
+/// The theme with emoji placed on a background (pyrofork
+/// `ChatShareThemeEmoji`).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct ChatShareThemeEmoji {
+    /// The emoji.
+    pub emojis: Vec<Reaction>,
+    /// The background (see `get_chat_share_theme_backdrops`); none for the
+    /// default one.
+    pub background_backdrop_id: Option<i32>,
+}
+
+impl ChatShareTheme {
+    /// pyrofork `ChatShareTheme._parse`: none for the default theme.
+    pub fn from_raw(
+        theme: &enums::ShareTheme,
+        users: &HashMap<i64, enums::User>,
+        chats: &HashMap<i64, enums::Chat>,
+    ) -> Option<ChatShareTheme> {
+        match theme {
+            enums::ShareTheme::ShareThemeEmojiBackdrop(t) => {
+                Some(ChatShareTheme::Emoji(ChatShareThemeEmoji {
+                    emojis: t
+                        .emojis
+                        .iter()
+                        .flatten()
+                        .filter_map(Reaction::from_raw)
+                        .collect(),
+                    background_backdrop_id: t.backdrop_id,
+                }))
+            }
+            enums::ShareTheme::ShareThemeGift(t) => Some(ChatShareTheme::UniqueGift(Box::new(
+                Gift::from_raw(&t.stargift, users, chats),
+            ))),
+            enums::ShareTheme::ShareThemeDefault | enums::ShareTheme::InputShareThemeGift(_) => {
+                None
+            }
+        }
     }
 }

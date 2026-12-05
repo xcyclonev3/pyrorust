@@ -8,7 +8,7 @@ use pyrorust_tl::{enums, functions, types};
 use regex::Regex;
 
 use crate::methods::messages::{GetMessagesOptions, MessageIds};
-use crate::types::{Chat, ChatPermissions, ChatPreview, Message};
+use crate::types::{Chat, ChatPermissions, ChatPreview, ChatShareTheme, Message};
 use crate::utils::{get_channel_id, input_channel, input_user};
 use crate::{Client, ClientError, PeerRef};
 
@@ -138,6 +138,11 @@ impl Client {
             }
             _ => return Err(not_a_chat()),
         };
+        // pyrofork parses the share theme's gift (its stickers' set names
+        // read) before it reads the personal channel and pinned message.
+        if let Some(ChatShareTheme::UniqueGift(gift)) = parsed.share_theme.as_deref_mut() {
+            self.name_gift(gift).await;
+        }
         if let Some(id) = personal {
             let channel = self.resolve_peer(get_channel_id(id)).await?;
             let chats = match self

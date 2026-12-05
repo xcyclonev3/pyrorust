@@ -11,8 +11,8 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
 use pyrorust::types::{
-    BusinessInfo, BusinessMessage, BusinessSchedule, Chat, ChatPreview, ChatType,
-    MessageEntityType, ReactionType,
+    BusinessInfo, BusinessMessage, BusinessSchedule, Chat, ChatPreview, ChatShareTheme, ChatType,
+    MessageEntityType, Reaction, ReactionType,
 };
 use pyrorust::{ClientError, InputChatPermissions, PeerRef};
 use pyrorust_mtproto::transport::TransportKind;
@@ -29,7 +29,8 @@ const LINK: &str = "https://t.me/+AbCd_123";
 const DATE: i32 = 1_700_000_000;
 
 /// The requests of these methods, answered from the vectors.
-const REQUESTS: [u32; 9] = [
+const REQUESTS: [u32; 10] = [
+    functions::messages::GetStickerSet::CONSTRUCTOR_ID,
     functions::messages::CheckChatInvite::CONSTRUCTOR_ID,
     functions::channels::GetFullChannel::CONSTRUCTOR_ID,
     functions::users::GetFullUser::CONSTRUCTOR_ID,
@@ -80,6 +81,22 @@ fn kind(k: ChatType) -> &'static str {
         ChatType::Community => "COMMUNITY",
         _ => panic!("a new chat type"),
     }
+}
+
+fn reactions(reactions: &[Reaction]) -> Value {
+    json!(reactions
+        .iter()
+        .map(|x| json!([
+            match x.kind {
+                ReactionType::Emoji => "EMOJI",
+                ReactionType::CustomEmoji => "CUSTOM_EMOJI",
+                ReactionType::Paid => "PAID",
+                other => panic!("{other:?}"),
+            },
+            x.emoji,
+            x.custom_emoji_id
+        ]))
+        .collect::<Vec<_>>())
 }
 
 fn business_message(m: &BusinessMessage) -> Value {
@@ -168,16 +185,7 @@ fn described(chat: &Chat) -> Value {
         "available_reactions": chat.available_reactions.as_ref().map(|r| json!([
             r.all_are_enabled,
             r.allow_custom_emoji,
-            r.reactions.iter().map(|x| json!([
-                match x.kind {
-                    ReactionType::Emoji => "EMOJI",
-                    ReactionType::CustomEmoji => "CUSTOM_EMOJI",
-                    ReactionType::Paid => "PAID",
-                    other => panic!("{other:?}"),
-                },
-                x.emoji,
-                x.custom_emoji_id
-            ])).collect::<Vec<_>>()
+            reactions(&r.reactions)
         ])),
         "bot_verification": chat.bot_verification.as_ref().map(|v| json!([
             v.bot.as_ref().map(|u| u.id),
@@ -196,6 +204,17 @@ fn described(chat: &Chat) -> Value {
             w.file_name, w.info.file_unique_id, w.info.file_size, w.info.mime_type
         ])),
         "business_info": chat.business_info.as_deref().map(business),
+        "share_theme": chat.share_theme.as_deref().map(|t| match t {
+            ChatShareTheme::Emoji(e) => json!(["emoji", reactions(&e.emojis), e.background_backdrop_id]),
+            ChatShareTheme::UniqueGift(g) => json!([
+                "gift",
+                g.id,
+                g.attributes
+                    .iter()
+                    .filter_map(|a| a.sticker.as_ref().map(|s| s.set_name.clone()))
+                    .collect::<Vec<_>>()
+            ]),
+        }),
         // pyrofork: none for none.
         "community_chats": (!chat.community_chats.is_empty()).then(|| chat
             .community_chats
@@ -272,13 +291,14 @@ async fn requests_match_pyrofork() {
             .collect();
         let before = server.requests().len();
         let got = match name {
-            "supergroup" | "supergroup bare" | "wallpaper without file" => {
-                chat(client.get_chat(SUPERGROUP).await)
-            }
+            "supergroup"
+            | "supergroup bare"
+            | "wallpaper without file"
+            | "share theme without emoji" => chat(client.get_chat(SUPERGROUP).await),
             "group" | "group no reactions" => chat(client.get_chat(GROUP).await),
             "user" => chat(client.get_chat(7).await),
             "me" => chat(client.get_chat(PeerRef::Me).await),
-            "user pinned zero" | "business away" | "business always" => {
+            "user pinned zero" | "business away" | "business always" | "share theme default" => {
                 chat(client.get_chat(8).await)
             }
             "community" | "community without chats" => {
@@ -418,7 +438,7 @@ async fn requests_match_pyrofork() {
         assert_eq!(sent, expected, "{name}");
         assert!(queue.lock().unwrap().is_empty(), "{name}: answers left");
     }
-    assert_eq!(cases.len(), 23);
+    assert_eq!(cases.len(), 25);
 
     // get_chat with a link to a chat the account isn't in points to
     // get_chat_preview (pyrofork returns the preview, D73).

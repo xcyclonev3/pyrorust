@@ -9,8 +9,8 @@ use pyrorust_tl::enums;
 
 use crate::file_id::{FileId, FileLocation, FileType, FileUniqueId, PhotoSource, MAJOR, MINOR};
 use crate::types::{
-    BotVerification, BusinessInfo, ChatPermissions, ChatReactions, CommunityChat, Document,
-    Message, Photo, TonWalletCard, User,
+    BotVerification, BusinessInfo, ChatPermissions, ChatReactions, ChatShareTheme, CommunityChat,
+    Document, Message, Photo, TonWalletCard, User,
 };
 use crate::utils::get_channel_id;
 
@@ -461,6 +461,9 @@ pub struct Chat {
     pub community_chats: Vec<CommunityChat>,
     /// The user's business information (get_chat).
     pub business_info: Option<Box<BusinessInfo>>,
+    /// The theme of the screen sharing a link to the user or channel
+    /// (get_chat).
+    pub share_theme: Option<Box<ChatShareTheme>>,
 }
 
 /// pyrofork `Chat._parse_community_id`.
@@ -533,6 +536,7 @@ impl Chat {
             wallpaper: None,
             community_chats: Vec::new(),
             business_info: None,
+            share_theme: None,
         }
     }
 
@@ -863,6 +867,12 @@ impl Chat {
         chat.has_protected_content = f.noforwards_my_enabled || f.noforwards_peer_enabled;
         chat.uses_unofficial_app = f.unofficial_security_risk;
         chat.manager_bot = user_of(f.bot_manager_id, &users);
+        let chats: HashMap<i64, enums::Chat> = r
+            .chats
+            .iter()
+            .map(|c| (raw_chat_id(c), c.clone()))
+            .collect();
+        chat.share_theme = share_theme(f.share_theme.as_ref(), &users, &chats);
         chat.ton_wallet_card = f
             .wallet_card
             .as_ref()
@@ -937,6 +947,9 @@ impl Chat {
                 chat.banned_members_count = f.kicked_count;
                 chat.has_welcome_messages = f.has_welcome_messages;
                 chat.guard_bot = user_of(f.guard_bot_id, &users);
+                let owned: HashMap<i64, enums::Chat> =
+                    chats.iter().map(|(id, c)| (*id, (*c).clone())).collect();
+                chat.share_theme = share_theme(f.share_theme.as_ref(), &users, &owned);
                 chat.linked_chat = f
                     .linked_chat_id
                     .and_then(|id| chats.get(&id))
@@ -951,8 +964,6 @@ impl Chat {
                     .and_then(|c| Chat::from_raw(c))
                     .map(Box::new);
                 // pyrofork: KeyError for a chat that didn't come along (D73).
-                let owned: HashMap<i64, enums::Chat> =
-                    chats.iter().map(|(id, c)| (*id, (*c).clone())).collect();
                 chat.send_as_chat = f
                     .default_send_as
                     .as_ref()
@@ -978,6 +989,14 @@ impl Chat {
         chat.available_reactions = reactions.and_then(ChatReactions::from_raw).map(Box::new);
         chat
     }
+}
+
+fn share_theme(
+    theme: Option<&enums::ShareTheme>,
+    users: &HashMap<i64, enums::User>,
+    chats: &HashMap<i64, enums::Chat>,
+) -> Option<Box<ChatShareTheme>> {
+    ChatShareTheme::from_raw(theme?, users, chats).map(Box::new)
 }
 
 /// pyrofork's wallpaper of a full chat: the file of a wallpaper that has

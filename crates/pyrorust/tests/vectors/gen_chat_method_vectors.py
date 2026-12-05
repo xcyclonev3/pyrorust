@@ -74,6 +74,14 @@ BUSINESS = dict(
                                                 schedule=R.BusinessAwayMessageScheduleOutsideWorkHours(),
                                                 recipients=R.BusinessRecipients(new_chats=True, non_contacts=True,
                                                                                 exclude_selected=True)))
+THEME_GIFT = R.ShareThemeGift(stargift=R.StarGiftUnique(
+    id=4, gift_id=5, title="G", slug="g-1", num=1, availability_issued=1, availability_total=2, attributes=[
+        R.StarGiftAttributeModel(name="M", rarity=R.StarGiftAttributeRarity(permille=10), document=R.Document(
+            id=610, access_hash=611, file_reference=b"m", date=DATE, mime_type="image/webp", size=5, dc_id=2,
+            attributes=[R.DocumentAttributeSticker(alt="🎁", stickerset=R.InputStickerSetID(id=70, access_hash=71)),
+                        R.DocumentAttributeImageSize(w=512, h=512)]))]))
+THEME_SET = R.messages.StickerSet(set=R.StickerSet(id=70, access_hash=71, title="Gifts", short_name="gift_set",
+                                                   count=1, hash=0), packs=[], keywords=[], documents=[])
 INVITE = raw.types.ChatInviteExported(link="https://t.me/+primary", admin_id=7, date=DATE, permanent=True)
 
 
@@ -108,6 +116,8 @@ SUPER_FULL = chat_full(channel_full(
         raw.types.ReactionEmoji(emoticon="👍"), raw.types.ReactionCustomEmoji(document_id=5),
         raw.types.ReactionPaid()]),
     wallpaper=WALLPAPER, bot_verification=VERIFICATION,
+    share_theme=R.ShareThemeEmojiBackdrop(backdrop_id=3, emojis=[R.ReactionEmoji(emoticon="🔥"),
+                                                                 R.ReactionCustomEmoji(document_id=6)]),
     stickerset=raw.types.StickerSet(id=1, access_hash=2, title="Set", short_name="set_name", count=0,
                                     hash=0)),
     [SUPER, LINKED, MONOFORUM], [ALICE])
@@ -180,6 +190,15 @@ async def main():
                 [h.timezone, [[o.start_minute, o.end_minute] for o in h.working_hours], bool(h.is_open_now)]
                 if h else None]
 
+    def share_theme(t):
+        if isinstance(t, types.ChatShareThemeEmoji):
+            return ["emoji", [[x.type.name, x.emoji, x.custom_emoji_id] for x in t.emojis],
+                    t.background_backdrop_id]
+        if isinstance(t, types.ChatShareThemeUniqueGift):
+            return ["gift", t.gift.id, [a.sticker.set_name for a in t.gift.attributes if a.sticker]]
+        assert t is None
+        return None
+
     def described(chat):
         if isinstance(chat, types.ChatPreview):
             return {"preview": [chat.title, chat.type, chat.members_count, chat.photo is not None,
@@ -218,6 +237,7 @@ async def main():
                 [e.type.name, e.offset, e.length] for e in v.description_entities or []]] if v else None,
             "wallpaper": [w.file_name, w.file_unique_id, w.file_size, w.mime_type] if w else None,
             "business_info": business(chat.business_info),
+            "share_theme": share_theme(chat.share_theme),
             "community_chats": [[c.chat.id, bool(c.can_view_history), bool(c.is_hidden)]
                                 for c in chat.community_chats] if chat.community_chats is not None else None,
         }}
@@ -234,7 +254,8 @@ async def main():
             user_full(about="Hi", birthday=raw.types.Birthday(day=2, month=3, year=1990),
                       personal_channel_id=410, personal_channel_message=1, pinned_msg_id=11, folder_id=2,
                       stargifts_count=4, noforwards_peer_enabled=True, unofficial_security_risk=True,
-                      bot_manager_id=8, wallpaper=WALLPAPER, chats=[PERSONAL], **BUSINESS),
+                      bot_manager_id=8, wallpaper=WALLPAPER, chats=[PERSONAL], share_theme=THEME_GIFT, **BUSINESS),
+            THEME_SET,
             raw.types.messages.Chats(chats=[PERSONAL]),
             raw.types.messages.Messages(messages=[message(11, raw.types.PeerUser(user_id=7), "dm pin")],
                                         topics=[], chats=[], users=[ALICE])]),
@@ -245,6 +266,9 @@ async def main():
             business_away_message=R.BusinessAwayMessage(
                 shortcut_id=6, schedule=R.BusinessAwayMessageScheduleCustom(start_date=DATE, end_date=DATE + 60),
                 recipients=R.BusinessRecipients(users=[])))]),
+        ("share theme default", lambda: client.get_chat(8), [user_full(id=8, share_theme=R.ShareThemeDefault())]),
+        ("share theme without emoji", lambda: client.get_chat(SUPERGROUP), [chat_full(channel_full(
+            share_theme=R.ShareThemeEmojiBackdrop()), [SUPER_OPEN])]),
         ("business always", lambda: client.get_chat(8), [user_full(
             id=8, business_away_message=R.BusinessAwayMessage(
                 shortcut_id=7, schedule=R.BusinessAwayMessageScheduleAlways(),
