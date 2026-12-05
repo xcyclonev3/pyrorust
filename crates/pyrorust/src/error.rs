@@ -48,6 +48,12 @@ pub enum ClientError {
     /// `wait_for_message` and `wait_for_callback_query`).
     #[error("timed out")]
     Timeout,
+    /// A pyromod listener got nothing in time (pyrofork `ListenerTimeout`).
+    #[error("the listener timed out after {0:?}")]
+    ListenerTimeout(std::time::Duration),
+    /// A pyromod listener was stopped (pyrofork `ListenerStopped`).
+    #[error("the listener was stopped")]
+    ListenerStopped,
     /// Telegram answered with something this version does not handle.
     #[error("unexpected answer: {0}")]
     UnexpectedAnswer(&'static str),

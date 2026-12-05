@@ -22,7 +22,7 @@ use pyrorust_tl::enums;
 use crate::filters::Filter;
 use crate::types::{
     BotBusinessConnection, CallbackQuery, ChatJoinRequest, ChatMemberUpdated, ChosenInlineResult,
-    EphemeralMessage, InlineQuery, Message, Poll, User,
+    EphemeralMessage, Identifier, InlineQuery, Message, Poll, User,
 };
 use crate::utils::get_channel_id;
 use crate::Client;
@@ -590,9 +590,24 @@ impl Handler {
     /// The handler's future for this update, if it matches (pyrofork `_match_handler`).
     fn run(&self, client: &Client, raw: &RawUpdate, parsed: Option<&Update>) -> Option<BoxFuture> {
         match (self, parsed) {
+            // pyromod's listeners get the new messages of the handlers that
+            // see them (pyrofork `MessageHandler`, `BotBusinessMessageHandler`).
             (Handler::Message(cb, filter), Some(Update::NewMessage(m)))
-            | (Handler::EditedMessage(cb, filter), Some(Update::EditedMessage(m)))
-            | (Handler::BotBusinessMessage(cb, filter), Some(Update::BotBusinessMessage(m)))
+            | (Handler::BotBusinessMessage(cb, filter), Some(Update::BotBusinessMessage(m))) => {
+                match client.listener_of(&Identifier::from_message(m), m) {
+                    Some((listener, true)) => {
+                        let (client, m) = (client.clone(), m.clone());
+                        Some(Box::pin(async move {
+                            client.resolve_listener(listener, m).await
+                        }))
+                    }
+                    _ => filter
+                        .as_ref()
+                        .is_none_or(|f| f.check(m))
+                        .then(|| cb(client.clone(), m.clone())),
+                }
+            }
+            (Handler::EditedMessage(cb, filter), Some(Update::EditedMessage(m)))
             | (
                 Handler::EditedBotBusinessMessage(cb, filter),
                 Some(Update::EditedBotBusinessMessage(m)),
@@ -600,10 +615,30 @@ impl Handler {
                 .as_ref()
                 .is_none_or(|f| f.check(m))
                 .then(|| cb(client.clone(), m.clone())),
-            (Handler::CallbackQuery(cb, filter), Some(Update::CallbackQuery(q))) => filter
-                .as_ref()
-                .is_none_or(|f| f.check(q))
-                .then(|| cb(client.clone(), q.clone())),
+            // And the callback queries; a press the listener's filter refuses
+            // gets its alert, and the next handler tries it (pyrofork
+            // `CallbackQueryHandler`).
+            (Handler::CallbackQuery(cb, filter), Some(Update::CallbackQuery(q))) => {
+                let listener = client.listener_of(&Identifier::from_callback_query(q), q);
+                let handler_matches = filter.as_ref().is_none_or(|f| f.check(q));
+                if let Some((refusing, false)) = &listener {
+                    if let Some(alert) = client.unallowed_click_alert(refusing) {
+                        let (client, id) = (client.clone(), q.id);
+                        return Some(Box::pin(async move {
+                            client.answer_unallowed_click(id, alert).await
+                        }));
+                    }
+                }
+                match listener {
+                    Some((listener, true)) => {
+                        let (client, q) = (client.clone(), q.clone());
+                        Some(Box::pin(async move {
+                            client.resolve_listener(listener, q).await
+                        }))
+                    }
+                    _ => handler_matches.then(|| cb(client.clone(), q.clone())),
+                }
+            }
             (Handler::InlineQuery(cb, filter), Some(Update::InlineQuery(q))) => filter
                 .as_ref()
                 .is_none_or(|f| f.check(q))

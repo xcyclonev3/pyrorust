@@ -27,6 +27,7 @@ mod message;
 mod message_entity;
 mod messages_filter;
 mod poll;
+pub(crate) mod pyromod;
 mod reaction;
 mod read_participant;
 mod report;
@@ -97,6 +98,7 @@ pub use messages_filter::MessagesFilter;
 pub use poll::{
     InputPollOption, Poll, PollMedia, PollOption, PollVoteStatistics, StatisticalGraph,
 };
+pub use pyromod::{ClickAlert, Identifier, Listenable, Listener, ListenerInfo, ListenerType};
 pub use reaction::{MessageReactions, MessageReactor, Reaction, ReactionEmoji, ReactionType};
 pub use read_participant::ReadParticipant;
 pub use report::{ReportOption, ReportResult, ReportResultType};

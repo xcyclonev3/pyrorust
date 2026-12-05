@@ -1,0 +1,9412 @@
+{
+"listeners": [
+{
+"chat_id": 7
+},
+{
+"chat_id": 7,
+"from_user_id": 9
+},
+{
+"from_user_id": [
+9,
+10
+]
+},
+{
+"chat_id": [
+7,
+8
+],
+"from_user_id": 9
+},
+{
+"message_id": 5,
+"chat_id": 7,
+"from_user_id": "carol"
+},
+{},
+{
+"chat_id": "bob",
+"message_id": [
+5,
+6
+],
+"from_user_id": 10
+}
+],
+"matches": [
+[
+{
+"inline_message_id": null
+},
+{
+"inline_message_id": null
+},
+true,
+0
+],
+[
+{
+"inline_message_id": null
+},
+{
+"inline_message_id": "AAA"
+},
+true,
+0
+],
+[
+{
+"inline_message_id": null
+},
+{
+"inline_message_id": "BBB"
+},
+true,
+0
+],
+[
+{
+"inline_message_id": "AAA"
+},
+{
+"inline_message_id": null
+},
+false,
+1
+],
+[
+{
+"inline_message_id": "AAA"
+},
+{
+"inline_message_id": "AAA"
+},
+true,
+1
+],
+[
+{
+"inline_message_id": "AAA"
+},
+{
+"inline_message_id": "BBB"
+},
+false,
+1
+],
+[
+{
+"inline_message_id": [
+"AAA"
+]
+},
+{
+"inline_message_id": null
+},
+false,
+1
+],
+[
+{
+"inline_message_id": [
+"AAA"
+]
+},
+{
+"inline_message_id": "AAA"
+},
+true,
+1
+],
+[
+{
+"inline_message_id": [
+"AAA"
+]
+},
+{
+"inline_message_id": "BBB"
+},
+false,
+1
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+]
+},
+{
+"inline_message_id": null
+},
+false,
+1
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+]
+},
+{
+"inline_message_id": "AAA"
+},
+true,
+1
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+]
+},
+{
+"inline_message_id": "BBB"
+},
+true,
+1
+],
+[
+{
+"inline_message_id": [
+"BBB"
+]
+},
+{
+"inline_message_id": null
+},
+false,
+1
+],
+[
+{
+"inline_message_id": [
+"BBB"
+]
+},
+{
+"inline_message_id": "AAA"
+},
+false,
+1
+],
+[
+{
+"inline_message_id": [
+"BBB"
+]
+},
+{
+"inline_message_id": "BBB"
+},
+true,
+1
+],
+[
+{
+"inline_message_id": []
+},
+{
+"inline_message_id": null
+},
+false,
+1
+],
+[
+{
+"inline_message_id": []
+},
+{
+"inline_message_id": "AAA"
+},
+false,
+1
+],
+[
+{
+"inline_message_id": []
+},
+{
+"inline_message_id": "BBB"
+},
+false,
+1
+],
+[
+{
+"chat_id": null
+},
+{
+"chat_id": null
+},
+true,
+0
+],
+[
+{
+"chat_id": null
+},
+{
+"chat_id": [
+7,
+"bob"
+]
+},
+true,
+0
+],
+[
+{
+"chat_id": null
+},
+{
+"chat_id": [
+7,
+null
+]
+},
+true,
+0
+],
+[
+{
+"chat_id": null
+},
+{
+"chat_id": [
+null,
+null
+]
+},
+true,
+0
+],
+[
+{
+"chat_id": null
+},
+{
+"chat_id": [
+8,
+null
+]
+},
+true,
+0
+],
+[
+{
+"chat_id": null
+},
+{
+"chat_id": 7
+},
+true,
+0
+],
+[
+{
+"chat_id": null
+},
+{
+"chat_id": [
+-1001,
+"chan"
+]
+},
+true,
+0
+],
+[
+{
+"chat_id": null
+},
+{
+"chat_id": "bob"
+},
+true,
+0
+],
+[
+{
+"chat_id": 7
+},
+{
+"chat_id": null
+},
+false,
+1
+],
+[
+{
+"chat_id": 7
+},
+{
+"chat_id": [
+7,
+"bob"
+]
+},
+true,
+1
+],
+[
+{
+"chat_id": 7
+},
+{
+"chat_id": [
+7,
+null
+]
+},
+true,
+1
+],
+[
+{
+"chat_id": 7
+},
+{
+"chat_id": [
+null,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": 7
+},
+{
+"chat_id": [
+8,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": 7
+},
+{
+"chat_id": 7
+},
+true,
+1
+],
+[
+{
+"chat_id": 7
+},
+{
+"chat_id": [
+-1001,
+"chan"
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": 7
+},
+{
+"chat_id": "bob"
+},
+false,
+1
+],
+[
+{
+"chat_id": "bob"
+},
+{
+"chat_id": null
+},
+false,
+1
+],
+[
+{
+"chat_id": "bob"
+},
+{
+"chat_id": [
+7,
+"bob"
+]
+},
+true,
+1
+],
+[
+{
+"chat_id": "bob"
+},
+{
+"chat_id": [
+7,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": "bob"
+},
+{
+"chat_id": [
+null,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": "bob"
+},
+{
+"chat_id": [
+8,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": "bob"
+},
+{
+"chat_id": 7
+},
+false,
+1
+],
+[
+{
+"chat_id": "bob"
+},
+{
+"chat_id": [
+-1001,
+"chan"
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": "bob"
+},
+{
+"chat_id": "bob"
+},
+true,
+1
+],
+[
+{
+"chat_id": [
+7
+]
+},
+{
+"chat_id": null
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+7
+]
+},
+{
+"chat_id": [
+7,
+"bob"
+]
+},
+true,
+1
+],
+[
+{
+"chat_id": [
+7
+]
+},
+{
+"chat_id": [
+7,
+null
+]
+},
+true,
+1
+],
+[
+{
+"chat_id": [
+7
+]
+},
+{
+"chat_id": [
+null,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+7
+]
+},
+{
+"chat_id": [
+8,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+7
+]
+},
+{
+"chat_id": 7
+},
+true,
+1
+],
+[
+{
+"chat_id": [
+7
+]
+},
+{
+"chat_id": [
+-1001,
+"chan"
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+7
+]
+},
+{
+"chat_id": "bob"
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+8,
+"bob"
+]
+},
+{
+"chat_id": null
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+8,
+"bob"
+]
+},
+{
+"chat_id": [
+7,
+"bob"
+]
+},
+true,
+1
+],
+[
+{
+"chat_id": [
+8,
+"bob"
+]
+},
+{
+"chat_id": [
+7,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+8,
+"bob"
+]
+},
+{
+"chat_id": [
+null,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+8,
+"bob"
+]
+},
+{
+"chat_id": [
+8,
+null
+]
+},
+true,
+1
+],
+[
+{
+"chat_id": [
+8,
+"bob"
+]
+},
+{
+"chat_id": 7
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+8,
+"bob"
+]
+},
+{
+"chat_id": [
+-1001,
+"chan"
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+8,
+"bob"
+]
+},
+{
+"chat_id": "bob"
+},
+true,
+1
+],
+[
+{
+"chat_id": [
+8
+]
+},
+{
+"chat_id": null
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+8
+]
+},
+{
+"chat_id": [
+7,
+"bob"
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+8
+]
+},
+{
+"chat_id": [
+7,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+8
+]
+},
+{
+"chat_id": [
+null,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+8
+]
+},
+{
+"chat_id": [
+8,
+null
+]
+},
+true,
+1
+],
+[
+{
+"chat_id": [
+8
+]
+},
+{
+"chat_id": 7
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+8
+]
+},
+{
+"chat_id": [
+-1001,
+"chan"
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+8
+]
+},
+{
+"chat_id": "bob"
+},
+false,
+1
+],
+[
+{
+"chat_id": []
+},
+{
+"chat_id": null
+},
+false,
+1
+],
+[
+{
+"chat_id": []
+},
+{
+"chat_id": [
+7,
+"bob"
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": []
+},
+{
+"chat_id": [
+7,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": []
+},
+{
+"chat_id": [
+null,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": []
+},
+{
+"chat_id": [
+8,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": []
+},
+{
+"chat_id": 7
+},
+false,
+1
+],
+[
+{
+"chat_id": []
+},
+{
+"chat_id": [
+-1001,
+"chan"
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": []
+},
+{
+"chat_id": "bob"
+},
+false,
+1
+],
+[
+{
+"chat_id": -1001
+},
+{
+"chat_id": null
+},
+false,
+1
+],
+[
+{
+"chat_id": -1001
+},
+{
+"chat_id": [
+7,
+"bob"
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": -1001
+},
+{
+"chat_id": [
+7,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": -1001
+},
+{
+"chat_id": [
+null,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": -1001
+},
+{
+"chat_id": [
+8,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": -1001
+},
+{
+"chat_id": 7
+},
+false,
+1
+],
+[
+{
+"chat_id": -1001
+},
+{
+"chat_id": [
+-1001,
+"chan"
+]
+},
+true,
+1
+],
+[
+{
+"chat_id": -1001
+},
+{
+"chat_id": "bob"
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+"alice"
+]
+},
+{
+"chat_id": null
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+"alice"
+]
+},
+{
+"chat_id": [
+7,
+"bob"
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+"alice"
+]
+},
+{
+"chat_id": [
+7,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+"alice"
+]
+},
+{
+"chat_id": [
+null,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+"alice"
+]
+},
+{
+"chat_id": [
+8,
+null
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+"alice"
+]
+},
+{
+"chat_id": 7
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+"alice"
+]
+},
+{
+"chat_id": [
+-1001,
+"chan"
+]
+},
+false,
+1
+],
+[
+{
+"chat_id": [
+"alice"
+]
+},
+{
+"chat_id": "bob"
+},
+false,
+1
+],
+[
+{
+"message_id": null
+},
+{
+"message_id": null
+},
+true,
+0
+],
+[
+{
+"message_id": null
+},
+{
+"message_id": 5
+},
+true,
+0
+],
+[
+{
+"message_id": null
+},
+{
+"message_id": 6
+},
+true,
+0
+],
+[
+{
+"message_id": null
+},
+{
+"message_id": [
+5
+]
+},
+true,
+0
+],
+[
+{
+"message_id": 5
+},
+{
+"message_id": null
+},
+false,
+1
+],
+[
+{
+"message_id": 5
+},
+{
+"message_id": 5
+},
+true,
+1
+],
+[
+{
+"message_id": 5
+},
+{
+"message_id": 6
+},
+false,
+1
+],
+[
+{
+"message_id": 5
+},
+{
+"message_id": [
+5
+]
+},
+true,
+1
+],
+[
+{
+"message_id": [
+5
+]
+},
+{
+"message_id": null
+},
+false,
+1
+],
+[
+{
+"message_id": [
+5
+]
+},
+{
+"message_id": 5
+},
+true,
+1
+],
+[
+{
+"message_id": [
+5
+]
+},
+{
+"message_id": 6
+},
+false,
+1
+],
+[
+{
+"message_id": [
+5
+]
+},
+{
+"message_id": [
+5
+]
+},
+true,
+1
+],
+[
+{
+"message_id": [
+6,
+5
+]
+},
+{
+"message_id": null
+},
+false,
+1
+],
+[
+{
+"message_id": [
+6,
+5
+]
+},
+{
+"message_id": 5
+},
+true,
+1
+],
+[
+{
+"message_id": [
+6,
+5
+]
+},
+{
+"message_id": 6
+},
+true,
+1
+],
+[
+{
+"message_id": [
+6,
+5
+]
+},
+{
+"message_id": [
+5
+]
+},
+true,
+1
+],
+[
+{
+"message_id": [
+6
+]
+},
+{
+"message_id": null
+},
+false,
+1
+],
+[
+{
+"message_id": [
+6
+]
+},
+{
+"message_id": 5
+},
+false,
+1
+],
+[
+{
+"message_id": [
+6
+]
+},
+{
+"message_id": 6
+},
+true,
+1
+],
+[
+{
+"message_id": [
+6
+]
+},
+{
+"message_id": [
+5
+]
+},
+false,
+1
+],
+[
+{
+"message_id": []
+},
+{
+"message_id": null
+},
+false,
+1
+],
+[
+{
+"message_id": []
+},
+{
+"message_id": 5
+},
+false,
+1
+],
+[
+{
+"message_id": []
+},
+{
+"message_id": 6
+},
+false,
+1
+],
+[
+{
+"message_id": []
+},
+{
+"message_id": [
+5
+]
+},
+false,
+1
+],
+[
+{
+"from_user_id": null
+},
+{
+"from_user_id": null
+},
+true,
+0
+],
+[
+{
+"from_user_id": null
+},
+{
+"from_user_id": [
+9,
+"carol"
+]
+},
+true,
+0
+],
+[
+{
+"from_user_id": null
+},
+{
+"from_user_id": [
+9,
+null
+]
+},
+true,
+0
+],
+[
+{
+"from_user_id": null
+},
+{
+"from_user_id": [
+null,
+null
+]
+},
+true,
+0
+],
+[
+{
+"from_user_id": null
+},
+{
+"from_user_id": [
+10,
+"dave"
+]
+},
+true,
+0
+],
+[
+{
+"from_user_id": null
+},
+{
+"from_user_id": 9
+},
+true,
+0
+],
+[
+{
+"from_user_id": 9
+},
+{
+"from_user_id": null
+},
+false,
+1
+],
+[
+{
+"from_user_id": 9
+},
+{
+"from_user_id": [
+9,
+"carol"
+]
+},
+true,
+1
+],
+[
+{
+"from_user_id": 9
+},
+{
+"from_user_id": [
+9,
+null
+]
+},
+true,
+1
+],
+[
+{
+"from_user_id": 9
+},
+{
+"from_user_id": [
+null,
+null
+]
+},
+false,
+1
+],
+[
+{
+"from_user_id": 9
+},
+{
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+1
+],
+[
+{
+"from_user_id": 9
+},
+{
+"from_user_id": 9
+},
+true,
+1
+],
+[
+{
+"from_user_id": "carol"
+},
+{
+"from_user_id": null
+},
+false,
+1
+],
+[
+{
+"from_user_id": "carol"
+},
+{
+"from_user_id": [
+9,
+"carol"
+]
+},
+true,
+1
+],
+[
+{
+"from_user_id": "carol"
+},
+{
+"from_user_id": [
+9,
+null
+]
+},
+false,
+1
+],
+[
+{
+"from_user_id": "carol"
+},
+{
+"from_user_id": [
+null,
+null
+]
+},
+false,
+1
+],
+[
+{
+"from_user_id": "carol"
+},
+{
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+1
+],
+[
+{
+"from_user_id": "carol"
+},
+{
+"from_user_id": 9
+},
+false,
+1
+],
+[
+{
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"from_user_id": null
+},
+false,
+1
+],
+[
+{
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"from_user_id": [
+9,
+"carol"
+]
+},
+true,
+1
+],
+[
+{
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"from_user_id": [
+9,
+null
+]
+},
+true,
+1
+],
+[
+{
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"from_user_id": [
+null,
+null
+]
+},
+false,
+1
+],
+[
+{
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"from_user_id": [
+10,
+"dave"
+]
+},
+true,
+1
+],
+[
+{
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"from_user_id": 9
+},
+true,
+1
+],
+[
+{
+"from_user_id": [
+10
+]
+},
+{
+"from_user_id": null
+},
+false,
+1
+],
+[
+{
+"from_user_id": [
+10
+]
+},
+{
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+1
+],
+[
+{
+"from_user_id": [
+10
+]
+},
+{
+"from_user_id": [
+9,
+null
+]
+},
+false,
+1
+],
+[
+{
+"from_user_id": [
+10
+]
+},
+{
+"from_user_id": [
+null,
+null
+]
+},
+false,
+1
+],
+[
+{
+"from_user_id": [
+10
+]
+},
+{
+"from_user_id": [
+10,
+"dave"
+]
+},
+true,
+1
+],
+[
+{
+"from_user_id": [
+10
+]
+},
+{
+"from_user_id": 9
+},
+false,
+1
+],
+[
+{
+"from_user_id": []
+},
+{
+"from_user_id": null
+},
+false,
+1
+],
+[
+{
+"from_user_id": []
+},
+{
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+1
+],
+[
+{
+"from_user_id": []
+},
+{
+"from_user_id": [
+9,
+null
+]
+},
+false,
+1
+],
+[
+{
+"from_user_id": []
+},
+{
+"from_user_id": [
+null,
+null
+]
+},
+false,
+1
+],
+[
+{
+"from_user_id": []
+},
+{
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+1
+],
+[
+{
+"from_user_id": []
+},
+{
+"from_user_id": 9
+},
+false,
+1
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": "bob",
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+"bob"
+],
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": null,
+"message_id": [
+6
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+7
+],
+"message_id": null,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": null,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [],
+"chat_id": null,
+"message_id": [
+6
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": 5,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 6,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": 6,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": 7,
+"message_id": [
+6
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": "bob",
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": [],
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": -1001,
+"message_id": [
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": "bob",
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+8
+],
+"message_id": [
+6
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": -1001,
+"message_id": [],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": 6,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": -1001,
+"message_id": [
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": null,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": "bob",
+"message_id": [
+6
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": 5,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [],
+"message_id": 5,
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+null
+],
+"message_id": 5,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+7
+],
+"message_id": null,
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+null
+],
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": null,
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": 7,
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": 5,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": -1001,
+"message_id": 5,
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": null,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": "bob",
+"message_id": [
+6
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": null,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [],
+"message_id": 5,
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": 6,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": 7,
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": 6,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": [],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+8,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+"alice"
+],
+"message_id": null,
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": null,
+"message_id": [
+6
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 6,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": null,
+"message_id": null,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+null
+],
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+8
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": null,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+7
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": null,
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": null,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+7
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": null,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": -1001,
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+null
+],
+"message_id": 5,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": [
+6
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": "bob",
+"message_id": [
+6
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": null,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": 7,
+"message_id": [
+6
+],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": 5,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+"bob"
+],
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [],
+"message_id": 5,
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": 7,
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+null
+],
+"message_id": null,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": 5,
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+8
+],
+"message_id": [],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+7
+],
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": 7,
+"message_id": [
+6,
+5
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": 6,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [],
+"message_id": null,
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": null,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [],
+"message_id": null,
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+8,
+null
+],
+"message_id": null,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+8
+],
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [],
+"message_id": [
+6,
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+null,
+null
+],
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+8
+],
+"message_id": null,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+2
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [],
+"message_id": [
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+8,
+null
+],
+"message_id": null,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": null,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": 5,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [],
+"message_id": [],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": 7,
+"message_id": [
+5
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": null,
+"message_id": [],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 5,
+"from_user_id": null
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": 7,
+"message_id": [
+6,
+5
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": 6,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": [
+6
+],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 5,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+8,
+null
+],
+"message_id": 5,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": null,
+"from_user_id": []
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+1
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": 7,
+"message_id": [],
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+7
+],
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+8,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+1
+],
+[
+{
+"inline_message_id": null,
+"chat_id": 7,
+"message_id": [],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+8,
+null
+],
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": null,
+"message_id": [
+6,
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+8
+],
+"message_id": [
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+null,
+null
+],
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8
+],
+"message_id": 5,
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": null,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [],
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+7
+],
+"message_id": null,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": -1001,
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+null
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [],
+"message_id": [],
+"from_user_id": []
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+null
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+7
+],
+"message_id": null,
+"from_user_id": null
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+null
+],
+"message_id": 6,
+"from_user_id": null
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": -1001,
+"message_id": [
+6
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": null,
+"message_id": [
+6,
+5
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [],
+"chat_id": -1001,
+"message_id": [
+5
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+null,
+null
+],
+"message_id": 5,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": -1001,
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": 6,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+7
+],
+"message_id": null,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": 7,
+"message_id": 6,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+6
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": [
+5
+],
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [],
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+"alice"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+"bob"
+],
+"message_id": null,
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": -1001,
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+null,
+null
+],
+"message_id": null,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": [],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+"alice"
+],
+"message_id": [
+5
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [],
+"message_id": null,
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": "bob",
+"message_id": [
+6,
+5
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+8
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+null,
+null
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": null,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": 6,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": null,
+"message_id": [],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": null,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [],
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [],
+"message_id": null,
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+null
+],
+"message_id": null,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": -1001,
+"message_id": [
+6
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": [
+5
+],
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+"alice"
+],
+"message_id": 5,
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+null
+],
+"message_id": 6,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+8
+],
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+null,
+null
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [],
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": null,
+"message_id": [
+6,
+5
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [],
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": -1001,
+"message_id": [
+6,
+5
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+null
+],
+"message_id": null,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": -1001,
+"message_id": [
+6
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": -1001,
+"message_id": 5,
+"from_user_id": null
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+null
+],
+"message_id": 5,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": 7,
+"message_id": [],
+"from_user_id": []
+},
+{
+"inline_message_id": "BBB",
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": 5,
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": 6,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+6
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": null,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [
+6
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+null
+],
+"message_id": 5,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": [
+6
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+null
+],
+"message_id": 6,
+"from_user_id": 9
+},
+false,
+2
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": -1001,
+"message_id": [
+6
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": null,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": null,
+"from_user_id": null
+},
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": null
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+7
+],
+"message_id": [],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+8
+],
+"message_id": [],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": 5,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": null,
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+null,
+null
+],
+"message_id": 6,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": -1001,
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+7
+],
+"message_id": null,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+2
+],
+[
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": 7,
+"message_id": null,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8
+],
+"message_id": 5,
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [],
+"message_id": [
+5
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+null
+],
+"message_id": null,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+"bob"
+],
+"message_id": null,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": null
+},
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": -1001,
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+7
+],
+"message_id": [],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": null,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+8
+],
+"message_id": [
+6
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": 7,
+"message_id": null,
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": [
+null,
+null
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [],
+"message_id": [
+6,
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+null
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": "bob",
+"message_id": [
+6
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": 7,
+"message_id": [
+6
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+null
+],
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": null,
+"chat_id": 7,
+"message_id": [
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+null,
+null
+],
+"message_id": null,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": -1001,
+"message_id": 5,
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+7
+],
+"message_id": [],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+8,
+null
+],
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": 5,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [],
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": null,
+"message_id": null,
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+true,
+1
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+"bob"
+],
+"message_id": 5,
+"from_user_id": null
+},
+{
+"inline_message_id": null,
+"chat_id": [
+null,
+null
+],
+"message_id": 5,
+"from_user_id": null
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": 5,
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+8,
+null
+],
+"message_id": null,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+8
+],
+"message_id": 5,
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+"bob"
+],
+"message_id": null,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+8
+],
+"message_id": 5,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 5,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": "bob",
+"message_id": [],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [],
+"message_id": [
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+8
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": null,
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [],
+"message_id": 5,
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [],
+"message_id": [
+6
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+null
+],
+"message_id": 5,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+"alice"
+],
+"message_id": 5,
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 6,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+null
+],
+"message_id": 5,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [],
+"message_id": [
+6,
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+null
+],
+"message_id": null,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": null,
+"message_id": [
+6
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [],
+"message_id": [
+6
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+null
+],
+"message_id": 5,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": 5,
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 5,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+7
+],
+"message_id": null,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": 6,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": -1001,
+"message_id": [
+6
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": 6,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [],
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": [
+6
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": "bob",
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 5,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+8
+],
+"message_id": null,
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": null,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": [],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": null,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 5,
+"from_user_id": [
+9,
+"carol"
+]
+},
+true,
+2
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": 5,
+"from_user_id": []
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+8,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"carol"
+]
+},
+true,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+8,
+null
+],
+"message_id": 5,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": null,
+"message_id": 5,
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+null
+],
+"message_id": 6,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [],
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": 6,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [
+6
+],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+null
+],
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": -1001,
+"message_id": 5,
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": 6,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": 7,
+"message_id": null,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+7
+],
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": null,
+"message_id": 5,
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": null,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+8
+],
+"message_id": [
+5
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+6
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": 7,
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": 5,
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": "bob",
+"message_id": [],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+null
+],
+"message_id": null,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+"alice"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": null,
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+1
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": null
+},
+{
+"inline_message_id": null,
+"chat_id": [
+null,
+null
+],
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+"alice"
+],
+"message_id": [
+6
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": 5,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": 7,
+"message_id": [
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": -1001,
+"message_id": null,
+"from_user_id": []
+},
+{
+"inline_message_id": "BBB",
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+"bob"
+],
+"message_id": 5,
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 6,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+7
+],
+"message_id": null,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+null
+],
+"message_id": 6,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+7
+],
+"message_id": 5,
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+7
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "BBB",
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": null,
+"message_id": null,
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": 6,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": 7,
+"message_id": [
+6
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": null,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": null,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": [],
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": null,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+7
+],
+"message_id": [
+6
+],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": null,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7
+],
+"message_id": null,
+"from_user_id": null
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 6,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": null,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+null
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+8
+],
+"message_id": [
+6
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+null
+],
+"message_id": null,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [],
+"message_id": [
+6
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+7
+],
+"message_id": [],
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+8,
+null
+],
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+"alice"
+],
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": 6,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": -1001,
+"message_id": [],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": 6,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+"bob"
+],
+"message_id": 5,
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": 7,
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [],
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": -1001,
+"message_id": 5,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": 6,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": 5,
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+6
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": 7,
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+7
+],
+"message_id": [
+6
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+null
+],
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7
+],
+"message_id": [],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+7
+],
+"message_id": [
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+null
+],
+"message_id": null,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+8,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": [],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": 6,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [],
+"message_id": [],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+7
+],
+"message_id": [],
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": 7,
+"message_id": null,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": 7,
+"message_id": null,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+"alice"
+],
+"message_id": [
+5
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": null,
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+7
+],
+"message_id": [],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 6,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": null,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [],
+"message_id": [],
+"from_user_id": []
+},
+{
+"inline_message_id": "BBB",
+"chat_id": 7,
+"message_id": 6,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+7
+],
+"message_id": 5,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": "bob",
+"message_id": [
+6,
+5
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [],
+"message_id": [],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 6,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+8
+],
+"message_id": [],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": 5,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+null
+],
+"message_id": 5,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+8
+],
+"message_id": 5,
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+null
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": 5,
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": 7,
+"message_id": [
+6
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": 5,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": -1001,
+"message_id": [
+6
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+7
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": 5,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": -1001,
+"message_id": [],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": [
+5
+],
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": null,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+8
+],
+"message_id": null,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": null
+},
+false,
+2
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [],
+"message_id": [],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [
+6
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": 6,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": null,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": [
+5
+],
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+7
+],
+"message_id": [
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+null
+],
+"message_id": null,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": null,
+"from_user_id": 9
+},
+{
+"inline_message_id": "AAA",
+"chat_id": null,
+"message_id": [
+5
+],
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+1
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": 6,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": null,
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": [
+5
+],
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": null,
+"message_id": null,
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": [
+5
+],
+"from_user_id": null
+},
+false,
+2
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [],
+"message_id": [
+6
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": 7,
+"message_id": null,
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+null,
+null
+],
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [],
+"message_id": null,
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": null,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+1
+],
+[
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": [
+6,
+5
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+null,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [],
+"chat_id": "bob",
+"message_id": null,
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+null
+],
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+"alice"
+],
+"message_id": [],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+null
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": null,
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+true,
+0
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": "bob",
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": 7,
+"message_id": 6,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": -1001,
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+null
+],
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [],
+"chat_id": "bob",
+"message_id": [],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+8
+],
+"message_id": [
+5
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": null,
+"chat_id": 7,
+"message_id": null,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+6
+],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+7
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": 6,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [],
+"message_id": 5,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": 5,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+6
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": null,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": -1001,
+"message_id": [
+6,
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": 6,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [],
+"message_id": [
+6,
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": null,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+"alice"
+],
+"message_id": null,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 5,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+"alice"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7
+],
+"message_id": null,
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+8,
+null
+],
+"message_id": 6,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": [
+8
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+null,
+null
+],
+"message_id": null,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": 7,
+"message_id": [
+5
+],
+"from_user_id": []
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 5,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"BBB"
+],
+"chat_id": null,
+"message_id": [
+5
+],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": "BBB",
+"chat_id": null,
+"message_id": null,
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": -1001,
+"message_id": [
+6
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": 6,
+"from_user_id": [
+null,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": -1001,
+"message_id": [
+6
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+null
+],
+"message_id": null,
+"from_user_id": [
+9,
+null
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": [
+6,
+5
+],
+"from_user_id": null
+},
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": null,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": -1001,
+"message_id": [
+6,
+5
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+-1001,
+"chan"
+],
+"message_id": null,
+"from_user_id": 9
+},
+false,
+3
+],
+[
+{
+"inline_message_id": null,
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": [
+7,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+null,
+null
+],
+"message_id": 5,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+8
+],
+"message_id": null,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": 6,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [],
+"chat_id": -1001,
+"message_id": null,
+"from_user_id": null
+},
+{
+"inline_message_id": null,
+"chat_id": 7,
+"message_id": null,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+6
+],
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+"bob"
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+null
+]
+},
+false,
+4
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [
+8,
+"bob"
+],
+"message_id": [
+6,
+5
+],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": "bob",
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"carol"
+]
+},
+true,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": [
+7
+],
+"message_id": 5,
+"from_user_id": []
+},
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": 5,
+"from_user_id": null
+},
+false,
+4
+],
+[
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7
+],
+"message_id": null,
+"from_user_id": [
+10
+]
+},
+{
+"inline_message_id": "AAA",
+"chat_id": [
+7,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": null
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": null,
+"message_id": [],
+"from_user_id": null
+},
+{
+"inline_message_id": "AAA",
+"chat_id": 7,
+"message_id": 6,
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+2
+],
+[
+{
+"inline_message_id": [
+"BBB",
+"AAA"
+],
+"chat_id": 7,
+"message_id": [],
+"from_user_id": "carol"
+},
+{
+"inline_message_id": null,
+"chat_id": 7,
+"message_id": 5,
+"from_user_id": 9
+},
+false,
+4
+],
+[
+{
+"inline_message_id": null,
+"chat_id": "bob",
+"message_id": [],
+"from_user_id": [
+9,
+"dave"
+]
+},
+{
+"inline_message_id": "BBB",
+"chat_id": [
+7,
+null
+],
+"message_id": [
+5
+],
+"from_user_id": [
+9,
+"carol"
+]
+},
+false,
+3
+],
+[
+{
+"inline_message_id": [
+"AAA"
+],
+"chat_id": [],
+"message_id": [
+6,
+5
+],
+"from_user_id": 9
+},
+{
+"inline_message_id": null,
+"chat_id": null,
+"message_id": 6,
+"from_user_id": [
+10,
+"dave"
+]
+},
+false,
+4
+]
+],
+"choices": [
+[
+"data",
+{
+"chat_id": [
+7,
+"bob"
+],
+"message_id": 5,
+"from_user_id": [
+9,
+"carol"
+]
+},
+4,
+[
+0,
+1,
+2,
+3,
+4,
+5
+]
+],
+[
+"data",
+{
+"chat_id": [
+7,
+null
+],
+"message_id": 1,
+"from_user_id": [
+9,
+null
+]
+},
+1,
+[
+0,
+1,
+2,
+3,
+5
+]
+],
+[
+"data",
+{
+"chat_id": [
+8,
+"bob"
+],
+"message_id": 6,
+"from_user_id": [
+10,
+"dave"
+]
+},
+6,
+[
+2,
+5,
+6
+]
+],
+[
+"data",
+{
+"chat_id": [
+8,
+null
+],
+"message_id": 1,
+"from_user_id": [
+11,
+null
+]
+},
+5,
+[
+5
+]
+],
+[
+"data",
+{
+"chat_id": [
+7,
+null
+],
+"message_id": 1,
+"from_user_id": [
+null,
+null
+]
+},
+0,
+[
+0,
+5
+]
+],
+[
+"data",
+{
+"chat_id": [
+null,
+null
+],
+"message_id": 1,
+"from_user_id": [
+10,
+null
+]
+},
+2,
+[
+2,
+5
+]
+],
+[
+"pattern",
+{
+"chat_id": 7
+},
+4,
+[
+0,
+1,
+3,
+4
+]
+],
+[
+"pattern",
+{
+"from_user_id": 9
+},
+1,
+[
+1,
+2,
+3
+]
+],
+[
+"pattern",
+{
+"chat_id": [
+8,
+"bob"
+]
+},
+6,
+[
+3,
+6
+]
+],
+[
+"pattern",
+{},
+4,
+[
+0,
+1,
+2,
+3,
+4,
+5,
+6
+]
+],
+[
+"pattern",
+{
+"message_id": 6
+},
+6,
+[
+6
+]
+]
+]
+}

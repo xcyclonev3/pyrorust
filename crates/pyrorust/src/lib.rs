@@ -75,7 +75,10 @@ pub use methods::message_edits::EditLiveLocationOptions;
 pub use methods::messages::{GetMessagesOptions, MessageIds};
 pub use methods::polls::SendPollOptions;
 pub use methods::posts::MessageViewMetrics;
-pub use methods::pyromod::AskOptions;
+pub use methods::pyromod::{
+    AskOptions, Asked, ListenOptions, PyromodConfig, StoppedHandler, TimeoutHandler,
+    UNALLOWED_CLICK_ALERT_TEXT,
+};
 pub use methods::rich_messages::{SendRichMessageDraftOptions, SendRichMessageOptions};
 pub use methods::search::SearchGlobalOptions;
 pub use methods::stickers::{ReplaceStickerOptions, DEFAULT_STICKER_EMOJI};
