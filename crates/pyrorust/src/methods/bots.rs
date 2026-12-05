@@ -1,7 +1,8 @@
 //! Bot methods (port of pyrogram/methods/bots): answering callback and
 //! inline queries, bot commands, the bot's info, menu button and default
 //! administrator rights, bot usernames, verifications and emoji statuses,
-//! the bots a user manages.
+//! the bots a user manages, answers to web app, guest and join request
+//! queries, callback answers.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -9,8 +10,9 @@ use crate::file_id::{FileId, FileLocation};
 use crate::methods::media_misc::accuracy_radius;
 use crate::parser::ParseMode;
 use crate::types::{
-    BotAccessSettings, BotCommand, BotCommandScope, BotInfo, ChatPrivileges, InlineKeyboardMarkup,
-    InlineQueryResult, InputMessageContent, MenuButton, MessageEntity, ReplyMarkup, User,
+    pack_inline_message_id, BotAccessSettings, BotCommand, BotCommandScope, BotInfo,
+    ChatJoinResultType, ChatPrivileges, InlineKeyboardMarkup, InlineQueryResult,
+    InputMessageContent, MenuButton, MessageEntity, ReplyMarkup, SentWebAppMessage, User,
 };
 use crate::utils::input_user;
 use crate::{Client, ClientError, PeerRef, SendOptions};
@@ -1250,4 +1252,111 @@ impl Client {
         self.invoke(&functions::messages::InviteUsersToBot { bot, users })
             .await
     }
+
+    /// Answers a web app query with a message the app's user sends (pyrofork
+    /// `answer_web_app_query`).
+    pub async fn answer_web_app_query(
+        &self,
+        web_app_query_id: &str,
+        result: &InlineQueryResult,
+    ) -> Result<SentWebAppMessage, ClientError> {
+        let result = self.inline_result_to_raw(result).await?;
+        let sent = self
+            .invoke(&functions::messages::SendWebViewResultMessage {
+                bot_query_id: web_app_query_id.to_string(),
+                result,
+            })
+            .await?;
+        Ok(SentWebAppMessage::from_raw(&sent))
+    }
+
+    /// Answers a guest query with a message; the id of the inline message
+    /// sent (pyrofork `answer_guest_query`).
+    pub async fn answer_guest_query(
+        &self,
+        guest_query_id: i64,
+        result: &InlineQueryResult,
+    ) -> Result<String, ClientError> {
+        let result = self.inline_result_to_raw(result).await?;
+        let id = self
+            .invoke(&functions::messages::SetBotGuestChatResult {
+                query_id: guest_query_id,
+                result,
+            })
+            .await?;
+        Ok(pack_inline_message_id(&id))
+    }
+
+    /// Answers a request to join a chat the bot guards (pyrofork
+    /// `answer_chat_join_request_query`): a web app needs its URL, the
+    /// other answers take none (`InvalidArgument`, as pyrofork's
+    /// ValueError).
+    pub async fn answer_chat_join_request_query(
+        &self,
+        query_id: i64,
+        result: ChatJoinResultType,
+        url: Option<&str>,
+    ) -> Result<bool, ClientError> {
+        let result = match (result, url) {
+            (ChatJoinResultType::WebApp, Some(url)) if !url.is_empty() => {
+                types::JoinChatBotResultWebView {
+                    url: url.to_string(),
+                }
+                .into()
+            }
+            (ChatJoinResultType::WebApp, _) => {
+                return Err(ClientError::InvalidArgument(
+                    "A Web App URL is required to answer with ChatJoinResultType.WEB_APP",
+                ))
+            }
+            (_, Some(_)) => {
+                return Err(ClientError::InvalidArgument(
+                    "A URL can only be passed with ChatJoinResultType.WEB_APP",
+                ))
+            }
+            (ChatJoinResultType::Approved, None) => {
+                enums::JoinChatBotResult::JoinChatBotResultApproved
+            }
+            (ChatJoinResultType::Declined, None) => {
+                enums::JoinChatBotResult::JoinChatBotResultDeclined
+            }
+            (ChatJoinResultType::Queued, None) => enums::JoinChatBotResult::JoinChatBotResultQueued,
+        };
+        self.invoke(&functions::bots::SetJoinChatResults { query_id, result })
+            .await
+    }
+
+    /// Presses an inline button of a bot's message: the bot's answer, as
+    /// pyrofork returns it (`request_callback_answer`); a button asking for
+    /// the two-step verification password gets its SRP proof. Sent once,
+    /// waiting at most `timeout` ([`REQUEST_CALLBACK_ANSWER_TIMEOUT`] in
+    /// pyrofork).
+    pub async fn request_callback_answer(
+        &self,
+        chat: impl Into<PeerRef>,
+        message_id: i32,
+        callback_data: impl Into<Vec<u8>>,
+        password: Option<&str>,
+        timeout: std::time::Duration,
+    ) -> Result<enums::messages::BotCallbackAnswer, ClientError> {
+        let password = match password.filter(|p| !p.is_empty()) {
+            Some(password) => Some(self.password_check(password).await?),
+            None => None,
+        };
+        let peer = self.resolve_peer(chat).await?;
+        self.invoke_once(
+            &functions::messages::GetBotCallbackAnswer {
+                game: false,
+                peer,
+                msg_id: message_id,
+                data: Some(callback_data.into()),
+                password,
+            },
+            timeout,
+        )
+        .await
+    }
 }
+
+/// pyrofork's default `timeout` of `request_callback_answer`.
+pub const REQUEST_CALLBACK_ANSWER_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);

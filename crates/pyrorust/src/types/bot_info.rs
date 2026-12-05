@@ -4,7 +4,7 @@
 
 use pyrorust_tl::{enums, types};
 
-use crate::types::User;
+use crate::types::{pack_inline_message_id, User};
 
 /// The name and descriptions of a bot in a language (pyrofork `BotInfo`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -109,4 +109,35 @@ impl BotAccessSettings {
             added_users: (!added.is_empty()).then_some(added),
         }
     }
+}
+
+/// The message a web app sent for its user (pyrofork `SentWebAppMessage`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentWebAppMessage {
+    /// The id of the inline message sent, if Telegram gives it.
+    pub inline_message_id: Option<String>,
+}
+
+impl SentWebAppMessage {
+    /// pyrofork `SentWebAppMessage._parse`.
+    pub fn from_raw(sent: &enums::WebViewMessageSent) -> Self {
+        let enums::WebViewMessageSent::WebViewMessageSent(s) = sent;
+        SentWebAppMessage {
+            inline_message_id: s.msg_id.as_ref().map(pack_inline_message_id),
+        }
+    }
+}
+
+/// How a bot answers a request to join a chat it guards (pyrofork
+/// `enums.ChatJoinResultType`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChatJoinResultType {
+    /// The user may join.
+    Approved,
+    /// The user may not join.
+    Declined,
+    /// The request waits for the chat's administrators.
+    Queued,
+    /// The user is sent to a web app first.
+    WebApp,
 }

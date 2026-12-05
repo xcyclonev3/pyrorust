@@ -1,0 +1,128 @@
+{
+ "cases": [
+  {
+   "case": "web app",
+   "inline_message_id": "AgAAANIEAAAAAAAALhYAAAAAAAA",
+   "requests": [
+    "f514430a03712d311993bf8806000000013700000761727469636c65055469746c65000001640000877acd3d020000000268690015c4b51c01000000c90b61bd0000000002000000"
+   ],
+   "answers": [
+    "1c51940c01000000893d0c8902000000d2040000000000002e16000000000000"
+   ]
+  },
+  {
+   "case": "web app 64",
+   "inline_message_id": "BAAAAE0AAAAAAAAADAAAAPf_________",
+   "requests": [
+    "f514430a03712d321993bf8806000000013700000761727469636c65055469746c65000001640000877acd3d020000000268690015c4b51c01000000c90b61bd0000000002000000"
+   ],
+   "answers": [
+    "1c51940c01000000d715d9b6040000004d000000000000000c000000f7ffffffffffffff"
+   ]
+  },
+  {
+   "case": "guest",
+   "inline_message_id": "AQAAAAUAAAAAAAAABgAAAAcAAAAAAAAA",
+   "requests": [
+    "e306f1b815cd5b07000000001993bf8806000000013700000761727469636c65055469746c65000001640000877acd3d020000000268690015c4b51c01000000c90b61bd0000000002000000"
+   ],
+   "answers": [
+    "d715d9b6010000000500000000000000060000000700000000000000"
+   ]
+  },
+  {
+   "case": "guest string id",
+   "inline_message_id": "AwAAAAgAAAAAAAAACQAAAAAAAAA",
+   "requests": [
+    "e306f1b8d6ffffffffffffff1993bf8806000000013700000761727469636c65055469746c65000001640000877acd3d020000000268690015c4b51c01000000c90b61bd0000000002000000"
+   ],
+   "answers": [
+    "893d0c890300000008000000000000000900000000000000"
+   ]
+  },
+  {
+   "case": "approve",
+   "value": true,
+   "requests": [
+    "10481ae70500000000000000692a15ae"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "decline",
+   "value": true,
+   "requests": [
+    "10481ae706000000000000009401fa0e"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "queue",
+   "value": false,
+   "requests": [
+    "10481ae7070000000000000040a8a398"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "case": "web app join",
+   "value": true,
+   "requests": [
+    "10481ae7080000000000000013b8e3d60d68747470733a2f2f772e6f72670000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "case": "web app without url",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "web app empty url",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "approve with url",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "decline with empty url",
+   "error": "ValueError",
+   "requests": [],
+   "answers": []
+  },
+  {
+   "case": "callback",
+   "answer": "a45e5836030000000268690003000000",
+   "requests": [
+    "07ca429301000000fcbbbc27d20296490000000063000000000000000f0000000464617461000000"
+   ],
+   "answers": [
+    "a45e5836030000000268690003000000"
+   ]
+  },
+  {
+   "case": "callback bytes",
+   "answer": "a45e58360c0000000e68747470733a2f2f742e6d652f670000000000",
+   "requests": [
+    "07ca429301000000fcbbbc27d2029649000000006300000000000000100000000200ff00"
+   ],
+   "answers": [
+    "a45e58360c0000000e68747470733a2f2f742e6d652f670000000000"
+   ]
+  }
+ ]
+}
