@@ -1,0 +1,163 @@
+{
+ "users": [
+  "83ccb8b10b000000000000000800000000000000380000000000000003426f6203626f62",
+  "83ccb8b1030000000000000009000000000000003f0000000000000003436964",
+  "7a4bbcd30d00000000000000"
+ ],
+ "chats": [
+  "4052d17a2020000000000000900100000000000004000000000000000753746f726965731c01c13700f15365",
+  "56f2cb41000000000c0000000000000005426173696300001c01c1370300000000f1536501000000"
+ ],
+ "updates": [
+  {
+   "case": "approved",
+   "update": "707eacbd1e37a5a29001000000000000fbffffffffffffff692a15ae",
+   "handler": "ChatJoinResultHandler",
+   "result": {
+    "chat": [
+     -1000000000400,
+     "CHANNEL",
+     "Stories"
+    ],
+    "query_id": -5,
+    "type": "APPROVED",
+    "url": null
+   }
+  },
+  {
+   "case": "declined",
+   "update": "707eacbd9a01c6360c0000000000000007000000000000009401fa0e",
+   "handler": "ChatJoinResultHandler",
+   "result": {
+    "chat": [
+     -12,
+     "GROUP",
+     "Basic"
+    ],
+    "query_id": 7,
+    "type": "DECLINED",
+    "url": null
+   }
+  },
+  {
+   "case": "queued",
+   "update": "707eacbd1e37a5a25802000000000000fbffffffffffffff40a8a398",
+   "handler": "ChatJoinResultHandler",
+   "result": {
+    "chat": [
+     -1000000000600,
+     "SUPERGROUP",
+     null
+    ],
+    "query_id": -5,
+    "type": "QUEUED",
+    "url": null
+   }
+  },
+  {
+   "case": "web app",
+   "update": "707eacbd1e37a5a29001000000000000fbffffffffffffff13b8e3d60f68747470733a2f2f672e6f72672f61",
+   "handler": "ChatJoinResultHandler",
+   "result": {
+    "chat": [
+     -1000000000400,
+     "CHANNEL",
+     "Stories"
+    ],
+    "query_id": -5,
+    "type": "WEB_APP",
+    "url": "https://g.org/a"
+   }
+  },
+  {
+   "case": "unknown basic group",
+   "update": "707eacbd9a01c6364d00000000000000fbffffffffffffff40a8a398",
+   "handler": "ChatJoinResultHandler",
+   "result": {
+    "chat": [
+     -77,
+     "GROUP",
+     null
+    ],
+    "query_id": -5,
+    "type": "QUEUED",
+    "url": null
+   }
+  },
+  {
+   "case": "user",
+   "update": "707eacbd221751590800000000000000fbffffffffffffff692a15ae",
+   "handler": "ChatJoinResultHandler",
+   "result": {
+    "chat": [
+     8,
+     "PRIVATE",
+     null
+    ],
+    "query_id": -5,
+    "type": "APPROVED",
+    "url": null
+   }
+  },
+  {
+   "case": "canceled",
+   "update": "238e0d6c01000000080000000000000004706c616e00000001000000",
+   "handler": "UserSubscriptionUpdatedHandler",
+   "result": {
+    "user": [
+     8,
+     "Bob"
+    ],
+    "payload": "plan",
+    "is_canceled": true,
+    "is_restored": false,
+    "is_payment_failed": false
+   }
+  },
+  {
+   "case": "restored",
+   "update": "238e0d6c04000000090000000000000002ff000001000000",
+   "handler": "UserSubscriptionUpdatedHandler",
+   "result": {
+    "user": [
+     9,
+     "Cid"
+    ],
+    "payload": "ff00",
+    "is_canceled": false,
+    "is_restored": true,
+    "is_payment_failed": false
+   }
+  },
+  {
+   "case": "payment failed",
+   "update": "238e0d6c0200000063000000000000000000000001000000",
+   "handler": "UserSubscriptionUpdatedHandler",
+   "result": {
+    "user": [
+     99,
+     null
+    ],
+    "payload": "",
+    "is_canceled": false,
+    "is_restored": false,
+    "is_payment_failed": true
+   }
+  },
+  {
+   "case": "deleted user",
+   "update": "238e0d6c010000000d0000000000000004706c616e00000001000000",
+   "handler": "UserSubscriptionUpdatedHandler",
+   "result": {
+    "user": [
+     13,
+     null
+    ],
+    "payload": "plan",
+    "is_canceled": true,
+    "is_restored": false,
+    "is_payment_failed": false
+   }
+  }
+ ]
+}

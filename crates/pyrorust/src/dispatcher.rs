@@ -21,11 +21,12 @@ use pyrorust_tl::enums;
 
 use crate::filters::Filter;
 use crate::types::{
-    BotBusinessConnection, BusinessConnectedBot, CallbackQuery, ChatJoinRequest, ChatMemberUpdated,
-    ChosenInlineResult, EphemeralMessage, Identifier, InlineQuery, Message,
+    BotBusinessConnection, BusinessConnectedBot, CallbackQuery, ChatJoinRequest, ChatJoinResult,
+    ChatMemberUpdated, ChosenInlineResult, EphemeralMessage, Identifier, InlineQuery, Message,
     MessageReactionCountUpdated, MessageReactionUpdated, Poll, PreCheckoutQuery,
     PurchasedPaidMedia, SharedWidgetQuery, ShippingQuery, StoryItem, TonConnectPendingDisconnect,
-    TonConnectSession, TonWalletGaslessTransfersInfo, TonWalletState, User, WidgetQuery,
+    TonConnectSession, TonWalletGaslessTransfersInfo, TonWalletState, User,
+    UserSubscriptionUpdated, WidgetQuery,
 };
 use crate::utils::get_channel_id;
 use crate::Client;
@@ -124,6 +125,12 @@ pub enum Update {
     /// The anonymous reactions to a message changed
     /// (`updateBotMessageReactions`).
     MessageReactionCountUpdated(Box<MessageReactionCountUpdated>),
+    /// A guard bot decided about joining a chat
+    /// (`updateJoinChatWebViewDecision`).
+    ChatJoinResult(Box<ChatJoinResult>),
+    /// A user's subscription to the bot changed
+    /// (`updateBotStarsSubscription`).
+    UserSubscriptionUpdated(Box<UserSubscriptionUpdated>),
     /// Deleted messages.
     DeletedMessages {
         /// Message ids.
@@ -312,6 +319,12 @@ impl Update {
             U::UpdateBotMessageReactions(u) => Update::MessageReactionCountUpdated(Box::new(
                 MessageReactionCountUpdated::from_raw(u, users, chats)?,
             )),
+            U::UpdateJoinChatWebViewDecision(u) => {
+                Update::ChatJoinResult(Box::new(ChatJoinResult::from_raw(u, users, chats)))
+            }
+            U::UpdateBotStarsSubscription(u) => Update::UserSubscriptionUpdated(Box::new(
+                UserSubscriptionUpdated::from_raw(u, users),
+            )),
             U::UpdateWalletState(u) => {
                 Update::TonWalletState(Box::new(TonWalletState::from_raw(&u.state)))
             }
@@ -457,6 +470,13 @@ pub enum Handler {
         Callback<MessageReactionCountUpdated>,
         Option<Filter<MessageReactionCountUpdated>>,
     ),
+    /// Decisions of guard bots (`ChatJoinResultHandler`).
+    ChatJoinResult(Callback<ChatJoinResult>, Option<Filter<ChatJoinResult>>),
+    /// Changes of users' subscriptions (`UserSubscriptionUpdatedHandler`).
+    UserSubscriptionUpdated(
+        Callback<UserSubscriptionUpdated>,
+        Option<Filter<UserSubscriptionUpdated>>,
+    ),
     /// Changes of the TON wallet (`TonWalletStateHandler`).
     TonWalletState(Callback<TonWalletState>, Option<Filter<TonWalletState>>),
     /// Changes of the gasless transfers
@@ -513,6 +533,8 @@ impl std::fmt::Debug for Handler {
             Handler::SharedWidgetQuery(..) => "Handler::SharedWidgetQuery",
             Handler::MessageReactionUpdated(..) => "Handler::MessageReactionUpdated",
             Handler::MessageReactionCountUpdated(..) => "Handler::MessageReactionCountUpdated",
+            Handler::ChatJoinResult(..) => "Handler::ChatJoinResult",
+            Handler::UserSubscriptionUpdated(..) => "Handler::UserSubscriptionUpdated",
             Handler::TonWalletState(..) => "Handler::TonWalletState",
             Handler::TonWalletGaslessTransfersInfo(..) => "Handler::TonWalletGaslessTransfersInfo",
             Handler::TonConnectSession(..) => "Handler::TonConnectSession",
@@ -748,6 +770,27 @@ impl Handler {
         Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
     {
         Handler::MessageReactionCountUpdated(Arc::new(move |c, u| Box::pin(callback(c, u))), filter)
+    }
+
+    /// A handler of the decisions of guard bots about joining chats.
+    pub fn chat_join_result<F, Fut>(callback: F, filter: Option<Filter<ChatJoinResult>>) -> Handler
+    where
+        F: Fn(Client, ChatJoinResult) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::ChatJoinResult(Arc::new(move |c, r| Box::pin(callback(c, r))), filter)
+    }
+
+    /// A handler of changes of users' subscriptions to the bot.
+    pub fn user_subscription_updated<F, Fut>(
+        callback: F,
+        filter: Option<Filter<UserSubscriptionUpdated>>,
+    ) -> Handler
+    where
+        F: Fn(Client, UserSubscriptionUpdated) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::UserSubscriptionUpdated(Arc::new(move |c, u| Box::pin(callback(c, u))), filter)
     }
 
     /// A handler of the TON wallet's changes.
@@ -1026,6 +1069,17 @@ impl Handler {
             (
                 Handler::MessageReactionCountUpdated(cb, filter),
                 Some(Update::MessageReactionCountUpdated(u)),
+            ) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(u))
+                .then(|| cb(client.clone(), (**u).clone())),
+            (Handler::ChatJoinResult(cb, filter), Some(Update::ChatJoinResult(r))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(r))
+                .then(|| cb(client.clone(), (**r).clone())),
+            (
+                Handler::UserSubscriptionUpdated(cb, filter),
+                Some(Update::UserSubscriptionUpdated(u)),
             ) => filter
                 .as_ref()
                 .is_none_or(|f| f.check(u))

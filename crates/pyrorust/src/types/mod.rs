@@ -3,6 +3,7 @@
 mod auth;
 mod bot_command;
 mod bot_info;
+mod bot_updates;
 mod business;
 mod callback_query;
 mod chat;
@@ -56,6 +57,7 @@ pub use bot_info::{
     BotAccessSettings, BotInfo, ChatJoinResultType, CollectibleItemInfo, LoginUrlInfo, MenuButton,
     PreparedInlineMessage, SentWebAppMessage, WebAppInfo,
 };
+pub use bot_updates::{ChatJoinResult, UserSubscriptionUpdated};
 pub use business::{AcceptedGiftTypes, BotBusinessConnection, BusinessBotRights};
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};
 pub use chat::{
