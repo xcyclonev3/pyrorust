@@ -123,7 +123,7 @@ async fn requests_match_pyrofork() {
         serde_json::from_str(include_str!("vectors/pyrofork_message_edit.json")).unwrap();
     let inline = vectors["inline_message_id"].as_str().unwrap();
     let cases = vectors["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 14);
+    assert_eq!(cases.len(), 18);
     for case in cases {
         let name = case["case"].as_str().unwrap();
         *queue.lock().unwrap() = case["answers"]
@@ -187,6 +187,64 @@ async fn requests_match_pyrofork() {
                             live_period: Some(120),
                             heading: Some(90),
                             horizontal_accuracy: Some(-1.0),
+                            ..o
+                        },
+                    )
+                    .await,
+            ),
+            "live location rounded accuracy" => message(
+                client
+                    .edit_message_live_location(
+                        SUPERGROUP,
+                        41,
+                        1.5,
+                        2.5,
+                        EditLiveLocationOptions {
+                            horizontal_accuracy: Some(0.4),
+                            ..o
+                        },
+                    )
+                    .await,
+            ),
+            "live location zeros" => message(
+                client
+                    .edit_message_live_location(
+                        SUPERGROUP,
+                        41,
+                        1.5,
+                        2.5,
+                        EditLiveLocationOptions {
+                            horizontal_accuracy: Some(0.0),
+                            heading: Some(0),
+                            live_period: Some(0),
+                            ..o
+                        },
+                    )
+                    .await,
+            ),
+            "live location forever" => message(
+                client
+                    .edit_message_live_location(
+                        SUPERGROUP,
+                        41,
+                        1.5,
+                        2.5,
+                        EditLiveLocationOptions {
+                            live_period: Some(0x7FFF_FFFF),
+                            ..o
+                        },
+                    )
+                    .await,
+            ),
+            "live location no alerts" => message(
+                client
+                    .edit_message_live_location(
+                        SUPERGROUP,
+                        41,
+                        1.5,
+                        2.5,
+                        EditLiveLocationOptions {
+                            proximity_alert_radius: Some(0),
                             ..o
                         },
                     )

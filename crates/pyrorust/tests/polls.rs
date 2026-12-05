@@ -181,7 +181,7 @@ fn polls_parse_like_pyrofork() {
         };
         assert_eq!(poll(&got), normalized(case["poll"].clone()), "{name}");
     }
-    assert_eq!(cases.len(), 12);
+    assert_eq!(cases.len(), 13);
 }
 
 #[tokio::test]

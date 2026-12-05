@@ -630,6 +630,39 @@ fn remove_and_force_reply() {
     assert!(matches!(raw, enums::ReplyMarkup::ReplyKeyboardForceReply(f) if f.single_use));
 }
 
+/// pyrofork test_feature_fields `test_keyboards_forcing_a_reply`: both
+/// keyboards carry `force_reply` through the wire, and false is not set.
+#[test]
+fn keyboards_forcing_a_reply() {
+    for force_reply in [true, false] {
+        let inline_markup = ReplyMarkup::InlineKeyboard(InlineKeyboardMarkup {
+            inline_keyboard: vec![vec![InlineKeyboardButton::new(
+                "a",
+                A::Callback {
+                    data: b"a".to_vec(),
+                    requires_password: false,
+                },
+            )]],
+            force_reply,
+        });
+        let reply_markup = ReplyMarkup::ReplyKeyboard(ReplyKeyboardMarkup {
+            keyboard: vec![vec![KeyboardButton::from("a")]],
+            force_reply,
+            ..ReplyKeyboardMarkup::default()
+        });
+        let raw = write(&inline_markup);
+        assert!(
+            matches!(&raw, enums::ReplyMarkup::ReplyInlineMarkup(m) if m.force_reply == force_reply)
+        );
+        assert_eq!(inline(ReplyMarkup::from_raw(&raw)).force_reply, force_reply);
+        let raw = write(&reply_markup);
+        assert!(
+            matches!(&raw, enums::ReplyMarkup::ReplyKeyboardMarkup(m) if m.force_reply == force_reply)
+        );
+        assert_eq!(reply(ReplyMarkup::from_raw(&raw)).force_reply, force_reply);
+    }
+}
+
 #[test]
 fn buttons_of_unknown_users_fail_to_write() {
     let markup = ReplyMarkup::InlineKeyboard(InlineKeyboardMarkup {

@@ -202,6 +202,13 @@ async def main():
                 offset=1, length=2)), option=b"e"),
         ], open_answers=True),
         results=raw.types.PollResults(results=[voters(b"g", voters=3)], total_voters=3)))
+    # A channel with the raw id of a user: the peer's type picks the author.
+    twin = raw.types.Channel(id=7, access_hash=1, title="Twin", photo=raw.types.ChatPhotoEmpty(), date=0)
+    await add_media("same raw id", raw.types.MessageMediaPoll(
+        poll=poll([answer("by twin", b"t", added_by=raw.types.PeerChannel(channel_id=7), date=DATE),
+                   answer("by user", b"u", added_by=raw.types.PeerUser(user_id=7), date=DATE)],
+                  open_answers=True),
+        results=raw.types.PollResults()), chats=(GROUP, CHANNEL, twin))
     await add_media("option media", raw.types.MessageMediaPoll(
         poll=poll([answer(name, bytes([i]), media=m) for i, (name, m) in enumerate(MEDIA.items())]),
         results=raw.types.PollResults(results=[], total_voters=0)))

@@ -290,6 +290,11 @@ async fn requests_match_pyrofork() {
                     .set_chat_join_by_request(SUPERGROUP, false, Some(PeerRef::Id(8)), false)
                     .await,
             ),
+            "join requests no guard" => value(
+                client
+                    .set_chat_join_by_request(SUPERGROUP, true, None, false)
+                    .await,
+            ),
             other => panic!("no Rust call for {other}"),
         };
         let mut want = case.clone();
@@ -311,6 +316,6 @@ async fn requests_match_pyrofork() {
         assert_eq!(sent, expected, "{name}");
         assert!(queue.lock().unwrap().is_empty(), "{name}: answers left");
     }
-    assert_eq!(cases.len(), 38);
+    assert_eq!(cases.len(), 39);
     client.stop().await;
 }

@@ -170,6 +170,9 @@ async def main():
         ("send regular drops quiz fields", client.send_poll(
             "me", "Q", [opt("A"), opt("B")], correct_option_ids=[1], explanation="e",
             explanation_media=types.InputMediaPhoto(p("photo.jpg")), allows_revoting=True)),
+        ("send quiz empty explanation", client.send_poll(
+            "me", "Q", [opt("A"), opt("B")], type=enums.PollType.QUIZ, correct_option_id=1,
+            explanation="<b></b>", explanation_media=types.InputMediaPhoto(PHOTO_ID))),
         ("send option media", client.send_poll("me", "Q", [
             opt("photo", media=types.InputMediaPhoto(p("photo.jpg"))),
             opt("video", media=types.InputMediaVideo(

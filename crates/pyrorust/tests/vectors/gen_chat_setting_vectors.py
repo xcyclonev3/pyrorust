@@ -148,6 +148,7 @@ async def main():
             SUPERGROUP, True, guard_bot_id=8, apply_to_invite_links=True), [updates()]),
         ("join requests off", lambda: client.set_chat_join_by_request(SUPERGROUP, False, guard_bot_id=8),
          [updates()]),
+        ("join requests no guard", lambda: client.set_chat_join_by_request(SUPERGROUP, True), [updates()]),
     ]
 
     data = []

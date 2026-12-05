@@ -474,3 +474,26 @@ async fn ephemeral_messages_reach_their_handlers() {
     assert!(!filters::ephemeral::user([7]).check(&m));
     assert!(filters::ephemeral::text().check(&m));
 }
+
+/// pyrofork test_feature_updates `test_typing_updates_still_reach_raw_handlers`:
+/// a typing action that's no pending message nor stopped draft still goes
+/// to the raw handlers.
+#[tokio::test]
+async fn typing_updates_still_reach_raw_handlers() {
+    let log = Log::default();
+    let mut d = Dispatcher::default();
+    d.add_handler(raw(&log, "raw", ok), 0);
+    let update = RawUpdate {
+        update: types::UpdateUserTyping {
+            user_id: 99,
+            top_msg_id: None,
+            action: types::SendMessageTypingAction {}.into(),
+        }
+        .into(),
+        users: HashMap::new(),
+        chats: HashMap::new(),
+    };
+    assert!(Update::parse(&update).is_none());
+    run(&d, &update).await;
+    assert_eq!(taken(&log), ["raw"]);
+}

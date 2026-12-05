@@ -107,6 +107,14 @@ async def main():
         ("live location period and heading", lambda: client.edit_message_live_location(
             -1.25, 100.75, SUPERGROUP, 41, live_period=120, heading=90, horizontal_accuracy=-1),
          [updates(r.UpdateEditChannelMessage(message=live(SUPERGROUP, 41), pts=1, pts_count=1))]),
+        ("live location rounded accuracy", lambda: client.edit_message_live_location(1.5, 2.5, SUPERGROUP, 41, horizontal_accuracy=0.4),
+         [updates(r.UpdateEditChannelMessage(message=live(SUPERGROUP, 41), pts=1, pts_count=1))]),
+        ("live location zeros", lambda: client.edit_message_live_location(1.5, 2.5, SUPERGROUP, 41, horizontal_accuracy=0, heading=0, live_period=0),
+         [updates(r.UpdateEditChannelMessage(message=live(SUPERGROUP, 41), pts=1, pts_count=1))]),
+        ("live location forever", lambda: client.edit_message_live_location(1.5, 2.5, SUPERGROUP, 41, live_period=0x7FFFFFFF),
+         [updates(r.UpdateEditChannelMessage(message=live(SUPERGROUP, 41), pts=1, pts_count=1))]),
+        ("live location no alerts", lambda: client.edit_message_live_location(1.5, 2.5, SUPERGROUP, 41, proximity_alert_radius=0),
+         [updates(r.UpdateEditChannelMessage(message=live(SUPERGROUP, 41), pts=1, pts_count=1))]),
         ("live location business", lambda: client.edit_message_live_location(
             1.5, 2.5, 8, 40, business_connection_id="bc1"), [updates(r.UpdateBotEditBusinessMessage(
                 connection_id="bc1", message=live(8, 40), qts=1))]),

@@ -276,6 +276,22 @@ async fn requests_match_pyrofork() {
                     )
                     .await,
             ),
+            "send quiz empty explanation" => sent(
+                client
+                    .send_poll(
+                        "me",
+                        "Q",
+                        options(&["A", "B"]),
+                        SendPollOptions {
+                            kind: PollType::Quiz,
+                            correct_option_id: Some(1),
+                            explanation: Some("<b></b>".into()),
+                            explanation_media: Some(photo(photo_id.clone())),
+                            ..SendPollOptions::default()
+                        },
+                    )
+                    .await,
+            ),
             "send option media" => {
                 let with = |text: &str, media: InputMedia| InputPollOption {
                     media: Some(media),
@@ -459,7 +475,7 @@ async fn requests_match_pyrofork() {
         assert!(queue.lock().unwrap().is_empty(), "{name}: answers left");
         checked += 1;
     }
-    assert_eq!(checked, 20);
+    assert_eq!(checked, 21);
     client.stop().await;
 }
 
