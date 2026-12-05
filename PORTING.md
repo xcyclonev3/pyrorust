@@ -5,28 +5,16 @@ Every session starts by reading this file and ends by updating it.
 
 ## Next session starts here
 
-**State (session 5, 2026-12-05):** `main` has phases 0–6 and phase 7 up to the chat list: #35–#44 merged (merge
-commits, in order), then folders (get_folders, get_folder, update_folder, delete_folder, export_folder_link, Folder,
-D77) committed straight to `main`. **No more branches or PRs (D78):** work is committed on `main` and pushed after each
-sub-task, once `tools/check.sh` is green; CI on `main` is watched after each push, and a red job (macOS and MSRV
-included) is fixed by the next commit before any new feature.
+**State (session 5, 2026-12-06):** every phase is done on `main`: phases 0–7 verified (every module, method, type, handler
+and test file of pyrofork ported or mapped), phase 8 (fuzzing, malformed input, docs, examples, CHANGELOG, semver policy,
+benchmarks) done. Work is committed on `main` and pushed after each sub-task, once `tools/check.sh` is green (D78); CI
+on `main` is watched after each push, and a red job is fixed by the next commit before anything else.
 
-1. Check CI on `main` (`gh run list --branch main`). The session runs on macOS arm64 since session 4, with `gh`
-   (scopes `repo`, `workflow`); `cargo` is in `~/.cargo/bin` (stable 1.100) and the MSRV toolchain 1.89 is installed
-   too (since session 5; `tools/check.sh` runs it). A macOS job can fail without running ("not acquired by Runner"):
-   rerun it (`gh run rerun <id> --failed`).
-2. Next work items, each committed to `main`:
-   - The rest of the business methods: gifts (`get_business_account_gifts`, `delete_business_account_gift`,
-     `set_business_account_gift_settings`, with the gift types), `set_business_account_profile_photo`,
-     `confirm_business_connected_bot`; `business_connection_id` of methods not ported yet (send_chat_action, pin /
-     unpin, polls, live locations, reply markup edits) comes with them.
-   - Rich message contents of inline results (invoices: D166).
-   - The remaining method categories (messages, bots, chats, contacts, forums, password, phone, invite links, stickers, widgets, communities and pyromod are done, D124–D126): users (stories left;
-     `User.emoji_status`),
-     payments, wallet (with the widget queries).
-   - Copies of texts and captions: pyrofork drops the mentions of unreachable users with `reachable_entities` (asking
-     Telegram for the unknown ones); pyrorust's copy of a to-do list does (D107), its text and caption copies only
-     leave out the users the session doesn't know.
+1. Check CI on `main` (`gh run list --branch main`). `cargo` is in `~/.cargo/bin` (stable, the MSRV 1.89 and nightly
+   for `fuzz/`); a macOS job can fail without running ("not acquired by Runner"): rerun it (`gh run rerun <id> --failed`).
+2. Open: MongoStorage (D7, `pyrogram/storage/mongo_storage.py`): `Storage` is synchronous (D31) and MongoDB drivers are
+   async, so porting it is the user's call (an async `Storage`, a blocking backend behind a feature, or none).
+3. When pyrofork moves: re-run `tools/porting_inventory.py` (below) and the generators of the golden vectors.
 
 ## Reference versions
 
@@ -50,7 +38,7 @@ rows against the tables below.
 | 5 | Storage + file_id + session strings | test_storage_*.py, test_file_id.py | **verified locally**: pyrofork ↔ pyrorust session files and strings both ways; all pyrofork file ids + 120 random ones. MongoStorage not ported (D7). Branch `port/storage`. |
 | 6 | Client core | auth, get_me, send/edit/delete, updates, dispatcher, handlers, filters, parser | **verified locally** (branch `port/client`, PR #10; scope D44): parser verified vs pyrofork (6100+ cases); client start/stop, bot + user login (2FA SRP vs pyrofork vectors), DC migration, get_me, peers, send/edit/delete, updates (state, getDifference, min peers, gap recovery, watchdog), dispatcher with workers, message/edited/deleted/raw/error/disconnect handlers, every message filter but the keyboard ones, Message media/service classification identical to pyrofork on 206 parsed messages (D42); 93 tests. Handler kinds needing other categories' types → phase 7 (D44). |
 | 7 | Remaining methods/types | category by category, each with ported tests | **verified locally**: every method category, type, handler and enum of pyrofork (module rows), every `tests/test_feature_*.py` of pyrofork ported or mapped (test rows); CI green on Linux + macOS, stable + MSRV. MongoStorage still undecided (D7, phase 5 row) |
-| 8 | Hardening for 1.0 | cargo-fuzz (TL, framing), no panics on malformed input, docs everywhere, examples, CHANGELOG, semver policy | **in-progress**: 7 fuzz targets (`fuzz/`, D186) and malformed-input tests; rustdoc clean with `-D warnings` (check.sh, CI `doc` job); examples (`crates/pyrorust/examples`); CHANGELOG.md; semver policy (README). Benchmarks of pyrofork's `benchmarks/` todo |
+| 8 | Hardening for 1.0 | cargo-fuzz (TL, framing), no panics on malformed input, docs everywhere, examples, CHANGELOG, semver policy | **in-progress**: 7 fuzz targets (`fuzz/`, D186) and malformed-input tests; rustdoc clean with `-D warnings` (check.sh, CI `doc` job); examples (`crates/pyrorust/examples`); CHANGELOG.md; semver policy (README). pyrofork's `benchmarks/` ported (results in "Benchmarks — phase 8") |
 
 Rows marked verified/ported for phase 1 live on branch `port/crypto` until its PR is merged.
 
@@ -251,14 +239,14 @@ Generated by `tools/porting_inventory.py` at the reference commits above, then m
 | pyrofork benchmark | lines | phase | status |
 | --- | --- | --- | --- |
 | `benchmarks/bench_mtproto.py` | 57 | 3 | verified (`benches/mtproto.rs`) |
-| `benchmarks/bench_pipeline.py` | 108 | 8 | todo (performance, not an exit criterion) |
-| `benchmarks/bench_recv.py` | 66 | 8 | todo |
-| `benchmarks/bench_send.py` | 53 | 8 | todo |
-| `benchmarks/bench_tcp.py` | 77 | 8 | todo |
+| `benchmarks/bench_pipeline.py` | 108 | 8 | ported (`crates/pyrorust/benches/pipeline.rs`; results below) |
+| `benchmarks/bench_recv.py` | 66 | 8 | ported (`crates/pyrorust-session/benches/recv.rs`) |
+| `benchmarks/bench_send.py` | 53 | 8 | ported (`crates/pyrorust-session/benches/send.rs`) |
+| `benchmarks/bench_tcp.py` | 77 | 8 | ported (`crates/pyrorust-mtproto/benches/tcp.rs`) |
 | `benchmarks/bench_tl_read.py` | 31 | 2 | verified (`benches/tl_read.rs`) |
-| `benchmarks/bench_transfer.py` | 83 | 8 | todo |
+| `benchmarks/bench_transfer.py` | 83 | 8 | ported (`crates/pyrorust/benches/transfer.rs`) but for the other data center scenario, whose simulated key exchange the fake server does for real |
 | `benchmarks/common.py` | 61 | 3 | verified (helpers inlined in the benches) |
-| `benchmarks/fake_network.py` | 130 | 8 | todo (client-level fake for transfer benchmarks) |
+| `benchmarks/fake_network.py` | 130 | 8 | ported (the fake server's responder in `benches/transfer.rs`: round trips, shared links, server time, session starts) |
 | `benchmarks/tl_samples.py` | 50 | 2 | verified (dumped by `benches/gen_tl_samples.py`) |
 
 ## Decisions log
@@ -503,6 +491,23 @@ vs `tests/vectors/bench_tgcrypto.py` (tgcrypto-pyrofork, same VM), MiB/s:
 | 64 KiB | 91 / 95 | 99 / 101 |
 | 512 KiB | 792 / 751 | 1823 / 1105 |
 | 1 MiB | 2735 / 1531 | 3739 / 2270 |
+
+## Benchmarks — phase 8 (network paths)
+
+macOS arm64 (session 5), pyrofork with tgcrypto-pyrofork, best of 3. pyrofork's sessions write to a connection that drops
+the bytes and read packets made in advance; pyrorust's benches go through a loopback socket to the fake server, which
+works in the same process (its encryption is counted).
+
+| benchmark | pyrorust | pyrofork |
+|---|---|---|
+| `tcp`: abridged recv, 64 B / 4 KiB / 64 KiB / 1 MiB packets | 1.5 / 2.1 / 7.7 / 142 µs | 56 / 17.5 / 34.5 / 446 µs |
+| `send`: ping / sendMessage / saveFilePart 512 KiB / saveBigFilePart 1 MiB | 2.2 / 1.8 / 531 / 1089 µs | 11.1 / 9.3 / 1261 / 2177 µs |
+| `recv`: update packets of 100 B / 4 KB / 16 KB / 60 KB / 200 KB | 3.0 / 7.8 / 22 / 74 / 210 µs | 28.6 / 42.5 / 99 / 218 / 354 µs |
+| `pipeline`: update to handler (session file) | 6.5 µs (154 000/s) | 82.7 µs (12 100/s; 138 µs in memory) |
+| `transfer`: download 32 MB at 50 / 100 / 150 ms | 42.6 / 24.8 / 17.7 MB/s | 43.0 / 24.5 / 18.1 MB/s |
+| `transfer`: 20 × 200 KB one by one; upload 8 / 40 MB; 20 × 300 KB uploads | 2.43 s; 11.5 / 15.6 MB/s; 2.54 s | 2.42 s; 11.6 / 15.9 MB/s; 2.56 s |
+
+Transfers are bound by the simulated network: the same parts in flight (4) and one media session, as pyrofork.
 
 ## Session log
 
@@ -889,3 +894,5 @@ vs `tests/vectors/bench_tgcrypto.py` (tgcrypto-pyrofork, same VM), MiB/s:
 - Hardening (on `main`): rustdoc with `-D warnings` in check.sh and CI; 7 cargo-fuzz targets, malformed-input tests of TL and of the
   client (two panics fixed: entity length `i32::MIN`, peer id overflow, D186; file ids with long zero runs, D185); examples (echo bot,
   user login on the terminal, media downloads); CHANGELOG.md; semver policy in README.
+- Benchmarks (on `main`): pyrofork's tcp, send, recv, pipeline and transfer benchmarks with its fake network, compared with
+  pyrofork on the same machine (section "Benchmarks — phase 8").

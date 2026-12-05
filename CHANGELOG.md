@@ -28,6 +28,9 @@ The first release will be 0.1.0. Nothing has been published yet.
   synchronous calls.
 - Fuzz targets (`fuzz/`) and tests on damaged input for everything read from
   the network or from users.
+- Benchmarks of pyrofork's `benchmarks/` (TCP, send, receive, update
+  pipeline, transfers over a simulated network) and of the crypto, TL and
+  MTProto layers.
 
 ### Fixed
 
