@@ -33,6 +33,7 @@ pub mod polls;
 pub mod posts;
 pub mod rich_messages;
 pub mod search;
+pub mod stickers;
 pub mod text_composition;
 pub mod threads;
 pub mod todo;

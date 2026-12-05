@@ -30,6 +30,7 @@ mod reaction;
 mod read_participant;
 mod report;
 pub(crate) mod rich_messages;
+mod sticker_set;
 mod text_composition;
 mod todo;
 mod translation;
@@ -102,6 +103,7 @@ pub use rich_messages::{
     PageBlockRelatedArticle, PageBlockTableCell, PageBlockVerticalAlignment, RichMedia,
     RichMessage, RichMessageSource, RichText,
 };
+pub use sticker_set::{MaskPoint, MaskPosition, StickerSet};
 pub use text_composition::{
     FixedText, TextCompositionStyle, TextCompositionStyleExample, TextCompositionStyleRef,
 };
