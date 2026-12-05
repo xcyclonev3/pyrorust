@@ -16,8 +16,8 @@ use pyrorust::methods::media::InputFile;
 use pyrorust::parser::ParseMode;
 use pyrorust::types::{
     InputMedia, InputMediaAnimation, InputMediaAudio, InputMediaDocument, InputMediaPhoto,
-    InputMediaVideo, InputPageBlock, InputRichMessage, MessageEntity, MessageEntityType,
-    MessageMediaType, PageBlock, RichText, WelcomeMessage,
+    InputMediaVideo, InputPageBlock, InputRichMessage, MessageEntity, MessageEntityType, PageBlock,
+    RichText, WelcomeMessage,
 };
 use pyrorust::{ClientError, WelcomeMessageOptions};
 use pyrorust_mtproto::transport::TransportKind;
@@ -126,7 +126,7 @@ fn welcome(m: &WelcomeMessage) -> Value {
         m.invert_media,
         m.photo.as_ref().map(|p| p.file_id.clone()),
         m.document.as_ref().and_then(|d| d.file_name.clone()),
-        m.media == Some(MessageMediaType::WebPagePreview),
+        m.web_page_preview.is_some(),
         m.rich_message.as_ref().map(|r| r
             .blocks
             .iter()

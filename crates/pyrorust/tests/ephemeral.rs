@@ -18,9 +18,9 @@ use pyrorust::dispatcher::{RawUpdate, Update};
 use pyrorust::methods::media::InputFile;
 use pyrorust::parser::ParseMode;
 use pyrorust::types::{
-    EphemeralMessage, InlineButtonAction, InlineKeyboardButton, InlineKeyboardMarkup, InputMedia,
-    InputMediaPhoto, InputRichMessage, MessageEntity, MessageEntityType, ReplyMarkup, ReportResult,
-    RichMessageSource,
+    AnyWebPage, EphemeralMessage, InlineButtonAction, InlineKeyboardButton, InlineKeyboardMarkup,
+    InputMedia, InputMediaPhoto, InputRichMessage, MessageEntity, MessageEntityType, ReplyMarkup,
+    ReportResult, RichMessageSource,
 };
 use pyrorust::{
     ClientError, EditEphemeralMessageCaptionOptions, EditEphemeralMessageOptions, PeerRef,
@@ -153,6 +153,10 @@ fn described(m: &EphemeralMessage) -> Value {
         m.invert_media,
         m.photo.as_ref().map(|p| p.file_id.clone()),
         buttons,
+        m.web_page_preview.as_ref().map(|w| match &w.webpage {
+            AnyWebPage::WebPage(p) => p.url.clone(),
+            AnyWebPage::Empty(p) => p.url.clone().unwrap_or_default(),
+        }),
     ])
 }
 
@@ -343,7 +347,7 @@ async fn requests_match_pyrofork() {
         ..EditEphemeralMessageOptions::default()
     };
     let cases = vectors["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 54);
+    assert_eq!(cases.len(), 55);
     for case in cases {
         let name = case["case"].as_str().unwrap();
         *queue.lock().unwrap() = case["answers"]
@@ -494,6 +498,7 @@ async fn requests_match_pyrofork() {
             | "no chat"
             | "full"
             | "media"
+            | "web page"
             | "unknown chat and receiver"
             | "of a channel"
             | "second update"

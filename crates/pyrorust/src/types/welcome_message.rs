@@ -7,7 +7,7 @@ use pyrorust_tl::{enums, types};
 
 use crate::types::{
     Animation, Audio, Contact, Document, Location, Message, MessageEntity, MessageMediaType, Photo,
-    RichMessage, Sticker, Venue, Video, VideoNote, Voice,
+    RichMessage, Sticker, Venue, Video, VideoNote, Voice, WebPagePreview,
 };
 
 /// A message a chat shows to the users who join it (pyrofork
@@ -50,6 +50,8 @@ pub struct WelcomeMessage {
     pub venue: Option<Venue>,
     /// The contact.
     pub contact: Option<Contact>,
+    /// The link preview (D159).
+    pub web_page_preview: Option<Box<WebPagePreview>>,
     /// The rich message.
     pub rich_message: Option<Box<RichMessage>>,
 }
@@ -86,6 +88,7 @@ impl WelcomeMessage {
             location: parsed.location,
             venue: parsed.venue,
             contact: parsed.contact,
+            web_page_preview: parsed.web_page_preview,
             rich_message: parsed.rich_message,
         }
     }

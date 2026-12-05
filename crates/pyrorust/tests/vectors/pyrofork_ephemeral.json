@@ -44,6 +44,7 @@
     false,
     false,
     null,
+    null,
     null
    ],
    "requests": [
@@ -77,6 +78,7 @@
     null,
     false,
     false,
+    null,
     null,
     null
    ],
@@ -112,6 +114,7 @@
     false,
     false,
     null,
+    null,
     null
    ],
    "requests": [
@@ -145,6 +148,7 @@
     null,
     false,
     false,
+    null,
     null,
     null
    ],
@@ -180,6 +184,7 @@
     true,
     false,
     "AgACAgIAAwFwAALRBwAGQgAPAQADAgADbQAHHgQ",
+    null,
     null
    ],
    "requests": [
@@ -213,6 +218,7 @@
     null,
     false,
     false,
+    null,
     null,
     null
    ],
@@ -250,6 +256,7 @@
     false,
     false,
     null,
+    null,
     null
    ],
    "requests": [
@@ -284,6 +291,7 @@
     false,
     false,
     null,
+    null,
     null
    ],
    "requests": [
@@ -317,6 +325,7 @@
     null,
     false,
     false,
+    null,
     null,
     null
    ],
@@ -431,7 +440,8 @@
       "ok",
       "ok"
      ]
-    ]
+    ],
+    null
    ],
    "requests": [
     "355f8dba00010000fcbbbc27d2029649000000006300000000000000c65811f207000000000000003100000000000000017800000000000000000000"
@@ -465,6 +475,7 @@
     true,
     false,
     "AgACAgIAAwFwAALRBwAGQgAPAQADAgADbQAHHgQ",
+    null,
     null
    ],
    "requests": [
@@ -472,6 +483,41 @@
    ],
    "answers": [
     "4042ae7415c4b51c01000000a1bbbc20e9be27dd49020000050000002217515963000000000000001e37a5a2d202964900000000070000000000000000f15365046c6f6f6b00000063eb16e209000000657a19fb00000000d1070000000000004200000000000000017000000100000015c4b51c01000000608ec775016d000040010000c8000000640000000200000075abb5dd100000000900000015c4b51c0200000083ccb8b103000000000000000700000000000000310000000000000008526563656976657200000083ccb8b103000000000000006300000000000000b5020000000000000653656e6465720015c4b51c010000004052d17a0021000000000000d20296490000000063000000000000000547726f757000001c01c137000000000100000000000000"
+   ]
+  },
+  {
+   "case": "web page",
+   "ephemeral": [
+    5,
+    -1001234567890,
+    "SUPERGROUP",
+    "Group",
+    7,
+    1700000000,
+    99,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    true,
+    false,
+    "see https://x.org",
+    [],
+    null,
+    "WEB_PAGE_PREVIEW",
+    false,
+    false,
+    null,
+    null,
+    "https://x.org"
+   ],
+   "requests": [
+    "355f8dba00010000fcbbbc27d2029649000000006300000000000000c65811f207000000000000003100000000000000017800000000000000000000"
+   ],
+   "answers": [
+    "4042ae7415c4b51c01000000a1bbbc20e9be27dd09020000050000002217515963000000000000001e37a5a2d202964900000000070000000000000000f15365117365652068747470733a2f2f782e6f726700003b0cf1dd0000000088171a210100000001000000000000000d68747470733a2f2f782e6f7267000015c4b51c0200000083ccb8b103000000000000000700000000000000310000000000000008526563656976657200000083ccb8b103000000000000006300000000000000b5020000000000000653656e6465720015c4b51c010000004052d17a0021000000000000d20296490000000063000000000000000547726f757000001c01c137000000000100000000000000"
    ]
   },
   {
@@ -498,6 +544,7 @@
     null,
     false,
     false,
+    null,
     null,
     null
    ],
@@ -533,6 +580,7 @@
     false,
     false,
     null,
+    null,
     null
    ],
    "requests": [
@@ -566,6 +614,7 @@
     null,
     false,
     false,
+    null,
     null,
     null
    ],
@@ -601,6 +650,7 @@
     false,
     false,
     null,
+    null,
     null
    ],
    "requests": [
@@ -634,6 +684,7 @@
     null,
     false,
     false,
+    null,
     null,
     null
    ],
@@ -669,6 +720,7 @@
     false,
     false,
     null,
+    null,
     null
    ],
    "requests": [
@@ -702,6 +754,7 @@
     null,
     false,
     false,
+    null,
     null,
     null
    ],
@@ -738,6 +791,7 @@
     null,
     false,
     false,
+    null,
     null,
     null
    ],
@@ -789,6 +843,7 @@
     false,
     false,
     null,
+    null,
     null
    ],
    "requests": [
@@ -822,6 +877,7 @@
     null,
     false,
     false,
+    null,
     null,
     null
    ],
@@ -954,6 +1010,7 @@
     false,
     false,
     null,
+    null,
     null
    ],
    "requests": [
@@ -993,6 +1050,7 @@
     null,
     false,
     false,
+    null,
     null,
     null
    ],
@@ -1038,6 +1096,7 @@
     false,
     false,
     null,
+    null,
     null
    ],
    "requests": [
@@ -1071,6 +1130,7 @@
     null,
     false,
     false,
+    null,
     null,
     null
    ],
@@ -1108,6 +1168,7 @@
      false,
      false,
      null,
+     null,
      null
     ]
    },
@@ -1140,6 +1201,7 @@
      null,
      false,
      false,
+     null,
      null,
      null
     ]
@@ -1189,6 +1251,7 @@
       false,
       false,
       null,
+      null,
       null
      ],
      [
@@ -1213,6 +1276,7 @@
       null,
       false,
       false,
+      null,
       null,
       null
      ]
@@ -1249,6 +1313,7 @@
       false,
       false,
       null,
+      null,
       null
      ]
     ]
@@ -1283,6 +1348,7 @@
       null,
       false,
       false,
+      null,
       null,
       null
      ]
@@ -1324,6 +1390,7 @@
       false,
       false,
       null,
+      null,
       null
      ]
     ]
@@ -1363,6 +1430,7 @@
       null,
       false,
       false,
+      null,
       null,
       null
      ]

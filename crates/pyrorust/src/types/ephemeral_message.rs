@@ -8,7 +8,7 @@ use pyrorust_tl::enums;
 use crate::types::welcome_message::parse_content;
 use crate::types::{
     Animation, Audio, Chat, ChatType, Contact, Document, Location, MessageEntity, MessageMediaType,
-    Photo, ReplyMarkup, RichMessage, Sticker, User, Venue, Video, VideoNote, Voice,
+    Photo, ReplyMarkup, RichMessage, Sticker, User, Venue, Video, VideoNote, Voice, WebPagePreview,
 };
 use crate::utils::peer_id;
 
@@ -77,6 +77,8 @@ pub struct EphemeralMessage {
     pub venue: Option<Venue>,
     /// The contact.
     pub contact: Option<Contact>,
+    /// The link preview (D159).
+    pub web_page_preview: Option<Box<WebPagePreview>>,
     /// The rich message.
     pub rich_message: Option<Box<RichMessage>>,
     /// The keyboard.
@@ -118,6 +120,7 @@ impl EphemeralMessage {
             location: None,
             venue: None,
             contact: None,
+            web_page_preview: None,
             rich_message: None,
             reply_markup: None,
         }
@@ -213,6 +216,7 @@ impl EphemeralMessage {
             location: content.location,
             venue: content.venue,
             contact: content.contact,
+            web_page_preview: content.web_page_preview,
             rich_message: content.rich_message,
             reply_markup: content.reply_markup,
         })

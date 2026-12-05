@@ -200,6 +200,8 @@ async def main():
         ("full", lambda: send(CHAT, 7, "x"), [PARSED["full"]]),
         ("media", lambda: send(CHAT, 7, "x"), [new(media=r.MessageMediaPhoto(photo=PHOTO, spoiler=True), message="look",
                                                   reply_to=r.MessageReplyHeader(reply_to_msg_id=9))]),
+        ("web page", lambda: send(CHAT, 7, "x"), [new(media=r.MessageMediaWebPage(
+            webpage=r.WebPageEmpty(id=1, url="https://x.org")), message="see https://x.org")]),
         ("unknown chat and receiver", lambda: send(CHAT, 7, "x"), [updates(
             r.UpdateNewEphemeralMessage(message=ephemeral(receiver_id=555)), users=USERS[1:], chats=[])]),
         ("of a channel", lambda: send(CHAT, 7, "x"), [PARSED["of a channel"]]),
@@ -261,6 +263,7 @@ async def main():
             m.media.name if m.media else None, bool(m.has_media_spoiler), bool(m.invert_media),
             m.photo.file_id if m.photo else None,
             [[b.text, b.callback_data] for row in markup.inline_keyboard for b in row] if markup else None,
+            m.web_page_preview.webpage.url if m.web_page_preview else None,
         ]
 
     def parsed_update(parsed):
