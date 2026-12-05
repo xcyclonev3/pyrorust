@@ -22,7 +22,7 @@ use pyrorust_tl::enums;
 use crate::filters::Filter;
 use crate::types::{
     BotBusinessConnection, BusinessConnectedBot, CallbackQuery, ChatJoinRequest, ChatJoinResult,
-    ChatMemberUpdated, ChosenInlineResult, EphemeralMessage, Identifier, InlineQuery,
+    ChatMemberUpdated, ChosenInlineResult, EphemeralMessage, GuestQuery, Identifier, InlineQuery,
     ManagedBotUpdated, Message, MessageDraftStopped, MessageReactionCountUpdated,
     MessageReactionUpdated, PendingMessage, Poll, PreCheckoutQuery, PurchasedPaidMedia,
     SharedWidgetQuery, ShippingQuery, StoryItem, TonConnectPendingDisconnect, TonConnectSession,
@@ -139,6 +139,8 @@ pub enum Update {
     PendingMessage(Box<PendingMessage>),
     /// A user stopped a message draft (`updateUserTyping`).
     MessageDraftStopped(Box<MessageDraftStopped>),
+    /// A query of the bot in guest mode (`updateBotGuestChatQuery`).
+    GuestQuery(Box<GuestQuery>),
     /// Deleted messages.
     DeletedMessages {
         /// Message ids.
@@ -342,6 +344,9 @@ impl Update {
                     Update::MessageDraftStopped(Box::new(MessageDraftStopped::from_raw(u, users)?))
                 }
             },
+            U::UpdateBotGuestChatQuery(u) => {
+                Update::GuestQuery(Box::new(GuestQuery::from_raw(u, users, chats)))
+            }
             U::UpdateWalletState(u) => {
                 Update::TonWalletState(Box::new(TonWalletState::from_raw(&u.state)))
             }
@@ -506,6 +511,8 @@ pub enum Handler {
         Callback<MessageDraftStopped>,
         Option<Filter<MessageDraftStopped>>,
     ),
+    /// Guest queries (`GuestQueryHandler`).
+    GuestQuery(Callback<GuestQuery>, Option<Filter<GuestQuery>>),
     /// Changes of the TON wallet (`TonWalletStateHandler`).
     TonWalletState(Callback<TonWalletState>, Option<Filter<TonWalletState>>),
     /// Changes of the gasless transfers
@@ -567,6 +574,7 @@ impl std::fmt::Debug for Handler {
             Handler::ManagedBotUpdated(..) => "Handler::ManagedBotUpdated",
             Handler::PendingMessage(..) => "Handler::PendingMessage",
             Handler::MessageDraftStopped(..) => "Handler::MessageDraftStopped",
+            Handler::GuestQuery(..) => "Handler::GuestQuery",
             Handler::TonWalletState(..) => "Handler::TonWalletState",
             Handler::TonWalletGaslessTransfersInfo(..) => "Handler::TonWalletGaslessTransfersInfo",
             Handler::TonConnectSession(..) => "Handler::TonConnectSession",
@@ -856,6 +864,15 @@ impl Handler {
         Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
     {
         Handler::MessageDraftStopped(Arc::new(move |c, s| Box::pin(callback(c, s))), filter)
+    }
+
+    /// A handler of queries of the bot in guest mode.
+    pub fn guest_query<F, Fut>(callback: F, filter: Option<Filter<GuestQuery>>) -> Handler
+    where
+        F: Fn(Client, GuestQuery) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), HandlerError>> + Send + 'static,
+    {
+        Handler::GuestQuery(Arc::new(move |c, q| Box::pin(callback(c, q))), filter)
     }
 
     /// A handler of the TON wallet's changes.
@@ -1163,6 +1180,10 @@ impl Handler {
                     .is_none_or(|f| f.check(s))
                     .then(|| cb(client.clone(), (**s).clone()))
             }
+            (Handler::GuestQuery(cb, filter), Some(Update::GuestQuery(q))) => filter
+                .as_ref()
+                .is_none_or(|f| f.check(q))
+                .then(|| cb(client.clone(), (**q).clone())),
             (Handler::TonWalletState(cb, filter), Some(Update::TonWalletState(s))) => filter
                 .as_ref()
                 .is_none_or(|f| f.check(s))

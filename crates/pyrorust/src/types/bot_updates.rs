@@ -1,12 +1,13 @@
 //! Updates of the decisions of guard bots and of subscriptions to bots
 //! (pyrofork `ChatJoinResult` and `UserSubscriptionUpdated`, D144), and of
-//! managed bots (`ManagedBotUpdated`, D145).
+//! managed bots (`ManagedBotUpdated`, D145) and guest queries (`GuestQuery`,
+//! D146).
 
 use std::collections::HashMap;
 
 use pyrorust_tl::{enums, types};
 
-use crate::types::{Chat, ChatJoinResultType, User};
+use crate::types::{Chat, ChatJoinResultType, Message, User};
 
 /// The decision of a guard bot about joining a chat (pyrofork
 /// `ChatJoinResult`, of updateJoinChatWebViewDecision): it follows a
@@ -129,4 +130,52 @@ fn user_or_id(users: &HashMap<i64, enums::User>, id: i64) -> User {
             id,
             ..User::default()
         })
+}
+
+/// A query of a bot in guest mode (pyrofork `GuestQuery`, of
+/// updateBotGuestChatQuery): it was mentioned in a chat it may not be a
+/// member of, and answers with a message posted there (D146).
+#[derive(Debug, Clone, PartialEq)]
+pub struct GuestQuery {
+    /// Its id, for [`crate::Client::answer_guest_query`] (pyrofork: a
+    /// string).
+    pub id: i64,
+    /// The message that mentioned the bot.
+    pub message: Message,
+    /// The messages it refers to, e.g. the replied message (`None` without
+    /// any).
+    pub reference_messages: Option<Vec<Message>>,
+}
+
+impl GuestQuery {
+    /// pyrofork `GuestQuery._parse`: the messages as they came, without
+    /// requests (their replies aren't read).
+    pub fn from_raw(
+        update: &types::UpdateBotGuestChatQuery,
+        users: &HashMap<i64, enums::User>,
+        chats: &HashMap<i64, enums::Chat>,
+    ) -> GuestQuery {
+        let references: Vec<Message> = update
+            .reference_messages
+            .iter()
+            .flatten()
+            .map(|m| Message::from_raw(m, users, chats))
+            .collect();
+        GuestQuery {
+            id: update.query_id,
+            message: Message::from_raw(&update.message, users, chats),
+            reference_messages: Some(references).filter(|r| !r.is_empty()),
+        }
+    }
+
+    /// Answers the query with the message to post, described as an inline
+    /// query result; gives the id of the posted inline message (pyrofork
+    /// `GuestQuery.answer`).
+    pub async fn answer(
+        &self,
+        client: &crate::Client,
+        result: &crate::types::InlineQueryResult,
+    ) -> Result<String, crate::ClientError> {
+        client.answer_guest_query(self.id, result).await
+    }
 }

@@ -58,7 +58,7 @@ pub use bot_info::{
     BotAccessSettings, BotInfo, ChatJoinResultType, CollectibleItemInfo, LoginUrlInfo, MenuButton,
     PreparedInlineMessage, SentWebAppMessage, WebAppInfo,
 };
-pub use bot_updates::{ChatJoinResult, ManagedBotUpdated, UserSubscriptionUpdated};
+pub use bot_updates::{ChatJoinResult, GuestQuery, ManagedBotUpdated, UserSubscriptionUpdated};
 pub use business::{AcceptedGiftTypes, BotBusinessConnection, BusinessBotRights};
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};
 pub use chat::{
