@@ -241,6 +241,22 @@ pub(crate) fn quote(name: &str) -> String {
     out
 }
 
+/// Standard base64 with padding (Python's `base64.b64encode`).
+pub(crate) fn b64_standard(data: &[u8]) -> String {
+    let mut out: String = crate::file_id::b64_encode(data)
+        .chars()
+        .map(|c| match c {
+            '-' => '+',
+            '_' => '/',
+            c => c,
+        })
+        .collect();
+    while !out.len().is_multiple_of(4) {
+        out.push('=');
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -2,7 +2,7 @@
 //! `enums.NextCodeType`) and the account's sessions (`ActiveSession`,
 //! `ActiveSessions`, D148), OAuth links (`OauthLinkInfo`, D149) and Firebase
 //! logins (`FirebasePnvIntent`, `TermsOfService`, `AuthorizationResult`,
-//! D150).
+//! D150), and QR code logins (`LoginToken`, `QrCodeLogin`, D151).
 
 use pyrorust_tl::enums;
 
@@ -343,4 +343,44 @@ impl FirebasePnvIntent {
             digital_credential_payload: i.digital_credential_payload.clone(),
         }
     }
+}
+
+/// A token to log in by scanning a QR code with a logged-in app (pyrofork
+/// `LoginToken`, D151).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LoginToken {
+    /// The token.
+    pub token: Vec<u8>,
+    /// When it expires (unix time).
+    pub expires: i32,
+}
+
+impl LoginToken {
+    /// pyrofork `LoginToken._parse`.
+    pub fn from_raw(token: &pyrorust_tl::types::auth::LoginToken) -> LoginToken {
+        LoginToken {
+            token: token.token.clone(),
+            expires: token.expires,
+        }
+    }
+
+    /// The link to show as a QR code, `tg://login?token=…` with the token
+    /// in standard base64, as pyrofork's.
+    pub fn url(&self) -> String {
+        format!(
+            "tg://login?token={}",
+            crate::utils::b64_standard(&self.token)
+        )
+    }
+}
+
+/// What `sign_in_qrcode` gives (pyrofork: a `LoginToken` or a `User`, D151).
+#[derive(Debug, Clone, PartialEq)]
+pub enum QrCodeLogin {
+    /// A token to show as a QR code ([`LoginToken::url`]) until a logged-in
+    /// app scans it; then (an `updateLoginToken` comes) or once it expires,
+    /// call `sign_in_qrcode` again.
+    Token(LoginToken),
+    /// Logged in: the account.
+    Authorized(crate::types::User),
 }

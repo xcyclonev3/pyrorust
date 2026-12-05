@@ -3,9 +3,9 @@
 //! recover_password, log_out, get_active_sessions, dismiss_web_token,
 //! get_oauth_link_info, accept_oauth_request, decline_oauth_request,
 //! check_oauth_request_match_code, init_firebase_pnv_login,
-//! finish_firebase_pnv_login, firebase_pnv_sign_up) and the login flow of
-//! pyrofork's `Client.authorize`, with the questions asked through
-//! [`LoginInput`] instead of the terminal.
+//! finish_firebase_pnv_login, firebase_pnv_sign_up, sign_in_qrcode) and the
+//! login flow of pyrofork's `Client.authorize`, with the questions asked
+//! through [`LoginInput`] instead of the terminal.
 
 use std::future::Future;
 use std::pin::Pin;
@@ -18,8 +18,8 @@ use pyrorust_tl::{enums, functions, types};
 
 use crate::methods::bots::{accepted_url, url_auth_info};
 use crate::types::{
-    ActiveSessions, AuthorizationResult, FirebasePnvIntent, LoginUrlInfo, OauthLinkInfo, SentCode,
-    TermsOfService, User,
+    ActiveSessions, AuthorizationResult, FirebasePnvIntent, LoginToken, LoginUrlInfo,
+    OauthLinkInfo, QrCodeLogin, SentCode, TermsOfService, User,
 };
 use crate::utils::{quote, unquote, unquote_plus};
 use crate::{Client, ClientError};
@@ -511,6 +511,44 @@ impl Client {
                 self.authorized(answer, request)?,
             )),
         }
+    }
+
+    /// Logs in with a QR code (pyrofork `sign_in_qrcode`): a token to show
+    /// as a QR code ([`LoginToken::url`]; pyrofork prints it on the
+    /// terminal), or the account once a logged-in app scanned it, following
+    /// the account to its data center.
+    pub async fn sign_in_qrcode(&self) -> Result<QrCodeLogin, ClientError> {
+        let answer = self
+            .invoke(&functions::auth::ExportLoginToken {
+                api_id: self.config().api_id,
+                api_hash: self.config().api_hash.clone(),
+                except_ids: Vec::new(),
+            })
+            .await?;
+        let success = match answer {
+            enums::auth::LoginToken::LoginToken(t) => {
+                return Ok(QrCodeLogin::Token(LoginToken::from_raw(&t)));
+            }
+            enums::auth::LoginToken::LoginTokenSuccess(s) => s,
+            enums::auth::LoginToken::LoginTokenMigrateTo(m) => {
+                self.switch_dc(m.dc_id).await?;
+                let imported = self
+                    .invoke(&functions::auth::ImportLoginToken { token: m.token })
+                    .await?;
+                match imported {
+                    enums::auth::LoginToken::LoginTokenSuccess(s) => s,
+                    _ => {
+                        return Err(ClientError::UnexpectedAnswer(
+                            "Unknown response type from Telegram API",
+                        ))
+                    }
+                }
+            }
+        };
+        Ok(QrCodeLogin::Authorized(self.authorized(
+            success.authorization,
+            "auth.ExportLoginToken",
+        )?))
     }
 
     /// The sessions logged in to the account (pyrofork

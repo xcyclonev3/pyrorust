@@ -1,0 +1,104 @@
+{
+ "cases": [
+  {
+   "case": "token",
+   "result": {
+    "token": "fbefff2d746f6b656e",
+    "expires": 1700000000
+   },
+   "links": [
+    "tg://login?token=++//LXRva2Vu"
+   ],
+   "requests": [
+    "fe85e0b7010000000178000015c4b51c00000000"
+   ],
+   "answers": [
+    "80199f6200f1536509fbefff2d746f6b656e0000"
+   ],
+   "stored": [
+    2,
+    null,
+    null
+   ]
+  },
+  {
+   "case": "token short",
+   "result": {
+    "token": "6162",
+    "expires": 0
+   },
+   "links": [
+    "tg://login?token=YWI="
+   ],
+   "requests": [
+    "fe85e0b7010000000178000015c4b51c00000000"
+   ],
+   "answers": [
+    "80199f620000000002616200"
+   ],
+   "stored": [
+    2,
+    null,
+    null
+   ]
+  },
+  {
+   "case": "success",
+   "result": [
+    4242,
+    "Qr"
+   ],
+   "links": [],
+   "requests": [
+    "fe85e0b7010000000178000015c4b51c00000000"
+   ],
+   "answers": [
+    "5e5c0d39d4c0a22e0000000083ccb8b103040000000000009210000000000000010000000000000002517200"
+   ],
+   "stored": [
+    2,
+    4242,
+    0
+   ]
+  },
+  {
+   "case": "migrate",
+   "result": [
+    4242,
+    "Qr"
+   ],
+   "links": [],
+   "requests": [
+    "fe85e0b7010000000178000015c4b51c00000000",
+    "e45cac95056d6f7665640000"
+   ],
+   "answers": [
+    "16998e0604000000056d6f7665640000",
+    "5e5c0d39d4c0a22e0000000083ccb8b103040000000000009210000000000000010000000000000002517200"
+   ],
+   "stored": [
+    4,
+    4242,
+    0
+   ]
+  },
+  {
+   "case": "migrate no success",
+   "result": "error: AttributeError",
+   "links": [],
+   "requests": [
+    "fe85e0b7010000000178000015c4b51c00000000",
+    "e45cac95016d0000"
+   ],
+   "answers": [
+    "16998e0605000000016d0000",
+    "80199f620100000001740000"
+   ],
+   "stored": [
+    5,
+    null,
+    null
+   ]
+  }
+ ]
+}

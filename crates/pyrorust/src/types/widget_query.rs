@@ -6,25 +6,8 @@ use std::collections::HashMap;
 
 use pyrorust_tl::{enums, types};
 
-use crate::file_id::b64_encode;
 use crate::types::{pack_inline_message_id, Chat, TonWalletCard, User};
 use crate::{Client, ClientError};
-
-/// Standard base64 with padding (Python's `base64.b64encode`).
-fn std_b64(data: &[u8]) -> String {
-    let mut out: String = b64_encode(data)
-        .chars()
-        .map(|c| match c {
-            '-' => '+',
-            '_' => '/',
-            c => c,
-        })
-        .collect();
-    while !out.len().is_multiple_of(4) {
-        out.push('=');
-    }
-    out
-}
 
 /// The TON wallet of the user of a widget query (pyrofork `WidgetQueryWallet`).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -50,7 +33,7 @@ impl WidgetQueryWallet {
                 .public_key
                 .as_ref()
                 .map(|k| k.iter().map(|b| format!("{b:02x}")).collect()),
-            state_init: w.state_init.as_deref().map(std_b64),
+            state_init: w.state_init.as_deref().map(crate::utils::b64_standard),
         }
     }
 }
