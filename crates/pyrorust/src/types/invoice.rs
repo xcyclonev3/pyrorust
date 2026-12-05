@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use pyrorust_tl::{enums, types};
 
-use crate::types::{Photo, User, Video};
+use crate::types::{Animation, ExtendedMediaPreview, Photo, User, Video};
 
 /// A part of an invoice's price (pyrofork `LabeledPrice`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -180,8 +180,8 @@ impl PaymentForm {
     }
 }
 
-/// A paid media, once bought (pyrofork's photos and videos of
-/// `send_payment_form`).
+/// A paid media: bought (pyrofork's photos, videos and animations of
+/// `send_payment_form` and `PaidMedia`), or a preview of it.
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum ExtendedMedia {
@@ -189,6 +189,10 @@ pub enum ExtendedMedia {
     Photo(Photo),
     /// A video (round videos included).
     Video(Video),
+    /// An animation (in `PaidMedia`).
+    Animation(Animation),
+    /// A preview of a media not bought yet (in `PaidMedia`).
+    Preview(ExtendedMediaPreview),
 }
 
 impl ExtendedMedia {

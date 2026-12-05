@@ -7,13 +7,17 @@ use pyrorust_tl::{enums, functions, types};
 use regex::Regex;
 
 use crate::client::random_id;
+use crate::file_id::FileType;
 use crate::methods::chat_members::{chats_by_id, users_by_id};
+use crate::methods::input_media::Target;
+use crate::methods::media::{input_media_from_file_id, InputFile};
+use crate::parser::ParseMode;
 use crate::reply::ReplyParams;
 use crate::types::rich_messages::input_user;
 use crate::types::{
     ChatBoost, CurrencyExchangeRate, ExtendedMedia, InlineButtonAction, InlineKeyboardButton,
-    InlineKeyboardMarkup, InputInvoice, InputStarsTransaction, LabeledPrice, Message,
-    MessageReactions, PaymentForm, ReplyMarkup, StarsStatus,
+    InlineKeyboardMarkup, InputInvoice, InputMedia, InputStarsTransaction, LabeledPrice, Message,
+    MessageEntity, MessageReactions, PaymentForm, ReplyMarkup, StarsStatus,
 };
 use crate::{Client, ClientError, PeerRef};
 
@@ -187,6 +191,29 @@ impl Client {
             .filter_map(|b| ChatBoost::from_raw(b, &users))
             .collect())
     }
+}
+
+/// Options of [`Client::send_paid_media`], as pyrofork's keyword arguments.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct SendPaidMediaOptions {
+    /// Send on behalf of the business account of this connection (bots).
+    pub business_connection_id: Option<String>,
+    /// The caption.
+    pub caption: String,
+    /// Entities of the caption instead of parsing.
+    pub caption_entities: Option<Vec<MessageEntity>>,
+    /// How the caption is parsed (the client's default when `None`).
+    pub parse_mode: Option<ParseMode>,
+    /// Send silently.
+    pub disable_notification: bool,
+    /// Schedule for this unix time.
+    pub schedule_date: Option<i32>,
+    /// Protect from forwarding and saving.
+    pub protect_content: bool,
+    /// Show the caption above the media.
+    pub invert_media: bool,
+    /// The bot's payload, not shown to the user.
+    pub payload: Option<String>,
 }
 
 /// Options of [`Client::send_invoice`], as pyrofork's keyword arguments.
@@ -530,6 +557,91 @@ impl Client {
             ),
             _ => None,
         }))
+    }
+
+    /// Sends photos, videos and animations paid with Stars (pyrofork
+    /// `send_paid_media`): the messages sent, parsed without further
+    /// requests. Audios and documents are `InvalidArgument` (pyrofork's
+    /// ValueError), and so is a file id of another type (animations are
+    /// sent by video file ids, as pyrofork). As pyrofork, a file id is sent
+    /// without its spoiler.
+    pub async fn send_paid_media(
+        &self,
+        chat: impl Into<PeerRef>,
+        stars_amount: i64,
+        media: Vec<InputMedia>,
+        options: SendPaidMediaOptions,
+    ) -> Result<Vec<Message>, ClientError> {
+        let peer = self.resolve_peer(chat).await?;
+        let business = options.business_connection_id.as_deref();
+        let mut extended_media = Vec::with_capacity(media.len());
+        for item in &media {
+            let input = match (item, item.media()) {
+                (InputMedia::Audio(_) | InputMedia::Document(_), _) => {
+                    return Err(ClientError::InvalidArgument(
+                        "audios and documents are not supported by send_paid_media",
+                    ))
+                }
+                // pyrofork sends a file id without its spoiler.
+                (InputMedia::Photo(p), InputFile::FileId(id)) => {
+                    let media = input_media_from_file_id(id, Some(FileType::Photo), false, None)?;
+                    match &p.live_video {
+                        Some(video) => {
+                            self.add_live_photo_video(&peer, media, video, business)
+                                .await?
+                        }
+                        None => media,
+                    }
+                }
+                (_, InputFile::FileId(id)) => {
+                    input_media_from_file_id(id, Some(FileType::Video), false, None)?
+                }
+                _ => {
+                    self.raw_input_media(&peer, item, Target::Album, None, None, business)
+                        .await?
+                }
+            };
+            extended_media.push(input);
+        }
+        let (message, entities) = self.parse_caption(
+            &options.caption,
+            options.parse_mode,
+            options.caption_entities.as_deref(),
+        )?;
+        let request = functions::messages::SendMedia {
+            silent: options.disable_notification,
+            background: false,
+            clear_draft: false,
+            noforwards: options.protect_content,
+            update_stickersets_order: false,
+            invert_media: options.invert_media,
+            allow_paid_floodskip: false,
+            peer,
+            reply_to: None,
+            media: types::InputMediaPaidMedia {
+                stars_amount,
+                extended_media,
+                payload: options.payload,
+            }
+            .into(),
+            message,
+            random_id: random_id(),
+            reply_markup: None,
+            entities,
+            schedule_date: options.schedule_date,
+            schedule_repeat_period: None,
+            send_as: None,
+            quick_reply_shortcut: None,
+            effect: None,
+            allow_paid_stars: None,
+            suggested_post: None,
+        };
+        // pyrofork waits out flood waits below a minute, except through a
+        // business connection.
+        let answer = self
+            .invoke_through(business, &request, business.is_none().then_some(60))
+            .await?;
+        self.parse_new_messages(answer).await
     }
 }
 

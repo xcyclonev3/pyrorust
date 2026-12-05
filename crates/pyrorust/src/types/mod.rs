@@ -29,6 +29,7 @@ mod media;
 mod message;
 mod message_entity;
 mod messages_filter;
+mod paid_media;
 mod poll;
 pub(crate) mod pyromod;
 mod reaction;
@@ -105,6 +106,10 @@ pub use media::{
 pub use message::{Message, MessageMediaType, MessageOrigin, MessageServiceType};
 pub use message_entity::{MessageEntity, MessageEntityType};
 pub use messages_filter::MessagesFilter;
+pub use paid_media::{
+    ExtendedMediaPreview, PaidMedia, PaidMessagePriceChanged, PaymentInfo, PaymentRefunded,
+    ShippingAddress, SuccessfulPayment,
+};
 pub use poll::{
     InputPollOption, Poll, PollMedia, PollOption, PollVoteStatistics, StatisticalGraph,
 };

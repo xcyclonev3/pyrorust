@@ -290,6 +290,15 @@ impl Client {
         let answer = self
             .invoke_through(business_connection_id, request, Some(GROUP_SLEEP_THRESHOLD))
             .await?;
+        self.parse_new_messages(answer).await
+    }
+
+    /// The new messages of an answer, parsed (pyrofork's
+    /// `utils.parse_messages(..., replies=0)` of its new message updates).
+    pub(crate) async fn parse_new_messages(
+        &self,
+        answer: enums::Updates,
+    ) -> Result<Vec<Message>, ClientError> {
         let (updates, users, chats) = match answer {
             enums::Updates::Updates(u) => (u.updates, u.users, u.chats),
             enums::Updates::UpdatesCombined(u) => (u.updates, u.users, u.chats),

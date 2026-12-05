@@ -9,8 +9,9 @@ use crate::parser;
 use crate::types::{
     Animation, Audio, Chat, ChatType, Contact, Dice, Document, DocumentMedia, Downloadable, Game,
     Gift, GiftCode, GiftedPremium, Invoice, Location, MediaFile, MessageEntity, MessageReactions,
-    Photo, Poll, ReplyMarkup, RichMessage, Sticker, TodoList, TodoTask, TodoTasksAdded,
-    TodoTasksCompleted, TodoTasksIncompleted, User, Venue, Video, VideoNote, Voice, Widget,
+    PaidMedia, PaidMessagePriceChanged, PaymentRefunded, Photo, Poll, ReplyMarkup, RichMessage,
+    Sticker, SuccessfulPayment, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted,
+    TodoTasksIncompleted, User, Venue, Video, VideoNote, Voice, Widget,
 };
 use crate::utils::{get_peer_type, peer_id, raw_peer_id, PeerType};
 
@@ -439,6 +440,14 @@ pub struct Message {
     pub gift_code: Option<Box<GiftCode>>,
     /// Service message: Premium given to the other user.
     pub gifted_premium: Option<Box<GiftedPremium>>,
+    /// The paid media (boxed: it is large and rare).
+    pub paid_media: Option<Box<PaidMedia>>,
+    /// Service message: a successful payment.
+    pub successful_payment: Option<Box<SuccessfulPayment>>,
+    /// Service message: a refunded payment.
+    pub payment_refunded: Option<Box<PaymentRefunded>>,
+    /// Service message: the new price of the messages to the chat.
+    pub paid_message_price_changed: Option<PaidMessagePriceChanged>,
     /// The reactions to it.
     pub reactions: Option<MessageReactions>,
     /// The poll (boxed: it is large and rare).
@@ -612,6 +621,20 @@ impl Message {
                     enums::MessageAction::MessageActionGiftCode(a) => {
                         out.gift_code = Some(Box::new(GiftCode::from_raw(a, chats)));
                     }
+                    enums::MessageAction::MessageActionPaymentSent(a) => {
+                        out.successful_payment = Some(Box::new(SuccessfulPayment::from_sent(a)));
+                    }
+                    enums::MessageAction::MessageActionPaymentSentMe(a) => {
+                        out.successful_payment = Some(Box::new(SuccessfulPayment::from_sent_me(a)));
+                    }
+                    enums::MessageAction::MessageActionPaymentRefunded(a) => {
+                        out.payment_refunded = Some(Box::new(PaymentRefunded::from_raw(a, users)));
+                    }
+                    enums::MessageAction::MessageActionPaidMessagesPrice(a) => {
+                        out.paid_message_price_changed = Some(PaidMessagePriceChanged {
+                            stars_amount: a.stars,
+                        });
+                    }
                     // pyrofork reads the sender's id: without a sender, it fails.
                     enums::MessageAction::MessageActionGiftPremium(a) => {
                         out.gifted_premium = out
@@ -722,6 +745,7 @@ impl Message {
             M::MessageMediaVenue(v) => self.venue = Some(Venue::from_raw(v)),
             M::MessageMediaGame(g) => self.game = Some(Game::from_raw(g)),
             M::MessageMediaInvoice(i) => self.invoice = Some(Box::new(Invoice::from_raw(i))),
+            M::MessageMediaPaidMedia(p) => self.paid_media = Some(Box::new(PaidMedia::from_raw(p))),
             M::MessageMediaWidget(w) => self.widget = Widget::from_raw(w).map(Box::new),
             M::MessageMediaDice(d) => {
                 self.dice = Some(Dice {

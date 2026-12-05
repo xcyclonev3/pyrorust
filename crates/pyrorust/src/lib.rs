@@ -76,7 +76,7 @@ pub use methods::media_misc::{
 pub use methods::message_edits::EditLiveLocationOptions;
 pub use methods::messages::{GetMessagesOptions, MessageIds};
 pub use methods::payments::{
-    CreateInvoiceLinkOptions, GetStarsTransactionsOptions, SendInvoiceOptions,
+    CreateInvoiceLinkOptions, GetStarsTransactionsOptions, SendInvoiceOptions, SendPaidMediaOptions,
 };
 pub use methods::polls::SendPollOptions;
 pub use methods::posts::MessageViewMetrics;
