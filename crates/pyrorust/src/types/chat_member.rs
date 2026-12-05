@@ -418,6 +418,42 @@ impl ChatJoiner {
     }
 }
 
+/// A user who joined by an invite link (pyrofork `InviteLinkImporter`;
+/// no method of pyrofork returns it, see [`ChatJoiner`]).
+#[derive(Debug, Clone, PartialEq)]
+pub struct InviteLinkImporter {
+    /// When the user joined (unix time).
+    pub date: i32,
+    /// The user (with only its id when it didn't come along, where
+    /// pyrofork fails).
+    pub user: User,
+}
+
+impl InviteLinkImporter {
+    /// pyrofork `InviteLinkImporter._parse`: the users of
+    /// messages.chatInviteImporters.
+    pub fn from_importers(importers: &enums::messages::ChatInviteImporters) -> Vec<Self> {
+        let enums::messages::ChatInviteImporters::ChatInviteImporters(r) = importers;
+        let users: HashMap<i64, enums::User> = r
+            .users
+            .iter()
+            .filter_map(|u| match u {
+                enums::User::User(x) => Some((x.id, u.clone())),
+                enums::User::UserEmpty(_) => None,
+            })
+            .collect();
+        r.importers
+            .iter()
+            .map(
+                |enums::ChatInviteImporter::ChatInviteImporter(j)| InviteLinkImporter {
+                    date: j.date,
+                    user: user_of(&users, j.user_id),
+                },
+            )
+            .collect()
+    }
+}
+
 /// An administrator and how many invite links it made (pyrofork
 /// `ChatAdminWithInviteLinks`).
 #[derive(Debug, Clone, PartialEq)]

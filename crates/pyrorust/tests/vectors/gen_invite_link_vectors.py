@@ -21,6 +21,7 @@ from pyrogram.errors import RPCError
 from pyrogram.raw.core import Bool, TLObject
 
 OUT = Path(__file__).resolve().parent / "pyrofork_invite_links.json"
+IMPORTERS = Path(__file__).resolve().parent / "pyrofork_invite_link_importers.json"
 
 BOT_ID = 5000000001
 SUPERGROUP = -1000000000400
@@ -189,6 +190,12 @@ async def main():
                      "answers": list(answers)})
 
     OUT.write_text(json.dumps(data, indent=1) + "\n")
+
+    # InviteLinkImporter._parse (no method of pyrofork uses it): each importer's date and user.
+    answer = importers(importer(7, DATE), importer(8, DATE + 1, requested=True))
+    parsed = types.InviteLinkImporter._parse(None, raw.core.TLObject.read(BytesIO(answer.write())))
+    IMPORTERS.write_text(json.dumps({"answer": answer.write().hex(), "importers": [
+        [int(i.date.timestamp()), i.user.id, i.user.first_name] for i in parsed]}, indent=1) + "\n")
 
 
 asyncio.run(main())

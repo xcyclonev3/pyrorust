@@ -333,3 +333,20 @@ async fn requests_match_pyrofork() {
     }
     client.stop().await;
 }
+
+/// pyrofork `InviteLinkImporter._parse` (no method of pyrofork uses it).
+#[test]
+fn invite_link_importers_match_pyrofork() {
+    use pyrorust_tl::Deserializable;
+    let v: Value =
+        serde_json::from_str(include_str!("vectors/pyrofork_invite_link_importers.json")).unwrap();
+    let answer = pyrorust_tl::enums::messages::ChatInviteImporters::from_bytes(
+        &hex::decode(v["answer"].as_str().unwrap()).unwrap(),
+    )
+    .unwrap();
+    let got: Vec<Value> = pyrorust::types::InviteLinkImporter::from_importers(&answer)
+        .iter()
+        .map(|i| json!([i.date, i.user.id, i.user.first_name]))
+        .collect();
+    assert_eq!(json!(got), v["importers"]);
+}

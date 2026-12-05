@@ -86,7 +86,7 @@ pub use chat_full::{
 };
 pub use chat_member::{
     ChatAdminWithInviteLinks, ChatInviteLink, ChatJoinRequest, ChatJoiner, ChatMember,
-    ChatMemberStatus, ChatMemberUpdated, ChatMembersFilter, ChatPermissions,
+    ChatMemberStatus, ChatMemberUpdated, ChatMembersFilter, ChatPermissions, InviteLinkImporter,
 };
 pub use community::{CommunityChatRequest, CommunityMemberChats};
 pub use dialog::{Dialog, DraftMessage};
