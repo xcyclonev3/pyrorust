@@ -26,6 +26,7 @@ pub mod messages;
 pub mod polls;
 pub mod rich_messages;
 pub mod search;
+pub mod text_composition;
 pub mod threads;
 pub mod todo;
 pub mod translations;

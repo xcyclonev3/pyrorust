@@ -73,6 +73,9 @@ pub use methods::messages::{GetMessagesOptions, MessageIds};
 pub use methods::polls::SendPollOptions;
 pub use methods::rich_messages::{SendRichMessageDraftOptions, SendRichMessageOptions};
 pub use methods::search::SearchGlobalOptions;
+pub use methods::text_composition::{
+    ComposeRichMessageOptions, ComposeTextOptions, EditTextCompositionStyleOptions,
+};
 pub use methods::todo::{EditChecklistOptions, SendTodoOptions};
 pub use methods::translations::{TranslateTextOptions, MIN_LISTENED_DURATION};
 pub use methods::welcome_messages::WelcomeMessageOptions;

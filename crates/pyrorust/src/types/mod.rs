@@ -27,6 +27,7 @@ mod reaction;
 mod read_participant;
 mod report;
 pub(crate) mod rich_messages;
+mod text_composition;
 mod todo;
 mod translation;
 mod user;
@@ -93,6 +94,9 @@ pub use rich_messages::{
     PageBlock, PageBlockCaption, PageBlockHorizontalAlignment, PageBlockListItem,
     PageBlockRelatedArticle, PageBlockTableCell, PageBlockVerticalAlignment, RichMedia,
     RichMessage, RichMessageSource, RichText,
+};
+pub use text_composition::{
+    FixedText, TextCompositionStyle, TextCompositionStyleExample, TextCompositionStyleRef,
 };
 pub use todo::{
     ChecklistTask, InputTodoTask, TodoList, TodoTask, TodoTasksAdded, TodoTasksCompleted,
