@@ -1212,6 +1212,60 @@ impl Handler {
     }
 }
 
+impl Handler {
+    /// The address of the callback, which identifies a handler and its
+    /// clones.
+    fn callback_ptr(&self) -> *const () {
+        match self {
+            Handler::Message(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::EditedMessage(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::DeletedMessages(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::CallbackQuery(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::InlineQuery(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::ChosenInlineResult(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::ChatMemberUpdated(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::ChatJoinRequest(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::Poll(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::UserStatus(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::BotBusinessMessage(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::EditedBotBusinessMessage(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::DeletedBotBusinessMessages(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::EphemeralMessage(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::EditedEphemeralMessage(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::DeletedEphemeralMessages(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::BotBusinessConnect(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::ShippingQuery(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::PreCheckoutQuery(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::PurchasedPaidMedia(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::BusinessConnectedBot(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::Story(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::WidgetQuery(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::SharedWidgetQuery(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::MessageReactionUpdated(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::MessageReactionCountUpdated(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::ChatJoinResult(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::UserSubscriptionUpdated(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::ManagedBotUpdated(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::PendingMessage(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::MessageDraftStopped(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::GuestQuery(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::TonWalletState(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::TonWalletGaslessTransfersInfo(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::TonConnectSession(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::TonConnectPendingDisconnect(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::RawUpdate(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::Error(cb, ..) => Arc::as_ptr(cb).cast(),
+            Handler::Disconnect(cb, ..) => Arc::as_ptr(cb).cast(),
+        }
+    }
+
+    /// Whether `other` is this handler or a clone of it (pyrofork compares
+    /// handler objects): what [`Dispatcher::remove_handler`] looks for.
+    pub fn same(&self, other: &Handler) -> bool {
+        std::ptr::eq(self.callback_ptr(), other.callback_ptr())
+    }
+}
+
 /// Handlers by group, error handlers, and the disconnect handler.
 #[derive(Default, Clone)]
 pub struct Dispatcher {
@@ -1238,6 +1292,31 @@ impl Dispatcher {
             Handler::Error(callback) => self.error_handlers.push(callback),
             Handler::Disconnect(callback) => self.disconnect = Some(callback),
             handler => self.groups.entry(group).or_default().push(handler),
+        }
+    }
+
+    /// Removes a handler added before, or a clone of it (pyrofork
+    /// `remove_handler(handler, group)`): from `group`, or, for error
+    /// handlers, from the error handlers; the disconnect handler is removed
+    /// whichever it is, as pyrofork's. `false` when it isn't there (pyrofork
+    /// fails with a `ValueError` in a task of its own, which only logs it).
+    pub fn remove_handler(&mut self, handler: &Handler, group: i32) -> bool {
+        match handler {
+            Handler::Error(callback) => {
+                let position = self
+                    .error_handlers
+                    .iter()
+                    .position(|h| Arc::ptr_eq(h, callback));
+                position.map(|i| self.error_handlers.remove(i)).is_some()
+            }
+            Handler::Disconnect(_) => self.disconnect.take().is_some(),
+            handler => {
+                let Some(handlers) = self.groups.get_mut(&group) else {
+                    return false;
+                };
+                let position = handlers.iter().position(|h| h.same(handler));
+                position.map(|i| handlers.remove(i)).is_some()
+            }
         }
     }
 

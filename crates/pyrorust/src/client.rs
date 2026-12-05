@@ -348,13 +348,26 @@ impl Client {
         Ok(f(storage.as_mut()))
     }
 
-    /// Adds a handler to a group.
-    pub fn add_handler(&self, handler: Handler, group: i32) {
+    /// Adds a handler to a group (pyrofork `add_handler`): gives the handler
+    /// and the group, for [`Client::remove_handler`].
+    pub fn add_handler(&self, handler: Handler, group: i32) -> (Handler, i32) {
         self.inner
             .dispatcher
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .add_handler(handler, group);
+            .add_handler(handler.clone(), group);
+        (handler, group)
+    }
+
+    /// Removes a handler added before, or a clone of it, from its group
+    /// (pyrofork `remove_handler`; see [`Dispatcher::remove_handler`]):
+    /// `false` when it isn't there.
+    pub fn remove_handler(&self, handler: &Handler, group: i32) -> bool {
+        self.inner
+            .dispatcher
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove_handler(handler, group)
     }
 
     pub(crate) fn session_config(&self, dc_id: i32, test_mode: bool) -> SessionConfig {
