@@ -552,3 +552,37 @@ impl ChatJoinRequest {
         }
     }
 }
+
+/// Which members get_chat_members lists (pyrofork `enums.ChatMembersFilter`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ChatMembersFilter {
+    /// Members whose name matches the query (all for an empty query).
+    #[default]
+    Search,
+    /// Banned members (matching the query).
+    Banned,
+    /// Restricted members (matching the query).
+    Restricted,
+    /// Bots.
+    Bots,
+    /// Recent members.
+    Recent,
+    /// Administrators.
+    Administrators,
+}
+
+impl ChatMembersFilter {
+    /// The raw filter (pyrofork's `filter.value(q=query)` for the queryable ones).
+    pub fn to_raw(self, query: &str) -> enums::ChannelParticipantsFilter {
+        use enums::ChannelParticipantsFilter as F;
+        let q = query.to_string();
+        match self {
+            ChatMembersFilter::Search => types::ChannelParticipantsSearch { q }.into(),
+            ChatMembersFilter::Banned => types::ChannelParticipantsKicked { q }.into(),
+            ChatMembersFilter::Restricted => types::ChannelParticipantsBanned { q }.into(),
+            ChatMembersFilter::Bots => F::ChannelParticipantsBots,
+            ChatMembersFilter::Recent => F::ChannelParticipantsRecent,
+            ChatMembersFilter::Administrators => F::ChannelParticipantsAdmins,
+        }
+    }
+}

@@ -21,7 +21,7 @@ pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, Callb
 pub use chat::{Chat, ChatType};
 pub use chat_member::{
     ChatInviteLink, ChatJoinRequest, ChatMember, ChatMemberStatus, ChatMemberUpdated,
-    ChatPermissions,
+    ChatMembersFilter, ChatPermissions,
 };
 pub use inline_query::{ChosenInlineResult, InlineQuery};
 pub use inline_query_result::{
