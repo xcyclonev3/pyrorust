@@ -1,0 +1,498 @@
+{
+ "cases": [
+  {
+   "method": "set",
+   "scope": "default",
+   "language_code": "",
+   "value": true,
+   "requests": [
+    "5a161705abb26c2f0000000015c4b51c02000000d2d652980000000005737461727400000d53746172742074686520626f740000d2d65298010000000468656c700000000448656c70000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "set",
+   "scope": "default",
+   "language_code": "es",
+   "value": false,
+   "requests": [
+    "5a161705abb26c2f0265730015c4b51c00000000"
+   ],
+   "answers": [
+    "379779bc"
+   ]
+  },
+  {
+   "method": "get",
+   "scope": "default",
+   "language_code": "",
+   "commands": [
+    [
+     "start",
+     "Start",
+     false
+    ],
+    [
+     "secret",
+     "Shh",
+     true
+    ]
+   ],
+   "requests": [
+    "d60d4ce3abb26c2f00000000"
+   ],
+   "answers": [
+    "15c4b51c02000000d2d652980000000005737461727400000553746172740000d2d6529801000000067365637265740003536868"
+   ]
+  },
+  {
+   "method": "get",
+   "scope": "default",
+   "language_code": "it",
+   "commands": [],
+   "requests": [
+    "d60d4ce3abb26c2f02697400"
+   ],
+   "answers": [
+    "15c4b51c00000000"
+   ]
+  },
+  {
+   "method": "delete",
+   "scope": "default",
+   "language_code": "",
+   "value": true,
+   "requests": [
+    "f9e08d3dabb26c2f00000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "set",
+   "scope": "default",
+   "language_code": "en",
+   "value": true,
+   "requests": [
+    "5a161705abb26c2f02656e0015c4b51c02000000d2d652980000000005737461727400000d53746172742074686520626f740000d2d65298010000000468656c700000000448656c70000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "get",
+   "scope": "default",
+   "language_code": "",
+   "commands": [
+    [
+     "start",
+     "Start",
+     false
+    ],
+    [
+     "secret",
+     "Shh",
+     true
+    ]
+   ],
+   "requests": [
+    "d60d4ce3abb26c2f00000000"
+   ],
+   "answers": [
+    "15c4b51c02000000d2d652980000000005737461727400000553746172740000d2d6529801000000067365637265740003536868"
+   ]
+  },
+  {
+   "method": "delete",
+   "scope": "default",
+   "language_code": "ru",
+   "value": true,
+   "requests": [
+    "f9e08d3dabb26c2f02727500"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "set",
+   "scope": "private chats",
+   "language_code": "en",
+   "value": true,
+   "requests": [
+    "5a161705d8044f3c02656e0015c4b51c02000000d2d652980000000005737461727400000d53746172742074686520626f740000d2d65298010000000468656c700000000448656c70000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "get",
+   "scope": "private chats",
+   "language_code": "",
+   "commands": [
+    [
+     "start",
+     "Start",
+     false
+    ],
+    [
+     "secret",
+     "Shh",
+     true
+    ]
+   ],
+   "requests": [
+    "d60d4ce3d8044f3c00000000"
+   ],
+   "answers": [
+    "15c4b51c02000000d2d652980000000005737461727400000553746172740000d2d6529801000000067365637265740003536868"
+   ]
+  },
+  {
+   "method": "delete",
+   "scope": "private chats",
+   "language_code": "ru",
+   "value": true,
+   "requests": [
+    "f9e08d3dd8044f3c02727500"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "set",
+   "scope": "group chats",
+   "language_code": "en",
+   "value": true,
+   "requests": [
+    "5a16170581a8e16f02656e0015c4b51c02000000d2d652980000000005737461727400000d53746172742074686520626f740000d2d65298010000000468656c700000000448656c70000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "get",
+   "scope": "group chats",
+   "language_code": "",
+   "commands": [
+    [
+     "start",
+     "Start",
+     false
+    ],
+    [
+     "secret",
+     "Shh",
+     true
+    ]
+   ],
+   "requests": [
+    "d60d4ce381a8e16f00000000"
+   ],
+   "answers": [
+    "15c4b51c02000000d2d652980000000005737461727400000553746172740000d2d6529801000000067365637265740003536868"
+   ]
+  },
+  {
+   "method": "delete",
+   "scope": "group chats",
+   "language_code": "ru",
+   "value": true,
+   "requests": [
+    "f9e08d3d81a8e16f02727500"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "set",
+   "scope": "chat administrators",
+   "language_code": "en",
+   "value": true,
+   "requests": [
+    "5a1617056a60aab902656e0015c4b51c02000000d2d652980000000005737461727400000d53746172742074686520626f740000d2d65298010000000468656c700000000448656c70000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "get",
+   "scope": "chat administrators",
+   "language_code": "",
+   "commands": [
+    [
+     "start",
+     "Start",
+     false
+    ],
+    [
+     "secret",
+     "Shh",
+     true
+    ]
+   ],
+   "requests": [
+    "d60d4ce36a60aab900000000"
+   ],
+   "answers": [
+    "15c4b51c02000000d2d652980000000005737461727400000553746172740000d2d6529801000000067365637265740003536868"
+   ]
+  },
+  {
+   "method": "delete",
+   "scope": "chat administrators",
+   "language_code": "ru",
+   "value": true,
+   "requests": [
+    "f9e08d3d6a60aab902727500"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "set",
+   "scope": "chat",
+   "language_code": "en",
+   "value": true,
+   "requests": [
+    "5a1617057d899ddbfcbbbc27d202964900000000630000000000000002656e0015c4b51c02000000d2d652980000000005737461727400000d53746172742074686520626f740000d2d65298010000000468656c700000000448656c70000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "get",
+   "scope": "chat",
+   "language_code": "",
+   "commands": [
+    [
+     "start",
+     "Start",
+     false
+    ],
+    [
+     "secret",
+     "Shh",
+     true
+    ]
+   ],
+   "requests": [
+    "d60d4ce37d899ddbfcbbbc27d202964900000000630000000000000000000000"
+   ],
+   "answers": [
+    "15c4b51c02000000d2d652980000000005737461727400000553746172740000d2d6529801000000067365637265740003536868"
+   ]
+  },
+  {
+   "method": "delete",
+   "scope": "chat",
+   "language_code": "ru",
+   "value": true,
+   "requests": [
+    "f9e08d3d7d899ddbfcbbbc27d202964900000000630000000000000002727500"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "set",
+   "scope": "group administrators",
+   "language_code": "en",
+   "value": true,
+   "requests": [
+    "5a161705d163d83fb95ca9352d0000000000000002656e0015c4b51c02000000d2d652980000000005737461727400000d53746172742074686520626f740000d2d65298010000000468656c700000000448656c70000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "get",
+   "scope": "group administrators",
+   "language_code": "",
+   "commands": [
+    [
+     "start",
+     "Start",
+     false
+    ],
+    [
+     "secret",
+     "Shh",
+     true
+    ]
+   ],
+   "requests": [
+    "d60d4ce3d163d83fb95ca9352d0000000000000000000000"
+   ],
+   "answers": [
+    "15c4b51c02000000d2d652980000000005737461727400000553746172740000d2d6529801000000067365637265740003536868"
+   ]
+  },
+  {
+   "method": "delete",
+   "scope": "group administrators",
+   "language_code": "ru",
+   "value": true,
+   "requests": [
+    "f9e08d3dd163d83fb95ca9352d0000000000000002727500"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "set",
+   "scope": "member",
+   "language_code": "en",
+   "value": true,
+   "requests": [
+    "5a161705f321130afcbbbc27d20296490000000063000000000000004ca5e8dd0700000000000000310000000000000002656e0015c4b51c02000000d2d652980000000005737461727400000d53746172742074686520626f740000d2d65298010000000468656c700000000448656c70000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "get",
+   "scope": "member",
+   "language_code": "",
+   "commands": [
+    [
+     "start",
+     "Start",
+     false
+    ],
+    [
+     "secret",
+     "Shh",
+     true
+    ]
+   ],
+   "requests": [
+    "d60d4ce3f321130afcbbbc27d20296490000000063000000000000004ca5e8dd0700000000000000310000000000000000000000"
+   ],
+   "answers": [
+    "15c4b51c02000000d2d652980000000005737461727400000553746172740000d2d6529801000000067365637265740003536868"
+   ]
+  },
+  {
+   "method": "delete",
+   "scope": "member",
+   "language_code": "ru",
+   "value": true,
+   "requests": [
+    "f9e08d3df321130afcbbbc27d20296490000000063000000000000004ca5e8dd0700000000000000310000000000000002727500"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "set",
+   "scope": "group member",
+   "language_code": "en",
+   "value": true,
+   "requests": [
+    "5a161705f321130ab95ca9352d000000000000004ca5e8dd09000000000000003f0000000000000002656e0015c4b51c02000000d2d652980000000005737461727400000d53746172742074686520626f740000d2d65298010000000468656c700000000448656c70000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "get",
+   "scope": "group member",
+   "language_code": "",
+   "commands": [
+    [
+     "start",
+     "Start",
+     false
+    ],
+    [
+     "secret",
+     "Shh",
+     true
+    ]
+   ],
+   "requests": [
+    "d60d4ce3f321130ab95ca9352d000000000000004ca5e8dd09000000000000003f0000000000000000000000"
+   ],
+   "answers": [
+    "15c4b51c02000000d2d652980000000005737461727400000553746172740000d2d6529801000000067365637265740003536868"
+   ]
+  },
+  {
+   "method": "delete",
+   "scope": "group member",
+   "language_code": "ru",
+   "value": true,
+   "requests": [
+    "f9e08d3df321130ab95ca9352d000000000000004ca5e8dd09000000000000003f0000000000000002727500"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "set",
+   "scope": "user",
+   "language_code": "en",
+   "value": true,
+   "requests": [
+    "5a1617057d899ddb4ca5e8dd0700000000000000310000000000000002656e0015c4b51c02000000d2d652980000000005737461727400000d53746172742074686520626f740000d2d65298010000000468656c700000000448656c70000000"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  },
+  {
+   "method": "get",
+   "scope": "user",
+   "language_code": "",
+   "commands": [
+    [
+     "start",
+     "Start",
+     false
+    ],
+    [
+     "secret",
+     "Shh",
+     true
+    ]
+   ],
+   "requests": [
+    "d60d4ce37d899ddb4ca5e8dd0700000000000000310000000000000000000000"
+   ],
+   "answers": [
+    "15c4b51c02000000d2d652980000000005737461727400000553746172740000d2d6529801000000067365637265740003536868"
+   ]
+  },
+  {
+   "method": "delete",
+   "scope": "user",
+   "language_code": "ru",
+   "value": true,
+   "requests": [
+    "f9e08d3d7d899ddb4ca5e8dd0700000000000000310000000000000002727500"
+   ],
+   "answers": [
+    "b5757299"
+   ]
+  }
+ ]
+}

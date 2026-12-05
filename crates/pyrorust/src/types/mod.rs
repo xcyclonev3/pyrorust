@@ -1,6 +1,7 @@
 //! High-level types (port of pyrofork `pyrogram/types`, the core subset).
 
 mod auth;
+mod bot_command;
 mod business;
 mod callback_query;
 mod chat;
@@ -24,6 +25,7 @@ mod user;
 mod welcome_message;
 
 pub use auth::{NextCodeType, SentCode, SentCodeType};
+pub use bot_command::{BotCommand, BotCommandScope};
 pub use business::{BotBusinessConnection, BusinessBotRights};
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};
 pub use chat::{

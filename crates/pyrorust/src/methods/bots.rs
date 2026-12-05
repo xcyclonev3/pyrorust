@@ -1,5 +1,5 @@
 //! Bot methods (port of pyrogram/methods/bots): answering callback and
-//! inline queries.
+//! inline queries, bot commands.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -7,8 +7,10 @@ use crate::file_id::{FileId, FileLocation};
 use crate::methods::media_misc::accuracy_radius;
 use crate::parser::ParseMode;
 use crate::types::{
-    InlineKeyboardMarkup, InlineQueryResult, InputMessageContent, MessageEntity, ReplyMarkup,
+    BotCommand, BotCommandScope, InlineKeyboardMarkup, InlineQueryResult, InputMessageContent,
+    MessageEntity, ReplyMarkup,
 };
+use crate::utils::input_user;
 use crate::{Client, ClientError};
 
 /// Options of [`Client::answer_callback_query`].
@@ -663,4 +665,87 @@ fn audio_attribute(
         waveform: None,
     }
     .into()
+}
+
+impl Client {
+    /// pyrofork `BotCommandScope.write`: the raw scope, its chats resolved.
+    async fn raw_bot_command_scope(
+        &self,
+        scope: &BotCommandScope,
+    ) -> Result<enums::BotCommandScope, ClientError> {
+        Ok(match scope {
+            BotCommandScope::Default => enums::BotCommandScope::BotCommandScopeDefault,
+            BotCommandScope::AllPrivateChats => enums::BotCommandScope::BotCommandScopeUsers,
+            BotCommandScope::AllGroupChats => enums::BotCommandScope::BotCommandScopeChats,
+            BotCommandScope::AllChatAdministrators => {
+                enums::BotCommandScope::BotCommandScopeChatAdmins
+            }
+            BotCommandScope::Chat { chat_id } => types::BotCommandScopePeer {
+                peer: self.resolve_peer(chat_id.clone()).await?,
+            }
+            .into(),
+            BotCommandScope::ChatAdministrators { chat_id } => types::BotCommandScopePeerAdmins {
+                peer: self.resolve_peer(chat_id.clone()).await?,
+            }
+            .into(),
+            BotCommandScope::ChatMember { chat_id, user_id } => {
+                let peer = self.resolve_peer(chat_id.clone()).await?;
+                let user = self.resolve_peer(user_id.clone()).await?;
+                types::BotCommandScopePeerUser {
+                    peer,
+                    user_id: input_user(&user).ok_or(ClientError::InvalidArgument(
+                        "the user id must belong to a user",
+                    ))?,
+                }
+                .into()
+            }
+        })
+    }
+
+    /// Sets the commands of the bot for a scope and a language (pyrofork
+    /// `set_bot_commands`; `BotCommandScope::Default` and `""` for every
+    /// language by default there).
+    pub async fn set_bot_commands(
+        &self,
+        commands: &[BotCommand],
+        scope: &BotCommandScope,
+        language_code: &str,
+    ) -> Result<bool, ClientError> {
+        self.invoke(&functions::bots::SetBotCommands {
+            scope: self.raw_bot_command_scope(scope).await?,
+            lang_code: language_code.to_string(),
+            commands: commands.iter().map(BotCommand::to_raw).collect(),
+        })
+        .await
+    }
+
+    /// The commands of the bot for a scope and a language (pyrofork
+    /// `get_bot_commands`).
+    pub async fn get_bot_commands(
+        &self,
+        scope: &BotCommandScope,
+        language_code: &str,
+    ) -> Result<Vec<BotCommand>, ClientError> {
+        let commands = self
+            .invoke(&functions::bots::GetBotCommands {
+                scope: self.raw_bot_command_scope(scope).await?,
+                lang_code: language_code.to_string(),
+            })
+            .await?;
+        Ok(commands.iter().map(BotCommand::from_raw).collect())
+    }
+
+    /// Deletes the commands of the bot for a scope and a language, back to
+    /// those of wider scopes (pyrofork `delete_bot_commands`).
+    pub async fn delete_bot_commands(
+        &self,
+        scope: &BotCommandScope,
+        language_code: &str,
+    ) -> Result<bool, ClientError> {
+        self.invoke(&functions::bots::ResetBotCommands {
+            scope: self.raw_bot_command_scope(scope).await?,
+            lang_code: language_code.to_string(),
+        })
+        .await
+    }
 }
