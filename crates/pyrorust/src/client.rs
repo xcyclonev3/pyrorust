@@ -265,6 +265,9 @@ pub(crate) struct Inner {
     pub(crate) business_connection_lookups: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
     /// The conversations waiting for updates (pyromod).
     pub(crate) pyromod: crate::methods::pyromod::Pyromod,
+    /// The data center of TON Center requests, read once from the config
+    /// (pyrofork's `_webfile_dc_ids`).
+    pub(crate) webfile_dc_id: tokio::sync::OnceCell<i32>,
 }
 
 /// A Telegram client (cheap to clone; clones share everything).
@@ -318,6 +321,7 @@ impl Client {
                 unreadable_business_connections: Mutex::new(HashMap::new()),
                 business_connection_lookups: Mutex::new(HashMap::new()),
                 pyromod: crate::methods::pyromod::Pyromod::default(),
+                webfile_dc_id: tokio::sync::OnceCell::new(),
             }),
         }
     }

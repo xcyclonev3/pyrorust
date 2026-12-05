@@ -1,15 +1,17 @@
 //! The TON wallet (pyrofork `methods/wallet`): its state, transactions,
-//! NFTs and the wallets of users (D138).
+//! NFTs and the wallets of users (D138); replacing and backing it up,
+//! transfers and TON Center requests (D139).
 
 use std::collections::HashMap;
 
-use pyrorust_tl::{enums, functions};
+use pyrorust_tl::{enums, functions, types};
 
-use crate::client::user_id;
+use crate::client::{random_id, user_id};
 use crate::types::rich_messages::input_user;
 use crate::types::{
     TonCenterStreamingApiUrl, TonNft, TonWalletBackupHolderDc, TonWalletGaslessTransfersInfo,
-    TonWalletOwnershipProofChallenge, TonWalletState, TonWalletTransaction, UserTonWalletAddress,
+    TonWalletOwnershipProof, TonWalletOwnershipProofChallenge, TonWalletSecretPhraseParts,
+    TonWalletState, TonWalletTransaction, TonWalletTransferResult, UserTonWalletAddress,
     WalletBotBalance,
 };
 use crate::{Client, ClientError, PeerRef};
@@ -277,5 +279,216 @@ impl Client {
             .invoke(&functions::toncenter::GetStreamingUrl {})
             .await?;
         Ok(TonCenterStreamingApiUrl::from_raw(&url))
+    }
+}
+
+impl Client {
+    /// The SRP proof of the two-step verification password, as pyrofork's
+    /// `compute_password_check(GetPassword)` when a password is given (an
+    /// empty one is none).
+    async fn wallet_password(
+        &self,
+        password: Option<&str>,
+    ) -> Result<Option<enums::InputCheckPasswordSRP>, ClientError> {
+        match password.filter(|p| !p.is_empty()) {
+            Some(password) => Ok(Some(self.password_check(password).await?)),
+            None => Ok(None),
+        }
+    }
+
+    /// Deletes the account's TON wallet (pyrofork `delete_ton_wallet`),
+    /// with the two-step verification password if the account has one.
+    pub async fn delete_ton_wallet(
+        &self,
+        password: Option<&str>,
+    ) -> Result<TonWalletState, ClientError> {
+        let password = self.wallet_password(password).await?;
+        let state = self
+            .invoke(&functions::wallet::ReplaceWallet {
+                wallet: enums::InputWalletReplacement::InputWalletNew,
+                password,
+            })
+            .await?;
+        Ok(TonWalletState::from_raw(&state))
+    }
+
+    /// Replaces the account's TON wallet with an imported one (pyrofork
+    /// `replace_ton_wallet`): `proof` proves it is the account's.
+    pub async fn replace_ton_wallet(
+        &self,
+        proof: &TonWalletOwnershipProof,
+        anchor_public_key: Option<&[u8]>,
+        password: Option<&str>,
+    ) -> Result<TonWalletState, ClientError> {
+        let wallet = types::InputWalletImported {
+            public_key: proof.public_key.clone(),
+            anchor_public_key: anchor_public_key
+                .filter(|k| !k.is_empty())
+                .map(<[u8]>::to_vec),
+            proof: proof.to_raw()?,
+        }
+        .into();
+        let password = self.wallet_password(password).await?;
+        let state = self
+            .invoke(&functions::wallet::ReplaceWallet { wallet, password })
+            .await?;
+        Ok(TonWalletState::from_raw(&state))
+    }
+
+    /// Backs the wallet's secret phrase up on Telegram, in parts encrypted
+    /// for the holder data centers (pyrofork `enable_ton_wallet_backup`).
+    pub async fn enable_ton_wallet_backup(
+        &self,
+        encrypted_parts: Vec<Vec<u8>>,
+        proof: Option<&TonWalletOwnershipProof>,
+    ) -> Result<TonWalletState, ClientError> {
+        let state = self
+            .invoke(&functions::wallet::EnableBackup {
+                parts: encrypted_parts,
+                new_public_key: proof.map(|p| p.public_key.clone()),
+                proof: proof.map(TonWalletOwnershipProof::to_raw).transpose()?,
+            })
+            .await?;
+        Ok(TonWalletState::from_raw(&state))
+    }
+
+    /// Removes the wallet's backup (pyrofork `disable_ton_wallet_backup`),
+    /// with the two-step verification password if the account has one.
+    pub async fn disable_ton_wallet_backup(
+        &self,
+        password: Option<&str>,
+    ) -> Result<TonWalletState, ClientError> {
+        let password = self.wallet_password(password).await?;
+        let state = self
+            .invoke(&functions::wallet::DisableBackup {
+                password,
+                new_public_key: None,
+                proof: None,
+            })
+            .await?;
+        Ok(TonWalletState::from_raw(&state))
+    }
+
+    /// Removes the wallet's backup, proving the wallet is the account's
+    /// (pyrofork `disable_ton_wallet_backup_with_proof`).
+    pub async fn disable_ton_wallet_backup_with_proof(
+        &self,
+        proof: &TonWalletOwnershipProof,
+    ) -> Result<TonWalletState, ClientError> {
+        let state = self
+            .invoke(&functions::wallet::DisableBackup {
+                password: None,
+                new_public_key: Some(proof.public_key.clone()),
+                proof: Some(proof.to_raw()?),
+            })
+            .await?;
+        Ok(TonWalletState::from_raw(&state))
+    }
+
+    /// Where the parts of the wallet's secret phrase are (pyrofork
+    /// `export_ton_wallet_secret_phrase`), with the two-step verification
+    /// password if the account has one.
+    pub async fn export_ton_wallet_secret_phrase(
+        &self,
+        password: Option<&str>,
+    ) -> Result<TonWalletSecretPhraseParts, ClientError> {
+        let password = self.wallet_password(password).await?;
+        let parts = self
+            .invoke(&functions::wallet::ExportSecretPhrase { password })
+            .await?;
+        Ok(TonWalletSecretPhraseParts::from_raw(&parts))
+    }
+
+    /// A part of the wallet's secret phrase, encrypted for `public_key`, from
+    /// the data center holding it (pyrofork
+    /// `get_ton_wallet_encrypted_secret_phrase_part`).
+    pub async fn get_ton_wallet_encrypted_secret_phrase_part(
+        &self,
+        token: &str,
+        public_key: &[u8],
+        dc_id: i32,
+    ) -> Result<Vec<u8>, ClientError> {
+        let enums::wallet::EncryptedSecretPhrasePart::EncryptedSecretPhrasePart(part) = self
+            .invoke_on_dc(
+                dc_id,
+                &functions::wallet::FetchEncryptedSecretPhrasePart {
+                    token: token.to_string(),
+                    public_key: public_key.to_vec(),
+                },
+            )
+            .await?;
+        Ok(part.data)
+    }
+
+    /// Sends a transfer signed by the wallet (pyrofork
+    /// `send_ton_wallet_transfer`), to a user's wallet with `user`: the
+    /// answer's first updateSentWalletTransaction, `None` without one.
+    pub async fn send_ton_wallet_transfer(
+        &self,
+        regular_transfer_data: &[u8],
+        gasless_transfer_data: Option<&[u8]>,
+        user: Option<PeerRef>,
+    ) -> Result<Option<TonWalletTransferResult>, ClientError> {
+        let user_id = match user {
+            Some(user) => input_user(self.resolve_peer(user).await?)?,
+            None => enums::InputUser::InputUserEmpty,
+        };
+        let answer = self
+            .invoke(&functions::wallet::SendTransfer {
+                data_normal: regular_transfer_data.to_vec(),
+                data_gasless: gasless_transfer_data
+                    .filter(|d| !d.is_empty())
+                    .map(<[u8]>::to_vec),
+                user_id,
+                random_id: random_id(),
+            })
+            .await?;
+        let (updates, users) = updates_of(answer);
+        let users = users_of(&users);
+        Ok(updates.iter().find_map(|u| match u {
+            enums::Update::UpdateSentWalletTransaction(u) => {
+                Some(TonWalletTransferResult::from_raw(u, &users))
+            }
+            _ => None,
+        }))
+    }
+
+    /// Sends a request to the TON Center API through Telegram (pyrofork
+    /// `send_ton_center_api_request`): a GET with `query`, a POST with
+    /// `payload`, never both (`InvalidArgument`). It runs on the data center
+    /// of web files, read from the config once.
+    pub async fn send_ton_center_api_request(
+        &self,
+        endpoint: &str,
+        query: Option<&str>,
+        payload: Option<&str>,
+    ) -> Result<String, ClientError> {
+        if query.is_some() && payload.is_some() {
+            return Err(ClientError::InvalidArgument(
+                "Pass either a query (GET request) or a payload (POST request), not both",
+            ));
+        }
+        let dc_id = *self
+            .inner
+            .webfile_dc_id
+            .get_or_try_init(|| async {
+                let enums::Config::Config(config) =
+                    self.invoke(&functions::help::GetConfig {}).await?;
+                Ok::<_, ClientError>(config.webfile_dc_id)
+            })
+            .await?;
+        let enums::toncenter::ApiResponse::ApiResponse(r) = self
+            .invoke_on_dc(
+                dc_id,
+                &functions::toncenter::PerformApiRequest {
+                    post: payload.is_some(),
+                    endpoint: endpoint.to_string(),
+                    query: query.filter(|q| !q.is_empty()).map(str::to_string),
+                    payload: payload.filter(|p| !p.is_empty()).map(str::to_string),
+                },
+            )
+            .await?;
+        let enums::DataJSON::DataJSON(data) = r.response;
+        Ok(data.data)
     }
 }
