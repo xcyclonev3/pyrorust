@@ -51,6 +51,12 @@ changes is marked **Breaking**.
 
 ### Fixed
 
+- The update state (pts) is saved for every update that carries one, as pyrofork does: read
+  history, web pages, pinned messages, folder peers, `updateChannelTooLong` and the rest, 17 kinds
+  in all. Only new, edited and deleted messages were, so with `skip_updates: false` the recovery
+  after a restart started from an older pts and handled again what had been handled.
+- New channel service messages that came with "min" peers get their full peers, as text messages
+  did (pyrofork fetches them for every message but an empty one).
 - File ids, file unique ids and session strings are read as pyrofork reads them: standard base64
   (`+` and `/`) works as well as url-safe base64, and characters that aren't base64 (spaces, line
   breaks) are skipped. They were refused. `pyrorust_storage::urlsafe_b64decode` decodes the same

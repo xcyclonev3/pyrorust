@@ -1878,10 +1878,13 @@ impl Client {
         users: &mut HashMap<i64, enums::User>,
         chats: &mut HashMap<i64, enums::Chat>,
     ) {
-        let enums::Message::Message(message) = &update.message else {
-            return;
+        // As pyrofork: any message but an empty one, service messages included.
+        let (id, peer) = match &update.message {
+            enums::Message::Message(m) => (m.id, &m.peer_id),
+            enums::Message::MessageService(m) => (m.id, &m.peer_id),
+            enums::Message::MessageEmpty(_) => return,
         };
-        let enums::Peer::PeerChannel(peer) = &message.peer_id else {
+        let enums::Peer::PeerChannel(peer) = peer else {
             return;
         };
         let channel = match self.resolve_peer(get_channel_id(peer.channel_id)).await {
@@ -1901,8 +1904,8 @@ impl Client {
             filter: types::ChannelMessagesFilter {
                 exclude_new_messages: false,
                 ranges: vec![types::MessageRange {
-                    min_id: message.id,
-                    max_id: message.id,
+                    min_id: id,
+                    max_id: id,
                 }
                 .into()],
             }
@@ -2211,18 +2214,32 @@ pub(crate) fn raw_chat_id(chat: &enums::Chat) -> Option<i64> {
     })
 }
 
-/// (channel id, pts) of an update that carries a pts.
+/// (channel id, pts) of an update that carries a pts, as pyrofork saves them: every update with a
+/// pts other than 0, in the channel of its message or of its `channel_id`, or in the common box.
 fn pts_of(update: &enums::Update) -> Option<(Option<i64>, i32)> {
     use enums::Update as U;
-    Some(match update {
-        U::UpdateNewMessage(u) => (None, u.pts),
-        U::UpdateEditMessage(u) => (None, u.pts),
-        U::UpdateDeleteMessages(u) => (None, u.pts),
+    let (channel, pts) = match update {
+        U::UpdateNewMessage(u) => (channel_of(&u.message), u.pts),
+        U::UpdateEditMessage(u) => (channel_of(&u.message), u.pts),
         U::UpdateNewChannelMessage(u) => (channel_of(&u.message), u.pts),
         U::UpdateEditChannelMessage(u) => (channel_of(&u.message), u.pts),
+        U::UpdateDeleteMessages(u) => (None, u.pts),
+        U::UpdateReadHistoryInbox(u) => (None, u.pts),
+        U::UpdateReadHistoryOutbox(u) => (None, u.pts),
+        U::UpdateWebPage(u) => (None, u.pts),
+        U::UpdateReadMessagesContents(u) => (None, u.pts),
+        U::UpdateFolderPeers(u) => (None, u.pts),
+        U::UpdatePinnedMessages(u) => (None, u.pts),
+        U::UpdateMessageWidgetData(u) => (None, u.pts),
+        U::UpdateChannelTooLong(u) => (Some(u.channel_id), u.pts?),
+        U::UpdateReadChannelInbox(u) => (Some(u.channel_id), u.pts),
         U::UpdateDeleteChannelMessages(u) => (Some(u.channel_id), u.pts),
+        U::UpdateChannelWebPage(u) => (Some(u.channel_id), u.pts),
+        U::UpdatePinnedChannelMessages(u) => (Some(u.channel_id), u.pts),
         _ => return None,
-    })
+    };
+    // pyrofork's `if pts:` skips a pts of 0, and `channel_id or ...` a channel id of 0.
+    (pts != 0).then_some((channel.filter(|&id| id != 0), pts))
 }
 
 fn channel_of(message: &enums::Message) -> Option<i64> {

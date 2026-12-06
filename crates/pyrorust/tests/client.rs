@@ -956,9 +956,8 @@ fn channel(id: i64, min: bool) -> enums::Chat {
 
 const CHANNEL: i64 = 1_234_567;
 
-/// test_update_errors.py: a new channel message with min peers and an update after it.
-fn min_channel_push() -> Reply {
-    let message = raw_message(
+fn channel_text_message() -> enums::Message {
+    raw_message(
         10,
         types::PeerChannel {
             channel_id: CHANNEL,
@@ -966,7 +965,30 @@ fn min_channel_push() -> Reply {
         .into(),
         "hi",
         false,
-    );
+    )
+}
+
+/// A service message of the channel (someone joined, a message was pinned, ...).
+fn channel_service_message() -> enums::Message {
+    let enums::Message::MessageService(mut m) =
+        enums::Message::from_bytes(&golden("types.messageService unset")).unwrap()
+    else {
+        panic!("not a service message")
+    };
+    m.id = 10;
+    m.peer_id = types::PeerChannel {
+        channel_id: CHANNEL,
+    }
+    .into();
+    m.from_id = None;
+    m.reply_to = None;
+    m.reactions = None;
+    m.ttl_period = None;
+    enums::Message::MessageService(m)
+}
+
+/// test_update_errors.py: a new channel message with min peers and an update after it.
+fn min_channel_push(message: enums::Message) -> Reply {
     let push: enums::Updates = types::Updates {
         updates: vec![
             types::UpdateNewChannelMessage {
@@ -993,6 +1015,14 @@ fn min_channel_push() -> Reply {
 }
 
 async fn min_channel_case(known: bool, difference: Option<Reply>) -> (Vec<RawUpdate>, FakeServer) {
+    min_channel_case_of(channel_text_message(), known, difference).await
+}
+
+async fn min_channel_case_of(
+    message: enums::Message,
+    known: bool,
+    difference: Option<Reply>,
+) -> (Vec<RawUpdate>, FakeServer) {
     let server = FakeServer::start(
         TransportKind::Abridged,
         responder(move |r| match r.constructor_id() {
@@ -1013,7 +1043,7 @@ async fn min_channel_case(known: bool, difference: Option<Reply>) -> (Vec<RawUpd
         client.fetch_peers(&[], &[channel(CHANNEL, false)]).unwrap();
     }
     let mut raw = raw_recorder(&client, 0);
-    assert!(server.push(min_channel_push()));
+    assert!(server.push(min_channel_push(message)));
     let got = vec![next(&mut raw).await, next(&mut raw).await];
     client.stop().await;
     (got, server)
@@ -1050,6 +1080,109 @@ async fn min_channel_messages_are_handled_even_without_full_peers() {
             assert_eq!((channels, differences), (1, 0), "unknown: resolving fails");
         }
     }
+}
+
+fn full_channel_difference() -> Reply {
+    let difference: enums::updates::ChannelDifference = types::updates::ChannelDifference {
+        r#final: true,
+        pts: 20,
+        timeout: None,
+        topics: None,
+        new_messages: vec![],
+        other_updates: vec![],
+        chats: vec![channel(CHANNEL, false)],
+        users: vec![raw_user(USER_ID, "Alice", None, false)],
+    }
+    .into();
+    Reply::Result(difference.to_bytes())
+}
+
+/// pyrofork asks the full peers of any new channel message but an empty one: service messages
+/// too.
+#[tokio::test]
+async fn min_channel_service_messages_get_their_full_peers() {
+    let (got, server) = min_channel_case_of(
+        channel_service_message(),
+        true,
+        Some(full_channel_difference()),
+    )
+    .await;
+    let request = &sent::<functions::updates::GetChannelDifference>(&server)[0];
+    let enums::ChannelMessagesFilter::ChannelMessagesFilter(filter) = &request.filter else {
+        panic!("not a filter of ranges")
+    };
+    let enums::MessageRange::MessageRange(range) = &filter.ranges[0];
+    assert_eq!((range.min_id, range.max_id), (10, 10));
+    let message = got
+        .iter()
+        .find(|u| matches!(u.update, enums::Update::UpdateNewChannelMessage(_)))
+        .unwrap();
+    assert!(matches!(
+        message.chats.get(&CHANNEL),
+        Some(enums::Chat::Channel(c)) if !c.min
+    ));
+}
+
+/// pyrofork's handle_updates saves the state of every update with a pts: in the box of the
+/// channel of its message or of its channel_id, else in the common box, and none for a pts of 0
+/// or none.
+#[tokio::test]
+async fn every_update_with_a_pts_saves_its_state() {
+    let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))
+        .await
+        .unwrap();
+    let dir = WorkDir::new("pts-states");
+    let client = started(&server, &dir).await;
+    let mut raw = raw_recorder(&client, 0);
+    let list: Vec<enums::Update> = vec![
+        types::UpdateReadHistoryInbox {
+            folder_id: None,
+            peer: peer_user(USER_ID),
+            top_msg_id: None,
+            max_id: 5,
+            still_unread_count: 0,
+            pts: 30,
+            pts_count: 1,
+        }
+        .into(),
+        types::UpdatePinnedChannelMessages {
+            pinned: true,
+            channel_id: CHANNEL,
+            messages: vec![3],
+            pts: 40,
+            pts_count: 1,
+        }
+        .into(),
+        // No pts: nothing saved for this other channel.
+        types::UpdateChannelTooLong {
+            channel_id: CHANNEL + 1,
+            pts: None,
+            last_msg_id: None,
+            last_msg_date: None,
+        }
+        .into(),
+    ];
+    let count = list.len();
+    assert!(server.push(Reply::Body(updates(list, vec![]).to_bytes())));
+    for _ in 0..count {
+        next(&mut raw).await;
+    }
+    client.stop().await;
+    let storage = SqliteStorage::open_file(&dir.0.join("test.session")).unwrap();
+    let mut states: Vec<(i64, Option<i32>)> = storage
+        .update_states()
+        .unwrap()
+        .iter()
+        .map(|s| (s.id, s.pts))
+        .collect();
+    states.sort_unstable();
+    assert_eq!(
+        states,
+        [
+            (pyrorust::utils::get_channel_id(CHANNEL), Some(40)),
+            (0, Some(30))
+        ]
+    );
 }
 
 #[tokio::test]
