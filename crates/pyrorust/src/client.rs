@@ -452,6 +452,11 @@ impl Client {
         lock(&self.inner.me).clone()
     }
 
+    /// Runs `f` with the logged-in account, without copying it.
+    pub(crate) fn with_me<R>(&self, f: impl FnOnce(Option<&User>) -> R) -> R {
+        f(lock(&self.inner.me).as_ref())
+    }
+
     /// Replaces the cached logged-in account.
     pub(crate) fn set_me(&self, me: Option<User>) {
         *lock(&self.inner.me) = me;

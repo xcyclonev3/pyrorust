@@ -6,7 +6,7 @@ async fn noop(_client: Client, _message: Message) -> Result<(), HandlerError> {
     Ok(())
 }
 
-fn examples(client: &Client) -> Result<(), regex::Error> {
+fn examples(client: &Client) -> Result<(), filters::RegexError> {
     // ANCHOR: combine
     // Texts in private chats that aren't commands.
     let start = filters::command(&["start"], CommandOptions::default());
@@ -22,6 +22,15 @@ fn examples(client: &Client) -> Result<(), regex::Error> {
     let greeting = filters::regex(r"(?i)^(hi|hello)\b")?;
     // ANCHOR_END: regex
     let _ = greeting;
+
+    // ANCHOR: matches
+    let number = filters::compile_regex(r"\d+")?;
+    let numbers: Vec<String> = filters::find_matches(&number, "order 12 and 345")
+        .iter()
+        .filter_map(|c| c.get(0).map(|m| m.as_str().to_string()))
+        .collect();
+    assert_eq!(numbers, ["12", "345"]);
+    // ANCHOR_END: matches
 
     // ANCHOR: custom
     let long_text = Filter::new(|m: &Message| m.text.as_ref().is_some_and(|t| t.len() > 1000));
@@ -40,8 +49,8 @@ fn examples(client: &Client) -> Result<(), regex::Error> {
 
 // ANCHOR: command
 async fn ban(client: Client, message: Message) -> Result<(), HandlerError> {
-    let text = message.text.as_deref().unwrap_or_default();
-    let Some(command) = filters::parse_command(text, &["ban"], &CommandOptions::default()) else {
+    let options = CommandOptions::default();
+    let Some(command) = filters::command_of(&client, &message, &["ban"], &options) else {
         return Ok(());
     };
     // "/ban 12345 spam" gives the arguments ["12345", "spam"].

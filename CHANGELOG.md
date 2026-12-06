@@ -15,15 +15,32 @@ changes is marked **Breaking**.
   written field by field needs `unsave: false` or `..Default::default()`.
 - `ClientConfig::max_concurrent_transmissions`, pyrofork's: how many uploads, and how many
   downloads, run at once.
+- `filters::compile_regex` and `filters::find_matches`: a regular expression of Python's `re`, and
+  its matches as `finditer` gives them, pyrofork's `message.matches`. `filters::command_of`:
+  pyrofork's `message.command`. `Filter::with_client` makes a filter that reads the client, as the
+  functions of pyrofork's `filters.create` do; `Filter::check_with` checks one with a client.
 - **Breaking**: `Dice::stake_gram_amount` and `Dice::prize_gram_amount`, pyrofork's: the Toncoin
   staked and won by a stake dice (`send_stake_dice`), from its game outcome. A `Dice` written
   field by field needs them (`None` for other dice).
 
 ### Changed
 
+- **Breaking**: the `regex` filters take Python's regular expressions, as pyrofork's: lookarounds,
+  backreferences, `(?P=name)`, `\Z` and `{,n}` work, and `$`, `\s`, `\w`, `\b` and
+  case-insensitive matching mean what they mean in Python (`$` before a final line break, `\s` with
+  `\x1c`-`\x1f`, `\w` without combining marks, `İ` and `ı` as `i`). A pattern Python refuses is
+  refused. They return `filters::RegexError` instead of `regex::Error`. Checked against Python's
+  `re` on 52000 random patterns and texts: the same errors, matches and first match positions.
+- **Breaking**: the `command` filter is pyrofork's: `/cmd@username` takes the account's usernames
+  (`CommandOptions::username` replaces them), `/cmdusername` and `/cmd@` work as in pyrofork, no
+  prefixes (or `""`) take commands without a prefix (they matched nothing), the arguments are split
+  as pyrofork splits them (`it's` stays one word, `\"` is a quote), `\x1c` separates, and commands
+  are Python patterns. `Command::name` is in lowercase unless the filter is case-sensitive. The
+  same as pyrofork on 26000 random commands, prefixes, usernames and texts.
 - **Breaking**: uploads and downloads run one at a time by default, as in pyrofork
   (`max_concurrent_transmissions: 1`); they all ran at once. A download keeps its turn until it
   ends or is dropped.
+- Callback queries with empty data never match `filters::callback::regex`, as in pyrofork.
 - **Breaking**: pyrorust needs Rust 1.100 or newer (it was 1.89).
 - **Breaking**: the media fields of `Message` (`photo`, `document`, `video`, `audio`, `voice`,
   `animation`, `video_note`, `sticker`, `contact`, `venue`, `todo`) are boxed, as `sender_chat`

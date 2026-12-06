@@ -227,8 +227,10 @@ impl<T> Listener<T> {
     }
 
     /// Whether the update passes its filter.
-    pub(crate) fn passes(&self, update: &T) -> bool {
-        self.filter.as_ref().is_none_or(|f| f.check(update))
+    pub(crate) fn passes(&self, client: &crate::Client, update: &T) -> bool {
+        self.filter
+            .as_ref()
+            .is_none_or(|f| f.check_with(client, update))
     }
 
     /// Answers the waiting `listen`, if it still waits: whether it did.

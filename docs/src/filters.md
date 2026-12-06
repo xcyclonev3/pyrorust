@@ -18,21 +18,31 @@ property of a message: `text`, `photo`, `private`, `group`, `channel`, `reply`,
 
 ## Text patterns
 
-`filters::regex` matches the text or caption of a message, with the syntax of the
-[`regex`](https://docs.rs/regex) crate. To read the captures, run the pattern again in the
-handler.
+`filters::regex` matches the text or caption of a message with a regular expression of
+Python's `re`, as pyrofork's: the same syntax (lookarounds, backreferences, `(?P<name>...)`,
+`\Z`, `{,n}`) and the same meaning of `$`, `\s`, `\w`, `\b` and case-insensitive matching. A
+pattern Python refuses is refused.
 
 ```rust
 {{#include ../../crates/pyrorust/tests/guide/filters.rs:regex}}
 ```
 
+pyrofork's `message.matches` is `find_matches` in the handler: the matches of a pattern of
+`compile_regex`, as Python's `finditer` gives them.
+
+```rust
+{{#include ../../crates/pyrorust/tests/guide/filters.rs:matches}}
+```
+
 ## Commands
 
-`filters::command` matches messages that start with a command: `/start`, `/help@my_bot args`.
+`filters::command` matches messages that start with a command: `/start`, `/help@my_bot args`,
+as pyrofork's. `/cmd@username` takes the account's usernames, so that a command meant for
+another bot in a group is left alone.
 [`CommandOptions`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/filters/struct.CommandOptions.html)
-sets the prefixes (`/` by default), case sensitivity, and the bot's username, so that a command
-meant for another bot in a group is left alone. In the handler, `parse_command` splits the
-command from its arguments; quoted arguments stay whole:
+sets the prefixes (`/` by default; none, or `""`, for commands without a prefix) and case
+sensitivity. pyrofork's `message.command` is `command_of` in the handler: the command, in
+lowercase unless the filter is case-sensitive, and its arguments; quoted arguments stay whole:
 
 ```rust
 {{#include ../../crates/pyrorust/tests/guide/filters.rs:command}}
@@ -62,4 +72,5 @@ Filters for other kinds of updates are in submodules:
 [`filters::callback`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/filters/callback/index.html)
 (`regex` and `data` on the button data, `user`, `chat`),
 `filters::inline_query`, `filters::pre_checkout` and `filters::story`. `Filter::new` makes
-a filter for any of them.
+a filter for any of them, and `Filter::with_client` one that also reads the client, as the
+functions of pyrofork's `filters.create` do.

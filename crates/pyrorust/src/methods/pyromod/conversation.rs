@@ -64,7 +64,7 @@ impl Drop for WaiterGuard<'_> {
 
 impl Conversations {
     /// Whether the waiter of the update's chat took it.
-    pub(super) fn take(&self, update: &Update) -> bool {
+    pub(super) fn take(&self, client: &Client, update: &Update) -> bool {
         let chat_id = match update {
             Update::NewMessage(m) if !m.outgoing => m.chat.as_ref().map(|c| c.id),
             Update::CallbackQuery(q) => q
@@ -83,10 +83,10 @@ impl Conversations {
         };
         let taken = match (&waiter.waiting, update) {
             (Waiting::Message(filter, tx), Update::NewMessage(m)) => {
-                !tx.is_closed() && filter.as_ref().is_none_or(|f| f.check(m))
+                !tx.is_closed() && filter.as_ref().is_none_or(|f| f.check_with(client, m))
             }
             (Waiting::CallbackQuery(filter, tx), Update::CallbackQuery(q)) => {
-                !tx.is_closed() && filter.as_ref().is_none_or(|f| f.check(q))
+                !tx.is_closed() && filter.as_ref().is_none_or(|f| f.check_with(client, q))
             }
             _ => false,
         };
@@ -107,7 +107,7 @@ impl Conversations {
 impl Client {
     /// The conversation handler, at the place of the first handler of group 0.
     pub(crate) fn take_conversation_update(&self, update: Option<&Update>) -> bool {
-        update.is_some_and(|u| self.inner.pyromod.conversations.take(u))
+        update.is_some_and(|u| self.inner.pyromod.conversations.take(self, u))
     }
 
     /// The id of the chat the `wait_for_*` methods wait in: an id as it is, anything else read with

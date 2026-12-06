@@ -34,6 +34,7 @@ pub mod methods;
 pub mod mime;
 pub mod nav;
 pub mod parser;
+mod python_re;
 mod reply;
 pub mod sync;
 pub mod types;

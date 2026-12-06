@@ -1,0 +1,8699 @@
+{
+"source": "Python 3.12 re.search / re.compile (pyrofork's regex filters)",
+"cases": [
+{
+"pattern": "^hi$",
+"text": "hi",
+"match": true
+},
+{
+"pattern": "^hi$",
+"text": "hi\n",
+"match": true
+},
+{
+"pattern": "^hi$",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "123",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "café",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "^hi$",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "/start",
+"match": true
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "/start 42",
+"match": true
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "/start ٤٢",
+"match": true
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "123",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "café",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "^/start(?:\\s+(\\d+))?$",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "HELLO",
+"match": true
+},
+{
+"pattern": "(?i)hello",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "123",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "café",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "(?i)hello",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "foo",
+"match": true
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "123",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "café",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "é",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "é",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "\\bfoo\\b",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "123",
+"match": true
+},
+{
+"pattern": "^\\d+$",
+"text": "١٢٣",
+"match": true
+},
+{
+"pattern": "^\\d+$",
+"text": "café",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "^\\d+$",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "^\\w+$",
+"text": "hi",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "hi\n",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "^\\w+$",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "^\\w+$",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "^\\w+$",
+"text": "HELLO",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "foo",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "foo_bar",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "123",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "١٢٣",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "café",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "Kelvin",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "KELVIN",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "İSTANBUL",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "istanbul",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "^\\w+$",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "^\\w+$",
+"text": "thanks",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "aa",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "",
+"match": false
+},
+{
+"pattern": "^\\w+$",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "^\\w+$",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "^\\w+$",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "^\\w+$",
+"text": "ab",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "aab",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "^\\w+$",
+"text": "é",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "^\\w+$",
+"text": "yes\n",
+"match": true
+},
+{
+"pattern": "^\\w+$",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "123",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "café",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "Kelvin",
+"match": true
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "KELVIN",
+"match": true
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "(?i)^kelvin$",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "123",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "café",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "İSTANBUL",
+"match": true
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "istanbul",
+"match": true
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "(?i)^istanbul$",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "123",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "café",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "hi!",
+"match": true
+},
+{
+"pattern": "hi(?=!)",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "é",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "é",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "hi(?=!)",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "123",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "café",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "no thanks",
+"match": true
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "thanks",
+"match": true
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "(?<!no)thanks",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "HELLO",
+"match": true
+},
+{
+"pattern": "(\\w)\\1",
+"text": "foo",
+"match": true
+},
+{
+"pattern": "(\\w)\\1",
+"text": "foo_bar",
+"match": true
+},
+{
+"pattern": "(\\w)\\1",
+"text": "123",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "café",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "aa",
+"match": true
+},
+{
+"pattern": "(\\w)\\1",
+"text": "",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "aab",
+"match": true
+},
+{
+"pattern": "(\\w)\\1",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "(\\w)\\1",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "^.*$",
+"text": "hi",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "hi\n",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "/start",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "/start 42",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "/start ٤٢",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "HELLO",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "foo",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "foo_bar",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "123",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "١٢٣",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "café",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "Kelvin",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "KELVIN",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "İSTANBUL",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "istanbul",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "hi!",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "no thanks",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "thanks",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "aa",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": " 　",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "\u001c",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "^.*$",
+"text": "ab",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "aab",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "x@y",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "é",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "é",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "yes\n",
+"match": true
+},
+{
+"pattern": "^.*$",
+"text": "{,2}",
+"match": true
+},
+{
+"pattern": "^\\s*$",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "123",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "café",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "",
+"match": true
+},
+{
+"pattern": "^\\s*$",
+"text": " 　",
+"match": true
+},
+{
+"pattern": "^\\s*$",
+"text": "\u001c",
+"match": true
+},
+{
+"pattern": "^\\s*$",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "^\\s*$",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "hi",
+"match": true
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "123",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "café",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "é",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "é",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "\\Ahi\\Z",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "/start 42",
+"match": true
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "/start ٤٢",
+"match": true
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "123",
+"match": true
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "١٢٣",
+"match": true
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "café",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "(?P<n>\\d+)",
+"text": "{,2}",
+"match": true
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "123",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "café",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "é",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "é",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "[[:alpha:]]+",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "foo_bar",
+"match": true
+},
+{
+"pattern": "a{,2}b",
+"text": "123",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "café",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "istanbul",
+"match": true
+},
+{
+"pattern": "a{,2}b",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "a\nb",
+"match": true
+},
+{
+"pattern": "a{,2}b",
+"text": "ab",
+"match": true
+},
+{
+"pattern": "a{,2}b",
+"text": "aab",
+"match": true
+},
+{
+"pattern": "a{,2}b",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "é",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "é",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "a{,2}b",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "123",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "café",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "x@y",
+"match": true
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "^\\S+@\\S+$",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "123",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "café",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "istanbul",
+"match": true
+},
+{
+"pattern": "(?s)a.b",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "a\nb",
+"match": true
+},
+{
+"pattern": "(?s)a.b",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "aab",
+"match": true
+},
+{
+"pattern": "(?s)a.b",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "(?s)a.b",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "123",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "café",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "a\nb",
+"match": true
+},
+{
+"pattern": "(?m)^b$",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "(?m)^b$",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "é",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "é",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "é",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "é",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "é",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "é",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "é",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "é",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "é",
+"text": "123",
+"match": false
+},
+{
+"pattern": "é",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "é",
+"text": "café",
+"match": true
+},
+{
+"pattern": "é",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "é",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "é",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "é",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "é",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "é",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "é",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "é",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "é",
+"text": "",
+"match": false
+},
+{
+"pattern": "é",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "é",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "é",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "é",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "é",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "é",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "é",
+"text": "é",
+"match": true
+},
+{
+"pattern": "é",
+"text": "é",
+"match": false
+},
+{
+"pattern": "é",
+"text": "yes\n",
+"match": false
+},
+{
+"pattern": "é",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "[\\w-]+",
+"text": "hi",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "hi\n",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "/start",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "/start 42",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "/start ٤٢",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "HELLO",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "foo",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "foo_bar",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "123",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "١٢٣",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "café",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "Kelvin",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "KELVIN",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "İSTANBUL",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "istanbul",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "hi!",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "no thanks",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "thanks",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "aa",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "",
+"match": false
+},
+{
+"pattern": "[\\w-]+",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "[\\w-]+",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "[\\w-]+",
+"text": "a\nb",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "ab",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "aab",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "x@y",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "é",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "é",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "yes\n",
+"match": true
+},
+{
+"pattern": "[\\w-]+",
+"text": "{,2}",
+"match": true
+},
+{
+"pattern": "^(yes|no)$",
+"text": "hi",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "hi\n",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "/start",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "/start 42",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "/start ٤٢",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "HELLO",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "foo",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "foo_bar",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "123",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "١٢٣",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "café",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "Kelvin",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "KELVIN",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "İSTANBUL",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "istanbul",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "hi!",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "no thanks",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "thanks",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "aa",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": " 　",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "\u001c",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "a\nb",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "ab",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "aab",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "x@y",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "é",
+"match": false
+},
+{
+"pattern": "^(yes|no)$",
+"text": "yes\n",
+"match": true
+},
+{
+"pattern": "^(yes|no)$",
+"text": "{,2}",
+"match": false
+},
+{
+"pattern": "(?m)$(?m:(?-i:}{x}(?<=\\101)\\w*?[ia]{,2})İ\\-{,2}\\S+?)[^[a_]{1,2}|(?x:[\\x1c]{2} {1,})*#{,}{{x}",
+"text": ",#ı}éI",
+"error": true
+},
+{
+"pattern": "(?i)(ı*[\\s-!-/\\d]{,2})*?(?<!\\B)",
+"text": "İ{ıbK.é",
+"error": true
+},
+{
+"pattern": "(?s)(?s:((?P=g1)+{)+?\\1a)?K{2}&*?",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?s)\\b(?=[^[](?x:ı+?(?! *?)?i-*?){,2}){,}٣?|{*#?İ{1,2}\\s*?",
+"text": "\u001ck",
+"error": true
+},
+{
+"pattern": "b{,2}(?m:a*?(?P<g1>(?x:#{,2}~{x}){,2})?~{2}){2}a{,2}b",
+"text": "kb.#b",
+"error": true
+},
+{
+"pattern": "(?im)&{2}}+(?x:}{2}(?<=#)+?\\x41{1,2})*I*",
+"text": "İKé1,#",
+"error": true
+},
+{
+"pattern": "(?s)(?m:a(\\1)*){x}(?:&+[^\\w&]*?\\-i){2}(?x:[é]i{1,}.{,}(?<![^&])){,}(?x:{{,2}(?-i: \\1{1,} *[a[]{x})+}\\B)",
+"text": "KKı\néb-İ",
+"error": true
+},
+{
+"pattern": "(?x) {1,}^[a ]{x}K",
+"text": "_ı-\u001c11é",
+"error": true
+},
+{
+"pattern": "(?im)(?<![[  ])?(?<=İ)(\\1{2}\\t+?(?:٣{x}[ ]+?){,}.)+?&+?",
+"text": "b\nIİ",
+"error": true
+},
+{
+"pattern": "(?i)(&{1,2}(?!İ*){,}\\ {,2}(?P=g1){x})é*(?x:~İ*)[ ]{1,2}",
+"text": "k ",
+"error": true
+},
+{
+"pattern": "(?im),(?=(?m:-*){,}[\\s\\s]_{x}[[-\\W]*?|a{x}\n{1,}[[\\bA-Z])+?I+?b|}٣{,}",
+"text": "I1i",
+"error": true
+},
+{
+"pattern": "(?x)\\B_\\-{1,2}(?m:[]]{1,}\\x41{2}$,{1,2}|i*?&? {,}[bbKA-Z]{1,2}){2}|_{,}[&A-Z\\S]?\\S{1,2}(?i:b+?٣*?İ{,}k){,}",
+"text": " Iié b1",
+"error": true
+},
+{
+"pattern": "(?i)~?(?P<g1>\\n{1,}[bA-Z]?(?s:,{,2}\\#_(?P=g1)?){2})+",
+"text": ".",
+"error": true
+},
+{
+"pattern": "(?x)(?:#a{x}(?P<g1>(?x:a+?)?))*?(?:[h-j0-91]\n?b{,2}|ı{,}#?ı{1,}(?P=g1){x})",
+"text": "٣.{I-Ik",
+"error": true
+},
+{
+"pattern": "İ(\\1{x}(?P=g1)ı|I_+)?\\ {,}(?:K{,2}^)+",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?ai){*}{x}(~*\\1*?(?<=[^\\d]\\b])*?)\\b|(?<=[^~\\d]]])",
+"text": "İ#.i #",
+"error": true
+},
+{
+"pattern": "(?x)(?i:\\S{2}\n{1,2}\\-+?(?s:\\A))+\\.+(?:~*)+",
+"text": "İ,._ I} ",
+"error": true
+},
+{
+"pattern": "(?s)(?:((?P<g2>\n+){,}K*?[^]*?){,2}#{x})é?(?P<g3>\\Zi+[^\\x1c_]?{){,2}\\n*",
+"text": " KK٣٣i",
+"error": true
+},
+{
+"pattern": "(?a)٣{x}(?s:\n)(?P<g1>(?P=g1){x}\\.*?$[A-Z])",
+"text": "\n,",
+"error": true
+},
+{
+"pattern": "((?P=g1)[\\b^A-Z]]+\\1{x}){1,2},+? İ{x}",
+"text": " {iiK",
+"error": true
+},
+{
+"pattern": "(?x)\n+(?-i:a+){x}b{1,2}\\Z",
+"text": "Iı}",
+"error": true
+},
+{
+"pattern": "[\\x1ca](?x:#{,})+?",
+"text": "٣K",
+"error": true
+},
+{
+"pattern": "(?ai){?ı{1,2}(?P<g1>(?=i{1,}\\1{2}\\101{x}){1,2}[\\w]){x}(ı+\\1{1,})+?",
+"text": "İK٣\u001cı.",
+"error": true
+},
+{
+"pattern": "(?ai)[-a-z\\s]{1,}(?<![^[1\\d\\s])[h-ja\\\\i]{1,2}~{x}|٣{,2}[_](?P<g1>(?x:[a]{,})?\\1{x}[\\\\!-/I\\W]{2}$)",
+"text": "bıa",
+"error": true
+},
+{
+"pattern": "(?im)b&{x}(a*)*(?P=g1)|k(?P=g1)?",
+"text": " \néé",
+"error": true
+},
+{
+"pattern": "(?x) {1,} ",
+"text": "-b}I",
+"error": true
+},
+{
+"pattern": "(?x)(?P<g1>}#{2}~|İ{,}(?!&{1,2}}{1,}\\.{2}\\D+)+\\s+(?<=#)*?){1,2}",
+"text": ".ıKk\n{\n",
+"error": true
+},
+{
+"pattern": "(?s)[^\\w]{x}\\s+[^b]{x}İ{,2}|(?=$(?<!٣)){,}(?x:$ ?1+(?-i:ı*)){2}|-{,2}(?-i:[é\\Sa]{x}){2}",
+"text": "}K}aK",
+"error": true
+},
+{
+"pattern": "b{,2}(?m:a*?(?P<g1>(?x:#{,2}~{x}){,2})?~{2}){2}a{,2}b",
+"text": "\u001c",
+"error": true
+},
+{
+"pattern": "(?x)1?\\S{2}b{1,}ı|k\\bK\\s+?|[^_\\b[](?:\n+\\S{2}){,}(?<![[]){x}I{2}",
+"text": "K,_",
+"error": true
+},
+{
+"pattern": "(?x)[^\\d-!-/]{x}ı?",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?i)[KA-Z]+?(?P<g1>(?:(?P=g1)+)}[éA-Z[]{,2})?",
+"text": "\u001c,i#",
+"error": true
+},
+{
+"pattern": "(?im)(?x:#~İ{1,}_*)1+?",
+"text": "#a11",
+"error": true
+},
+{
+"pattern": "(?a)\\b[]K~]*?[^\\\\[]|[^ia-^]{,}",
+"text": "٣_ bb",
+"error": true
+},
+{
+"pattern": "(?ai)\n+?[\\w\\S-a-z]{,2}",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?im)#{1,}[^A-Z~^\\]]?(?P<g1>(?!(?P<g2>\\ *){1,2}(?P=g1){,}({{1,2}\\W{1,}٣[\\x1c\\d]{x})*?(?=é[^\\s\\WI]{2}\\101)){x}é+?|\\W_{,2}}*(?<!ı))(?=(?x:\\.{1,2})*){x}",
+"text": "Kb.b",
+"error": true
+},
+{
+"pattern": "(?s)٣{x}&{1,2}^(?<=\\ )|(?P<g1>a\\1*){2}[Ā-Ȁ]{2}(?P<g2>(?![\\bh-j~]*[\\x1c]){1,2}){1,}I",
+"text": "ıi\u001cii}éi",
+"error": true
+},
+{
+"pattern": "(?x)(?s:[ ^\\d]{,}&(?-i:(?m: {1,2}i+\\d*1)[^aIA-Z]*[\\]][h-jh-jĀ-Ȁ^]{1,2}){2}[0-9[]{1,2})[]a-z\\\\\\x1c]i",
+"text": "}#{aİ_-a",
+"error": true
+},
+{
+"pattern": "(?x)(?!(?P<g1>(?<!\\s){1,}[0-9\\S[é]{,}){x}K{,2}(?=K{1,}(?<=٣))*#?){2}(?<=\\ ){,}٣{2}-{x}",
+"text": ",éİ",
+"error": true
+},
+{
+"pattern": "(?i)(?<!a){,2}(?=K[^Ā-Ȁ^\\w]*[\\b0-9]{,2})(?:[1](1(?P=g1)i{2})٣)*?|I*?\\D",
+"text": "._1bbK\u001c ",
+"error": true
+},
+{
+"pattern": "(?ai)ı{1,},{,}\\b&{x}|(?<=&){,2}[A-Z\\\\i\\s]{2}(?x:}?&?\\101{1,2}){1,}(?x:[\\dK^]{2}#{1,2}[a-za-z~h-j]{1,2})+|\\d{x}",
+"text": "1é}İ_1",
+"error": true
+},
+{
+"pattern": "(?ai)b{x}\\101+?[_-A-Z\\\\]{1,}.{x}",
+"text": "٣٣_#_",
+"error": true
+},
+{
+"pattern": "(?x)(?:İ*?(\\S+٣)+[^h-j]*(?=(?P=g1)+?I*)+){x} [a&\\]a]+",
+"text": "éIé 1kb-",
+"error": true
+},
+{
+"pattern": "(?x)[^\\d-!-/]{x}ı?",
+"text": "é- KK",
+"error": true
+},
+{
+"pattern": "(?i)[KA-Z]+?(?P<g1>(?:(?P=g1)+)}[éA-Z[]{,2})?",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?a)(?x:٣?#{1,2}\\s{2}\\x41){1,2}.*?",
+"text": "#",
+"error": true
+},
+{
+"pattern": "(?im)[b-\\w~]{x}",
+"text": "{b_-٣a_K",
+"error": true
+},
+{
+"pattern": "[^\\d\\x1c][^^]{1,2}(?!\\W*?(?<=~)}{,})?|(\\A\\s+\\.?(?-i:_{1,})*?){1,}~*((?P=g1){2}1İ{x})*",
+"text": "-",
+"error": true
+},
+{
+"pattern": "[^\\W[][\\bba-z[]*(?:\\D(?!.{1,2}(?x:~&*? *)+?[\\x1cI]{2})?b{x}){2}\\b",
+"text": "i1{İ II",
+"error": true
+},
+{
+"pattern": "(?<=٣){x}(#*?){,2}[0-9]|}*?(?P=g1){2}",
+"text": "_k",
+"error": true
+},
+{
+"pattern": "(?x:(?m:[Ā-Ȁ\\S!-/]? *)+?[^A-Z.\\W\\b]){,}",
+"text": "\né1 kı",
+"error": true
+},
+{
+"pattern": "(?i)(?<!a){,2}(?=K[^Ā-Ȁ^\\w]*[\\b0-9]{,2})(?:[1](1(?P=g1)i{2})٣)*?|I*?\\D",
+"text": "",
+"error": true
+},
+{
+"pattern": "[^]{1,2}(?<=I)*(?:I+?1+? {,2})*?",
+"text": "aıı{",
+"error": true
+},
+{
+"pattern": "(?x)(?=,*}+)-*?(?P<g1>[[I]{1,} +?(?i: {,}[\\x1c]\\A)+[^\\S]{,}){1,}(?P=g1)+?",
+"text": "-{\n\u001cé,{",
+"error": true
+},
+{
+"pattern": "(?m)(?x:(?s:k?\\A(?![ \\b1]+b{1,}[i\\sĀ-Ȁ~]{2})+?#){,2}٣{1,},)*?(?<= )?",
+"text": "{-\u001c.}٣,",
+"error": true
+},
+{
+"pattern": "(?a)\\.+?(?i:(.?$[^Ki]{x})+?){,}\\#(?P=g1)*",
+"text": "ı٣\n",
+"error": true
+},
+{
+"pattern": "(?x)b{,}[[\\w]{,2}i{1,}( {,})+?",
+"text": "k1i",
+"error": true
+},
+{
+"pattern": "İ|(?x:\n{2}é{,2}#{x}\\b){,2}٣{,}\\x41+?#*",
+"text": ".",
+"error": true
+},
+{
+"pattern": "(?m)[h-jé](?! +(?x:İ+?(?i:\\n{,}-{2})?\\D#)?)*",
+"text": "b{_KK1 \u001c",
+"error": true
+},
+{
+"pattern": "(?i)[^a-z]{,2}(?m:b{x}|\\B)*?٣|(?<!İ)+٣|i{2}\n{2}(\\W\\ \\.{1,})(?P=g1)*",
+"text": "-\u001cIK.K\u001c\u001c",
+"error": true
+},
+{
+"pattern": "[^]+İ{2}",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?i)[^]{1,2}",
+"text": "ı\n{a ",
+"error": true
+},
+{
+"pattern": "(?s)[^\\w]{x}\\s+[^b]{x}İ{,2}|(?=$(?<!٣)){,}(?x:$ ?1+(?-i:ı*)){2}|-{,2}(?-i:[é\\Sa]{x}){2}",
+"text": "}_}b",
+"error": true
+},
+{
+"pattern": "(?s)(?x:K+K*(?<=ı)*(?P<g1>\\1+?(?=Ii٣{1,})\n)?)\\S{,}\\Z.{1,}|[^\\\\\\W]{x}\\A\\x41{x}|k*",
+"text": "{-",
+"error": true
+},
+{
+"pattern": "(?a),{,}\\#+(?:I?(?x: +?[a-z]+-{x}.+){,}(?=k{1,}(?m:&{1,}K{2}\\D)I*)+)?{",
+"text": "..#",
+"error": true
+},
+{
+"pattern": "(?x)(?i:\\s+?\n{,2}\\x41{x}|I{1,2}(?m:İ{,}1{,})+(?m:[\\s]+k{2}İ٣{,2})?[I]{x})*?",
+"text": "K",
+"error": true
+},
+{
+"pattern": "(?x)(?s:#{2}\n{1,2}\\W*?)[^^\\Sh-j]+ +?",
+"text": "İ-I#K\u001ca ",
+"error": true
+},
+{
+"pattern": "(?x)1?\\S{2}b{1,}ı|k\\bK\\s+?|[^_\\b[](?:\n+\\S{2}){,}(?<![[]){x}I{2}",
+"text": "Kİ",
+"error": true
+},
+{
+"pattern": "\\ +?|[\\]\\s\\x1c\\S]+(.{x}İ*(?P=g1){,2})[I\\b\\x1c]?(?-i:(?P=g1)+?\\D?.)?",
+"text": "1éK#",
+"error": true
+},
+{
+"pattern": "((?<!&)+[\\b\\\\](?=[b]?\\ {1,2}(?s:i.{1,})?)+){1,2}.1+|(?P=g1){1,}k{x}",
+"text": "٣K",
+"error": true
+},
+{
+"pattern": "(?a)\\ {2}[\\x1c!-/a-zh-j]+?~{2}(?-i:(?<!\\S){1,}|\\.{2}[^]{1,2}\\A(?=é+?k){1,})+?|[\\S~]?\\b(?<![bi])|(?<=\\B)I+?(?<! )i?",
+"text": ".b",
+"error": true
+},
+{
+"pattern": "[^\\x1c-\\d]?(?s:İ{,}-+}{,}(?<=#){1,2})[^b]{x}\\S",
+"text": "İİ٣ı",
+"error": true
+},
+{
+"pattern": "(?x)[[A-ZĀ-Ȁ\\S]{,2}(?-i:\n{2}k{2}é{2}){1,}[\\s]*?İ*",
+"text": "٣٣I",
+"error": true
+},
+{
+"pattern": "(?m)_?ı\\t{x}|(?-i:[^\\S]\n\n?\\101{1,}){,}(?x:(?:&1{,2}~{x})?b{,2}#*?){1,}",
+"text": "\u001c}ı",
+"error": true
+},
+{
+"pattern": "(?a)^é+|$a[_]+,*|[K\\w\\x1ch-j]*?_(?x:}{,2}\\W+k){2}[!-/\\s-\\x1c]+",
+"text": ",1\n٣a",
+"error": true
+},
+{
+"pattern": "(?a)(?m:\n{2}(-*?(?P=g1)*[\\s]{,}(?P=g1))+?\\x41{2}|.*?[Ā-Ȁ!-/]{1,}[_\\]\\b^]?)+^",
+"text": " \nKK1",
+"error": true
+},
+{
+"pattern": "(?m)[\\\\^-A-Z]{,2}k{x}{*(?m:(?=(?s:[Ā-Ȁ h-jK]ı{,2}.*?[^1]]{x}){,}b{1,}\\x41){2}é+[\\b_A-Za-z]+?(?x:(?s:İK{,}-{1,2})*\\101{1,}){x}){1,}|(?: ){x}|[^\\W1A-Z]i+?(?=ı{1,2}}?&+){,}([é\\d]?#{1,}\\-{2}){2}",
+"text": "Ki٣-.bı1",
+"error": true
+},
+{
+"pattern": "(?im)((?-i:\\-*[Ā-Ȁ]+)*?[\\si-]{2}İ{,2}~{1,2}|\nI+?(?<!ı)*?I)b+?(?P=g1){2}",
+"text": "İ.\u001cı٣ıİ",
+"error": true
+},
+{
+"pattern": "(?x)\\ {1,2}İ{,}\n+",
+"text": "ıi",
+"error": true
+},
+{
+"pattern": "(?m)[^ \\w\\x1c]{,2}}k{1,}((?:\\-{1,2}K+?K+?){1,}\\1+?)+?",
+"text": "k.,1",
+"error": true
+},
+{
+"pattern": "(?x)I?[^]\\b]{,2}\\.{2}[^\\w_-b]?|\n*?(?:&){,2}",
+"text": "",
+"error": true
+},
+{
+"pattern": "[^]+İ{2}",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?im)((?-i:\\-*[Ā-Ȁ]+)*?[\\si-]{2}İ{,2}~{1,2}|\nI+?(?<!ı)*?I)b+?(?P=g1){2}",
+"text": "b__-#.a",
+"error": true
+},
+{
+"pattern": "[^\\b~\\S]\n{,}(?!a{1,}(?i:,[\\\\-I]{2}ı{,2}(?m:\\w?[a1h-j][\\w]\\w\\b]{1,2},){1,}){,2}٣{1,2}|\\.+(?P<g1>\\BK+?))|(?<!\n)\\1*",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?s)(?x:K+K*(?<=ı)*(?P<g1>\\1+?(?=Ii٣{1,})\n)?)\\S{,}\\Z.{1,}|[^\\\\\\W]{x}\\A\\x41{x}|k*",
+"text": "k_\u001c#",
+"error": true
+},
+{
+"pattern": "(?m)~{1,2}(?-i:((?P<g2>[1Ki]{1,2}[Ā-Ȁ\\d][i \\W]?)){2}(?P=g1){,2}}{1,})+,(?P<g3>é{x}\\D|k{,}~{1,2}[A-Z]{,}){,}",
+"text": "a#\n#",
+"error": true
+},
+{
+"pattern": "(?a)a{x}ı?[^b\\w.]?|_+?.{1,2}٣?(?:(?x:[^a-z]?\n*?\\wİ{,}){2}[\\W]*}{x}ı)+?",
+"text": "_",
+"error": true
+},
+{
+"pattern": "(?<=٣){x}(#*?){,2}[0-9]|}*?(?P=g1){2}",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?m)(?:.+?\\w+(?:(?:k{,}\\n*?1{1,})&{x}){,}~{,}){1,2}(.*(?P=g1)*[h-j\\b]?){1,2}",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?ai),é+?\\#*?(?x: *(?s:[h-j\\ba-z]*?){2}K{1,2}(?:(?-i:{{x})?[A-Za-z]Ā-Ȁ]{,2}(?:,*-{,}K_*)K)*|\\t?)*?",
+"text": "}\n",
+"error": true
+},
+{
+"pattern": "(?a)\\#{x}[\\w1]ı(?x:K*?#{x},{1,2}){x}",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?a)[~K\\S]a(?P<g1>\\ {,}\\1(?!İ?İ{2} *)){,2}_",
+"text": "ib-.KK",
+"error": true
+},
+{
+"pattern": "([^]*?){,2}",
+"text": "٣İbk-",
+"error": true
+},
+{
+"pattern": "(?x)i{2}(İ{1,}(?:#+ *K*\\s{2}){x}[-b\\wb]{,}~|[^&\\W]*)?I",
+"text": "٣#-KéK,,",
+"error": true
+},
+{
+"pattern": "(?s)\\S{1,2}(?x:\\-*?#{x}İ{1,}İ*)?",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?a)(?-i:(?x:[^\\S-1]*?\\n{,2}){1,}\\n*İ+?[^\\s]{1,2})+(?x:\\s+?#?(?<=\\t)+?\\x41{,2}){1,}",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?x)1?\\S{2}b{1,}ı|k\\bK\\s+?|[^_\\b[](?:\n+\\S{2}){,}(?<![[]){x}I{2}",
+"text": "",
+"error": true
+},
+{
+"pattern": "$[^\\w]+(?=(?i:(?x:İ*#I+?)_?(?-i:&[0-9i][^A-Z]*?٣{2}){2}_{,2}){,2}\\101{,2}é{1,}){1,2}",
+"text": "İ_",
+"error": true
+},
+{
+"pattern": "(?x)(?-i:K{1,2}(?i:(?m:-{1,}1{1,}\\t+)\\.+?\n{,2}#)){,}\\A",
+"text": "KI",
+"error": true
+},
+{
+"pattern": "(?i)(?<![^h-j~])?[1\\w\\b](?!(?x:\\ ?1+?(?<=}){1,}[1\\x1c]{1,2}){1,}[\\Sh-j-]{1,2}){x}|[^]|^_?\\-(?<! ){2}",
+"text": "Ki",
+"error": true
+},
+{
+"pattern": "(?x)(?<!\\x41)(?=(?s:İ* {1,}[^b]*[bh-j]{,2}){,}| {1,2})[Ka-z&\\x1c]",
+"text": "éi.aiı_",
+"error": true
+},
+{
+"pattern": "(?m)[^ \\w\\x1c]{,2}}k{1,}((?:\\-{1,2}K+?K+?){1,}\\1+?)+?",
+"text": ".",
+"error": true
+},
+{
+"pattern": "(?im)(?<![[  ])?(?<=İ)(\\1{2}\\t+?(?:٣{x}[ ]+?){,}.)+?&+?",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?m)(?x:.{,}(?m: {2}#+{{1,}\\x41*?){,}\\d{2})+?\n{,}",
+"text": "#İaiı٣",
+"error": true
+},
+{
+"pattern": "(?a)i+(\\né{1,2}){1,2}|(?x:[\\sK\\da-z]{x}\\x41{1,}İ^)+_{1,}(?P=g1){x}[^_^A-Z]+|\\Z",
+"text": "ıı.٣K",
+"error": true
+},
+{
+"pattern": "(?im)\\.*[Ā-Ȁ\\w]b]{,2}(?<!\\b)*|k(?x:(?<!a)+?\n?i+?)*?",
+"text": "\u001cik-#i٣b",
+"error": true
+},
+{
+"pattern": "(?s)(?P<g1>\\#(?P=g1){1,2})?|k{1,}\n{2}",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?a)\\#{1,}İ*(?x:[^])(?-i:\\w{x}){x}",
+"text": "-I_",
+"error": true
+},
+{
+"pattern": "(?x:(?=\\n$İ*?(?<!\\W){1,2})|\\s{2}[^\\]\\s]{x}(?P<g1>ı+?)*){x}(?x:[\\b\\W\\].]{,2}\\1*?}{2}İ|(?:}{2}-+1{,}ı+)*?\n*?)*?",
+"text": "a",
+"error": true
+},
+{
+"pattern": "(?im)(?P<g1>(?!(?i:}+?[a-za\\d1]?){x}){,}(?=#{,2}k?){,}){,}|(?s:(?<=#)+i[b\\b\\x1c]?)?(?s:^[1\\S-\\\\](?P<g2>~{,}{{1,2}&{1,2}\\t{2}))(?m:(?s:}\\w{2}[\\S]?a{2}){,2}){,}1|(?s:[1\\b]~{2}){1,2}[\\]h-j]+?(?m:\\B\\D+[\\d&]*){2}",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?x:&?[.]{,}(?-i:[0-9h-j A-Z]*?(?x:[\\S]?[K\\Wié]{1,2}.){,2}(?x:[\\x1c-K]+[^0-9-\\d]{1,}\n{,2}[b]{2}){1,}){1,2}b){1,}",
+"text": "Iı1",
+"error": true
+},
+{
+"pattern": "[é][]? \\#(?x:&*?\\S_{1,}\\W)",
+"text": ".é",
+"error": true
+},
+{
+"pattern": "(?i)(\\B[^K]|\\1*?İ)+?$\\A",
+"text": "٣",
+"error": true
+},
+{
+"pattern": "(\\1{2}K{1,2}(?s:#{1,}(?<!\\n){,2})+?){2}",
+"text": "KaI",
+"error": true
+},
+{
+"pattern": "(?im)(?x:~(?P<g1>i+?\\1?)I+?(?=\\w{x}){,})(?P=g1){2}",
+"text": "{٣KI\n\u001c1é",
+"error": true
+},
+{
+"pattern": "(?ai){{2}((?<![^\\]])+[\\W.^I]{1,}(?<=\\s)[!-/h-j\\]]{1,2}){1,2}(?P=g1){2}",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?ai)(?P<g1>(?<=\\t){2}(?<=[ b])?[éA-Z]{1,}(?P=g1){x}){,}",
+"text": "İ\u001c1Iİ",
+"error": true
+},
+{
+"pattern": "(?m)(?P<g1>(?x:\\101*?){x}(?:\\1+?_+?(?P=g1)*?(?x:é+ı+?I*?)){,2}[\\S]*a{2})+?[bh-j1é]{1,}[\\wI]",
+"text": ",,#",
+"error": true
+},
+{
+"pattern": "(?m)&{,}(?-i:(\\101(?P=g1){,2})+\\.\\1)*~|[\\bĀ-Ȁ\\w]*?\\#+.{,2}",
+"text": ". .-",
+"error": true
+},
+{
+"pattern": "(?x)K*[Ā-Ȁ]{,}|(?P<g1>\\1?}{x}){,2}K\\-{x}٣{1,}|[^1&\\x1cé](?P<g2>٣{x})+",
+"text": " -",
+"error": true
+},
+{
+"pattern": "(?s)[a-1]+(?x:\\AI+?\\x41*1){1,}[^1]{,}\\101{1,2}",
+"text": ",iİ",
+"error": true
+},
+{
+"pattern": "(?i)(?P<g1>(?:\\1{,2})*?b(?:٣*?[\\x1cA-Z&a]+?)+?i*?){,2}k\\1*?(?:\\s{1,}[&]\\B)|(?<=\\S)",
+"text": "K-",
+"error": true
+},
+{
+"pattern": "b+?İ|[\\w]*?\\D+\\S{x} {,2}|(?=٣+?-{2},{,2}[^\\x1cĀ-Ȁ1])*?(?x:\n{2}1+?[0-9[K~]+[\\x1c^]*?)*?",
+"text": "٣٣ı",
+"error": true
+},
+{
+"pattern": "(?=\\w?k*?){1,}\\B(\\#?\\1+.{x}){,}",
+"text": "_Kİ_İ_",
+"error": true
+},
+{
+"pattern": "(?x)\n+(?-i:a+){x}b{1,2}\\Z",
+"text": "\n#I#,.-.",
+"error": true
+},
+{
+"pattern": "{{,2}I{1,}|{{1,2}~{,2}(?<=[^\\w-i])+(?x:#*?K+?(?-i:K+)+k{,}){1,2}|(?i:[\\\\]éé\\x41*){1,2}.[^i\\w.^]{,}i*?",
+"text": "i_",
+"error": true
+},
+{
+"pattern": "(?x)1?\\S{2}b{1,}ı|k\\bK\\s+?|[^_\\b[](?:\n+\\S{2}){,}(?<![[]){x}I{2}",
+"text": "ıK}İaI",
+"error": true
+},
+{
+"pattern": "(?x)K*[Ā-Ȁ]{,}|(?P<g1>\\1?}{x}){,2}K\\-{x}٣{1,}|[^1&\\x1cé](?P<g2>٣{x})+",
+"text": "{",
+"error": true
+},
+{
+"pattern": "(?x)I{,2}|.{1,2}(?i:}{1,2}\\s+(?P<g1> *}{x}[]\\S\\W\\\\]{x}1{2})*?){1,}",
+"text": "İ-Kb",
+"error": true
+},
+{
+"pattern": "(?x)[i].]{x}[\\s]*?(?:(?m:I{1,} }*?.{,2})*?~+ {1,2}$)+",
+"text": "a_İ,\u001cIı",
+"error": true
+},
+{
+"pattern": "(?im)\\Z(?!İ{,2}(?P<g1>(?m:\\.*{{1,}_+i?){,}\\1){,}[\\S\\w\\WĀ-Ȁ]+k*?){2}[^1]{,2}\\b|[ia-z\\S]\\Bı+?(?!(?P<g2>\\ {,}){,}){2}",
+"text": "i\u001c",
+"error": true
+},
+{
+"pattern": "(?s)\\S{1,2}(?x:\\-*?#{x}İ{1,}İ*)?",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?m)\\A(?x:I*b* {1,2}){1,2}\\B",
+"text": "kİ",
+"error": true
+},
+{
+"pattern": "(?x)i{2}(İ{1,}(?:#+ *K*\\s{2}){x}[-b\\wb]{,}~|[^&\\W]*)?I",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?s)((?-i:(?P=g1){x}[_][^\\b]{x}_{1,})*?[i\\w]\n{1,}٣){x}.{1,}\\ |(?<=ı)}{1,}",
+"text": "bi٣,",
+"error": true
+},
+{
+"pattern": "(?x)\n+(?-i:a+){x}b{1,2}\\Z",
+"text": "",
+"error": true
+},
+{
+"pattern": "(?!k*[^\\x1c\\S[\\b]{x}\\ {1,}\\.{1,2})(?x:\\n+?\\.?\\ *? +?|\\101{,}(?-i:~+\\-{1,}\\S{,})*?\\S{x}){1,}}{,2}",
+"text": "Iaabb٣\u001cı",
+"error": true
+},
+{
+"pattern": "(?i)[].h-jI]+|(b?){,}(?P=g1){x},?",
+"text": "1,",
+"error": true
+},
+{
+"pattern": "(?x) {1,2}(?!-[\\W0-9\\\\]İ{2}\n{,})+?(?<!K){,2}",
+"text": "_\n\n}ıb{I",
+"error": true
+},
+{
+"pattern": "(?m)~{1,2}(?-i:((?P<g2>[1Ki]{1,2}[Ā-Ȁ\\d][i \\W]?)){2}(?P=g1){,2}}{1,})+,(?P<g3>é{x}\\D|k{,}~{1,2}[A-Z]{,}){,}",
+"text": ",",
+"error": true
+},
+{
+"pattern": "(?x)\\101?\n{2}",
+"text": "a\u001c#ı\n",
+"error": true
+},
+{
+"pattern": "(?im).*(?s:[^a-z]{2}ı{1,}\\-+(?m:[a_-!-/]{x}(?!\\b~{1,2}){,2}){,2}){1,2}[!-/A-Z0-90-9]1{2}",
+"text": "_Ké",
+"error": true
+},
+{
+"pattern": "(?im)1+1{2}(\\101(?P=g1){,}[\\sa]{,2},*?){2}",
+"text": "-#éKbi",
+"error": true
+},
+{
+"pattern": "İ|(?x:\n{2}é{,2}#{x}\\b){,2}٣{,}\\x41+?#*",
+"text": "_k}ık.\n",
+"error": true
+},
+{
+"pattern": "(?i)\\B(?x:(?m:1{,2}(?<!\\b)( +?}{x}i){,}){1,}(?=,\\D{1,}).+?)+{{,2}|{{,}\\d(?P=g1){1,2}",
+"text": "Kb#ı,-",
+"error": true
+},
+{
+"pattern": "(?x)k+\n{2}k{2}(?i:[\\S]*?a{1,2}){1,2}",
+"text": "1I {\u001cK",
+"error": true
+},
+{
+"pattern": "(?m)\\A(?x:I*b* {1,2}){1,2}\\B",
+"text": "1kK\nK_-b",
+"error": true
+},
+{
+"pattern": "(_+|(?<=\n).)*(?P=g1)*?",
+"text": "Ka,b",
+"error": true
+},
+{
+"pattern": "^|[\\wI]{1,}({{1,2}}+(?P<g2>[.]{,} {,2}){1,})#*?(?P=g1){,2}|.\\A\\D{1,}(?!İ*İ{x})",
+"text": "-}I_é-I}",
+"error": true
+},
+{
+"pattern": "(?ai)[^I-]+?(?x:(?-i:[\\S\\\\]+?^#*?){2}İ*\\n{1,}k{2}|[aA-Z.]*?){,2}~{x}[\\b\\w\\W\\w]*?",
+"text": "٣K",
+"error": true
+},
+{
+"pattern": "[^\\]]{2}(\\t{,2}[\\\\\\x1c](?m:(?={{,}{)*?(?<!.)*?)*?)+?_{2}|&{1,}|٣\né+I+?",
+"text": "é}aaé",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)(?<=[0-9I0-9]])*?",
+"text": " a1\u001cK,K",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "I{,}\\B|[\\]]\\\\&]*?(?<=})(?<=K){1,2}",
+"text": "٣Kia",
+"match": true,
+"first": [
+1,
+1
+]
+},
+{
+"pattern": "(?i)[\\s&]{,2}\\B[^-\\]A-Z]+?}{,}",
+"text": "_i\u001c.\n.1",
+"match": true,
+"first": [
+2,
+4
+]
+},
+{
+"pattern": "\nK",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)\\Z(?<!\\b){,2}",
+"text": "a",
+"match": true,
+"first": [
+1,
+1
+]
+},
+{
+"pattern": "(?m)(?=b{,}I)(?<!é)+[^\\w-]{1,} |İ\\W{,2}",
+"text": "_",
+"match": false,
+"first": null
+},
+{
+"pattern": "ı*(?:#{1,}){,}(?=1*?)?[.\\b.]{1,}|(?=[^\\d\\s]{x}(?s:K[^!-/]{2}) {2}_*){1,2}(?=İ?[\\d!-/Ib]{2}\\B[^0-9A-Za1]+?){x}",
+"text": "k İ",
+"match": false,
+"first": null
+},
+{
+"pattern": "{+_*?",
+"text": "#_b{ 1",
+"match": true,
+"first": [
+3,
+4
+]
+},
+{
+"pattern": "\n{2}~~{2}",
+"text": "1\nk{İ}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)b+?",
+"text": "é_Kı\n٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "٣*?\\.{x}|ı{1,2}{\\x41(?-i:-+?[a-za](?-i:\\w*\\#+\\s){1,})",
+"text": "1b{,é-",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)İ+?(?-i:1\\A|&+[K_\\W\\b]*İ+\\W+)",
+"text": "ı}-é#٣ı1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)[^h-j\\WI]{,2}(?<=İ)\\s+?",
+"text": "{٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?-i:{,{,}){1,}{+?",
+"text": "٣ı.K#",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im){*?|k{2}[ba],(?<!İ)",
+"text": "ia{",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m)b[^h-jĀ-Ȁ]*?[é&~]*(?!I{1,2})",
+"text": "}ı#İ#-",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)\\.+1{1,}\\w",
+"text": ".",
+"match": false,
+"first": null
+},
+{
+"pattern": "[\\dh-j\\S]{2} ?",
+"text": ",{",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "(?im)}+(?P<g1>é{1,}(?P<g2>-*[^\\]I \\d](?<=K)}{1,2})[\\\\]~]*){,}(?!(?=é+(?![\\bI1\\W]+?ı\\n*\\b)+?){2}(?P=g1)+&)",
+"text": ",٣a{{Ka ",
+"match": false,
+"first": null
+},
+{
+"pattern": "k\\101*[\\b[]",
+"text": " \u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)\\#{2}1(?!\\101{,}k[\\SA-Z]*a{x}){,2}",
+"text": "k#i}i-b ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)a{2}(?<![1])?",
+"text": "_kı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s:(?<!İ)\\B){,}\n{2}",
+"text": "İ{kKK٣٣I",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)[a]{x} +?",
+"text": "é é",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)(?-i:\\n(?:(?<!-)*\n#+?[^i\\\\i]{2}){,2}\\-+\\ +?){,}",
+"text": "\u001c",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m)K+",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?<=\\ )+",
+"text": "{Ikib1é",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)\n+",
+"text": "K1 {",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m){{x}(?s:{+?.{x}[\\bé]+\\s*)+?é",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)$",
+"text": "Ké b{\n{",
+"match": true,
+"first": [
+7,
+7
+]
+},
+{
+"pattern": "~[Ā-Ȁ]*?\\t}",
+"text": "ı ",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\.(?<!,)?",
+"text": "İ#, \n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)[~!-/h-j.]+٣?\n{1,}|(?!i{x}k+[!-/\\w_h-j]?){,2}[a-z\\x1c]{x}1k+?",
+"text": "-éé 1Kı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)a&{2}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?x:k+_(?<=[^\\\\A-Z])+k+)+?",
+"text": "é}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?!(?=é)+)",
+"text": "a",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "I{,2}\\b",
+"text": "İ",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "_{1,2}k{x}$",
+"text": "\u001c-K#",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)(?!&{,}(?![h-j\\db]?{{1,2}\\n{1,})+(?:}*(?m:\\s\\B)?İ-{2}){,})_{1,2}1{x}İ|[_\\b-\\b](?<!\\x41)*[^&]",
+"text": "\u001c\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)k+?a?(?<=I){1,2}",
+"text": "b.{ıK",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)é{1,}(?<=I){x}",
+"text": "b-",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?<!é)#+?(?i:\\-+?|\\n+1k{2}){1,2}",
+"text": "K",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?<=é)~{,}}{,}İ+?",
+"text": "}I.#_",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s){{2}\n?\\D{1,2} *",
+"text": "\nİ",
+"match": false,
+"first": null
+},
+{
+"pattern": "[\\b0-9~]* {,}k{2}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "_\\.{2}[^a]\\sa]+?\\101",
+"text": "ik",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?<=\\D)+-|[\\Wa]{1,2}İ{x}",
+"text": "}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)[^1b.K]+[^b\\W\\]]{,2}\\w+ |_{,}(?P<g1>_+?){1,}",
+"text": "\n,I#K_",
+"match": true,
+"first": [
+5,
+6
+]
+},
+{
+"pattern": "{{,2}\\s+K+?İ{2}",
+"text": "\n٣_bK-İi",
+"match": false,
+"first": null
+},
+{
+"pattern": "_{2}",
+"text": "{",
+"match": false,
+"first": null
+},
+{
+"pattern": "-+?٣{2}",
+"text": " ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)(?P<g1>(?i:[Ā-Ȁ\\w\\w]]K{,}){2}k{1,2}\\ZK)~*?}[\\SI\\s]{2}|[_I~]{,2}(?P<g2>(?P=g1){1,2}\\1*İ{1,2}){2}(?:ı{1,}}{x}a{2})?k{1,}|İ{x}",
+"text": "_a{I,{ı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)(?!-*?\\S{x}(?i:(?m:\\.{1,}ı{1,2}){,2})){,}1*?_{,}",
+"text": "}\u001cİi-İ",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?ai)}{1,2}(?:$٣*){1,}٣+|[^\\w\\s]\n{,2}(?m:(?=-{1,}\\ *?K){x})*",
+"text": "\nII k ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)}+",
+"text": "1,İ_ıkİK",
+"match": false,
+"first": null
+},
+{
+"pattern": "é{2}[_\\w]+\\.*|\n{x}(?:[A-Z\\\\b]{2}})[!-/0-9\\d]+?",
+"text": "_İib\u001cK\né",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)\n*|\\#{2}",
+"text": "٣é",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?i)(?![^h-j\\\\1\\]]{,})",
+"text": "#{٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)\n*\\t+",
+"text": "٣K1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)[^~\\w]\\w[\\]]*?",
+"text": "ééı٣K}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)$[~]{,2}b*?|(?s:k{,}.{x}\\d+-+?){1,2}(?i:I{,2}\\n{,2}){,}[h-jia]*?[\\d\\b\\w]+",
+"text": "ı",
+"match": true,
+"first": [
+1,
+1
+]
+},
+{
+"pattern": "(?x)(?i:\\#{,2}_[a-z\\b\\W]*(?m:{*?&{,})|\\w*?){,2}i{2}1*?(?s:{+?)+",
+"text": "#_{1٣İ-",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\#{1,}(~?)*",
+"text": "#},_I٣ ",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?m)(?m:\\s+[-]{1,2}k{1,2}\\.+)*?\n{x}[^\\b\\d\\x1c]*?",
+"text": "-_Iaé",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)[^-\\w]*İ{1,2}",
+"text": "İ\n#i#İı1",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?i)é+?(?<= )*?[\\w&](?<!\\t){2}",
+"text": "b-\u001c1##{",
+"match": false,
+"first": null
+},
+{
+"pattern": "\n?(?:a{,}İ?[A-Za]{,}){,2}[I\\S\\d]{2}|٣+&+?~{1,2}",
+"text": "\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)\\b[^h-j[[]*?_ı+",
+"text": "\u001ckb1 1 ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)\\ {x}",
+"text": "ı,k.",
+"match": false,
+"first": null
+},
+{
+"pattern": "[b1\\b]{,2}[\\\\_]+i+?-{x}",
+"text": ",a#",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\wb?\n*?",
+"text": "k.#Ii.",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?ai)(?s:(?:[\\\\\\s]+?[i]{,2}#{1,2}(?<=\\b){,}){,})I\\S*",
+"text": "ııİKİ#\u001c#",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\-{1,2}\\n{x}٣(?i:1{1,2}K(?-i:([^\\W\\W\\s~]*?\\#\\-{x}){,}[^-]+?)*|1{1,}٣{1,})|\\101k{,}ı{x}\\S{2}",
+"text": "\n{i#",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)1{,2}",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "[I]é]{1,2},{2}\\Z",
+"text": "İ,",
+"match": false,
+"first": null
+},
+{
+"pattern": "_+?[_\\x1c[.]{,}~{,2} {1,}",
+"text": "i1}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im){*?&{,}[^-]{,2}",
+"text": "__a\u001c{.",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "(?x)(?!é{,})?é*?a{2}I{,2}",
+"text": "{\u001c\u001cI",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)\\S+(?<=[K!-/])*é?",
+"text": "K#",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "(?m).{x}İ#?",
+"text": "\u001cIb b.",
+"match": false,
+"first": null
+},
+{
+"pattern": "٣&{x}|b{1,2}(?!(?s:İ+?K?[\\b\\W][A-Z]{,2}).*\\s+ {1,})+?\\#{1,}[b&]",
+"text": "ı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)ı{x}[^[]+[Ā-Ȁ\\S\\S-]|\\.\\.{2}[^A-Zbi]*?1*",
+"text": "éKı.٣-Ka",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m).{1,}(?x:&\\#+){,2}\\n",
+"text": ",{{b,",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)(?<=a)+?(٣{1,}a*İ{1,}[^\\\\K]{1,2}){,}",
+"text": "KK.1b}.",
+"match": false,
+"first": null
+},
+{
+"pattern": "İ{,2}[^!-/[]*,?[^1]?",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "\\S?\\Z",
+"text": "K\u001c Kk#",
+"match": true,
+"first": [
+5,
+6
+]
+},
+{
+"pattern": "(?ai)1#{1,}\n?I*",
+"text": "ib\n}\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)(?x:٣{,}) ?é{2}[\\\\a-zI]*",
+"text": "ık",
+"match": false,
+"first": null
+},
+{
+"pattern": "[^h-jI\\]]",
+"text": "#",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "}*?.+?\\x41{2}[[_\\ba]",
+"text": "._",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)~{x}é{1,2}\\Zı{,}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "[^bh-j]]?",
+"text": "#K\u001c",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?x)K(?-i:{\\d){2}b*(?m:k *?)*?",
+"text": "}I_}_é,",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)&{1,}(?<=K){,}(?m:K{2}\\Z\\Z)*?K?",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\W",
+"text": "k",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)(?i:\\.*K)+?k{,}|(?<=[\\S\\dé ]){1,2}{{,2}(?-i:[^a-z\\\\\\x1c\\d]{,2}){,}",
+"text": "1ék.}}bk",
+"match": true,
+"first": [
+1,
+2
+]
+},
+{
+"pattern": "(?a)(?<!\\W){1,}",
+"text": "11bİé_bK",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?x:i\\S{,})+[\\\\]{1,}1{1,2}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?-i:\\w{1,}(?:\\w{,}[ ](\\ *?İ{x}İ+?))+$)*?{+",
+"text": "ı_{{iİkI",
+"match": true,
+"first": [
+2,
+4
+]
+},
+{
+"pattern": "(?x)(?i:\\#{,2}_[a-z\\b\\W]*(?m:{*?&{,})|\\w*?){,2}i{2}1*?(?s:{+?)+",
+"text": "\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\A[.]\\\\]*İ{1,2}|\\W{,}1{2}",
+"text": "#\u001c-٣,٣I}",
+"match": false,
+"first": null
+},
+{
+"pattern": "~",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)[h-jIa-z!-/]{1,}",
+"text": "..\u001c.i",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "\\ {1,}|[[\\wK.]{1,}",
+"text": "K1 _ ",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "K{,2}|[^\\d1]{x}1+?",
+"text": "#b\u001c#",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?i)\\Z1{2}(?!&{1,}(I)+?\\A){1,2}[&]?|\\x41{1,2}\\ {1,}_+\\1*?",
+"text": ".i",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)\\w,*?",
+"text": "ak\u001cé",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?s)(?x:I{1,}\\t*?){1,}",
+"text": " b_{K",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)٣+|(?P<g1>(?m:[i\\\\a-z\\s]+?k*İ{1,}I{1,})+\\s){1,2}}{,2}[^Ā-Ȁ]",
+"text": "1K-",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)(?<=[I])*(?=\\.{x}b*\\-{x}_){2}é+?",
+"text": "٣}ıI}i_٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)\n(?-i:\\b)+?{{x}\\t|}{1,2}kİ{,}(?=\\.*?(?=k?ı+ ))?",
+"text": "Ké _I{b.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?m:[\\d]+?\\A)*$",
+"text": ",ii\n.\n{",
+"match": true,
+"first": [
+3,
+3
+]
+},
+{
+"pattern": "(?m)[^\\\\]{x}[a]*\\d[&0-9!-/]{2}",
+"text": "-",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)(?P<g1>[Ia\\]_]{,}\\s{1,2}(?m:K+?[A-ZA-Z]]{1,})*?)[a-z~\\W ]*?#I*",
+"text": "٣  b1kI",
+"match": false,
+"first": null
+},
+{
+"pattern": "İ+?(?x:}|-{x}İ{1,}){,2}",
+"text": ",}a,aK",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\B",
+"text": "- b",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?-i:[_K]A-Z]){2}[\\x1c!-/!-/!-/]}{,}",
+"text": "_ıkİ1\u001cki",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)#+|i{1,}",
+"text": "ı{#K",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "_{1,}1&b+",
+"text": "ki_",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?<=\\ )+",
+"text": "_\u001c.\n#\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai),*(?-i:(?-i:\\x41{1,} *)+(?!\\n{2}[^\\d]{1,}(?<!#){x})\\s+)*?",
+"text": ".ıİı",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?s).*?_+?",
+"text": "ı.٣{ı1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im).+?\n{2} {2}[^a-zA-Z]+",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "ı~{1,}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)a(?<=\\D){1,},{1,2}(?P<g1>_* \\-*(\\d{2}&+?[b\\s\\x1c-][h-j\\S~~]?){1,2}|&+){1,}",
+"text": " bI._İ,",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)\\-{1,}\\-?I+?",
+"text": "ıKı-#ı#_",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)~{,}\\-*?}{2}|\\x41+,{2}\\t*?I+?|\\Ak{x}",
+"text": ",\u001c{-i1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)[^I!-/b]{x}[0-9\\x1ca-z ]*|İ{1,}}{1,}\n{,}\\t{1,}",
+"text": "\u001cé\n\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)\\D+(?<!b)?[-K]{2}\\b",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a) {x}.{1,}k{1,2}",
+"text": "İ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)ı\\t\\D*(?<!,)|\\w*\\n{x}(,{,2}(?i:[1][^!-/!-/]{1,2}ı{x})+?){1,}\\x41",
+"text": "é#k-",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?<!İ){,2}[]i\\s1]{,}",
+"text": "bK",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?i)\\-{,2}",
+"text": "٣\u001cK",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m)(?=~|i\n{x}[^]Kh-j]{2}_)?_*?1{2}ı+?",
+"text": "a\nb",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)\\#_?",
+"text": "1Ki1I{",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)(?i:ı{1,}){,2}kk{2}I?",
+"text": "ékİ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)(?P<g1>([\\dbb]))+|,{x}[^Ā-Ȁ1]{,}(?P=g1)*(?<=ı)+",
+"text": "٣.-İé #é",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?x)\\D*(?<!\n){,}&\\t",
+"text": "a_,}.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)\\S*K?[^ ](?i:K(?s:\\B\\S*?-&+)b[&Ā-Ȁ ]){,}",
+"text": "\nI",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?m)K{x}\\W{,}|~?\\-+|(?=\\t{1,}\\ [K\\x1c]?){,2}K{1,} *a+",
+"text": "\nk{",
+"match": false,
+"first": null
+},
+{
+"pattern": "[^\\w \\\\\\W]{1,2}^{|b{1,}k{2} {1,}(?:\\B[I\\W\\w]{2}~?)",
+"text": "I",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i) {,}&",
+"text": "{",
+"match": false,
+"first": null
+},
+{
+"pattern": "&}(?:.{1,2}[^]b]{,2}[^a-ziĀ-Ȁ\\W]{x})İ",
+"text": "#I-\u001c{\u001cI",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)K\\W?#{x}\\Z",
+"text": "é1\u001c1,\u001c\n{",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)K{1,2}İ",
+"text": "_",
+"match": false,
+"first": null
+},
+{
+"pattern": "[^A-Z-\\x1c\\S]",
+"text": "k1İk#_",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)(?x:\\ba+?[\\W\\d[]{2}(?:,{x}.\\.{1,}\n{x})+?|(?s:\\s{,2}[\\]-]{1,}){x}i{,}b+)",
+"text": "{ı{ıK,ı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)[\\b[\\s]{1,}(?P<g1>(?=(?!{~?\\S*)+?[^b_1]+?){2}[^&\\W\\w]kb{,}){2}|[éiĀ-Ȁ]{,2}\\1{2}ı|a{x}\\b",
+"text": "I,1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)#{2}([\\s\\S\\b]*){,2}",
+"text": "{",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)[_h-j]{2}\\t{,}ı",
+"text": "{ıİ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im) {1,}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)İ{x}é{1,2}(?<!\\S){2}",
+"text": "}İ\n\u001c{.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)}*",
+"text": "\nb_",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "٣{1,}|\n",
+"text": "İKé{",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)(?<=[ \\x1c_a-z])?",
+"text": "éK",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?s)\\Z",
+"text": "Ki ##",
+"match": true,
+"first": [
+5,
+5
+]
+},
+{
+"pattern": "(?ai)k{x}(?:I?\n{2}|\\x41{,}\\Z٣){1,}\\s",
+"text": "ı1İ}{aİ-",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)\n{1,2}é*?İ",
+"text": "_\u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)\n_{2}a+?|i{x}b\\n{,}é{1,}|٣+?",
+"text": "#1\u001cı_,İ.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?:(?=I+K,){,2}(k{,}){1,2}{*[b]_]{x}|{*\\#*[i]{x}){,}(?<=-){1,}",
+"text": "kk-",
+"match": true,
+"first": [
+3,
+3
+]
+},
+{
+"pattern": "(?i:b{2}(?<=٣)\\B)?\\S{,2}",
+"text": "#\n#a_ \u001c_",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "[ K]{1,2}(?P<g1>k{,2}\\w{1,2})?[\\s\\W]{,}",
+"text": "kı",
+"match": false,
+"first": null
+},
+{
+"pattern": ".+\\w(?:k[\\\\Ā-Ȁ])\\s{1,2}",
+"text": " ı{a1}1b",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)[^\\S]{,}(?m:i{2}[\\W].i]\\w{,})*",
+"text": "-",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?x)#+?",
+"text": "\u001c\u001c٣",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m)&{,2}",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m)\\W*",
+"text": "K\n#bİ,K}",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?x)\\s,*?\\.{x}",
+"text": "_",
+"match": false,
+"first": null
+},
+{
+"pattern": ",{x}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)(?-i:..+[A-Z]{1,2}i)(?:-{,2}[!-/]{,2}\\t\\.)*1+",
+"text": "iIKKı",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\.ba{,2}[-]",
+"text": "IK\u001cb",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)\\s{,}٣",
+"text": ",bba",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)#+\n?",
+"text": "K11İ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a).",
+"text": "a_b_1{",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?i)é",
+"text": "bK",
+"match": false,
+"first": null
+},
+{
+"pattern": "}~{,2}",
+"text": "1٣ }1éi",
+"match": true,
+"first": [
+3,
+4
+]
+},
+{
+"pattern": "(?im)\\w{1,2}[\\x1c\\wa]^#",
+"text": "#-K_,",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)_{1,2}\\W{x}((?=[\\]\\W\\sh-j]+(?-i:\\#{1,}[Ā-Ȁ1&b]ı+?)?)+[\\\\_  ]?(?s:K?)?){1,2}",
+"text": "}}i 1_#.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)1Ib{x}",
+"text": "Kk.,a\u001cı,",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m){*&",
+"text": "é٣\u001cKkIaa",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)^(?P<g1>[0-9\\S\\x1c!-/]{1,2}I+[K1]+.{x}){2}|i+?(?i:\\s{2}(?![]\\WI~]*\\d?٣{1,2})?K){1,2}K{,2}",
+"text": "İ.{{ıı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)[\\S&é\\S]}{,2}\\101{,2}[[1]{2}",
+"text": "a{i_}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)(?<!,){,}{+٣",
+"text": ", a.}a{",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)\\.{,}|(?!1*?\\s}+)+?İ?",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?<!}){,}|k\\B\\s+?",
+"text": "İ 1#İ",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m)[~a-z]]İ{,}K?",
+"text": ",1İa#aK",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)I(?<=\\w){,} {,2}(?=\\-{1,2}#+a*?)+?",
+"text": "b-\n٣K,",
+"match": false,
+"first": null
+},
+{
+"pattern": "k{x}(?:\\.)?~{2}",
+"text": "٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)1+?İ{1,}}?",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s:\\S{1,2}(?-i:.{,2})*[ié]? {,2}){,},[^\\]0-91]?",
+"text": "1b",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)[\\b_i]{1,}^$",
+"text": "kI}a-ék",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)\\d",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)-{x}|\\x41{1,2}(?:k{2}^)",
+"text": "ıab\u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s:İ?~+?\\b)}I+?b+",
+"text": "٣ _İ\u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)(?=\\Z.+?){,2}-+?",
+"text": "\u001céé",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)İ*(?P<g1>[h-j])+?(?s:}){x}",
+"text": "1a.._aéK",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)٣*(?x:İi*)| [\\x1c]\\.{1,}[\\]\\x1c\\\\I]+",
+"text": "I.#",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)\\D+?i?^|_\\101*[^\\b](?x:\\S{1,}ı*٣+K*?){1,}",
+"text": "\n\nb#i#K1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)é{,2}",
+"text": "İa",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "_*\\b",
+"text": "1.Kk-1-",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?im)~a*",
+"text": "}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)٣{,}\\#(?<=})é",
+"text": "bkIé \u001cı#",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)-*?\\s*?I+.?",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m:-+?|_*?$)*?a{,2}#{x}|[é \\\\]{x}",
+"text": "k",
+"match": false,
+"first": null
+},
+{
+"pattern": " *",
+"text": "1Iié",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?ai)٣İ*",
+"text": "-{iK 1I",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)é{2}",
+"text": "é#é,",
+"match": false,
+"first": null
+},
+{
+"pattern": "[h-j]{,2}&+?",
+"text": "bab}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)\\Z[^\\x1ci]{x}[Ā-Ȁ~]\\s]+?[^h-j!-/\\W0-9]?|k?\\S+?[[]?",
+"text": "\u001caa_1.",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?s)^[~é\\b^]*?(?s:I+?1(?i:\\ {,})*(?<=é){2})",
+"text": "i٣.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)[A-Zh-j]\\101{1,2}b.{1,2}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)[^a-zK]*[]\\s].{1,2}[^h-j\\W]",
+"text": "\n#bIb\u001c",
+"match": true,
+"first": [
+0,
+4
+]
+},
+{
+"pattern": "(?ai)é{1,}ı{,}k*?&",
+"text": "b.",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\ {2}.{1,}}|b(?x:{{2}(?=İ+?\\.+[-]{x})*?)\\.{1,2}",
+"text": "İKı}iK_",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)[\\sA-Z^]{,2}(?x:&{x}k{x}[\\wa\\\\\\d]{1,2}K{1,2})*\\S{,2}",
+"text": "_",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "&+?b[ ]{,2}$",
+"text": " _é1i{",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)K{2}\\.{1,}(?<=i){,2}(?<!_)",
+"text": "}é\u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "-{2}}I{,}[1]{x}",
+"text": "-ibK",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)[!-/^I-](?x:_+){2}(?P<g1>٣+)?",
+"text": "K  I",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)\n{1,2}(?<!,){,}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)(?s:&*K[\\x1c]{,2})*?",
+"text": "İa}\nİ",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m)\\#?",
+"text": ".aİK",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "b?\\101{2}a?",
+"text": "\u001c٣1{٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)\\n{x}[~\\WĀ-Ȁ&]+",
+"text": "\u001c\nİ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)[^\\Wé\\w]{,2}\\Ab{,}",
+"text": "ééİ",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?a)}+[\\biaA-Z]İ*?",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)\\d\\.{1,}[\\bI]?",
+"text": "i\u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)(~*(?m:[ \\]\\d\\]]{2}\\t(?<!&)+){,}İ){1,}\\-K{x}\\101",
+"text": "I#_.bİK",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)(?-i:[éi~\\b]{x})+?\\-+?",
+"text": "-II",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?<!K){x}٣[\\x1cĀ-Ȁ]+?&|{{2}\n{1,}[\\S\\s\\b\\s]+?ı",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a).*?",
+"text": "k{",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": ".?K{x}",
+"text": "٣#",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)٣(?<!\\w){x}~{,}",
+"text": "Kı.#I\n{İ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)٣1{x}(?x:a{x}K?^\\Z|(?P<g1>k)_{,2}\\-{1,}[\\w]?)?",
+"text": "ııK٣K-i",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)\\B|[^\\W]Ā-Ȁ]{,}_?|(?=k{1,2}[^\\b0-9I]\\W{1,2})*[!-/\\wi\\]]{,2}[\\sĀ-Ȁ\\\\]{2}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)$1{1,}(?:~{,}٣{,2}){1,2}(?P<g1>\\.*?((?<!i)*\\t{2})+?(?:\n{x}İ*İ*))+",
+"text": "a\n.ıİ}",
+"match": false,
+"first": null
+},
+{
+"pattern": "{*?i{1,2}(?P<g1>İ+){x}",
+"text": "kKK1ıK1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)\\b {,2}I*",
+"text": "}é-KK_a\n",
+"match": true,
+"first": [
+3,
+3
+]
+},
+{
+"pattern": "~?[h-j\\\\!-/]{x}a{1,2}[_]*",
+"text": "I1,KKb",
+"match": false,
+"first": null
+},
+{
+"pattern": "é{1,2}\\n*",
+"text": "\u001c٣#K",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)(?x:&?I*?[0-9]\n){1,}[^]a]]+\\Zb?",
+"text": "\u001cK{{é",
+"match": false,
+"first": null
+},
+{
+"pattern": "[\\b_]{,2}\\Zi",
+"text": "ı_,",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)\\101{,}|-Kbi{,}",
+"text": "K\n٣ı,  ",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?x){{,2}",
+"text": "}I_",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?s) (?<=é)|,*#{1,2}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\-{2}_{1,2}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\A",
+"text": " ",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "\\Ba|(?P<g1>[^i]{,2})-+(?-i:(i*?\\n{1,}[^\\b\\s\\\\]{1,})*)+?",
+"text": "b#éK..K",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)\n{x}.*?",
+"text": "ı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)[Ā-Ȁ\\s~]{1,}(?!1İ{2}(?:(?:é?,[i_Kb]{2}\\-+?){x}[^Kh-j]){2}\\w+|é *?){1,2},|\\#\\W\\D*?[a-zéé]*",
+"text": " ٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?s:[]\\b]{1,2}(?<=[^h-j\\\\]){2}\\-*[\\w\\d1])+?^#*",
+"text": "٣K\u001c\u001cK",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)(?m:(?P<g1>[[]{,2}(?i:\\t+[\\Sa]?)){,2}\\x41{2}(?m:a1*\n?){1,}){1,}(?<!-){2}&{1,2}",
+"text": "iKı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)K*?",
+"text": "abiIk-1k",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m)[^h-j\\WI]{,2}(?<=İ)\\s+?",
+"text": ".K",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)[!-/!-/\\s]*.{2}ı{x}a+",
+"text": "k}ı-{K",
+"match": false,
+"first": null
+},
+{
+"pattern": "&{1,2}İ{,2}İa{,}",
+"text": "é#K",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)İ1*?",
+"text": "}} iİ {i",
+"match": true,
+"first": [
+4,
+5
+]
+},
+{
+"pattern": "é{,}",
+"text": "#_k{İ.٣",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m)(?x:b{1,}-*){,}ı{,2}I+?|$[\\]\\S\\W^][^K]*(?<![_a-z-A-Z])|(\\W{,2}K+{){1,2}",
+"text": ".",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)[\\b\\b]*?",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?<=a){,}é^b|{(?m:K+?(\\B)*){1,}|[A-Z~b[]{1,}\n+(?=[^_~]I{1,2}){x}.",
+"text": "}ık.é",
+"match": false,
+"first": null
+},
+{
+"pattern": "K",
+"text": "1a.",
+"match": false,
+"first": null
+},
+{
+"pattern": "[^Ā-Ȁ]{x}",
+"text": "{,éI٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)(?<=\\t)\\w{,}(?<=İ)",
+"text": "\u001cİ",
+"match": false,
+"first": null
+},
+{
+"pattern": "[a]{1,}K{,}1{x}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": ".*",
+"text": "éa-.. ",
+"match": true,
+"first": [
+0,
+6
+]
+},
+{
+"pattern": "(?i)(?<!\n){,}K",
+"text": "-_.Kİ_}}",
+"match": true,
+"first": [
+3,
+4
+]
+},
+{
+"pattern": "(?i)(?m:#,*\n+?){,}\\s{x}\\n{1,2}|[^!-/]{1,2}K{2}#{2}|{,*?\\.{,2}ı{,}",
+"text": "ı\n#}.a}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)[K0-9\\da]{2}(-{,}){1,2}(?m:[\\d]{1,2}\\-{1,}\\ {,2})+?\n?",
+"text": "}ı#",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)k{,}\\s{,}[^\\]a]{,}|\n*?I+_{1,}",
+"text": "٣\u001c#",
+"match": true,
+"first": [
+0,
+3
+]
+},
+{
+"pattern": "(?im){*?\\101{1,2}",
+"text": "ı}",
+"match": false,
+"first": null
+},
+{
+"pattern": "&{1,2}i{,}&{,2}",
+"text": "#ı\u001ca_",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\x41{1,2}\\d{,2}",
+"text": "_,",
+"match": false,
+"first": null
+},
+{
+"pattern": "İ{1,}(?<!~){,}(?i:.{,}$){2}\n{,}",
+"text": "ı٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)\\t(?=\\D{,2}\n{2}\\nK)+?|{+?[\\bA-Z]{2}}{,2}",
+"text": "İKK",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?s:(?<=}){,}[]~\\\\ ]{1,}~*?)+~{2}\n+?|1{,2}k",
+"text": "}é -\n-Kı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i).\\n{,2}|İ{2}}{2}|b{2}(?-i:\\ti{1,})\n*?[^\\S.\\w]*?",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?=_?,{x}(?=(?s:.*?.[-h-j]{1,}#{1,}){,}[^a-z1])+|\\A)*[^.I&]{2}\\#+",
+"text": "ıİ}\u001cIKéb",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\A\\A.+",
+"text": "aéI_\u001c",
+"match": true,
+"first": [
+0,
+5
+]
+},
+{
+"pattern": "(?s)(?<!k){,2}ı{2}k+",
+"text": " }1a -I-",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)-{2}\\W*İ{1,2}",
+"text": "٣b",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)(\\Zk.{1,2})*",
+"text": "_I#,",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m)k|[^I]{2} ?é*?",
+"text": "k{",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?a)^",
+"text": "aéa-1٣",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "-{1,}",
+"text": "\u001c1٣-",
+"match": true,
+"first": [
+3,
+4
+]
+},
+{
+"pattern": "(?a)K",
+"text": "..{kıéb",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)K[^0-9~]+?",
+"text": "é",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)&{2}\\.",
+"text": "Kİ1kki# ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)i(?m:(?i:(?m:[\\\\\\]\\\\\\\\])$(?-i:K{x}[^\\bA-Zh-j]{,})?\n+?)(?<=I)-+?[i]{2})+?",
+"text": "1.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)[a-z0-9~^]{,}\\D*?I+",
+"text": " İ",
+"match": false,
+"first": null
+},
+{
+"pattern": "&{1,}é+?",
+"text": "b,\u001cé٣#K",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)-*?I",
+"text": "I\n",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?P<g1>#+?k[i\\w^]+| *?\\B)*?b{x}-+?\\101{,}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\W.|\n(?<=1)|^.*?",
+"text": "_٣i{#\u001ca\u001c",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "-{1,}",
+"text": "\nb}bk",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)(?<![^a\\]Ka-z])+[^a-z\\\\_0-9]*?İ?[a\\d.Ā-Ȁ]{,}",
+"text": "Ké",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?x)(?P<g1>1+)?(?:(?=,k*)?~\\s*?(?m:[\\b^bb]*){,2})٣{2}\\ {x}",
+"text": ",#\n.#",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)İ*b+.{1,}İ*|(?!\\x41{x}(?<!-)İ{1,}){,}\\101{1,}(?i:\\b)٣",
+"text": "a",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)\\W?}+?|(?P<g1>[Ā-Ȁ]{,2})(?x:-{,}(?!b?\\s-,{,2}){1,}[\\b-~]{x}){2}(?<=k)+?{",
+"text": "}b",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?ai)ı{,}[^\\x1c\\b-I]{,2}[^\\x1c\\Sa]?",
+"text": "b}ıK 1éİ",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?im)\\nI*?a{1,}K*?",
+"text": "1éi",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)~*?|\\D{2}1*[1]{,2}|\\S{2}",
+"text": "k\nı#",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?im)\\A[^\\SK\\W]{,}|٣+?|(?s:b+é?)+",
+"text": "\n\n.{",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?im)ı+(?!_a{,}^){2}",
+"text": "\u001cé_ıı\nbı",
+"match": true,
+"first": [
+3,
+5
+]
+},
+{
+"pattern": "(?i)é+?(?<= )*?[\\w&](?<!\\t){2}",
+"text": "٣-#",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)(?<=ı)*",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "1+?|I{x}(?=[\\s1I\\W]{x}\n+1+(?<!&)*)?İ{2}[_ih-j]{x}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\t+é*(?-i:[\\x1c]]?[\\x1caĀ-Ȁ]_)",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)(?=(#+[]\\d](?P<g2>\\tK*i{1,}){1,})?){,2}(?:#\\W*)\\D(?-i:$(?:{a{1,}_+?)+.{1,2})+?",
+"text": "_-k",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x:\\Z)(?x:aı{x}\\A(?<=[A-Z0-9h-j])){1,}[i0-9A-Z\\s]?|\\A(?i:(?![^[]*?~\\W{,2}){1,}$,*&{2})*(?<=\\ ){1,}k{1,}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)[^I\\s\\sA-Z]*",
+"text": "é٣",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "\\B[Ā-Ȁa-z]{,}~{1,}é|[\\S]]+{{2}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)_{1,}",
+"text": "1{1\u001cıİ_1",
+"match": true,
+"first": [
+6,
+7
+]
+},
+{
+"pattern": "(?i)b{1,}$.+.?",
+"text": "aa",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)[i]^",
+"text": "kİ1#_Ki",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)1\\n*|#&{,}{+(?-i: *(?i:é{,2}\\s{,})+İ){,}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)k{1,} {2}((~){2}),*",
+"text": "}\u001ca٣}.",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\D*?é{,2}",
+"text": "İ\u001c,٣é.İ ",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?x)b+?\\101{,}",
+"text": "_.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)(?i:(?<![1]){\\.{x}\\w{,}|\\ {,2}é*)*K{,}|\\-{,}(?:(?=[^é]{2}i\\s*-){2})+?,+?|~{1,2}1{x}1+?",
+"text": "-ı\u001c#٣b-{",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "1{,2}",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?a)[^\\d_]+٣{1,2}",
+"text": "I1KI--I",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)&+",
+"text": "{",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)\\w{x}k{x}|(?<!\\S){,2} {x}\\d{1,2}|b+-{,2}",
+"text": "k,",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)[a0-9]]\\.*",
+"text": "b}aK,",
+"match": false,
+"first": null
+},
+{
+"pattern": "$1+,*?\\ ",
+"text": "aİ,K}ı\ni",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)^",
+"text": "K",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m).*?a{1,2}$#{2}",
+"text": "ak1 _",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s) (?i:\\w{,2}(?:.{x},{2}\\s([\\wb\\]]{2}\\n{,2}){1,})+[~[]K?){x}",
+"text": ",ı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)[&]{x}(?!}a?{*){1,2}",
+"text": "\n\na",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s:(?<=\\W)_{,}[I_\\d[]{2}[!-/\\\\]?)İ{,}",
+"text": "ıı1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)1{1,}",
+"text": "éK",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)(?x:[^ \\b]{1,}){,2}(?<=ı)?",
+"text": "{K٣i,İ",
+"match": true,
+"first": [
+0,
+6
+]
+},
+{
+"pattern": "(?x)~+?[^]]*?#?a{1,2}",
+"text": "I\u001cı}ba",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)1(?![ \\]!-/]?ı){2}",
+"text": "iaıa",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)[^^h-j]{1,2}I+(?s:}{2} ,_*){,}",
+"text": "1\nb -_ı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)a{1,2}ı\\101+?[^\\]\\b0-9]{,}|[[\\w]{x}b*",
+"text": "\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)[]\\\\\\W]]{x}",
+"text": "}bI",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?P<g1>{+?\\d)İ{1,}",
+"text": "b,Kİ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)(?m:[^.K\\\\]?1+?(?=&{2}\nı{,2}٣?)(?P<g1>[^\\w\\]]*?\\ +?.\\B)|[\\x1c]\\x41){,},{1,2}",
+"text": "1٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\W(?![^[\\w\\]&]*?){,2}",
+"text": " \n_#\n.\n",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "[\\w]{,2}(?<=[1]){,}\\S?",
+"text": "k",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?m:k{x}İ{,2},{1,}\\w{,2})?(?<= ){,2}(?P<g1>&*?İ{2}[^0-9]{,}){2}(?!(?i:k*[^i\\dK])+\\W1?-{1,2}){,}",
+"text": "Kıb#ı.İK",
+"match": false,
+"first": null
+},
+{
+"pattern": "^[&]+?",
+"text": "}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)(?:[^\\b\\d.]{1,2}){1,2}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)ı{2}",
+"text": "i\u001c}b",
+"match": false,
+"first": null
+},
+{
+"pattern": "٣*é{x}",
+"text": "éaéı\ni#é",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)K+[\\\\bé_]*",
+"text": "#}٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "&+?(?x:(?![\\w0-9]{2}\\D+?){,}_*?(?i:[^\\S!-/]*?ı*?\\B,{1,})+\\d{,2})",
+"text": "IK\u001c\n\n}kİ",
+"match": false,
+"first": null
+},
+{
+"pattern": "é*(?![^a-z\\b\\W]?\\s{2}}I{x})*?k|k(?:,1)?[\\S\\Sa]{,2}|İ+?",
+"text": "K \u001c\na",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)(?-i:\\-.?){1,}-+1*-?",
+"text": "\ni٣k",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)\\w{1,}\\s*?",
+"text": "{.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s).{2}",
+"text": ".{a\nb",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "(?im)ı{x}",
+"text": "}akk{-",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)k{2},|\n*?~(?:}{1,})*?(?! *(?P<g1>a*\\n*)?b*?){,}|ı?(?<=[\\SI]){,}",
+"text": "a}1a",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m)#?éı{x}|$",
+"text": "ı٣Kk",
+"match": true,
+"first": [
+4,
+4
+]
+},
+{
+"pattern": "(?x)(?m:[^.K\\\\]?1+?(?=&{2}\nı{,2}٣?)(?P<g1>[^\\w\\]]*?\\ +?.\\B)|[\\x1c]\\x41){,},{1,2}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)(?s:(?s:\\d{,2}$[^A-ZA-Z]+?İ+?)+,*)٣|-(?!(?:\\d\\n\\t{x}İ+)*){x}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)(?m:}$\\x41+?)*|(?=[^\\x1c0-90-9]?)+#{x}ı?",
+"text": "aIéK ",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?i)1{1,2}~[!-/~I]+?",
+"text": "#-ı_a ",
+"match": false,
+"first": null
+},
+{
+"pattern": "[^\\]iA-Z][^\\W~&] *?",
+"text": "٣kI}I\n\n",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "(?x),([^\\b\\w\\d]*){,2}I*?",
+"text": "{K_",
+"match": false,
+"first": null
+},
+{
+"pattern": ",{,}(?s:k{1,}(?-i:İ.{,}k{x}){,2}(?!(?<=a){,}[\\db]{1,2}\\w{1,}){2})?(?<=[^[Ā-Ȁ]){2}٣{,}",
+"text": "ıKi}}",
+"match": true,
+"first": [
+2,
+2
+]
+},
+{
+"pattern": "(?x)a{x}-{,}",
+"text": "kk٣ K٣K",
+"match": false,
+"first": null
+},
+{
+"pattern": "İ{1,2}",
+"text": "Kı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)~{x}i(?<=[-])+?&{1,2}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m),+\\Z(?!İ?1*\\W{x}(\\b[I\\SA-Z0-9]?{(?<=[0-9\\s\\S]))*?)[A-Z^b\\W]",
+"text": "},_",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)\\A&",
+"text": "}b.\u001c٣ #",
+"match": false,
+"first": null
+},
+{
+"pattern": "[i\\d ]+?-*?&{x}k+?",
+"text": "#1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)&+?٣{1,}\\#{2}[[h-j]*?",
+"text": "#İ}b,-I",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)\\w+ı{,}|$}{1,2}",
+"text": "I",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?im)[!-/\\\\bI]{2}.{1,2}[^[h-j_!-/]{,}\n+|\\w*?é{,2}|\n+,+\\#+?",
+"text": "ı",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "b{1,}[^_]{x}[Ii\\x1c ]{1,}",
+"text": "\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\A\\w,{,}|İ$K٣{,2}",
+"text": " #éıIéİ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?=[^\\]1]](?-i:k{2}}{,}$\\Z){x}({{,}\\.\n+?)*?){1,}İ(?s:b+?[^a~]{,}(?<=[\\\\\\sA-Z]){x})+,+",
+"text": "\u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)(?!-*?\\S{x}(?i:(?m:\\.{1,}ı{1,2}){,2})){,}1*?_{,}",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?ai)1.",
+"text": "b K",
+"match": false,
+"first": null
+},
+{
+"pattern": "[&]b?|b*?[^Ā-Ȁ\\w]+?",
+"text": "1#.}K",
+"match": true,
+"first": [
+1,
+2
+]
+},
+{
+"pattern": "é{,2}",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?a)\\b ",
+"text": "{,kb",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)a{1,2}",
+"text": "K\u001cK{٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)(?P<g1>\\b)*İ{1,2}",
+"text": "ı,{",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?m)}{2}ı*?&{1,2}\\t{x}",
+"text": "_",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?-i:#{1,2}^[^ _]{x}|(?P<g1>İ[b\\x1c]*?\\#{2}){1,}[A-Z]*\\b\\B)",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\-[^K\\s-]+?",
+"text": "._\u001cK._",
+"match": false,
+"first": null
+},
+{
+"pattern": "I{,2}|\\s\\b[^_\\sI-]?|[\\]\\w]+?&{1,}İ?I+",
+"text": "_,Ik#",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "\\s+?i{2}(?<!&)+(\\s*?\\D?(?=[^\\Wa-z]{1,}){2}[1-KI]{,}|[^\\s!-/]\\W\\#{1,2}\\#{1,})*",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)^a{2}I{1,}[\\s\\s\\da-z]{,}",
+"text": "b_IK1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)b{x}\\x41{,2}i{,2}[!-/]]?",
+"text": "٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)(?:(?s:\\t?)K*?(?P<g1>\\n{1,2}(?!\\s{1,2}\\-{x}٣{2})?){x})?İ?_*",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?-i:\\.{x},{,2}){,}(?P<g1>\\t+b{,2}|٣{,}([&a-z11]{,2}){1,2}[^\\bh-jĀ-Ȁ]*?){,2}[\\x1c-Ia-z]+",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)\\t{1,} ",
+"text": "ıIk}.b",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s).*(?<!ı){1,2}",
+"text": "k-ak \nk",
+"match": true,
+"first": [
+0,
+7
+]
+},
+{
+"pattern": "(?m),?(b{1,2}^)+?",
+"text": "k\n,",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)[ \\]^]+?(}{1,2}[.a-z\\b1]*?#)*?",
+"text": "b,Kİ",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\Z",
+"text": ", ı{\u001c٣.",
+"match": true,
+"first": [
+7,
+7
+]
+},
+{
+"pattern": "(?ai)(?s:I|1{,}){x}",
+"text": "I--K.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)}{1,2}",
+"text": "ı\u001c\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)&{,}-+",
+"text": "1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)\\D\\d?(?<=K){1,}\\-?",
+"text": "é",
+"match": false,
+"first": null
+},
+{
+"pattern": "( {1,}~*?b{1,}ı{,}){x},{x}",
+"text": "K",
+"match": false,
+"first": null
+},
+{
+"pattern": "[^\\x1c\\\\]{,}",
+"text": "é٣#bıi_}",
+"match": true,
+"first": [
+0,
+8
+]
+},
+{
+"pattern": "i*\\-*[ih-j ]{x}\\ {1,2}",
+"text": "İ_{}kı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)[^!-/\\\\\\\\ ]+",
+"text": "#,I1İ ",
+"match": true,
+"first": [
+2,
+5
+]
+},
+{
+"pattern": "(?m)[é.]{x}٣(?-i:[ba]*?\\n+?[^[\\]\\d]{,}){,}ı*",
+"text": "},٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "é{x}(?P<g1>(?P<g2>[h-j]{,},\\.*?(\n{1,}#{1,2}é){,})*?,+(?<!1){2})*?(?m:İ+)+\\s",
+"text": "{\nb_٣{ ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)(?i:$).{2}(\\B){+",
+"text": "#ii",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)[^bĀ-Ȁ!-/A-Z]{x}K{x}{+?",
+"text": "Ké-٣iİ ",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\d{,}kı",
+"text": "#a",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)[]]+",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a){\n[^b\\\\\\x1c\\d]+? +?",
+"text": "\u001c,.,é",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)(?P<g1>[\\w]{2}\\D{1,2}(I٣+?)(?<![&\\b]){,2})|}*^\\x41{,}(\\#{1,2}KI(?!\\101{,}))?",
+"text": "  ",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?im).{,2}\\w",
+"text": "Ii#-ı_",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "(?<=~){1,}",
+"text": "k.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a),{,}ı{,2}[KĀ-Ȁ\\s]{1,2}",
+"text": " a-1K.",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?m)(?s:\\.\\w+?İ{,})+I{2}",
+"text": "bı_\u001c#",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)k{2}}{,2}é{,}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\B\\-{x}$İ?",
+"text": "iba{",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)(?s:\\Z){,2}",
+"text": "ıbéi _{",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m)&{,2}",
+"text": "K- ,.",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?s)\\ ?",
+"text": "٣,i1\u001cKKé",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?ai)-{x}|\n[\\S ]",
+"text": "#K1K",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a){? [\\b\\b]",
+"text": "\n_\n-\u001c.aa",
+"match": false,
+"first": null
+},
+{
+"pattern": "#\n{x}\\bi",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)(?<=K) ",
+"text": "\u001cı#K٣KéK",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)[a-za-z]{,}(?!\\w*(?<![~])(?=iİ{2}){,2})*?",
+"text": "\u001c{ai",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?a)\\101[\\x1ca]{1,2}(?s:\\d{,2}(?P<g1>1{x}~{1,}é)*?)+?",
+"text": "k",
+"match": false,
+"first": null
+},
+{
+"pattern": "&{1,}#{x}1{,}",
+"text": ",ı,a",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i).+?[^\\s]{,2}(?<=i)",
+"text": "}1-a 1ı",
+"match": true,
+"first": [
+0,
+7
+]
+},
+{
+"pattern": "[1]é^]+?",
+"text": "-i}--K",
+"match": false,
+"first": null
+},
+{
+"pattern": "[^h-jI\\]]",
+"text": "\n٣\n",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?i)ı{1,2}&[_\\\\]*\n+|\\.{1,2}1+",
+"text": "#K}-1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)I{2}|_-",
+"text": "b٣_1}-",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)\\w{1,2}[\\x1c\\wa]^#",
+"text": "éék#\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)_?[ a-z\\W1]{,2}(?<=I){1,2}K{x}",
+"text": "٣1k#\u001cK",
+"match": false,
+"first": null
+},
+{
+"pattern": "&[^\\]!-/1[]",
+"text": "\u001c_1K_-k",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)&",
+"text": "k.}İ{Kb",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai) {1,}&{,2}| *?ı?",
+"text": "a _",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?ai)I{x}",
+"text": "--\u001ciİ ",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\t| (?-i:a{x} {,})+b\\.",
+"text": "k",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?!,+?(?P<g1>\\A[\\sKIa-z]{x}.{1,})+?[a-z\\\\Ih-j]){x}",
+"text": "i-}}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)[^\\d]*(?m:.{2}\\101+?#+[^-\\bK]*?|٣\\-+?(?m:\\t+[\\d1]{1,2}[^IĀ-Ȁ\\d\\d]){,}){,}\\x41?a+?",
+"text": " I,",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)İ+#*(?![I]\\d]}(?P<g1>(?<=[^ .]]){2}İ*?)(?m:[éb\\]\\w]){2}){,}\\#{2}",
+"text": "Kb\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?x:\\s?){,}|,|{*?\\Aé{x}",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m)$ *?[^a]*[\\s]{,}",
+"text": "i{}KIKb",
+"match": true,
+"first": [
+7,
+7
+]
+},
+{
+"pattern": "(?m)\\b(?<=٣)*?",
+"text": "İ#1#",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?im)٣+?",
+"text": "--_#K}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)(?m:\\x41{,2}){1,}",
+"text": "{K-}b",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?ai)b{,}k{2}",
+"text": "b_ı.1ı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)(?x:}+[[]+|{(?<=\\101)?,+)*\n*?",
+"text": ",}b ",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": ".k{1,}٣\n*?|K*İ+?[^a-zIh-j]a|,a",
+"text": ",#a#bK,",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)- ?[-]{,}",
+"text": "bk bıİ",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\d+?",
+"text": "iaéIİ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)\\ ",
+"text": " \u001c",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "[^^A-Z\\S]{x}{{x}\\t{,2}}?",
+"text": "-iİKK{é",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)k?",
+"text": "ıK\u001c.#b",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?ai)٣+?,*?",
+"text": "_",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?<!1)?}+|(?:k+İ+?){1,2}\\b",
+"text": "٣ }baK}",
+"match": true,
+"first": [
+2,
+3
+]
+},
+{
+"pattern": "(?a)٣{x}[\\s\\bé]{,2}|é{2}\\t{1,2}",
+"text": "-",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)[[\\S\\]!-/]+?",
+"text": "K_KK",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?im)a{,2}[^\\S]{x}1{2}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": ".{2}&",
+"text": "_I٣a1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x).*",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?<!~)* {x}",
+"text": ",,\nb٣a",
+"match": false,
+"first": null
+},
+{
+"pattern": "1{1,2}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)K+?&+",
+"text": "i.#}i{1.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)\\101+(?<![^&])?(?!\\-+?[^[K]{1,})*\n{x}",
+"text": "-éa{İ\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?=(?<![^\\x1c\\\\])(?<= )\\B\n)?(?s:\n+\\S[i\\S]+?){1,}\\.{1,2}",
+"text": "i\nI{K,",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)[i]{1,}\\S{1,2}|1[\\s]",
+"text": "\u001c\u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)k|İ(?x:I){1,}\\s+",
+"text": "_aK",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)(?<!a)(?x:~{x}){,2}_?٣{1,2}",
+"text": "b\u001c,é\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)-{1,2}kİ\\x41+",
+"text": "ı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)\nk",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)[^\\d_]+?İ+?",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m),*}",
+"text": " {İ_ıb",
+"match": false,
+"first": null
+},
+{
+"pattern": "a{,2}",
+"text": "K a-",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?:K|(?:a?{{x}[^!-/ah-jb]*?[^I \\x1c]{x}){1,2}(?-i:_)é*?,{,2})?ı",
+"text": "KK",
+"match": false,
+"first": null
+},
+{
+"pattern": "&+?a{1,}\n{1,2}",
+"text": "\u001c_,-.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)(?s:1{1,}|\n*?.{x}a\\101){1,2}",
+"text": "a}\nı#",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai).\\W+\n{,}\\d|(?-i:\\bb[h-ji\\W]*)|\n{2}\\d?",
+"text": "#\u001cİ,{\nK\u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)\\A\\.{,2}[^é]+~?",
+"text": "K-.I",
+"match": true,
+"first": [
+0,
+4
+]
+},
+{
+"pattern": "(?im)_{1,}[1]{1,}(?s:.*[b\\x1c\\\\K]{1,}İ*){,2}|(?<!&)*(?s:K{,2}\n*1+)+\\w{1,2}-",
+"text": "}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)\\#{x}|K{,}\\sİ{x}[!-/]",
+"text": "1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)ı{x}(?s:~?(?:$){,2}b*?(?s:a(?<![\\x1cb\\SI])k+)|I},+?.{1,2}){1,}i{,2}",
+"text": "Ib}ı_.i",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)-",
+"text": "é é",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\d{2}",
+"text": "I",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)I{x}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i),(?<=[^a-z]0-9]){1,2}|&{x}(?<=k)+{{,2}1*",
+"text": "{\u001c\u001c.I{aI",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)[!-/\\\\]{2}(\\Z~)?",
+"text": "-i",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)[-&\\x1c]*\\W{,}٣+",
+"text": "\nı٣}İK_",
+"match": true,
+"first": [
+0,
+3
+]
+},
+{
+"pattern": "k{,2}-{,}\n+[^\\S\\b&]{,}",
+"text": "Ki",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?<!_)*",
+"text": "#}",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?s)K*(?i:[\\b]&{1,}){2}(?<!\\d)*|\\Z[~]+?1[^\\s!-/~]{,}",
+"text": "\n\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?x:b{1,}-*){,}ı{,2}I+?|$[\\]\\S\\W^][^K]*(?<![_a-z-A-Z])|(\\W{,2}K+{){1,2}",
+"text": "k,bk\n_,",
+"match": true,
+"first": [
+4,
+7
+]
+},
+{
+"pattern": "#{,2}}{,}",
+"text": "}. {,٣{ı",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?a)(?x:\\b\\ +,{,2}){,}",
+"text": "_-1İ",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?ai)(?P<g1>(?:(?<![biA-Z.])*?I(?=}*{+?)K+?){x}^[^\\S]]{1,2}|\\#{x}&(?P<g2>\\S[^I]+[^0-9~0-9]{1,}){x})I+?",
+"text": " _i",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)[^K\\bb\\x1c](?<=٣){,}",
+"text": "٣iI",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?ai)(?m:#+İ{1,2}(?x:[^~]\n{2}i{1,}\\Z)+?){1,2}b",
+"text": "{",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)[\\W-]\n{,}i",
+"text": " iéı#",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "(?ai).İ*",
+"text": "#a}k",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?im)(?<!,){,}\n+?\\ZI{2}",
+"text": " } I",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)(?<!\\B)*?(?i:1+.+?_+b{1,2}){,}",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?s)k{1,2}",
+"text": "kk._.",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "(?a)a*?1+?}{1,}",
+"text": "\n bébk#}",
+"match": false,
+"first": null
+},
+{
+"pattern": "[^ A-Z\\d]",
+"text": "_{iba",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?m)(?-i:\\t+k*?)*",
+"text": "\u001cKb.",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?s)(?-i:[A-ZbA-Z]{,})+?$\\101*",
+"text": "-٣Kİi_ #",
+"match": true,
+"first": [
+8,
+8
+]
+},
+{
+"pattern": "\\ {,2}\\x41{1,}|[\\\\\\\\\\s]?\\Z",
+"text": "1İI. éı٣",
+"match": true,
+"first": [
+8,
+8
+]
+},
+{
+"pattern": "(?ai)(?<=\\.)&\\Z",
+"text": "é\u001ck.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)a+?i{1,2}-+(?<!1){2}",
+"text": "_KK_٣K",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)~*?(?:[A-Z\\d]{x}){,}[\\\\]*?(?s:,{1,}&{,}(?P<g1>(?: a{,}){2}[é\\\\\\d]{,}[\\W!-/\\b]+?)[é\\déa]+?){1,2}",
+"text": "k ı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im).{,}|(ı+?ı{2}){1,}",
+"text": ",éı\nb٣\u001c",
+"match": true,
+"first": [
+0,
+3
+]
+},
+{
+"pattern": "(?im)I*?",
+"text": "İ٣",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "é{1,2}[^\\sK]+#\\ |K{1,2}\\101*(?=[\\w__\\w]{,}){1,}|[Ā-Ȁ]{,}",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?x)a",
+"text": "K",
+"match": false,
+"first": null
+},
+{
+"pattern": "I\\x41[^\\d\\x1c]*?,{,2}",
+"text": "ı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)&{,}(?:1{1,2}|(?:K*?\\B_{2}){,2}){1,}&\\n",
+"text": ".é٣I\n _",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)(?m:-[^K!-/]{,}_*&*){x}\\s+?(?=_{1,2}|é+)|\\n+[Ā-Ȁi ]a{x}(?:(?<=\\t){1,})?|(?P<g1>\\x41{,2}1{,2}\\s{,}\\ {,}){1,2}",
+"text": "{İi{ı\u001c",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?a)-+?ı{1,2}(}{,}\\d+?|(?m:\n{,2}){1,}\\s{2}){x}",
+"text": ",_",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)\\n+i{x}",
+"text": "ki{a",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\Ba|(?P<g1>[^i]{,2})-+(?-i:(i*?\\n{1,}[^\\b\\s\\\\]{1,})*)+?",
+"text": ".İI.Kkİ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)&{x}#K",
+"text": "i٣bıİ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)(?x:$İ*?(?-i:\\101{1,2})?[Ā-Ȁ]){x}(?<=\\S)*",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m:[\\b ]])*é{,2}(?-i:(?<=.)a)(?-i:İ+?(?=٣{2}\\n*?){2}k{2}|&{1,2}[\\W][I]\\\\\\\\]?)*|}{,2}\\S{,}",
+"text": "Kı}\n_\u001c.i",
+"match": true,
+"first": [
+0,
+3
+]
+},
+{
+"pattern": "(?x).{,2}|^",
+"text": ".İbK",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "\\w{2}|{a{,2}\\S?|\\x41+?İ{,2}",
+"text": ",aI",
+"match": true,
+"first": [
+1,
+3
+]
+},
+{
+"pattern": "(?s){{1,2}",
+"text": "\nbİbİK٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)İ{,}",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "İ+_{x}[é~]",
+"text": "I}ki٣٣\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)(?<![\\S])*,{1,2}K{2}",
+"text": "\u001c1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)[\\Sia-z\\w]{x}[h-jah-j ]{2}",
+"text": "#}\n}b",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)\\.{x}_*?(,{x}|k{,2}(?<=\\B)[~\\W\\W\\d]{x}K)*\\w",
+"text": "#",
+"match": false,
+"first": null
+},
+{
+"pattern": "$\\W*(?<![1])*?",
+"text": "-k\n",
+"match": true,
+"first": [
+2,
+3
+]
+},
+{
+"pattern": "(?a)(?<!٣){,2}(?<!İ)+(?:&*?.?)*\\s{,}",
+"text": "K",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "}{,}",
+"text": "-.aaK-k1",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?im)\\101{x}İ{,}",
+"text": "1\u001c.aK1 ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)\\W+(?x:(?<!\\B){,2}_{1,2})*K{,2}",
+"text": ",I_.a",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?im)k*?\\b(?-i:K{x}i)*?_",
+"text": "İı\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)[\\\\\\\\]{2}([^^\\]][^K\\W]{2}){,2}[^\\x1cĀ-Ȁ[]*?|.+(?:(?P<g2>[\\x1c\\\\]{,}\\.{2}){2}[^a-zb]a]\\.+?){x}[^h-j[]{2}",
+"text": ",,,ıKb_{",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?m:\\S{,2}){2}\\s{,}\\S(?<=[^b\\\\\\w[]){x}",
+"text": "K_ {IİaK",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x).{x}&{,2}.*",
+"text": "\n\nb#",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)é+?\\b}{1,2}\\ {1,2}",
+"text": "I1.\u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)I{,2}(?x:\\Z~+?){2}",
+"text": "_i{#}\n\n",
+"match": false,
+"first": null
+},
+{
+"pattern": " {,2}1*(?<!K){,2}[I]-]+|(?![a]].*)",
+"text": "a",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "\\A",
+"text": "}K,\u001cIKK",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?i)[\\b[II]{1,2}(?x:İ.,)+?\\w{1,2}b*",
+"text": "ı,#1}",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\101*",
+"text": "K Iéi",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "}{x}~{x}I{,}{",
+"text": "bİa{٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\.{x}_{1,2}[^\\Sa]*(?s:[-]?(?m:(?<={) {,})+|\n{1,2}-{2}{{2}\\S)*?",
+"text": "a,\u001cab#",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)(?!(?<=\\n)-{1,2}(?:a)*\\t{,2}|k?){,2}^I{,2}",
+"text": "ıa_1#.é\u001c",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "[^  h-j]K{x}\\B\\x41{,}",
+"text": "-k.ı",
+"match": false,
+"first": null
+},
+{
+"pattern": " {1,2}[^[Ā-Ȁ]\\]]{2}(?-i:^){,}",
+"text": "ı",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)(?<=٣)~\\S+?b+?",
+"text": " #,٣ib\u001cK",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)\\t*,{,2}ı?~?|.{x}ı{1,}|K{x}[^A-Z&]+?",
+"text": "#,İ_1bı",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "\\D{x}[0-9]{,}",
+"text": "#ab,",
+"match": false,
+"first": null
+},
+{
+"pattern": ".{2}&",
+"text": ",}}b",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)(?:(?x:(?x:.+?K{2})(?<=b){x}){x}(?<=b)){1,}",
+"text": "#İ",
+"match": false,
+"first": null
+},
+{
+"pattern": " *?",
+"text": " }}1I#I",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?a)I{,}",
+"text": " ,}bb\u001c{İ",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?ai)k?#+ı{,2}",
+"text": "kéi{-}",
+"match": false,
+"first": null
+},
+{
+"pattern": "{{,2}\\s+K+?İ{2}",
+"text": "ab ,",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)[.!-/]{1,2}I*",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)\\s{,}é+?(?!^{{,}-{,}k{,})+|\\-٣{1,}1[\\w1\\]]*?",
+"text": "٣İ#é",
+"match": true,
+"first": [
+3,
+4
+]
+},
+{
+"pattern": "(?m)\\A",
+"text": "\u001c",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?i)[^Ā-Ȁ_A-Z]+?K+$$",
+"text": "İ#٣,",
+"match": false,
+"first": null
+},
+{
+"pattern": "b{1,}|((?:[^\\b]?[^&\\w\\s]{,2}[é1\\b\\\\]? {,})(?<!\\101){1,})",
+"text": "b}{ K",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?m)\n{,2} *?\\s?|[\\s0-9] +[]\\d0-9]{,}",
+"text": "{\u001c_٣ i",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?x)kI{,}&+?",
+"text": "\u001cıK.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m) (?P<g1>\\.{,2}(\\n{,}İ[\\S ]{2}1)?(?<=\\#)(?! b{,}a*){1,}){2}[i]{1,}$",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)}+?\\n{,}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "٣",
+"text": " I",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)(?=,{1,}[abĀ-Ȁé]{,2}(?m:(?i:&*)(?-i:\\w{2}[b]{x}){,}İ{,2}K{2})*?\\B){,}-{1,2}&{,}",
+"text": " ._,",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\ *?",
+"text": "I",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?x)(&,*?)*?",
+"text": "#a-Ik",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?s)a",
+"text": "}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)[-Ā-Ȁ\\s\\s]{1,2}(\\A)*?",
+"text": "b٣.{\u001c#,",
+"match": true,
+"first": [
+4,
+5
+]
+},
+{
+"pattern": "(?a)b{,}K[\\][\\S]{,}\\A",
+"text": "K",
+"match": false,
+"first": null
+},
+{
+"pattern": ",{x}",
+"text": "\u001ci٣IkKKI",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)i{x}I-{x}$",
+"text": "_}",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im){{1,}",
+"text": "-{İkI.k",
+"match": true,
+"first": [
+1,
+2
+]
+},
+{
+"pattern": "(?im)ı{1,2}[^A-ZA-Z\\bb]+?-+?",
+"text": " k İ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)[^\\x1c\\wh-j]\\D+?",
+"text": "\n}\nI",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "(?m),{1,2}k+(\\#{1,2}}*?){x}é?",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\W?",
+"text": "\u001cİé}٣1{",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?a)~{x}|é(?-i:[\\w]{1,2}i{x}(\\B#*?))+?(?<!\\b)*[a\\WI]{,}|\n{2}",
+"text": "\u001cb I",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)&{2} {,}(?i:{+\\x41{1,2}[^\\x1cĀ-Ȁ0-9]*\\s?){1,2}",
+"text": "}}Iıé Kb",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\w+?",
+"text": "-",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\#+",
+"text": "_\u001cIİ1",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)_*",
+"text": "#}_\u001cıé",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?a)\\ +?ı{2}(?<=é){1,}",
+"text": "-_I I",
+"match": false,
+"first": null
+},
+{
+"pattern": "İ*[^é\\\\a\\S]+k{,}(?<!1){,}",
+"text": "1Kı#{K\nb",
+"match": true,
+"first": [
+6,
+7
+]
+},
+{
+"pattern": "(?s)k{2}[~\\\\.é]",
+"text": "##",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a),{2}i{1,2}",
+"text": "I٣#II",
+"match": false,
+"first": null
+},
+{
+"pattern": "\n+?\\A|(?s:[_.I\\s]{1,})+",
+"text": "K.ıa",
+"match": true,
+"first": [
+1,
+2
+]
+},
+{
+"pattern": "(?a)\\Z\\w{1,}b{1,2}İ+",
+"text": "٣}I",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\A",
+"text": "bIIkKK",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "{{x}",
+"text": "i",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)(?s:b*(?<!~)+)*(?<=.){,2}\n{x}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "b+İ{x}",
+"text": "\u001ciı",
+"match": false,
+"first": null
+},
+{
+"pattern": "[&bb\\d]*?.*?[b~K]{2}",
+"text": "{,",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)é{2}",
+"text": "K#\u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "[\\d]*}+?b+?\\S|(?: {2})?",
+"text": "\n",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?ai)\\n{2}#{,}|(?:b+?){x}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)k{2}k[\\d]{x}|\\sk{,2}",
+"text": "\u001cİ,1",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?a)(?i:ı{2})+a*?(?!k{1,}){,}|,+?",
+"text": "\u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "i{x}",
+"text": "_\n_\u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?a)&*?İ(?s:\\B٣*?|ı{1,2})*\\W{,2}",
+"text": "}Kıa\u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i:a{x}b{1,2}|é{x}$[[é\\W\\x1c]+?\\w{1,}){1,}[^1a\\b]{x}",
+"text": "İIKi_1٣K",
+"match": false,
+"first": null
+},
+{
+"pattern": "}*?\\s+?",
+"text": "b",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)i?1{1,2}",
+"text": "é.-#ıa}",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\d{1,2}\\Z[^\\x1ch-j]*?&",
+"text": "é#{K,",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?m)\\W{,2}",
+"text": "\n",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?m:\\B[0-9]{2}İ{,}\\t*?)*[^\\\\]{2}\\A",
+"text": "aİ٣",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\.",
+"text": "\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?<=-)\\.٣",
+"text": "{_{KéKK",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)\\S{x}\\wİ?",
+"text": " Kb",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)\\D*",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?s:(?<=\\W)_{,}[I_\\d[]{2}[!-/\\\\]?)İ{,}",
+"text": "i\n",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)(?s:\\t+$){1,}",
+"text": " iK K{a ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?:[&&_\\S]{x}[^!-/]*i{2}){,2}\\d{,2}",
+"text": " 1",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?m)k(?<!b)",
+"text": "iı1#",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\x41*[^I é]{2}(?-i:(?-i:٣{x})*?)*?",
+"text": "İ٣i\n",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "(?m)a*?~{x}\\B",
+"text": "KİkKKK.",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)b*\\W{2}[é\\Si ]+?",
+"text": "K#IaKK,b",
+"match": false,
+"first": null
+},
+{
+"pattern": "İ+?[\\d0-9]{x}",
+"text": "Ik",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)\\W",
+"text": "k٣b",
+"match": false,
+"first": null
+},
+{
+"pattern": "$\\w{,}|\\b",
+"text": "b 1",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?im)~+?",
+"text": "aiK\u001c",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)(?!ı?)*{+[.]{1,2}",
+"text": "b.iK",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)\\S{,2}(?m:İ[^~-éK]{,2}){1,2}\\d{,}(?-i:k?a.*}{1,2}){1,}",
+"text": "ıi__k",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?i)\\B(?=(?!(?m:\\s{2}٣İ{,2}i*?){,2}\\A#{1,})Ki*&){x}(?<!\n){2}\\.*|[1[\\\\K]+(?-i:(?!\\t+)[^\\w\\w_1]+?ı{,2})[]\\wa!-/]?b{x}",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s)~?[^a-z]*",
+"text": "ıb",
+"match": true,
+"first": [
+0,
+1
+]
+},
+{
+"pattern": "(?s)é+",
+"text": "",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?s).{,}[K1&]{2}|İK[^\\d[]*İ{x}",
+"text": "ı,\u001c.ı_\nİ",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)[i]İ+?-*?",
+"text": "é\u001cı",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\S{x}(?![!-/A-Z\\x1c]*?,*~{,}[^\\]i\\\\é])*^",
+"text": "İ,",
+"match": false,
+"first": null
+},
+{
+"pattern": "[~\\W]+(?-i:$)+&+?",
+"text": "\u001c.\u001ck",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?ai)ı{,}[^\\x1c\\b-I]{,2}[^\\x1c\\Sa]?",
+"text": "k٣",
+"match": true,
+"first": [
+0,
+2
+]
+},
+{
+"pattern": "(?im)a?&{2}[\\w]]*?İ{1,}",
+"text": "K\u001c,a\ni",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)&?\\S{1,2}1{x}",
+"text": "ai,a",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?x)٣1{x}(?x:a{x}K?^\\Z|(?P<g1>k)_{,2}\\-{1,}[\\w]?)?",
+"text": "\nK,1iİ#a",
+"match": false,
+"first": null
+},
+{
+"pattern": "k?|b*?ı+?",
+"text": " \na٣b#-",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?im)&+İ{,}\\-{,}[^&\\x1c]{2}",
+"text": ".",
+"match": false,
+"first": null
+},
+{
+"pattern": "\\d{,2}İ*\\w",
+"text": " }İ",
+"match": true,
+"first": [
+2,
+3
+]
+},
+{
+"pattern": "(?s)(?![^IĀ-Ȁ]{1,}~+?(?P<g1>(?:ı{2}[\\d]{2}-+){1,2})*?٣)*?(?<!})*ı{,2}",
+"text": "__İ\u001c٣_",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?i)(?<!K){1,2}&*\\A\\D?",
+"text": "",
+"match": true,
+"first": [
+0,
+0
+]
+},
+{
+"pattern": "(?im)_{,2}k{2}(?x:$\\D{,}){2}ı",
+"text": "_",
+"match": false,
+"first": null
+},
+{
+"pattern": "(?im)(?<=\\W){1,}|ı{1,2}ia{,}",
+"text": "I{-{I\nK",
+"match": true,
+"first": [
+2,
+2
+]
+}
+]
+}

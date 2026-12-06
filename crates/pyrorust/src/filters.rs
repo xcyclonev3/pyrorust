@@ -3,13 +3,18 @@
 //! Filters combine with `&`, `|` and `!`. They are synchronous; a handler can do any async check
 //! itself. Each filter tests the matching `Message` field, media type or service type.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
+use crate::python_re;
+pub use crate::python_re::RegexError;
 use crate::types::{
-    ChatType, Message, MessageMediaType, MessageOrigin, MessageServiceType, ReplyMarkup,
+    ChatType, Message, MessageMediaType, MessageOrigin, MessageServiceType, ReplyMarkup, User,
 };
+use crate::Client;
+/// The regular expressions of [`compile_regex`].
+pub use fancy_regex;
 
-type Check<T> = dyn Fn(&T) -> bool + Send + Sync;
+type Check<T> = dyn Fn(Option<&Client>, &T) -> bool + Send + Sync;
 
 /// A filter of messages (or, with another `T`, of other updates, e.g.
 /// `Filter<CallbackQuery>` from [`callback`]).
@@ -30,34 +35,72 @@ impl<T> std::fmt::Debug for Filter<T> {
 impl<T> Filter<T> {
     /// A filter from a function.
     pub fn new(check: impl Fn(&T) -> bool + Send + Sync + 'static) -> Filter<T> {
+        Filter(Arc::new(move |_, update: &T| check(update)))
+    }
+
+    /// A filter from a function that also reads the client, as the functions of pyrofork's
+    /// `filters.create` do. The client is `None` when the filter is checked without one
+    /// ([`Filter::check`]).
+    pub fn with_client(
+        check: impl Fn(Option<&Client>, &T) -> bool + Send + Sync + 'static,
+    ) -> Filter<T> {
         Filter(Arc::new(check))
     }
 
-    /// Whether the update passes.
+    /// Whether the update passes, without a client (as the handlers check it, see
+    /// [`Filter::check_with`]).
     pub fn check(&self, update: &T) -> bool {
-        (self.0)(update)
+        (self.0)(None, update)
+    }
+
+    /// Whether the update passes, for the handlers of `client`.
+    pub fn check_with(&self, client: &Client, update: &T) -> bool {
+        (self.0)(Some(client), update)
     }
 }
 
 impl<T: 'static> std::ops::BitAnd for Filter<T> {
     type Output = Filter<T>;
     fn bitand(self, other: Filter<T>) -> Filter<T> {
-        Filter::new(move |m: &T| self.check(m) && other.check(m))
+        Filter::with_client(move |c, m: &T| (self.0)(c, m) && (other.0)(c, m))
     }
 }
 
 impl<T: 'static> std::ops::BitOr for Filter<T> {
     type Output = Filter<T>;
     fn bitor(self, other: Filter<T>) -> Filter<T> {
-        Filter::new(move |m: &T| self.check(m) || other.check(m))
+        Filter::with_client(move |c, m: &T| (self.0)(c, m) || (other.0)(c, m))
     }
 }
 
 impl<T: 'static> std::ops::Not for Filter<T> {
     type Output = Filter<T>;
     fn not(self) -> Filter<T> {
-        Filter::new(move |m: &T| !self.check(m))
+        Filter::with_client(move |c, m: &T| !(self.0)(c, m))
     }
+}
+
+/// Compiles a regular expression of Python's `re`, as pyrofork's `regex` filters do: the same
+/// syntax, and the same meaning of `$`, `\s`, `\w`, `\b` and case-insensitive matching. In a
+/// handler, [`find_matches`] gives what pyrofork's `matches` holds.
+///
+/// What still differs: `\N{...}` is refused, and the Unicode tables are Rust's (Unicode 16, where
+/// Python 3.12 has 15).
+pub fn compile_regex(pattern: &str) -> Result<fancy_regex::Regex, RegexError> {
+    python_re::compile(pattern, false)
+}
+
+/// Python's `finditer` with a regex of [`compile_regex`]: every match of `text`, what pyrofork's
+/// `matches` holds. It differs from `captures_iter` on empty matches: one right after a match is
+/// kept, as Python keeps it.
+pub fn find_matches<'t>(re: &fancy_regex::Regex, text: &'t str) -> Vec<fancy_regex::Captures<'t>> {
+    python_re::find_iter(re, text)
+}
+
+/// Whether a filter's regex matches `value`, which pyrofork takes only when it isn't empty. A
+/// match that gives up (fancy-regex's backtrack limit) is no match.
+fn regex_matches(re: &fancy_regex::Regex, value: &str) -> bool {
+    !value.is_empty() && re.is_match(value).unwrap_or(false)
 }
 
 /// One item of a [`PeerSet`]: an id, or a name (a username without its `@`s, in lowercase; `"me"`
@@ -248,14 +291,15 @@ pub mod ephemeral {
 
 /// Filters of callback queries (`user` and `chat` filters, which also take callback queries).
 pub mod callback {
-    use super::{Filter, PeerKey, PeerSet};
+    use super::{compile_regex, regex_matches, Filter, PeerKey, PeerSet, RegexError};
     use crate::types::CallbackQuery;
 
-    /// Queries whose data (as text) matches `pattern`.
-    pub fn regex(pattern: &str) -> Result<Filter<CallbackQuery>, regex::Error> {
-        let re = regex::Regex::new(pattern)?;
+    /// Queries whose data (as text) matches `pattern`, a regular expression of Python's `re` (see
+    /// [`compile_regex`]). Empty data never matches.
+    pub fn regex(pattern: &str) -> Result<Filter<CallbackQuery>, RegexError> {
+        let re = compile_regex(pattern)?;
         Ok(Filter::new(move |q: &CallbackQuery| {
-            q.data_str().is_some_and(|d| re.is_match(d))
+            q.data_str().is_some_and(|d| regex_matches(&re, d))
         }))
     }
 
@@ -295,14 +339,15 @@ pub mod callback {
 
 /// Filters of inline queries.
 pub mod inline_query {
-    use super::{Filter, PeerKey, PeerSet};
+    use super::{compile_regex, regex_matches, Filter, PeerKey, PeerSet, RegexError};
     use crate::types::InlineQuery;
 
-    /// Queries whose text matches `pattern` (an empty query never matches).
-    pub fn regex(pattern: &str) -> Result<Filter<InlineQuery>, regex::Error> {
-        let re = regex::Regex::new(pattern)?;
+    /// Queries whose text matches `pattern`, a regular expression of Python's `re` (see
+    /// [`compile_regex`]). An empty query never matches.
+    pub fn regex(pattern: &str) -> Result<Filter<InlineQuery>, RegexError> {
+        let re = compile_regex(pattern)?;
         Ok(Filter::new(move |q: &InlineQuery| {
-            !q.query.is_empty() && re.is_match(&q.query)
+            regex_matches(&re, &q.query)
         }))
     }
 
@@ -320,14 +365,15 @@ pub mod inline_query {
 
 /// Filters of pre-checkout queries.
 pub mod pre_checkout {
-    use super::Filter;
+    use super::{compile_regex, regex_matches, Filter, RegexError};
     use crate::types::PreCheckoutQuery;
 
-    /// Queries whose payload (as text) matches `pattern` (an empty payload never matches).
-    pub fn regex(pattern: &str) -> Result<Filter<PreCheckoutQuery>, regex::Error> {
-        let re = regex::Regex::new(pattern)?;
+    /// Queries whose payload (as text) matches `pattern`, a regular expression of Python's `re`
+    /// (see [`compile_regex`]). An empty payload never matches.
+    pub fn regex(pattern: &str) -> Result<Filter<PreCheckoutQuery>, RegexError> {
+        let re = compile_regex(pattern)?;
         Ok(Filter::new(move |q: &PreCheckoutQuery| {
-            std::str::from_utf8(&q.payload).is_ok_and(|p| !p.is_empty() && re.is_match(p))
+            std::str::from_utf8(&q.payload).is_ok_and(|p| regex_matches(&re, p))
         }))
     }
 }
@@ -729,13 +775,12 @@ pub fn general_forum_topic_unhidden() -> Filter {
     service_is(MessageServiceType::GeneralTopicUnhidden)
 }
 
-/// Messages whose text or caption matches `pattern`.
-///
-/// The syntax is the `regex` crate's. To read the matches, run the pattern again in the handler.
-pub fn regex(pattern: &str) -> Result<Filter, regex::Error> {
-    let re = regex::Regex::new(pattern)?;
+/// Messages whose text or caption matches `pattern`, a regular expression of Python's `re` (see
+/// [`compile_regex`], which also gives the matches in a handler).
+pub fn regex(pattern: &str) -> Result<Filter, RegexError> {
+    let re = compile_regex(pattern)?;
     Ok(Filter::new(move |m: &Message| {
-        m.content().is_some_and(|t| re.is_match(t))
+        m.content().is_some_and(|t| regex_matches(&re, t))
     }))
 }
 
@@ -790,11 +835,12 @@ pub fn topic_in(set: &TopicSet) -> Filter {
 /// Options of [`command`].
 #[derive(Debug, Clone)]
 pub struct CommandOptions {
-    /// Prefixes.
+    /// Prefixes. None (or only `""`) takes commands with no prefix, as pyrofork's `None` and `""`.
     pub prefixes: Vec<String>,
     /// Match command names case-sensitively.
     pub case_sensitive: bool,
-    /// The bot's username, to accept `/cmd@username` (and reject other bots').
+    /// The username of `/cmd@username`. `None`, the default, takes the account's usernames, as
+    /// pyrofork does; outside a handler (in [`parse_command`]) it takes no username.
     pub username: Option<String>,
 }
 
@@ -808,91 +854,289 @@ impl Default for CommandOptions {
     }
 }
 
-/// A parsed command: name and arguments.
+/// A parsed command: name and arguments, pyrofork's `message.command`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Command {
-    /// The command, as declared in the filter.
+    /// The command, as declared in the filter, in lowercase unless the filter is case-sensitive.
     pub name: String,
-    /// The arguments, split on whitespace; quoted parts stay together.
+    /// The arguments, split on whitespace; quoted parts stay together, without their quotes.
     pub args: Vec<String>,
 }
 
-/// The argument split: whitespace separated, double or single quotes group.
-fn split_args(text: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut current = String::new();
-    let mut quote: Option<char> = None;
-    let mut has = false;
-    for c in text.chars() {
-        match quote {
-            Some(q) if c == q => quote = None,
-            Some(_) => current.push(c),
-            None if c == '"' || c == '\'' => {
-                quote = Some(c);
-                has = true;
+/// The two regexes of one command and one username: pyrofork's match, and its removal of the
+/// command before the arguments.
+struct CommandRegexes {
+    command: String,
+    matches: fancy_regex::Regex,
+    strip: fancy_regex::Regex,
+}
+
+/// pyrofork's argument split: `(["'])(.*?)(?<!\\)\1|(\S+)`.
+fn argument_regex() -> &'static fancy_regex::Regex {
+    static ARGS: std::sync::OnceLock<fancy_regex::Regex> = std::sync::OnceLock::new();
+    ARGS.get_or_init(|| {
+        // INFALLIBLE: a fixed pattern, compiled by the tests.
+        python_re::compile(r#"(["'])(.*?)(?<!\\)\1|(\S+)"#, false)
+            .unwrap_or_else(|e| unreachable!("the argument regex: {e}"))
+    })
+}
+
+/// `re.sub(r"\\([\"'])", r"\1", text)`: escaped quotes lose their backslash.
+fn unescape_quotes(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        match chars.peek() {
+            Some(&q @ ('"' | '\'')) if c == '\\' => {
+                out.push(q);
+                chars.next();
             }
-            None if c.is_whitespace() => {
-                if has || !current.is_empty() {
-                    out.push(std::mem::take(&mut current));
-                    has = false;
-                }
-            }
-            None => current.push(c),
+            _ => out.push(c),
         }
-    }
-    if has || !current.is_empty() {
-        out.push(current);
     }
     out
 }
 
-/// Parses `text` as one of `commands`.
-pub fn parse_command(text: &str, commands: &[&str], options: &CommandOptions) -> Option<Command> {
-    for prefix in &options.prefixes {
-        let Some(rest) = text.strip_prefix(prefix.as_str()) else {
-            continue;
-        };
-        let (word, args) = match rest.find(char::is_whitespace) {
-            Some(p) => (&rest[..p], &rest[p..]),
-            None => (rest, ""),
-        };
-        let name = match word.split_once('@') {
-            Some((name, mention)) => {
-                let ours = options
-                    .username
-                    .as_deref()
-                    .is_some_and(|u| u.eq_ignore_ascii_case(mention));
-                if !ours {
-                    continue;
-                }
-                name
-            }
-            None => word,
-        };
-        let matched = commands.iter().find(|c| {
-            if options.case_sensitive {
-                **c == name
-            } else {
-                c.to_lowercase() == name.to_lowercase()
-            }
-        });
-        if let Some(command) = matched.filter(|_| !name.is_empty()) {
-            // The declared command comes first, whatever case was written.
-            return Some(Command {
-                name: command.to_string(),
-                args: split_args(args),
-            });
-        }
-    }
-    None
+/// The usernames the regexes were made for, and the regexes.
+type CachedRegexes = (Vec<String>, Arc<Vec<CommandRegexes>>);
+
+/// The parts of a command filter that stay: its commands and prefixes as pyrofork keeps them, and
+/// the regexes of the last usernames seen.
+struct CommandMatcher {
+    commands: Vec<String>,
+    prefixes: Vec<String>,
+    case_sensitive: bool,
+    username: Option<String>,
+    cache: Mutex<Option<CachedRegexes>>,
 }
 
-/// Messages starting with one of the commands (`/start`, `/help@bot args`, ...).
+impl CommandMatcher {
+    fn new(commands: &[&str], options: &CommandOptions) -> Self {
+        let mut kept: Vec<String> = Vec::new();
+        for c in commands {
+            let c = if options.case_sensitive {
+                c.to_string()
+            } else {
+                c.to_lowercase()
+            };
+            if !kept.contains(&c) {
+                kept.push(c);
+            }
+        }
+        let mut prefixes: Vec<String> = Vec::new();
+        for p in &options.prefixes {
+            if !prefixes.contains(p) {
+                prefixes.push(p.clone());
+            }
+        }
+        if prefixes.is_empty() {
+            prefixes.push(String::new());
+        }
+        CommandMatcher {
+            commands: kept,
+            prefixes,
+            case_sensitive: options.case_sensitive,
+            username: options.username.clone(),
+            cache: Mutex::new(None),
+        }
+    }
+
+    /// pyrofork's usernames: the account's username (or `""`), then its other usernames when it
+    /// has some. A username of the options replaces them.
+    fn usernames<'a>(&'a self, me: Option<&'a User>) -> impl Iterator<Item = &'a str> + 'a {
+        let (first, others) = match (&self.username, me) {
+            (Some(username), _) => (username.as_str(), None),
+            (None, Some(me)) => (me.username.as_deref().unwrap_or(""), Some(&me.usernames)),
+            (None, None) => ("", None),
+        };
+        std::iter::once(first).chain(others.into_iter().flatten().map(|u| u.username.as_str()))
+    }
+
+    /// The regexes of each command with each username, in pyrofork's order. A command that isn't
+    /// a valid pattern (pyrofork raises then) matches nothing. They are made again only when the
+    /// usernames change.
+    fn regexes(&self, client: Option<&Client>) -> Arc<Vec<CommandRegexes>> {
+        let read = |me: Option<&User>| {
+            let mut cache = self.cache.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some((names, regexes)) = cache.as_ref() {
+                if names.iter().map(String::as_str).eq(self.usernames(me)) {
+                    return regexes.clone();
+                }
+            }
+            let names: Vec<String> = self.usernames(me).map(str::to_string).collect();
+            let regexes = self.compile(&names);
+            *cache = Some((names, regexes.clone()));
+            regexes
+        };
+        match client {
+            Some(client) => client.with_me(read),
+            None => read(None),
+        }
+    }
+
+    fn compile(&self, usernames: &[String]) -> Arc<Vec<CommandRegexes>> {
+        let ignore_case = !self.case_sensitive;
+        let regexes: Vec<CommandRegexes> = self
+            .commands
+            .iter()
+            .flat_map(|cmd| usernames.iter().map(move |u| (cmd, u)))
+            .filter_map(|(cmd, username)| {
+                let matches = python_re::compile(
+                    &format!(r"^(?:{cmd}(?:@?{username})?)(?:\s|$)"),
+                    ignore_case,
+                );
+                let strip = python_re::compile(&format!(r"{cmd}(?:@?{username})?\s?"), ignore_case);
+                match (matches, strip) {
+                    (Ok(matches), Ok(strip)) => Some(CommandRegexes {
+                        command: cmd.clone(),
+                        matches,
+                        strip,
+                    }),
+                    _ => None,
+                }
+            })
+            .collect();
+        Arc::new(regexes)
+    }
+
+    fn parse(&self, client: Option<&Client>, text: &str) -> Option<Command> {
+        if text.is_empty() {
+            return None;
+        }
+        // Most messages start with no prefix: they don't need the regexes.
+        if !self.prefixes.iter().any(|p| text.starts_with(p.as_str())) {
+            return None;
+        }
+        let regexes = self.regexes(client);
+        for prefix in &self.prefixes {
+            let Some(rest) = text.strip_prefix(prefix.as_str()) else {
+                continue;
+            };
+            for r in regexes.iter() {
+                if !r.matches.is_match(rest).unwrap_or(false) {
+                    continue;
+                }
+                // The first match of the command goes (`re.sub(..., count=1)`).
+                let without = match r.strip.find(rest) {
+                    Ok(Some(m)) => format!("{}{}", &rest[..m.start()], &rest[m.end()..]),
+                    _ => rest.to_string(),
+                };
+                let args = argument_regex()
+                    .captures_iter(&without)
+                    .filter_map(Result::ok)
+                    .map(|c| {
+                        let part = c.get(2).or_else(|| c.get(3)).map_or("", |m| m.as_str());
+                        unescape_quotes(part)
+                    })
+                    .collect();
+                return Some(Command {
+                    name: r.command.clone(),
+                    args,
+                });
+            }
+        }
+        None
+    }
+}
+
+/// Parses `text` as one of `commands`, as pyrofork's `command` filter does. Outside a handler
+/// there is no account: `/cmd@username` needs [`CommandOptions::username`] (see [`command_of`]).
+pub fn parse_command(text: &str, commands: &[&str], options: &CommandOptions) -> Option<Command> {
+    CommandMatcher::new(commands, options).parse(None, text)
+}
+
+/// The command of a message, pyrofork's `message.command` after a `command` filter: with the
+/// usernames of the account of `client`.
+pub fn command_of(
+    client: &Client,
+    message: &Message,
+    commands: &[&str],
+    options: &CommandOptions,
+) -> Option<Command> {
+    CommandMatcher::new(commands, options).parse(Some(client), message.content()?)
+}
+
+/// Messages starting with one of the commands (`/start`, `/help@bot args`, ...), as pyrofork's
+/// `command` filter: a command is a pattern of Python's `re`, matched case-insensitively unless
+/// [`CommandOptions::case_sensitive`], and `@username` takes the account's usernames.
 pub fn command(commands: &[&str], options: CommandOptions) -> Filter {
-    let commands: Vec<String> = commands.iter().map(|c| c.to_string()).collect();
-    Filter::new(move |m: &Message| {
-        let names: Vec<&str> = commands.iter().map(String::as_str).collect();
+    let matcher = CommandMatcher::new(commands, &options);
+    Filter::with_client(move |client, m: &Message| {
         m.content()
-            .is_some_and(|t| parse_command(t, &names, &options).is_some())
+            .is_some_and(|t| matcher.parse(client, t).is_some())
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{command, command_of, parse_command, CommandOptions};
+    use crate::types::{Message, User, Username};
+    use crate::{Client, ClientConfig};
+
+    fn client(username: Option<&str>, others: &[&str]) -> Client {
+        let mut config = ClientConfig::new("filters", 1, "hash");
+        config.in_memory = true;
+        let client = Client::new(config);
+        client.set_me(Some(User {
+            username: username.map(str::to_string),
+            usernames: others
+                .iter()
+                .map(|u| Username {
+                    username: u.to_string(),
+                    editable: false,
+                    active: true,
+                    deletable: false,
+                    expired: false,
+                })
+                .collect(),
+            ..User::default()
+        }));
+        client
+    }
+
+    fn text(t: &str) -> Message {
+        Message {
+            text: Some(t.into()),
+            ..Message::default()
+        }
+    }
+
+    /// pyrofork reads `client.me`: its username, then its other usernames when it has some
+    /// (expectations from pyrofork).
+    #[tokio::test]
+    async fn commands_take_the_account_usernames() {
+        let options = CommandOptions::default();
+        let start = command(&["start"], options.clone());
+        let bot = client(Some("MyBot"), &[]);
+        for (t, expected) in [
+            ("/start@MyBot", true),
+            ("/start@mybot", true),
+            ("/startMyBot", true),
+            ("/start@", false),
+            ("/start@Other", false),
+        ] {
+            assert_eq!(start.check_with(&bot, &text(t)), expected, "{t}");
+        }
+        // Without a client there is no username, as with a `me` without one.
+        assert!(!start.check(&text("/start@MyBot")));
+        let collectible = client(None, &["first", "second"]);
+        for (t, expected) in [
+            ("/start@second", true),
+            ("/start@first", true),
+            ("/start@MyBot", false),
+            ("/start", true),
+        ] {
+            assert_eq!(start.check_with(&collectible, &text(t)), expected, "{t}");
+        }
+        let got = command_of(&bot, &text("/START@MyBot a 'b c'"), &["Start"], &options)
+            .map(|c| (c.name, c.args));
+        assert_eq!(got, Some(("start".into(), vec!["a".into(), "b c".into()])));
+        // A username of the options replaces the account's.
+        let other = CommandOptions {
+            username: Some("Other".into()),
+            ..options
+        };
+        assert!(command(&["start"], other.clone()).check_with(&bot, &text("/start@Other")));
+        assert!(parse_command("/start@MyBot", &["start"], &other).is_none());
+    }
 }

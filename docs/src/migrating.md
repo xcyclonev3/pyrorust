@@ -46,8 +46,9 @@ async fn main() -> Result<(), pyrorust::ClientError> {
 | `@app.on_message(filter, group=1)` | `client.add_handler(Handler::message(f, Some(filter)), 1)` |
 | keyword arguments | an options struct: `SendOptions { field, ..Default::default() }` |
 | `filters.text` | `filters::text()` |
-| `filters.create(func)` | `Filter::new(func)` |
-| `message.matches` | run the pattern again in the handler |
+| `filters.create(func)` | `Filter::new(func)`, or `Filter::with_client(func)` for a function that reads the client |
+| `message.matches` | `filters::find_matches(&filters::compile_regex(pattern)?, text)` |
+| `message.command` | `filters::command_of(&client, &message, &commands, &options)` |
 | `message.caption_entities` | `message.entities`: the entities of the text, or of the caption |
 | `Client(max_concurrent_transmissions=…)` | `ClientConfig::max_concurrent_transmissions` (1, as in pyrofork) |
 | `raise ContinuePropagation` | `return Err(HandlerError::ContinuePropagation)` |
@@ -87,6 +88,12 @@ pyrofork.
   logged, and the next handler of the same group is tried.
 - **Error handlers** return whether they handled the error. They can't stop the propagation, which
   a pyrofork error handler does by raising `StopPropagation`.
+- **Regular expressions** are Python's, on [fancy-regex](https://docs.rs/fancy-regex): the
+  syntax and meaning of `re` (`$`, `\s`, `\w`, `\b`, case-insensitive `İ`, lookarounds,
+  backreferences), with three differences: `\N{...}` is refused, the Unicode tables are newer
+  (Unicode 16, where Python 3.12 has 15), and in `find_matches` an empty match right after an empty
+  match goes to the next character, where Python first tries a longer match at the same place
+  (patterns such as `a*?|b`).
 - **Updating a user's color.** `update_color` with a user other than `"me"` is refused before
   anything is sent; pyrofork sends a request that Telegram refuses.
 

@@ -37,7 +37,7 @@ async fn pressed(client: Client, query: CallbackQuery) -> Result<(), HandlerErro
     Ok(())
 }
 
-fn register_callbacks(client: &Client) -> Result<(), regex::Error> {
+fn register_callbacks(client: &Client) -> Result<(), filters::RegexError> {
     let filter = filters::callback::regex("^(yes|no)$")?;
     client.add_handler(Handler::callback_query(pressed, Some(filter)), 0);
     Ok(())

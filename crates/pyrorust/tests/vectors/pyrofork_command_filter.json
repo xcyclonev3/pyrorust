@@ -1,0 +1,10290 @@
+{
+"source": "pyrofork filters.command, client.me.username = username",
+"cases": [
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/aaa  \"x y\"",
+"command": [
+"a+",
+"x y"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": null,
+"text": ".start\"a\nb\" \"\"",
+"command": [
+"start",
+"\"a",
+"b\"",
+""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "\\startxa a\"b",
+"command": [
+"startx",
+"a",
+"a\"b"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "!s@",
+"command": [
+"s"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": ".startx@my_bot  é",
+"command": [
+"startx",
+"é"
+]
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!é\ta\"b \\\"esc\\\"",
+"command": [
+"é",
+"a\"b",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/startx a",
+"command": [
+"startx",
+"a"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!START \"unclosed",
+"command": [
+"start",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": null,
+"text": "\\start\"unclosed",
+"command": [
+"start",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "help  ",
+"command": [
+"help?"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/START@MyBot",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "st@ \\\"esc\\\"",
+"command": [
+"st",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".start@mybot 😀 a\"b \"\"",
+"command": [
+"start",
+"😀",
+"a\"b",
+""
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/start\n-v \"\" \"\"",
+"command": [
+"start",
+"-v",
+"",
+""
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "stMyBot",
+"command": [
+"st"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/startx  ",
+"command": [
+"startx"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".START",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": null,
+"text": ".help  'x'y' \\'",
+"command": [
+"help?",
+"x",
+"y'",
+"'"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/st\u001cb c",
+"command": [
+"st",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "!start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "stArt\t\"\" \"a\nb\"",
+"command": [
+"start",
+"",
+"\"a",
+"b\""
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/start@MyBot",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/start@ \"\" a a",
+"command": [
+"start",
+"",
+"a",
+"a"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/START\n--x=1",
+"command": [
+"start",
+"--x=1"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".startxMyBot",
+"command": [
+"startx"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/st.rt",
+"command": [
+"st.rt"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": "MyBot",
+"text": "Start b c \"unclosed a",
+"command": [
+"Start",
+"b",
+"c",
+"\"unclosed",
+"a"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/st",
+"command": [
+"st"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startxMyBot\né it's",
+"command": [
+"startx",
+"é",
+"it's"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".startx@mybot a b c",
+"command": [
+"startx",
+"a",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/startMyBot　é",
+"command": [
+"start",
+"é"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START\tb c -v 'x'y'",
+"command": [
+"start",
+"b",
+"c",
+"-v",
+"x",
+"y'"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "!Start\né it's 😀",
+"command": [
+"Start",
+"é",
+"it's",
+"😀"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/START@my_bota\"b",
+"command": [
+"start",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "help",
+"command": [
+"help"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": null,
+"text": "//start",
+"command": [
+"st.rt"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/stArt \"unclosed \"x y\" \"unclosed",
+"command": [
+"start",
+"unclosed ",
+"x",
+"y\"",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "start ",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "st.rt a\"b",
+"command": [
+"st.rt",
+"a\"b"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!Start --x=1 \"unclosed 'p q'",
+"command": [
+"start",
+"--x=1",
+"\"unclosed",
+"p q"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!START  'p q'",
+"command": [
+"start",
+"p q"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/start  it's",
+"command": [
+"start",
+"it's"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "st　\"x y\" 'p q' 😀",
+"command": [
+"st",
+"x y",
+"p q",
+"😀"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!START@mybot\n\"x y\"",
+"command": [
+"start",
+"x y"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!stArt@MyBot \"unclosed b c \"\"",
+"command": [
+"start",
+"unclosed b c ",
+"\""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/START　it's \"\"",
+"command": [
+"start",
+"it's",
+""
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "//start \"a\nb\"",
+"command": [
+"start",
+"\"a",
+"b\""
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START@mybot it's",
+"command": [
+"start",
+"it's"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/startx@MyBot\tb c it's é",
+"command": [
+"startx",
+"b",
+"c",
+"it's",
+"é"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!start@mybot",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START@mybot\t-v --x=1 \"unclosed",
+"command": [
+"start",
+"-v",
+"--x=1",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/ſ",
+"command": [
+"s"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": null,
+"text": "/st@\n-v",
+"command": [
+"st",
+"-v"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/st@MyBot",
+"command": [
+"st"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!st\u001c--x=1 \"x y\" 😀",
+"command": [
+"st",
+"--x=1",
+"x y",
+"😀"
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "kelvin\na\"b \"\"",
+"command": [
+"kelvin",
+"a\"b",
+""
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!START\u001ca",
+"command": [
+"start",
+"a"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!stArt",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/Help\u001c",
+"command": [
+"help"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": null,
+"text": "Start@\n\"\" -v",
+"command": [
+"Start",
+"",
+"-v"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "starta １２",
+"command": [
+"st.rt",
+"a",
+"１２"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/st@MyBot 😀",
+"command": [
+"st",
+"😀"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": ".help@MyBot　--x=1 😀",
+"command": [
+"help",
+"--x=1",
+"😀"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "start@  a a",
+"command": [
+"start",
+"a",
+"a"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/STARTMyBot\u001c--x=1 it's b c",
+"command": [
+"start",
+"--x=1",
+"it's",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "help@MyBot　b c",
+"command": [
+"help",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "!KELVIN@MY_BOT\"unclosed b c",
+"command": [
+"kelvin",
+"\"unclosed",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!st.rt\"unclosed \"a\nb\"",
+"command": [
+"st.rt",
+"unclosed ",
+"a",
+"b\""
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".KELVIN　a\"b it's １２",
+"command": [
+"kelvin",
+"a\"b",
+"it's",
+"１２"
+]
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "help\n\\\"esc\\\" -v it's",
+"command": [
+"help?",
+"\"esc\"",
+"-v",
+"it's"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "!startMyBot",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "KELVIN@MyBot　-v",
+"command": [
+"kelvin",
+"-v"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "st\t-v",
+"command": [
+"st",
+"-v"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!START\t",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "st.rt@mybot\t'x'y' 'x'y' \"a\nb\"",
+"command": [
+"st.rt",
+"x",
+"y'",
+"x",
+"y'",
+"\"a",
+"b\""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": null,
+"text": "startx@\u001c\"\"",
+"command": [
+"startx",
+""
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".HelpMyBot\n\\\"esc\\\" --x=1 é",
+"command": [
+"help",
+"\"esc\"",
+"--x=1",
+"é"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "/st.rt@my_bot",
+"command": [
+"st.rt"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START a \\\"esc\\\" b c",
+"command": [
+"start",
+"a",
+"\"esc\"",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "START@\"x y\" \"\"",
+"command": [
+"st.rt",
+"x y",
+""
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "Help",
+"command": [
+"help"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!Start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!START  --x=1 😀 --x=1",
+"command": [
+"start",
+"--x=1",
+"😀",
+"--x=1"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".start\t😀 'p q'",
+"command": [
+"start",
+"😀",
+"p q"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!startx@\nb c --x=1",
+"command": [
+"startx",
+"b",
+"c",
+"--x=1"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "my_bot",
+"text": "start@my_bot  a it's 'p q'",
+"command": [
+"start",
+"a",
+"it's",
+"p q"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/startMyBot\t'x'y' 'p q'",
+"command": [
+"st.rt",
+"x",
+"y'",
+"p q"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": "MyBot",
+"text": "start@MyBot 😀",
+"command": [
+"start",
+"😀"
+]
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "//help@mybot",
+"command": [
+"help?"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/startx it's -v \"x y\"",
+"command": [
+"startx",
+"it's",
+"-v",
+"x y"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/Start　-v \"unclosed \"\"",
+"command": [
+"start",
+"-v",
+"unclosed ",
+"\""
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "Start@MyBot",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "start  --x=1",
+"command": [
+"start",
+"--x=1"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": null,
+"text": "/start ",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!startx\n'x'y'",
+"command": [
+"startx",
+"x",
+"y'"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "//sMyBot　it's \"unclosed",
+"command": [
+"s",
+"it's",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/HelpMyBot\t\"\"",
+"command": [
+"help",
+""
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": ".st.rt@MyBot\"x y\"",
+"command": [
+"st.rt",
+"x y"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": null,
+"text": "start@\t１２ \"a\nb\"",
+"command": [
+"start",
+"１２",
+"\"a",
+"b\""
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": "MyBot",
+"text": "st\u001c\"x y\" \"\"",
+"command": [
+"st",
+"x y",
+""
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "!start\t\"unclosed a it's",
+"command": [
+"start",
+"\"unclosed",
+"a",
+"it's"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "START -v 'x'y'",
+"command": [
+"start",
+"-v",
+"x",
+"y'"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "START\t\\\"esc\\\" \"\" \"a\nb\"",
+"command": [
+"start",
+"\"esc\"",
+"",
+"\"a",
+"b\""
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".START",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!help \\\"esc\\\"",
+"command": [
+"help",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/START@ a\"b \\\"esc\\\" it's",
+"command": [
+"start",
+"a\"b",
+"\"esc\"",
+"it's"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!start a\"b \"\" 'p q'",
+"command": [
+"start",
+"a\"b",
+"",
+"p q"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "!start@MY_BOT it's \"\" 'x'y'",
+"command": [
+"start",
+"it's",
+"",
+"x",
+"y'"
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!KELVINMyBot",
+"command": [
+"kelvin"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!Start@",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "StartMyBot\n",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/START@MyBot  \"unclosed é \"x y\"",
+"command": [
+"start",
+"unclosed é ",
+"x",
+"y\""
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!Help@MyBot  😀 \"x y\"",
+"command": [
+"help",
+"😀",
+"x y"
+]
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": null,
+"text": "help@  a\"b 'p q' a\"b",
+"command": [
+"help?",
+"a\"b",
+"p q",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!stArtMyBot ",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/st",
+"command": [
+"st"
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "KELVIN@MyBot\n\\'",
+"command": [
+"kelvin",
+"'"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".HelpMyBot　-v é",
+"command": [
+"help",
+"-v",
+"é"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": null,
+"text": "/help \"x y\" 😀",
+"command": [
+"help",
+"x y",
+"😀"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".start　it's -v 'p q'",
+"command": [
+"start",
+"it's",
+"-v",
+"p q"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".start@",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "\\KELVIN",
+"command": [
+"kelvin"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".st 'p q'",
+"command": [
+"st",
+"p q"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startMyBot",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "/stArt　a",
+"command": [
+"start",
+"a"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".s\n\"\" a\"b é",
+"command": [
+"s",
+"",
+"a\"b",
+"é"
+]
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/helpMyBot",
+"command": [
+"help?"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "STARTMyBot　\"\"",
+"command": [
+"start",
+""
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "my_bot",
+"text": "start  １２ １２",
+"command": [
+"start",
+"１２",
+"１２"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/start  \"unclosed a \\\"esc\\\"",
+"command": [
+"st.rt",
+"\"unclosed",
+"a",
+"\"esc\""
+]
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "//help",
+"command": [
+"help?"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startx@mybot\u001c'p q'",
+"command": [
+"startx",
+"p q"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "start@mybot",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/start é \"unclosed -v",
+"command": [
+"start",
+"é",
+"\"unclosed",
+"-v"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".Help",
+"command": [
+"help"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "START \"x y\" --x=1 \"x y\"",
+"command": [
+"start",
+"x y",
+"--x=1",
+"x y"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": null,
+"text": ".st\n--x=1",
+"command": [
+"st",
+"--x=1"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/START@MyBot\u001cb c a",
+"command": [
+"start",
+"b",
+"c",
+"a"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "my_bot",
+"text": "start　\\\"esc\\\" \"x y\"",
+"command": [
+"start",
+"\"esc\"",
+"x y"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "start  é a 😀",
+"command": [
+"start",
+"é",
+"a",
+"😀"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": ".start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/START@MyBot　'p q' a a",
+"command": [
+"start",
+"p q",
+"a",
+"a"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": ".START\n\"a\nb\" b c",
+"command": [
+"start",
+"\"a",
+"b\"",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "aaaMyBot\u001cé \"a\nb\"",
+"command": [
+"a+",
+"é",
+"\"a",
+"b\""
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "st  ",
+"command": [
+"st"
+]
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "É",
+"command": [
+"é"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "stMyBot",
+"command": [
+"st"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!Start@mybot\u001c\"\"",
+"command": [
+"start",
+""
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".Help　--x=1 é",
+"command": [
+"help",
+"--x=1",
+"é"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/st",
+"command": [
+"st"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START@MyBot\n\\\"esc\\\"",
+"command": [
+"start",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "start é --x=1",
+"command": [
+"start",
+"é",
+"--x=1"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/START  \"\" é \"unclosed",
+"command": [
+"start",
+"",
+"é",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "\\s",
+"command": [
+"s"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "Help --x=1 \"x y\"",
+"command": [
+"help",
+"--x=1",
+"x y"
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/KELVIN\u001c'p q' -v",
+"command": [
+"kelvin",
+"p q",
+"-v"
+]
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": "my_bot",
+"text": "help\"x y\" \"\" \\'",
+"command": [
+"help?",
+"x y",
+"",
+"'"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".Help@mybot b c",
+"command": [
+"help",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "START@my_bot\u001c'x'y' \\'",
+"command": [
+"start",
+"x",
+"y'",
+"'"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/start  a\"b",
+"command": [
+"start",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "!startx@MyBot\n\\\"esc\\\" \"x y\" é",
+"command": [
+"startx",
+"\"esc\"",
+"x y",
+"é"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/Help\n\"x y\" it's \"\"",
+"command": [
+"help",
+"x y",
+"it's",
+""
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "\\start@MyBot",
+"command": [
+"st.rt"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/stArt \\'",
+"command": [
+"start",
+"'"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": null,
+"text": "//start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!START  😀",
+"command": [
+"start",
+"😀"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/START\u001c'p q' -v",
+"command": [
+"start",
+"p q",
+"-v"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".help b c -v \"\"",
+"command": [
+"help",
+"b",
+"c",
+"-v",
+""
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "Start\n\\\"esc\\\"",
+"command": [
+"start",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "Help",
+"command": [
+"help"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/START",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!START@MyBot",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "//start -v -v \"x y\"",
+"command": [
+"start",
+"-v",
+"-v",
+"x y"
+]
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/é\n\\\"esc\\\" \"a\nb\"",
+"command": [
+"é",
+"\"esc\"",
+"\"a",
+"b\""
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "Help@MyBot",
+"command": [
+"help"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "startx  é",
+"command": [
+"startx",
+"é"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/START",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "Start@",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": null,
+"text": "startx a -v --x=1",
+"command": [
+"startx",
+"a",
+"-v",
+"--x=1"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "start@mybot\u001c'p q'",
+"command": [
+"start",
+"p q"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": ".start@MyBot\na b c",
+"command": [
+"start",
+"a",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "\\startx\n'p q'",
+"command": [
+"startx",
+"p q"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "Help@\u001c--x=1 \\\"esc\\\"",
+"command": [
+"help",
+"--x=1",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!start@mybot",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "!st.rt@my_bot １２ \"unclosed",
+"command": [
+"st.rt",
+"１２",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": ".start@MyBot\u001cit's \"\"",
+"command": [
+"start",
+"it's",
+""
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "\\start",
+"command": [
+"st.rt"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/Start \"\"",
+"command": [
+"Start",
+""
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "stArt　\"unclosed é 'x'y'",
+"command": [
+"st.rt",
+"\"unclosed",
+"é",
+"x",
+"y'"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/Help",
+"command": [
+"help"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/startx  it's \"\"",
+"command": [
+"startx",
+"it's",
+""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startx",
+"command": [
+"startx"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "//start@mybot é a\"b １２",
+"command": [
+"start",
+"é",
+"a\"b",
+"１２"
+]
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "aaa　'x'y' b c １２",
+"command": [
+"a+",
+"x",
+"y'",
+"b",
+"c",
+"１２"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/start　\"\"",
+"command": [
+"start",
+""
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!Help  \"\" a \"unclosed",
+"command": [
+"help",
+"",
+"a",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".START",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".start@ \"unclosed \"\"",
+"command": [
+"start",
+"unclosed ",
+"\""
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "stArt",
+"command": [
+"st.rt"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/START@MyBot ",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/START@my_bot　\\\"esc\\\"",
+"command": [
+"start",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "START  \"\"",
+"command": [
+"start",
+""
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/Start  \"unclosed",
+"command": [
+"start",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": ".startx@MyBot\u001c-v",
+"command": [
+"startx",
+"-v"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "START\t",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "//é@mybot -v",
+"command": [
+"é",
+"-v"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START\u001c-v １２ é",
+"command": [
+"st.rt",
+"-v",
+"１２",
+"é"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "ſ  \\' b c \\'",
+"command": [
+"s",
+"'",
+"b",
+"c",
+"'"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "Start　\"\" 😀 a\"b",
+"command": [
+"start",
+"",
+"😀",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!start\tit's",
+"command": [
+"start",
+"it's"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!start@",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "startMyBot\"unclosed",
+"command": [
+"start",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".START 'p q' b c",
+"command": [
+"start",
+"p q",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/Start　é \"\"",
+"command": [
+"start",
+"é",
+""
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START@mybot　--x=1",
+"command": [
+"start",
+"--x=1"
+]
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/éMyBot",
+"command": [
+"é"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "stArt@my_bot\n'p q' b c １２",
+"command": [
+"start",
+"p q",
+"b",
+"c",
+"１２"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "start@　\"a\nb\"",
+"command": [
+"st.rt",
+"\"a",
+"b\""
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "//s  a",
+"command": [
+"s",
+"a"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/startxMyBot",
+"command": [
+"startx"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "//S-v",
+"command": [
+"s",
+"-v"
+]
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "\\É\t\"unclosed \\\"esc\\\"",
+"command": [
+"é",
+"\"unclosed",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "Help@MyBot a a\"b",
+"command": [
+"help",
+"a",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!help　a",
+"command": [
+"help",
+"a"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!start \"x y\" b c",
+"command": [
+"start",
+"x y",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START\u001cb c １２ 'p q'",
+"command": [
+"st.rt",
+"b",
+"c",
+"１２",
+"p q"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "!startx\n\"\" é \\\"esc\\\"",
+"command": [
+"startx",
+"",
+"é",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/start 😀",
+"command": [
+"start",
+"😀"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": null,
+"text": "/start　'x'y'",
+"command": [
+"st.rt",
+"x",
+"y'"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!stArt\n\"unclosed",
+"command": [
+"start",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startx　b c",
+"command": [
+"startx",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/start\nit's é",
+"command": [
+"start",
+"it's",
+"é"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "!S\n\"unclosed -v \\\"esc\\\"",
+"command": [
+"s",
+"\"unclosed",
+"-v",
+"\"esc\""
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "\\ſ@MyBot \"unclosed a\"b １２",
+"command": [
+"s",
+"unclosed a",
+"b",
+"１２"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "Start@MY_BOT\"a\nb\" a \\'",
+"command": [
+"start",
+"\"a",
+"b\"",
+"a",
+"'"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!Start@  ",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": ".É@MY_BOT",
+"command": [
+"é"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "my_bot",
+"text": "start  １２ １２",
+"command": [
+"st.rt",
+"１２",
+"１２"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": null,
+"text": "start\u001cit's é a\"b",
+"command": [
+"start",
+"it's",
+"é",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!help@  a\"b",
+"command": [
+"help",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!help@mybot\u001ca\"b \"x y\"",
+"command": [
+"help",
+"a\"b",
+"x y"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": "MyBot",
+"text": "stArt@MyBot　é \"x y\" 'x'y'",
+"command": [
+"st.rt",
+"é",
+"x y",
+"x",
+"y'"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START  \"unclosed \"unclosed 'p q'",
+"command": [
+"start",
+"unclosed ",
+"unclosed",
+"p q"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!Start\u001c\"unclosed",
+"command": [
+"start",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "!Start\tb c 😀 \"\"",
+"command": [
+"Start",
+"b",
+"c",
+"😀",
+""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!startx　it's a\"b a\"b",
+"command": [
+"startx",
+"it's",
+"a\"b",
+"a\"b"
+]
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "é",
+"command": [
+"é"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!START\n\"unclosed \"x y\" -v",
+"command": [
+"start",
+"unclosed ",
+"x",
+"y\"",
+"-v"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": null,
+"text": "startx é 😀",
+"command": [
+"startx",
+"é",
+"😀"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/ſ a",
+"command": [
+"s",
+"a"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!Start@ a\"b",
+"command": [
+"start",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!Help\t\"unclosed",
+"command": [
+"help",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/startx@　\\\"esc\\\"",
+"command": [
+"startx",
+"\"esc\""
+]
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!aaa@MyBot\\' it's",
+"command": [
+"a+",
+"'",
+"it's"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!startx",
+"command": [
+"startx"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": "my_bot",
+"text": "st.rt",
+"command": [
+"st.rt"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/Start \"unclosed \\'",
+"command": [
+"start",
+"\"unclosed",
+"'"
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "//kelvin",
+"command": [
+"kelvin"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!START@MyBot\n\"x y\" \"x y\"",
+"command": [
+"start",
+"x y",
+"x y"
+]
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "helpMyBot é 'p q' １２",
+"command": [
+"help?",
+"é",
+"p q",
+"１２"
+]
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!é\n'p q'",
+"command": [
+"é",
+"p q"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": null,
+"text": "start　a\"b",
+"command": [
+"start",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startxMyBot",
+"command": [
+"startx"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startx",
+"command": [
+"startx"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".Help",
+"command": [
+"help"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!START@　\"\" \"\" \"unclosed",
+"command": [
+"start",
+"",
+"",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": "MyBot",
+"text": "startxMyBot  'p q' it's a\"b",
+"command": [
+"startx",
+"p q",
+"it's",
+"a\"b"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "st\ta",
+"command": [
+"st",
+"a"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": null,
+"text": "/help",
+"command": [
+"help"
+]
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/help",
+"command": [
+"help?"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": null,
+"text": "//S\"unclosed",
+"command": [
+"s",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": null,
+"text": "//START é",
+"command": [
+"st.rt",
+"é"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/ſ",
+"command": [
+"s"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "st@MyBot it's",
+"command": [
+"st",
+"it's"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!StartMyBot",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startxMyBot\tit's",
+"command": [
+"startx",
+"it's"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".startx@　",
+"command": [
+"startx"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "!startx@my_bot  \"a\nb\" \\'",
+"command": [
+"startx",
+"\"a",
+"b\"",
+"'"
+]
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "//aaa\t-v",
+"command": [
+"a+",
+"-v"
+]
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "\\É@mybot 'p q' -v",
+"command": [
+"é",
+"p q",
+"-v"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/start \\\"esc\\\" b c \"unclosed",
+"command": [
+"start",
+"\"esc\"",
+"b",
+"c",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START\n\"\"",
+"command": [
+"start",
+""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "\\START",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "aaa@MY_BOT  \"a\nb\"",
+"command": [
+"a+",
+"\"a",
+"b\""
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/ſ\tit's \"unclosed",
+"command": [
+"s",
+"it's",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/start@mybot a \"\" it's",
+"command": [
+"start",
+"a",
+"",
+"it's"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "/start@my_bot b c 'x'y' 'p q'",
+"command": [
+"st.rt",
+"b",
+"c",
+"x",
+"y'",
+"p q"
+]
+},
+{
+"commands": [
+"é"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "my_bot",
+"text": "É　é 'x'y' \"x y\"",
+"command": [
+"é",
+"é",
+"x",
+"y'",
+"x y"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!Start　a --x=1",
+"command": [
+"start",
+"a",
+"--x=1"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/START\nit's",
+"command": [
+"start",
+"it's"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "start@  é 'p q'",
+"command": [
+"start",
+"é",
+"p q"
+]
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/É\u001c\\\"esc\\\" 'p q' a",
+"command": [
+"é",
+"\"esc\"",
+"p q",
+"a"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "START\t'p q' it's a",
+"command": [
+"start",
+"p q",
+"it's",
+"a"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!st a\"b",
+"command": [
+"st",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/start　-v １２ \\\"esc\\\"",
+"command": [
+"start",
+"-v",
+"１２",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startx\né a\"b",
+"command": [
+"startx",
+"é",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startx  -v",
+"command": [
+"startx",
+"-v"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "Help@mybot\t\"unclosed 'p q' \"x y\"",
+"command": [
+"help",
+"unclosed 'p q' ",
+"x",
+"y\""
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".stArt@mybot　-v",
+"command": [
+"st.rt",
+"-v"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "start@MyBot　",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "stArt\u001ca\"b \\\"esc\\\"",
+"command": [
+"start",
+"a\"b",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/startx　\\\"esc\\\" 'p q'",
+"command": [
+"startx",
+"\"esc\"",
+"p q"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startMyBot  \"unclosed é",
+"command": [
+"start",
+"\"unclosed",
+"é"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!START\n\"\" a\"b",
+"command": [
+"start",
+"",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startxMyBot  😀 'p q'",
+"command": [
+"startx",
+"😀",
+"p q"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "help",
+"command": [
+"help"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": ".start\n--x=1",
+"command": [
+"start",
+"--x=1"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".start it's",
+"command": [
+"start",
+"it's"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "!S \"x y\" 'x'y' it's",
+"command": [
+"s",
+"x y",
+"x",
+"y'",
+"it's"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!START\ta",
+"command": [
+"start",
+"a"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".start@MyBot  -v \"\" b c",
+"command": [
+"start",
+"-v",
+"",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!start@mybot\u001c😀 \"x y\" \"x y\"",
+"command": [
+"start",
+"😀",
+"x y",
+"x y"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "START@\t--x=1 a 'p q'",
+"command": [
+"start",
+"--x=1",
+"a",
+"p q"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "/KELVIN",
+"command": [
+"kelvin"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/startx",
+"command": [
+"startx"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": null,
+"text": ".help@",
+"command": [
+"help"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "START -v",
+"command": [
+"start",
+"-v"
+]
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".aaa@MyBot\t\\' é \"\"",
+"command": [
+"a+",
+"'",
+"é",
+""
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!start@MyBot　１２ \"a\nb\" \"\"",
+"command": [
+"st.rt",
+"１２",
+"\"a",
+"b\"",
+""
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".START b c \\\"esc\\\"",
+"command": [
+"start",
+"b",
+"c",
+"\"esc\""
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "st　\\\"esc\\\" \"x y\"",
+"command": [
+"st",
+"\"esc\"",
+"x y"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": null,
+"text": "start　\"unclosed",
+"command": [
+"start",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".startx\u001c😀 -v 😀",
+"command": [
+"startx",
+"😀",
+"-v",
+"😀"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!startMyBot\t\"\" \"\"",
+"command": [
+"start",
+"",
+""
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "\\Start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "my_bot",
+"text": "stArt@my_bot 'x'y' b c",
+"command": [
+"st.rt",
+"x",
+"y'",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/start　it's a\"b \\'",
+"command": [
+"start",
+"it's",
+"a\"b",
+"'"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": null,
+"text": ".startx  \"x y\" \\\"esc\\\"",
+"command": [
+"startx",
+"x y",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": true,
+"username": null,
+"text": "start　'p q' 'x'y' a\"b",
+"command": [
+"start",
+"p q",
+"x",
+"y'",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!startx  it's \\\"esc\\\" 'p q'",
+"command": [
+"startx",
+"it's",
+"\"esc\"",
+"p q"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!START　😀",
+"command": [
+"start",
+"😀"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "/s　\"\"",
+"command": [
+"s",
+""
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "//start@mybot　\"a\nb\" 'x'y' a\"b",
+"command": [
+"start",
+"\"a",
+"b\"",
+"x",
+"y'",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "START\n\\\"esc\\\" \"unclosed a\"b",
+"command": [
+"st.rt",
+"\"esc\"",
+"unclosed a",
+"b"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/startx a",
+"command": [
+"startx",
+"a"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/START@",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/help",
+"command": [
+"help"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "/start\n\"\" \"a\nb\" b c",
+"command": [
+"start",
+"",
+"\"a",
+"b\"",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "START  b c",
+"command": [
+"start",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "!kelvin  'p q'",
+"command": [
+"kelvin",
+"p q"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": "MyBot",
+"text": "startx",
+"command": [
+"startx"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/start\t😀 'p q'",
+"command": [
+"start",
+"😀",
+"p q"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!Start\tb c 'p q'",
+"command": [
+"start",
+"b",
+"c",
+"p q"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!start　\"\" 'p q'",
+"command": [
+"start",
+"",
+"p q"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!start@\u001c--x=1 a",
+"command": [
+"start",
+"--x=1",
+"a"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/start@MyBot",
+"command": [
+"st.rt"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!Help@MyBot\t\"x y\" it's \"\"",
+"command": [
+"help",
+"x y",
+"it's",
+""
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "KELVINMyBot\té",
+"command": [
+"kelvin",
+"é"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "//sMyBot　\"x y\"",
+"command": [
+"s",
+"x y"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "start@ \\\"esc\\\" 'p q'",
+"command": [
+"start",
+"\"esc\"",
+"p q"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "stArt　\"x y\"",
+"command": [
+"st.rt",
+"x y"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START@MyBot\u001c-v",
+"command": [
+"start",
+"-v"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startxMyBot a\"b it's \\\"esc\\\"",
+"command": [
+"startx",
+"a\"b",
+"it's",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "\\start@MY_BOT",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": null,
+"text": "\\İstanbul\t\\' a 'p q'",
+"command": [
+"İstanbul",
+"'",
+"a",
+"p q"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!START\ta it's",
+"command": [
+"start",
+"a",
+"it's"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".start\n\"\" \"x y\"",
+"command": [
+"start",
+"",
+"x y"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".Start@MyBot\u001c\"x y\"",
+"command": [
+"start",
+"x y"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "S  é -v",
+"command": [
+"s",
+"é",
+"-v"
+]
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "my_bot",
+"text": "aaa@MY_BOT\ta\"b \"x y\" é",
+"command": [
+"a+",
+"a\"b",
+"x y",
+"é"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/start",
+"command": [
+"st.rt"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "!st.rt@my_bot\u001ca\"b \"unclosed a\"b",
+"command": [
+"st.rt",
+"a\"b",
+"unclosed a",
+"b"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": ".start \"unclosed \\\"esc\\\"",
+"command": [
+"start",
+"\"unclosed",
+"\"esc\""
+]
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "\\help -v a\"b",
+"command": [
+"help?",
+"-v",
+"a\"b"
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "//KELVIN@my_bot",
+"command": [
+"kelvin"
+]
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "\\help\n\"x y\" 'p q' a\"b",
+"command": [
+"help?",
+"x y",
+"p q",
+"a\"b"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "start\n\\\"esc\\\" \"x y\" a\"b",
+"command": [
+"start",
+"\"esc\"",
+"x y",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": "my_bot",
+"text": "start１２ \\\"esc\\\"",
+"command": [
+"start",
+"１２",
+"\"esc\""
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/S it's 'p q'",
+"command": [
+"s",
+"it's",
+"p q"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!start@\u001c\\\"esc\\\"",
+"command": [
+"start",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "\\startMyBot",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!START \"unclosed \"x y\" b c",
+"command": [
+"start",
+"unclosed ",
+"x",
+"y\"",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": "my_bot",
+"text": "help\u001c\"a\nb\"",
+"command": [
+"help?",
+"\"a",
+"b\""
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": null,
+"text": "st.rt",
+"command": [
+"st.rt"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!st.rt@MyBot\t\\' \"x y\" 'p q'",
+"command": [
+"st.rt",
+"'",
+"x y",
+"p q"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/stArt@MyBot",
+"command": [
+"st.rt"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "help@　",
+"command": [
+"help"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!start@mybot",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/start \"a\nb\"",
+"command": [
+"start",
+"\"a",
+"b\""
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "//start@my_bot",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "!st a",
+"command": [
+"st",
+"a"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!START --x=1 -v a",
+"command": [
+"start",
+"--x=1",
+"-v",
+"a"
+]
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "!help\na\"b",
+"command": [
+"help?",
+"a\"b"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": null,
+"text": "\\start\n\\\"esc\\\" it's 'p q'",
+"command": [
+"start",
+"\"esc\"",
+"it's",
+"p q"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".help\tb c é a",
+"command": [
+"help",
+"b",
+"c",
+"é",
+"a"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "help\t\"unclosed é",
+"command": [
+"help",
+"\"unclosed",
+"é"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/start-v \"x y\"",
+"command": [
+"start",
+"-v",
+"x y"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "st\u001ca\"b b c",
+"command": [
+"st",
+"a\"b",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".START 😀 \"x y\"",
+"command": [
+"start",
+"😀",
+"x y"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/START　\"x y\" --x=1 it's",
+"command": [
+"start",
+"x y",
+"--x=1",
+"it's"
+]
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!É@mybot\nb c",
+"command": [
+"é",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": ".st@MyBot\u001cit's -v a",
+"command": [
+"st",
+"it's",
+"-v",
+"a"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "!START\u001cé 'x'y' é",
+"command": [
+"start",
+"é",
+"x",
+"y'",
+"é"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!start@mybot\n-v it's",
+"command": [
+"start",
+"-v",
+"it's"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "//start\u001c",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!START",
+"command": [
+"st.rt"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/startx \"x y\"",
+"command": [
+"startx",
+"x y"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "START",
+"command": [
+"st.rt"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/Start\u001ca\"b 'p q' 😀",
+"command": [
+"start",
+"a\"b",
+"p q",
+"😀"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/help\u001c-v",
+"command": [
+"help",
+"-v"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/st.rt　a\"b \\' -v",
+"command": [
+"st.rt",
+"a\"b",
+"'",
+"-v"
+]
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "st.rt\n\"\" b c",
+"command": [
+"st.rt",
+"",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!start\n-v \"\" é",
+"command": [
+"start",
+"-v",
+"",
+"é"
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!kelvin@mybot　",
+"command": [
+"kelvin"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".Start　a\"b",
+"command": [
+"start",
+"a\"b"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/STARTMyBot -v",
+"command": [
+"start",
+"-v"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/START@ \"unclosed",
+"command": [
+"start",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/ſMyBot",
+"command": [
+"s"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/start@MyBot\n-v \"unclosed \"\"",
+"command": [
+"start",
+"-v",
+"unclosed ",
+"\""
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/start\t",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": null,
+"text": "\\start  \"\" \\\"esc\\\"",
+"command": [
+"start",
+"",
+"\"esc\""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/startx\u001c\\\"esc\\\" it's \"x y\"",
+"command": [
+"startx",
+"\"esc\"",
+"it's",
+"x y"
+]
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!aaa",
+"command": [
+"a+"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "START@my_bot \"x y\" 'x'y' \"unclosed",
+"command": [
+"start",
+"x y",
+"x",
+"y'",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".StartMyBot\t\"unclosed \"unclosed",
+"command": [
+"start",
+"unclosed ",
+"unclosed"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/startMyBot\u001cit's it's",
+"command": [
+"start",
+"it's",
+"it's"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".STARTMyBot",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "\\s",
+"command": [
+"s"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!Help　\"unclosed",
+"command": [
+"help",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/startx\t'p q' \"x y\" \"x y\"",
+"command": [
+"startx",
+"p q",
+"x y",
+"x y"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "start@\na",
+"command": [
+"start",
+"a"
+]
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "\\KELVIN  \\'",
+"command": [
+"kelvin",
+"'"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".Start　\"\" it's a\"b",
+"command": [
+"start",
+"",
+"it's",
+"a\"b"
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/st  ",
+"command": [
+"st"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "/start\u001c\"\" \\' é",
+"command": [
+"start",
+"",
+"'",
+"é"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!Start@MyBot\u001c",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "/help@  \"\" b c",
+"command": [
+"help",
+"",
+"b",
+"c"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/START",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!start",
+"command": [
+"start"
+]
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!START\u001cé \"\"",
+"command": [
+"start",
+"é",
+""
+]
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!st --x=1",
+"command": [
+"st",
+"--x=1"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "!start \"\" 😀",
+"command": [
+"start",
+"",
+"😀"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!start\nit's \"\" 'p q'",
+"command": [
+"start",
+"it's",
+"",
+"p q"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/stArt\u001cé 'x'y'",
+"command": [
+"start",
+"é",
+"x",
+"y'"
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/startx@MyBot\t\\\"esc\\\" 😀 \"\"",
+"command": [
+"startx",
+"\"esc\"",
+"😀",
+""
+]
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startxMyBot\"\" \"x y\"",
+"command": [
+"startx",
+"",
+"x y"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/Help 😀 b c 😀",
+"command": [
+"help",
+"😀",
+"b",
+"c",
+"😀"
+]
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "/START\u001c\"a\nb\" \"x y\" \"unclosed",
+"command": [
+"start",
+"\"a",
+"b\"",
+"x y",
+"\"unclosed"
+]
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/START@\t\"x y\"",
+"command": [
+"start",
+"x y"
+]
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/stArt@　'p q' \"\" a\"b",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": null,
+"text": "\\helpp@MY_BOT a \"unclosed 'p q'",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "!helpp@Other １２",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "!S@MyBot",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "İSTANBUL@Other a\"b a",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "aaa@Other\n'p q' \"\" １２",
+"command": null
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": ".ſ@my_bot  \\' \\' é",
+"command": null
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "sta@mybot\n\"x y\"",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/helpp@ é a\"b",
+"command": null
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": null,
+"text": "\\S  a \\' \"\"",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/İSTANBUL@mybot'x'y'",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": null,
+"text": "\\ıstanbul@Other  \\'",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".İSTANBUL@my_bot  \"x y\" 'x'y'",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "!ıstanbul@MY_BOT  b c",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "/start@ \\' -v",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "!İSTANBULMyBot\"x y\" -v \\'",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": null,
+"text": "\\stArt@MyBot\né",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "/help  １２",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "helpp@my_bot\n\"a\nb\" b c",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": null,
+"text": "\\help@ -v \"x y\" b c",
+"command": null
+},
+{
+"commands": [
+"é"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": null,
+"text": "helpp@my_bot a it's \\'",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": null,
+"text": "\\É@my_bot\t\"\"",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "\\ſ@MY_BOT１２",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "É  é １２",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "ıstanbul\n",
+"command": null
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": ".startx a\"b a\"b",
+"command": null
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/istanbul",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "\\İSTANBUL",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": null,
+"text": "ÉMyBot\u001c'x'y'",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": ".ſ\n\"\" 'p q'",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "\\ıstanbul@MyBot",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": ".aaa@MY_BOTit's \"unclosed 'p q'",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "stArt@mybot-v \\\"esc\\\"",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": ".helpp@MyBot",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "İSTANBUL@\n\"\"",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".start@MyBot\\' é",
+"command": null
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "Help@Other\t",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/startx@\né 'p q' 😀",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "helpp ",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": null,
+"text": "START　b c",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "Help　\"x y\" é --x=1",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "ſ a\"b",
+"command": null
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".help@my_bot  a it's it's",
+"command": null
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "!help@\n",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "\\istanbulMyBot  b c",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "//istanbul@my_bot\\\"esc\\\"",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "!helpp@my_bot  'p q'",
+"command": null
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "//(@MyBota",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START@　\"unclosed é",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "//É@MyBot",
+"command": null
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "istanbul@my_bot",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": null,
+"text": "\\S@MY_BOT  \"x y\" \"\"",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "s\nit's é",
+"command": null
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!START@　'p q' \"x y\" é",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!startx@Other\u001c\\\"esc\\\" \"unclosed",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "START@mybot",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/S@my_bot",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/helpp@MyBot  １２",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/( 'x'y' b c \"unclosed",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/helpMyBot \\' \\\"esc\\\" \"\"",
+"command": null
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "startx@mybot",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "!S b c \"x y\" \"x y\"",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "s@my_bot  'x'y' b c",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "\\KELVIN@MyBot　",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": null,
+"text": "//istanbul@my_bot  \"a\nb\" \"\"",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "(  \\' \\\"esc\\\" \"unclosed",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "istanbul@my_bot",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/ſ@",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": null,
+"text": "sta\n",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "!É@my_bot\u001c\"a\nb\"",
+"command": null
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/help@MyBot　é \"unclosed \"unclosed",
+"command": null
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "Help@\n--x=1 \"x y\"",
+"command": null
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "!START@",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/S@MY_BOT\n'x'y' \"x y\"",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": null,
+"text": "\\İSTANBUL@MY_BOT",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "İSTANBUL@Other\té \"\"",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/help\n１２ é",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "!istanbul@Other \"unclosed \"x y\"",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".start@MY_BOT \"unclosed",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "É@my_bot  \"a\nb\" é a\"b",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/İSTANBUL　b c it's",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/start@mybot \"x y\" \\\"esc\\\"",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/S  it's it's",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "helpp@my_bot'p q'",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/START@mybot",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": null,
+"text": "//ıstanbul@MyBot\ta\"b a é",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": null,
+"text": ".stArt@MY_BOT",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "Help  \"unclosed --x=1",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".KELVIN\u001c１２ \"a\nb\" \\\"esc\\\"",
+"command": null
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "!Help@mybot　\"unclosed \"x y\" --x=1",
+"command": null
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "sta 😀 'p q'",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "my_bot",
+"text": "help@my_bot\"a\nb\"",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "help@mybot b c 'p q' \\'",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "!startxMyBot",
+"command": null
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startxMyBot b c",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/stArt@b c \"x y\"",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "start@a",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/KELVIN@mybot　\"unclosed a\"b",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/ſ\u001c\"x y\" \\'",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/help",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "É@Other",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/(\ta",
+"command": null
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/aaa@\n\\\"esc\\\" \\\"esc\\\" a",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "/start@MY_BOT",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "S@  it's 'x'y'",
+"command": null
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".help@b c \\\"esc\\\" -v",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "(@MyBot\na\"b",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/ıstanbul@Other\\\"esc\\\" -v",
+"command": null
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!Help@Other\u001c",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/start@Other \"unclosed b c -v",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": null,
+"text": "//ſ@MY_BOT\t\"unclosed 'p q'",
+"command": null
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "\\ſ@mybot\n'p q' -v \\'",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "\\ıstanbul@mybot \"unclosed a\"b a\"b",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": null,
+"text": ".(@mybot\t",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/ſ@MyBot\ta b c",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "KELVIN\t１２ a",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "START@Other\u001c\\' é 'p q'",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".İSTANBUL \"x y\" é",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "ıstanbul@MyBot  \"unclosed \"unclosed \"\"",
+"command": null
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/startx@MyBot a",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "/aaa@Other\u001c\\\"esc\\\"",
+"command": null
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!Help@  -v -v",
+"command": null
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "stArt@MY_BOT  \"unclosed it's \"\"",
+"command": null
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "startx",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": null,
+"text": "//helpp@my_bot",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "stArt@mybota\"b é",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": null,
+"text": "\\İSTANBUL@MyBot　a\"b \"a\nb\" it's",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "\\help",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "stArt@mybot -v it's",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "(　\"a\nb\" 'p q'",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "start@MyBot  \"\" \"a\nb\"",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": ".É@my_bot  ",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "/É@mybot \"a\nb\" a a\"b",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "É@MY_BOT 'p q' １２ \"unclosed",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": "my_bot",
+"text": "ſ\\' 'x'y'",
+"command": null
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": "MyBot",
+"text": "startxMyBot",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/s@MyBot１２ 'p q' \"\"",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "/aaa@Other",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": "MyBot",
+"text": "startx@MyBot　it's",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "\\istanbulb c \\' \"a\nb\"",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "aaa@MyBot \\' é",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".(@MyBot  ",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "helpp@my_bot  it's",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".S１２",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "\\ıstanbul@MY_BOT  'x'y' \\'",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".ıstanbul@MY_BOT",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": true,
+"username": null,
+"text": "/helpp\ta",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "istanbul@MY_BOT",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "istanbul@MY_BOT\n\"\" -v",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "\\stArt@my_bot",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "KELVIN　\\'",
+"command": null
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "Help@Other  -v",
+"command": null
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": null,
+"text": "/Help@",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!ſ@mybot\t-v a a\"b",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "!help@MY_BOT",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "!stArt  it's b c \"unclosed",
+"command": null
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": null,
+"text": "/sta\"unclosed -v",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "ſ@my_bot\t\"\"",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "!stArt@MyBot\"x y\"",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/S@my_bot a \"unclosed 'x'y'",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!START１２ \"a\nb\" a",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/helpp",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!help@mybot",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "//ÉMyBot１２ a\"b",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": null,
+"text": "//helpp@my_bot\na\"b \\\"esc\\\"",
+"command": null
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "ıstanbul@Other  \"a\nb\" a é",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "ıstanbul@\t",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "\\aaa@Other it's",
+"command": null
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!Help@Other 'p q' --x=1",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "(@MyBot\\\"esc\\\" \\' 'x'y'",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "MyBot",
+"text": "(@it's é \\\"esc\\\"",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": true,
+"username": null,
+"text": "//START@my_bot'x'y' \"\" é",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/helpp@",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/start@MY_BOT",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "my_bot",
+"text": "É@my_bot\u001c\"x y\" -v",
+"command": null
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "startxMyBot\t\"unclosed",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/İSTANBUL  é １２",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": null,
+"text": "//ıstanbul@mybot  \"a\nb\"",
+"command": null
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "!Help",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/staMyBot  --x=1",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "helpp@MY_BOT\né",
+"command": null
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!Help@MyBot a\"b",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/(@my_bot\t\"a\nb\" a",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!ıstanbul@it's",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": null,
+"text": ".aaa -v -v \"x y\"",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/ÉMyBot\"\"",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/É",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "startx\u001c",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "START@mybot",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "!ıstanbul \"\" \"a\nb\"",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "//İSTANBUL@my_bot",
+"command": null
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "startx@MyBot",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "/startx\t\"x y\"",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "ıstanbul@mybot -v",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/help\t\"unclosed",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "help",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "/İSTANBUL@MY_BOT \\' a",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!istanbul@MY_BOT\u001c\"x y\" a \\\"esc\\\"",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "!É@MyBot a it's it's",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "aaa@MY_BOT \"unclosed -v",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": true,
+"username": null,
+"text": "/É@my_bot\n１２ １２",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/helpp  \"a\nb\"",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!ſ@MyBot \\\"esc\\\" 'p q'",
+"command": null
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "start@Other b c \\\"esc\\\"",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": null,
+"text": "sMyBot",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "!ſ \\\"esc\\\" b c it's",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "KELVIN@MyBot  -v \\'",
+"command": null
+},
+{
+"commands": [
+"start",
+"help"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "!sta@mybot -v \\\"esc\\\" it's",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "stArt@my_bot\t\\' \"unclosed",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "\\İSTANBUL  a\"b b c",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": null,
+"text": "S",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "!START@mybot\"\" 'p q'",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": true,
+"username": null,
+"text": "/ıstanbul　\"a\nb\" \\\"esc\\\"",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "ıstanbul１２",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "/S\u001c-v \"\"",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "SMyBot",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "//ıstanbul@MY_BOT　\"unclosed",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": null,
+"case_sensitive": false,
+"username": "my_bot",
+"text": "( 'x'y' a",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": true,
+"username": null,
+"text": "\\ıstanbul",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "//st.rt@Other\t\"unclosed \\'",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "my_bot",
+"text": "//istanbulMyBot",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/START\nit's it's",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/S\u001c",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "help  -v \"unclosed \"unclosed",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": true,
+"username": null,
+"text": "help@ -v 'x'y' é",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": ".KELVIN@mybot",
+"command": null
+},
+{
+"commands": [
+"help?"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": ".KELVIN\u001ca\"b it's \\'",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "/S@Otheré \"\" \\'",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"\\"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "\\S  \"\" １２ 'x'y'",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": true,
+"username": "MyBot",
+"text": "É@my_bot　\\' a\"b",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": null,
+"text": "ſMyBot\t'p q'",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"/",
+""
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "İSTANBUL@MY_BOT ",
+"command": null
+},
+{
+"commands": [
+"start",
+"startx"
+],
+"prefixes": [
+""
+],
+"case_sensitive": true,
+"username": "my_bot",
+"text": "startx@my_bot\"unclosed",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+""
+],
+"case_sensitive": false,
+"username": null,
+"text": "ſ@my_bot",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/s@my_bot\"x y\" \"\" a\"b",
+"command": null
+},
+{
+"commands": [
+"start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!stArt@MY_BOT ",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/stArt@MY_BOT\tit's \"a\nb\" a",
+"command": null
+},
+{
+"commands": [
+"("
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": null,
+"text": "/helpp@my_bot",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": true,
+"username": null,
+"text": "//istanbul@MyBot  -v",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/İSTANBUL@MY_BOT\"\" a\"b \"unclosed",
+"command": null
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/START@Other\na it's -v",
+"command": null
+},
+{
+"commands": [
+"st"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": true,
+"username": null,
+"text": "/startx@mybot \"unclosed \\\"esc\\\"",
+"command": null
+},
+{
+"commands": [
+"İstanbul"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!İSTANBUL@my_bot　-v",
+"command": null
+},
+{
+"commands": [
+"é"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "!helpp@my_bot\t\"a\nb\"",
+"command": null
+},
+{
+"commands": [
+"Start"
+],
+"prefixes": [
+"!"
+],
+"case_sensitive": true,
+"username": null,
+"text": "!startx\t😀",
+"command": null
+},
+{
+"commands": [
+"s"
+],
+"prefixes": [
+"/"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "/ſ@ \\\"esc\\\"",
+"command": null
+},
+{
+"commands": [
+"a+"
+],
+"prefixes": [
+"//"
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": "//start@mybot\t１２ 'p q'",
+"command": null
+},
+{
+"commands": [
+"st.rt"
+],
+"prefixes": null,
+"case_sensitive": true,
+"username": null,
+"text": "helppMyBot\u001c'x'y'",
+"command": null
+},
+{
+"commands": [
+"Start",
+"start"
+],
+"prefixes": [
+"."
+],
+"case_sensitive": false,
+"username": "MyBot",
+"text": ".İSTANBUL@MyBot １２ \\' it's",
+"command": null
+},
+{
+"commands": [
+"kelvin"
+],
+"prefixes": [
+"/",
+"!"
+],
+"case_sensitive": false,
+"username": null,
+"text": "!ſ@MY_BOT\n",
+"command": null
+}
+]
+}

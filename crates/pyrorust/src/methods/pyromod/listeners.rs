@@ -324,7 +324,7 @@ impl Client {
         update: &T,
     ) -> Option<(Listener<T>, bool)> {
         let listener = self.get_listener_matching_with_data::<T>(data)?;
-        let passes = listener.passes(update);
+        let passes = listener.passes(self, update);
         Some((listener, passes))
     }
 

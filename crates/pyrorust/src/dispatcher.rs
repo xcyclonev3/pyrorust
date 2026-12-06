@@ -1037,7 +1037,7 @@ impl Handler {
                     }
                     _ => filter
                         .as_ref()
-                        .is_none_or(|f| f.check(m))
+                        .is_none_or(|f| f.check_with(client, m))
                         .then(|| cb(client.clone(), m.clone())),
                 }
             }
@@ -1047,13 +1047,13 @@ impl Handler {
                 Some(Update::EditedBotBusinessMessage(m)),
             ) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(m))
+                .is_none_or(|f| f.check_with(client, m))
                 .then(|| cb(client.clone(), m.clone())),
             // And the callback queries; a press the listener's filter refuses gets its alert, and
             // the next handler tries it.
             (Handler::CallbackQuery(cb, filter), Some(Update::CallbackQuery(q))) => {
                 let listener = client.listener_of(&Identifier::from_callback_query(q), q);
-                let handler_matches = filter.as_ref().is_none_or(|f| f.check(q));
+                let handler_matches = filter.as_ref().is_none_or(|f| f.check_with(client, q));
                 if let Some((refusing, false)) = &listener {
                     if let Some(alert) = client.unallowed_click_alert(refusing) {
                         let (client, id) = (client.clone(), q.id);
@@ -1074,34 +1074,34 @@ impl Handler {
             }
             (Handler::InlineQuery(cb, filter), Some(Update::InlineQuery(q))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(q))
+                .is_none_or(|f| f.check_with(client, q))
                 .then(|| cb(client.clone(), q.clone())),
             (Handler::ChosenInlineResult(cb, filter), Some(Update::ChosenInlineResult(r))) => {
                 filter
                     .as_ref()
-                    .is_none_or(|f| f.check(r))
+                    .is_none_or(|f| f.check_with(client, r))
                     .then(|| cb(client.clone(), r.clone()))
             }
             (Handler::ChatMemberUpdated(cb, filter), Some(Update::ChatMemberUpdated(u))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(u))
+                .is_none_or(|f| f.check_with(client, u))
                 .then(|| cb(client.clone(), (**u).clone())),
             (Handler::ChatJoinRequest(cb, filter), Some(Update::ChatJoinRequest(r))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(r))
+                .is_none_or(|f| f.check_with(client, r))
                 .then(|| cb(client.clone(), (**r).clone())),
             (Handler::Poll(cb, filter), Some(Update::Poll(p))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(p))
+                .is_none_or(|f| f.check_with(client, p))
                 .then(|| cb(client.clone(), (**p).clone())),
             (Handler::UserStatus(cb, filter), Some(Update::UserStatus(u))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(u))
+                .is_none_or(|f| f.check_with(client, u))
                 .then(|| cb(client.clone(), u.clone())),
             (Handler::BotBusinessConnect(cb, filter), Some(Update::BotBusinessConnection(b))) => {
                 filter
                     .as_ref()
-                    .is_none_or(|f| f.check(b))
+                    .is_none_or(|f| f.check_with(client, b))
                     .then(|| cb(client.clone(), b.clone()))
             }
             (Handler::EphemeralMessage(cb, filter), Some(Update::EphemeralMessage(m)))
@@ -1110,14 +1110,14 @@ impl Handler {
                 Some(Update::EditedEphemeralMessage(m)),
             ) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(m))
+                .is_none_or(|f| f.check_with(client, m))
                 .then(|| cb(client.clone(), (**m).clone())),
             (
                 Handler::DeletedEphemeralMessages(cb, filter),
                 Some(Update::DeletedEphemeralMessages(list)),
             ) => filter
                 .as_ref()
-                .is_none_or(|f| list.iter().any(|m| f.check(m)))
+                .is_none_or(|f| list.iter().any(|m| f.check_with(client, m)))
                 .then(|| cb(client.clone(), list.clone())),
             (Handler::DeletedMessages(cb), Some(Update::DeletedMessages { ids, channel_id })) => {
                 Some(cb(client.clone(), (ids.clone(), *channel_id)))
@@ -1128,100 +1128,100 @@ impl Handler {
             ) => Some(cb(client.clone(), d.clone())),
             (Handler::ShippingQuery(cb, filter), Some(Update::ShippingQuery(q))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(q))
+                .is_none_or(|f| f.check_with(client, q))
                 .then(|| cb(client.clone(), (**q).clone())),
             (Handler::PreCheckoutQuery(cb, filter), Some(Update::PreCheckoutQuery(q))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(q))
+                .is_none_or(|f| f.check_with(client, q))
                 .then(|| cb(client.clone(), (**q).clone())),
             (Handler::Story(cb, filter), Some(Update::Story(s))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(s))
+                .is_none_or(|f| f.check_with(client, s))
                 .then(|| cb(client.clone(), (**s).clone())),
             (Handler::PurchasedPaidMedia(cb, filter), Some(Update::PurchasedPaidMedia(p))) => {
                 filter
                     .as_ref()
-                    .is_none_or(|f| f.check(p))
+                    .is_none_or(|f| f.check_with(client, p))
                     .then(|| cb(client.clone(), (**p).clone()))
             }
             (Handler::BusinessConnectedBot(cb, filter), Some(Update::BusinessConnectedBot(b))) => {
                 filter
                     .as_ref()
-                    .is_none_or(|f| f.check(b))
+                    .is_none_or(|f| f.check_with(client, b))
                     .then(|| cb(client.clone(), (**b).clone()))
             }
             (Handler::WidgetQuery(cb, filter), Some(Update::WidgetQuery(q))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(q))
+                .is_none_or(|f| f.check_with(client, q))
                 .then(|| cb(client.clone(), (**q).clone())),
             (Handler::SharedWidgetQuery(cb, filter), Some(Update::SharedWidgetQuery(q))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(q))
+                .is_none_or(|f| f.check_with(client, q))
                 .then(|| cb(client.clone(), (**q).clone())),
             (
                 Handler::MessageReactionUpdated(cb, filter),
                 Some(Update::MessageReactionUpdated(u)),
             ) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(u))
+                .is_none_or(|f| f.check_with(client, u))
                 .then(|| cb(client.clone(), (**u).clone())),
             (
                 Handler::MessageReactionCountUpdated(cb, filter),
                 Some(Update::MessageReactionCountUpdated(u)),
             ) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(u))
+                .is_none_or(|f| f.check_with(client, u))
                 .then(|| cb(client.clone(), (**u).clone())),
             (Handler::ChatJoinResult(cb, filter), Some(Update::ChatJoinResult(r))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(r))
+                .is_none_or(|f| f.check_with(client, r))
                 .then(|| cb(client.clone(), (**r).clone())),
             (
                 Handler::UserSubscriptionUpdated(cb, filter),
                 Some(Update::UserSubscriptionUpdated(u)),
             ) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(u))
+                .is_none_or(|f| f.check_with(client, u))
                 .then(|| cb(client.clone(), (**u).clone())),
             (Handler::ManagedBotUpdated(cb, filter), Some(Update::ManagedBotUpdated(u))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(u))
+                .is_none_or(|f| f.check_with(client, u))
                 .then(|| cb(client.clone(), (**u).clone())),
             (Handler::PendingMessage(cb, filter), Some(Update::PendingMessage(m))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(m))
+                .is_none_or(|f| f.check_with(client, m))
                 .then(|| cb(client.clone(), (**m).clone())),
             (Handler::MessageDraftStopped(cb, filter), Some(Update::MessageDraftStopped(s))) => {
                 filter
                     .as_ref()
-                    .is_none_or(|f| f.check(s))
+                    .is_none_or(|f| f.check_with(client, s))
                     .then(|| cb(client.clone(), (**s).clone()))
             }
             (Handler::GuestQuery(cb, filter), Some(Update::GuestQuery(q))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(q))
+                .is_none_or(|f| f.check_with(client, q))
                 .then(|| cb(client.clone(), (**q).clone())),
             (Handler::TonWalletState(cb, filter), Some(Update::TonWalletState(s))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(s))
+                .is_none_or(|f| f.check_with(client, s))
                 .then(|| cb(client.clone(), (**s).clone())),
             (
                 Handler::TonWalletGaslessTransfersInfo(cb, filter),
                 Some(Update::TonWalletGaslessTransfersInfo(i)),
             ) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(i))
+                .is_none_or(|f| f.check_with(client, i))
                 .then(|| cb(client.clone(), (**i).clone())),
             (Handler::TonConnectSession(cb, filter), Some(Update::TonConnectSession(s))) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(s))
+                .is_none_or(|f| f.check_with(client, s))
                 .then(|| cb(client.clone(), (**s).clone())),
             (
                 Handler::TonConnectPendingDisconnect(cb, filter),
                 Some(Update::TonConnectPendingDisconnect(d)),
             ) => filter
                 .as_ref()
-                .is_none_or(|f| f.check(d))
+                .is_none_or(|f| f.check_with(client, d))
                 .then(|| cb(client.clone(), d.clone())),
             (Handler::RawUpdate(cb), _) => Some(cb(client.clone(), raw.clone())),
             _ => None,
