@@ -9,6 +9,14 @@ changes is marked **Breaking**.
 ### Changed
 
 - **Breaking**: pyrorust needs Rust 1.100 or newer (it was 1.89).
+- **Breaking**: the media fields of `Message` (`photo`, `document`, `video`, `audio`, `voice`,
+  `animation`, `video_note`, `sticker`, `contact`, `venue`, `todo`) are boxed, as `sender_chat`
+  already was: a message has one at most, and `Message` shrinks from 3.4 KB to 1.6 KB. Reading
+  them is unchanged (`if let Some(photo) = &message.photo`); building a `Message` takes
+  `Some(Box::new(photo))`, and `as_deref()` gives an `Option<&Photo>`.
+- The message cache keeps each message boxed. With the smaller `Message`, a cached message of text
+  takes about 2.6 KiB instead of 9 KiB (the cache table held whole messages, and a hash table has
+  up to twice as many slots as entries): 10000 cached messages, the default, are about 26 MiB.
 - `Client::reachable_users` and `Client::reachable_entities` are public, so a caller that builds
   rich text from parsed entities can drop the mentions of users it cannot reach, as the parser of
   pyrofork does.

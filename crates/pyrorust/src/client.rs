@@ -317,7 +317,9 @@ pub(crate) struct Inner {
     /// When the last updates came.
     last_update: Mutex<std::time::Instant>,
     /// Parsed messages by (chat id, message id).
-    pub(crate) message_cache: Mutex<crate::cache::Cache<(i64, i32), Message>>,
+    /// Boxed: the table keeps a pointer per slot, not a whole `Message` (3 KiB), and a hash
+    /// table has up to twice as many slots as entries.
+    pub(crate) message_cache: Mutex<crate::cache::Cache<(i64, i32), Box<Message>>>,
     /// Related messages are not read before this.
     pub(crate) reads_flood_until: Mutex<Option<std::time::Instant>>,
     /// The topics read for the messages of updates, by (chat id, thread id), with when they expire.
@@ -1181,7 +1183,7 @@ impl Client {
     pub fn cached_message(&self, chat_id: i64, message_id: i32) -> Option<Message> {
         lock(&self.inner.message_cache)
             .get(&(chat_id, message_id))
-            .cloned()
+            .map(|message| Message::clone(message))
     }
 
     /// Moves the session to another data center with a new auth key.

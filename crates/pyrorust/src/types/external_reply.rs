@@ -108,16 +108,16 @@ impl ExternalReplyInfo {
         }
         let mut m = Message::default();
         m.set_media_objects(media, users, chats);
-        info.animation = m.animation;
-        info.audio = m.audio;
-        info.document = m.document;
+        info.animation = m.animation.map(|b| *b);
+        info.audio = m.audio.map(|b| *b);
+        info.document = m.document.map(|b| *b);
         info.paid_media = m.paid_media;
-        info.photo = m.photo;
-        info.sticker = m.sticker;
-        info.video = m.video;
-        info.video_note = m.video_note;
-        info.voice = m.voice;
-        info.contact = m.contact;
+        info.photo = m.photo.map(|b| *b);
+        info.sticker = m.sticker.map(|b| *b);
+        info.video = m.video.map(|b| *b);
+        info.video_note = m.video_note.map(|b| *b);
+        info.voice = m.voice.map(|b| *b);
+        info.contact = m.contact.map(|b| *b);
         info.dice = m.dice;
         info.game = m.game;
         info.giveaway = m.giveaway;
@@ -125,7 +125,7 @@ impl ExternalReplyInfo {
         info.invoice = m.invoice;
         info.location = m.location;
         info.poll = m.poll;
-        info.venue = m.venue;
+        info.venue = m.venue.map(|b| *b);
         Some(info)
     }
 }

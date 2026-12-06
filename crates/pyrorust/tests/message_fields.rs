@@ -545,7 +545,7 @@ fn describe(m: &Message) -> Value {
         "web_page_preview",
         json!(m.web_page_preview.as_deref().map(web_page_preview)),
     );
-    put("video", json!(m.video.as_ref().map(video)));
+    put("video", json!(m.video.as_deref().map(video)));
     put("message_thread_id", json!(m.message_thread_id));
     put("is_topic_message", json!(m.is_topic_message));
     put(

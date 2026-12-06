@@ -758,7 +758,7 @@ async fn download_media_names_files_as_pyrofork() {
     assert_eq!(offsets, [0, CHUNK as i64]);
 
     let message = Message {
-        document: Some(document.clone()),
+        document: Some(Box::new(document.clone())),
         ..Message::default()
     };
     let path = client
@@ -803,7 +803,7 @@ async fn stream_media_reads_parts_as_pyrofork() {
     let (client, server, _dir) = client(&store).await;
     let file_id = document(3, 2).encode();
     let message = Message {
-        document: Some(Document {
+        document: Some(Box::new(Document {
             info: DocumentInfo {
                 file_id: file_id.clone(),
                 file_unique_id: String::new(),
@@ -813,7 +813,7 @@ async fn stream_media_reads_parts_as_pyrofork() {
                 thumbs: vec![],
             },
             file_name: None,
-        }),
+        })),
         ..Message::default()
     };
     let chunk = |i: usize| full[i * CHUNK..((i + 1) * CHUNK).min(full.len())].to_vec();

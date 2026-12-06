@@ -657,7 +657,8 @@ impl Client {
             return;
         }
         if let Some(chat) = &message.chat {
-            lock(&self.inner.message_cache).insert((chat.id, message.id), message.clone());
+            lock(&self.inner.message_cache)
+                .insert((chat.id, message.id), Box::new(message.clone()));
         }
     }
 }

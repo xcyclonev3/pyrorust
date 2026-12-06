@@ -260,15 +260,15 @@ fn media_files_follow_pyrofork_order() {
     // pyrofork looks at audio, document, photo, sticker, animation, video,
     // voice, video_note in this order.
     let m = Message {
-        photo: Some(photo.clone()),
-        audio: Some(audio),
+        photo: Some(Box::new(photo.clone())),
+        audio: Some(Box::new(audio)),
         ..Message::default()
     };
     let file = m.media_file().unwrap();
     assert_eq!(file.file_id, "audio");
     assert_eq!(file.file_name.as_deref(), Some("a.mp3"));
     let m = Message {
-        photo: Some(photo),
+        photo: Some(Box::new(photo)),
         ..Message::default()
     };
     let file = m.media_file().unwrap();

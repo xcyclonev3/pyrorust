@@ -448,27 +448,27 @@ pub struct Message {
     /// Its keyboard.
     pub reply_markup: Option<ReplyMarkup>,
     /// The photo, for photo messages.
-    pub photo: Option<Photo>,
+    pub photo: Option<Box<Photo>>,
     /// The file, for general files.
-    pub document: Option<Document>,
+    pub document: Option<Box<Document>>,
     /// The video.
-    pub video: Option<Video>,
+    pub video: Option<Box<Video>>,
     /// The music file.
-    pub audio: Option<Audio>,
+    pub audio: Option<Box<Audio>>,
     /// The voice note.
-    pub voice: Option<Voice>,
+    pub voice: Option<Box<Voice>>,
     /// The animation.
-    pub animation: Option<Animation>,
+    pub animation: Option<Box<Animation>>,
     /// The round video note.
-    pub video_note: Option<VideoNote>,
+    pub video_note: Option<Box<VideoNote>>,
     /// The sticker.
-    pub sticker: Option<Sticker>,
+    pub sticker: Option<Box<Sticker>>,
     /// The shared contact.
-    pub contact: Option<Contact>,
+    pub contact: Option<Box<Contact>>,
     /// The location (none for an empty point).
     pub location: Option<Location>,
     /// The venue.
-    pub venue: Option<Venue>,
+    pub venue: Option<Box<Venue>>,
     /// The dice.
     pub dice: Option<Dice>,
     /// The game (boxed: it is large and rare).
@@ -494,7 +494,7 @@ pub struct Message {
     /// The poll (boxed: it is large and rare).
     pub poll: Option<Box<Poll>>,
     /// The to-do list.
-    pub todo: Option<TodoList>,
+    pub todo: Option<Box<TodoList>>,
     /// The HTML widget (boxed: it is large and rare).
     pub widget: Option<Box<Widget>>,
     /// The story of the message: its poster and id, and the story itself when the account is a
@@ -947,7 +947,7 @@ impl Message {
                     }
                 }
                 if let Some(enums::MessageMedia::MessageMediaToDo(t)) = &m.media {
-                    out.todo = Some(TodoList::from_raw(t, users));
+                    out.todo = Some(Box::new(TodoList::from_raw(t, users)));
                 }
                 out
             }
@@ -982,7 +982,8 @@ impl Message {
                 self.photo = p
                     .photo
                     .as_ref()
-                    .and_then(|ph| Photo::from_raw(ph, p.ttl_seconds));
+                    .and_then(|ph| Photo::from_raw(ph, p.ttl_seconds))
+                    .map(Box::new);
                 if let (Some(photo), Some(enums::Document::Document(video))) =
                     (&mut self.photo, &p.video)
                 {
@@ -991,8 +992,8 @@ impl Message {
             }
             M::MessageMediaGeo(g) => self.location = Location::from_raw(&g.geo, None),
             M::MessageMediaGeoLive(g) => self.location = Location::from_raw(&g.geo, Some(g)),
-            M::MessageMediaContact(c) => self.contact = Some(Contact::from_raw(c)),
-            M::MessageMediaVenue(v) => self.venue = Some(Venue::from_raw(v)),
+            M::MessageMediaContact(c) => self.contact = Some(Box::new(Contact::from_raw(c))),
+            M::MessageMediaVenue(v) => self.venue = Some(Box::new(Venue::from_raw(v))),
             M::MessageMediaGame(g) => self.game = Some(Box::new(Game::from_raw(g))),
             M::MessageMediaInvoice(i) => self.invoice = Some(Box::new(Invoice::from_raw(i))),
             M::MessageMediaPaidMedia(p) => self.paid_media = Some(Box::new(PaidMedia::from_raw(p))),
@@ -1006,13 +1007,13 @@ impl Message {
             M::MessageMediaDocument(d) => {
                 if let Some(enums::Document::Document(doc)) = &d.document {
                     match DocumentMedia::from_raw(doc, d.ttl_seconds) {
-                        DocumentMedia::Animation(a) => self.animation = Some(a),
-                        DocumentMedia::Sticker(s) => self.sticker = Some(s),
-                        DocumentMedia::Video(v) => self.video = Some(v.with_cover(d)),
-                        DocumentMedia::VideoNote(v) => self.video_note = Some(v),
-                        DocumentMedia::Voice(v) => self.voice = Some(v),
-                        DocumentMedia::Audio(a) => self.audio = Some(a),
-                        DocumentMedia::Document(x) => self.document = Some(x),
+                        DocumentMedia::Animation(a) => self.animation = Some(Box::new(a)),
+                        DocumentMedia::Sticker(s) => self.sticker = Some(Box::new(s)),
+                        DocumentMedia::Video(v) => self.video = Some(Box::new(v.with_cover(d))),
+                        DocumentMedia::VideoNote(v) => self.video_note = Some(Box::new(v)),
+                        DocumentMedia::Voice(v) => self.voice = Some(Box::new(v)),
+                        DocumentMedia::Audio(a) => self.audio = Some(Box::new(a)),
+                        DocumentMedia::Document(x) => self.document = Some(Box::new(x)),
                     }
                 }
             }
@@ -1358,14 +1359,14 @@ impl Downloadable for Message {
     /// voice, video note.
     fn media_file(&self) -> Option<MediaFile> {
         let found: [Option<&dyn Downloadable>; 9] = [
-            self.audio.as_ref().map(|m| m as &dyn Downloadable),
-            self.document.as_ref().map(|m| m as &dyn Downloadable),
-            self.photo.as_ref().map(|m| m as &dyn Downloadable),
-            self.sticker.as_ref().map(|m| m as &dyn Downloadable),
-            self.animation.as_ref().map(|m| m as &dyn Downloadable),
-            self.video.as_ref().map(|m| m as &dyn Downloadable),
-            self.voice.as_ref().map(|m| m as &dyn Downloadable),
-            self.video_note.as_ref().map(|m| m as &dyn Downloadable),
+            self.audio.as_deref().map(|m| m as &dyn Downloadable),
+            self.document.as_deref().map(|m| m as &dyn Downloadable),
+            self.photo.as_deref().map(|m| m as &dyn Downloadable),
+            self.sticker.as_deref().map(|m| m as &dyn Downloadable),
+            self.animation.as_deref().map(|m| m as &dyn Downloadable),
+            self.video.as_deref().map(|m| m as &dyn Downloadable),
+            self.voice.as_deref().map(|m| m as &dyn Downloadable),
+            self.video_note.as_deref().map(|m| m as &dyn Downloadable),
             self.new_chat_photo
                 .as_deref()
                 .map(|m| m as &dyn Downloadable),
