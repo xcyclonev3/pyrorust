@@ -1,6 +1,4 @@
-//! Texts given by Telegram's text services (pyrofork
-//! `types/messages_and_media/translated_text.py`, `transcribed_audio.py` and
-//! `formatted_text.py`).
+//! Texts given by Telegram's text services.
 
 use pyrorust_tl::{enums, types};
 
@@ -10,7 +8,7 @@ fn entities(raw: &[enums::MessageEntity]) -> Vec<MessageEntity> {
     raw.iter().map(MessageEntity::from_raw).collect()
 }
 
-/// A translated text (pyrofork `TranslatedText`).
+/// A translated text.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct TranslatedText {
     /// The text (`None` when empty).
@@ -20,7 +18,7 @@ pub struct TranslatedText {
 }
 
 impl TranslatedText {
-    /// pyrofork `TranslatedText._parse`.
+    /// Parses a raw `TextWithEntities`.
     pub fn from_raw(text: &enums::TextWithEntities) -> Self {
         let enums::TextWithEntities::TextWithEntities(t) = text;
         TranslatedText {
@@ -30,7 +28,7 @@ impl TranslatedText {
     }
 }
 
-/// A text with its entities (pyrofork `FormattedText`).
+/// A text with its entities.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct FormattedText {
     /// The text.
@@ -40,7 +38,7 @@ pub struct FormattedText {
 }
 
 impl FormattedText {
-    /// pyrofork `FormattedText._parse`.
+    /// Parses a raw `TextWithEntities`.
     pub fn from_raw(text: &enums::TextWithEntities) -> Self {
         let enums::TextWithEntities::TextWithEntities(t) = text;
         FormattedText {
@@ -50,8 +48,7 @@ impl FormattedText {
     }
 }
 
-/// The transcription of a voice or video message (pyrofork
-/// `TranscribedAudio`).
+/// The transcription of a voice or video message.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TranscribedAudio {
     /// Its id.
@@ -67,7 +64,7 @@ pub struct TranscribedAudio {
 }
 
 impl TranscribedAudio {
-    /// pyrofork `TranscribedAudio._parse`.
+    /// Parses a raw `TranscribedAudio`.
     pub fn from_raw(r: &types::messages::TranscribedAudio) -> Self {
         TranscribedAudio {
             transcription_id: r.transcription_id,

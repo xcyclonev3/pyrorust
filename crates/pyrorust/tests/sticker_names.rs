@@ -1,4 +1,4 @@
-//! `Sticker.set_name` against pyrofork (`gen_sticker_name_vectors.py`): the
+//! `Sticker.set_name` against pyrofork: the
 //! set names read where stickers are parsed (messages of updates and
 //! answers, their replied message of another chat, guest queries, polls,
 //! gifts, effects, custom emojis, topic icons), kept by the client (past 250, the oldest 50
@@ -28,7 +28,7 @@ fn read<T: Deserializable>(hex_data: &str) -> T {
     T::from_bytes(&hex::decode(hex_data).unwrap()).unwrap()
 }
 
-/// pyrofork's requests, with the inputChannel pyrorust sends (D58).
+/// pyrofork's requests, with the inputChannel pyrorust sends.
 fn requests(case: &Value) -> Value {
     json!(case["requests"]
         .as_array()

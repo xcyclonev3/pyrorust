@@ -151,7 +151,7 @@ impl<const N: usize> Deserializable for [u8; N] {
     }
 }
 
-/// `Bool`: only `boolTrue`/`boolFalse` are accepted (pyrofork reads any other id as false).
+/// `Bool`: only `boolTrue`/`boolFalse` are accepted.
 impl Deserializable for bool {
     fn deserialize(reader: &mut Reader<'_>) -> Result<Self, DeserializeError> {
         match u32::deserialize(reader)? {
@@ -180,7 +180,7 @@ impl Deserializable for Vec<u8> {
     }
 }
 
-/// TL `string`: invalid UTF-8 is replaced with U+FFFD, as pyrofork does.
+/// TL `string`: invalid UTF-8 is replaced with U+FFFD.
 impl Deserializable for String {
     fn deserialize(reader: &mut Reader<'_>) -> Result<Self, DeserializeError> {
         let bytes = Vec::<u8>::deserialize(reader)?;

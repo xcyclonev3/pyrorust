@@ -1,5 +1,5 @@
 //! Chats parsed as pyrofork's `Chat._parse_user_chat` and `Chat._parse_chat`
-//! parse them, every field compared (tests/vectors/gen_chat_vectors.py).
+//! parse them, every field compared.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -79,7 +79,7 @@ fn chats_match_pyrofork() {
             Chat::from_raw(&enums::Chat::from_bytes(&raw).unwrap())
         };
         if case["chat"] == "ValueError" {
-            // pyrofork fails on a color its enum lacks; pyrorust keeps the value (D72).
+            // pyrofork fails on a color its enum lacks; pyrorust keeps the value.
             assert_eq!(
                 chat.unwrap().reply_color.unwrap().color,
                 Some(ReplyColor::Other(40)),

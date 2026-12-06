@@ -1,4 +1,4 @@
-//! Users (pyrofork `methods/users`). `get_me` is on [`Client`] itself.
+//! Users. `get_me` is on [`Client`] itself.
 
 use pyrorust_tl::{enums, functions};
 
@@ -9,11 +9,9 @@ use crate::utils::{input_channel, input_user};
 use crate::{Client, ClientError, PeerRef};
 
 impl Client {
-    /// The users of these ids or usernames, in one users.getUsers (pyrofork
-    /// `get_users`; its single-user form is a list of one). Each is `None`
-    /// where Telegram gives an empty user, as pyrofork's `User._parse`.
-    /// Something not a user is `InvalidArgument` (pyrofork sends its
-    /// InputPeer, D47).
+    /// The users of these ids or usernames, in one users.getUsers (its single-user form is a list
+    /// of one). Each is `None` where Telegram gives an empty user. Something not a
+    /// user is `InvalidArgument`.
     pub async fn get_users<P: Into<PeerRef>>(
         &self,
         user_ids: impl IntoIterator<Item = P>,
@@ -29,7 +27,7 @@ impl Client {
         Ok(users.iter().map(User::from_raw).collect())
     }
 
-    /// Blocks a user (pyrofork `block_user`).
+    /// Blocks a user.
     pub async fn block_user(&self, user: impl Into<PeerRef>) -> Result<bool, ClientError> {
         let id = self.resolve_peer(user).await?;
         self.invoke(&functions::contacts::Block {
@@ -39,7 +37,7 @@ impl Client {
         .await
     }
 
-    /// Unblocks a user (pyrofork `unblock_user`).
+    /// Unblocks a user.
     pub async fn unblock_user(&self, user: impl Into<PeerRef>) -> Result<bool, ClientError> {
         let id = self.resolve_peer(user).await?;
         self.invoke(&functions::contacts::Unblock {
@@ -49,8 +47,7 @@ impl Client {
         .await
     }
 
-    /// Sets the user's username; `None` (or empty) removes it (pyrofork
-    /// `set_username`).
+    /// Sets the user's username; `None` (or empty) removes it.
     pub async fn set_username(&self, username: Option<&str>) -> Result<bool, ClientError> {
         self.invoke(&functions::account::UpdateUsername {
             username: username.unwrap_or_default().to_owned(),
@@ -59,7 +56,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Sets the user's birthday (pyrofork `update_birthday`).
+    /// Sets the user's birthday.
     pub async fn update_birthday(
         &self,
         day: i32,
@@ -73,9 +70,7 @@ impl Client {
         .await
     }
 
-    /// Shows a channel on the user's profile (pyrofork
-    /// `update_personal_chat`). Something not a channel is
-    /// `InvalidArgument` (pyrofork sends its InputPeer).
+    /// Shows a channel on the user's profile. Something not a channel is `InvalidArgument`.
     pub async fn update_personal_chat(
         &self,
         chat: impl Into<PeerRef>,
@@ -88,8 +83,7 @@ impl Client {
             .await
     }
 
-    /// Changes the user's names and bio; `None` keeps each (pyrofork
-    /// `update_profile`).
+    /// Changes the user's names and bio; `None` keeps each.
     pub async fn update_profile(
         &self,
         first_name: Option<&str>,
@@ -105,8 +99,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Sets the user's emoji status; `None` removes it (pyrofork
-    /// `set_emoji_status`).
+    /// Sets the user's emoji status; `None` removes it.
     pub async fn set_emoji_status(
         &self,
         emoji_status: Option<&EmojiStatus>,
@@ -119,8 +112,7 @@ impl Client {
         Ok(true)
     }
 
-    /// The default emoji statuses (pyrofork `get_default_emoji_statuses`;
-    /// none when Telegram answers "not modified").
+    /// The default emoji statuses (none when Telegram answers "not modified").
     pub async fn get_default_emoji_statuses(&self) -> Result<Vec<EmojiStatus>, ClientError> {
         let statuses = self
             .invoke(&functions::account::GetDefaultEmojiStatuses { hash: 0 })
@@ -134,8 +126,7 @@ impl Client {
             .collect())
     }
 
-    /// The chats in common with a user, up to 100 (pyrofork
-    /// `get_common_chats`). Something not a user is `InvalidArgument`.
+    /// The chats in common with a user, up to 100. Something not a user is `InvalidArgument`.
     pub async fn get_common_chats(
         &self,
         user: impl Into<PeerRef>,
@@ -158,8 +149,7 @@ impl Client {
         Ok(chats.iter().filter_map(Chat::from_raw).collect())
     }
 
-    /// Deletes profile photos by their file ids (pyrofork
-    /// `delete_profile_photos`; one id is a list of one).
+    /// Deletes profile photos by their file ids (one id is a list of one).
     pub async fn delete_profile_photos(
         &self,
         photo_ids: &[impl AsRef<str>],
@@ -177,8 +167,7 @@ impl Client {
         Ok(!deleted.is_empty())
     }
 
-    /// How links are opened (pyrofork `get_web_browser_settings`; `None`
-    /// when Telegram answers "not modified").
+    /// How links are opened (`None` when Telegram answers "not modified").
     pub async fn get_web_browser_settings(
         &self,
     ) -> Result<Option<WebBrowserSettings>, ClientError> {
@@ -188,8 +177,7 @@ impl Client {
         Ok(WebBrowserSettings::from_raw(&settings))
     }
 
-    /// Changes how links are opened (pyrofork
-    /// `change_web_browser_settings`).
+    /// Changes how links are opened.
     pub async fn change_web_browser_settings(
         &self,
         open_external_browser: bool,
@@ -204,8 +192,7 @@ impl Client {
         Ok(WebBrowserSettings::from_raw(&settings))
     }
 
-    /// Opens a site's links in the external browser or in the app
-    /// (pyrofork `add_web_browser_settings_exception`).
+    /// Opens a site's links in the external browser or in the app.
     pub async fn add_web_browser_settings_exception(
         &self,
         url: &str,
@@ -220,8 +207,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Removes a site's exception (pyrofork
-    /// `remove_web_browser_settings_exception`).
+    /// Removes a site's exception.
     pub async fn remove_web_browser_settings_exception(
         &self,
         url: &str,
@@ -235,8 +221,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Removes every site's exception (pyrofork
-    /// `remove_all_web_browser_settings_exceptions`).
+    /// Removes every site's exception.
     pub async fn remove_all_web_browser_settings_exceptions(
         &self,
     ) -> Result<Option<WebBrowserSettings>, ClientError> {

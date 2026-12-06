@@ -1,6 +1,6 @@
 //! share_chat_with_bot, share_users_with_bot and get_collectible_item_info,
 //! compared byte for byte with every request pyrofork makes and with what it
-//! gives (tests/vectors/gen_bot_share_vectors.py). The fake server gives
+//! gives. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

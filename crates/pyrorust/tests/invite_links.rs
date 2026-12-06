@@ -4,8 +4,7 @@
 //! delete_chat_admin_invite_links, get_chat_admin_invite_links(_count),
 //! get_chat_admins_with_invite_links, get_chat_invite_link_joiners(_count),
 //! get_chat_join_requests and the approve / decline methods), compared byte
-//! for byte with every request pyrofork makes and with what it returns
-//! (tests/vectors/gen_invite_link_vectors.py). The fake server gives
+//! for byte with every request pyrofork makes and with what it returns. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

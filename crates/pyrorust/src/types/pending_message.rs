@@ -1,5 +1,4 @@
-//! Message drafts streamed to the bot (pyrofork `PendingMessage` and
-//! `MessageDraftStopped`, of updateUserTyping, D145).
+//! Message drafts streamed to the bot (of updateUserTyping).
 
 use std::collections::HashMap;
 
@@ -7,8 +6,8 @@ use pyrorust_tl::{enums, types};
 
 use crate::types::{Chat, ChatType, MessageEntity, RichMessage};
 
-/// The private chat of a user, or one with only its id when the user
-/// didn't come along or was deleted (pyrofork `PendingMessage._parse_chat`).
+/// The private chat of a user, or one with only its id when the user didn't come along or was
+/// deleted.
 fn chat_of(user_id: i64, users: &HashMap<i64, enums::User>) -> Chat {
     users
         .get(&user_id)
@@ -16,8 +15,7 @@ fn chat_of(user_id: i64, users: &HashMap<i64, enums::User>) -> Chat {
         .unwrap_or_else(|| Chat::new(user_id, ChatType::Private))
 }
 
-/// A message a user is writing to the bot, as it goes (pyrofork
-/// `PendingMessage`).
+/// A message a user is writing to the bot, as it goes.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PendingMessage {
     /// The chat with the user.
@@ -39,8 +37,7 @@ pub struct PendingMessage {
 }
 
 impl PendingMessage {
-    /// pyrofork `PendingMessage._parse`: `None` for actions other than
-    /// drafts of texts and rich messages.
+    /// `None` for actions other than drafts of texts and rich messages.
     pub fn from_raw(
         update: &types::UpdateUserTyping,
         users: &HashMap<i64, enums::User>,
@@ -77,7 +74,7 @@ impl PendingMessage {
     }
 }
 
-/// A user stopped a draft (pyrofork `MessageDraftStopped`).
+/// A user stopped a draft.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MessageDraftStopped {
     /// The chat with the user.
@@ -89,8 +86,8 @@ pub struct MessageDraftStopped {
 }
 
 impl MessageDraftStopped {
-    /// pyrofork `MessageDraftStopped._parse`: `None` for other actions and
-    /// for a draft id of 0 (TDLib takes it as a cancelled chat action).
+    /// `None` for other actions and for a draft id of 0 (TDLib takes it as a cancelled chat
+    /// action).
     pub fn from_raw(
         update: &types::UpdateUserTyping,
         users: &HashMap<i64, enums::User>,

@@ -1,4 +1,4 @@
-//! High-level async Telegram MTProto client, a Rust port of pyrofork.
+//! High-level async Telegram MTProto client for users and bots.
 //!
 //! ```no_run
 //! use pyrorust::{Client, ClientConfig, SendOptions};

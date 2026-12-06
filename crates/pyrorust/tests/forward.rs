@@ -1,5 +1,5 @@
 //! Forwarding messages against the fake server: pyrofork's forward_messages
-//! requests compared byte for byte (tests/vectors/gen_forward_vectors.py).
+//! requests compared byte for byte.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 

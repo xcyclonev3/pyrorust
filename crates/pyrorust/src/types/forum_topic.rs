@@ -1,15 +1,13 @@
-//! Forum topics (pyrofork `types/user_and_chats/forum_topic.py`,
-//! `forum_topic_deleted.py`, `peer_user.py` and `peer_channel.py`).
+//! Forum topics.
 
 use pyrorust_tl::enums;
 
 use crate::types::DraftMessage;
 
-/// A user or chat a forum topic refers to (pyrofork `PeerUser` and
-/// `PeerChannel`; a basic group, which pyrofork can't read, is `Chat`).
+/// A user or chat a forum topic refers to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Peer {
-    /// A user (pyrofork `PeerUser`).
+    /// A user.
     User {
         /// The user's id.
         user_id: i64,
@@ -19,7 +17,7 @@ pub enum Peer {
         /// The group's id.
         chat_id: i64,
     },
-    /// A supergroup or channel (pyrofork `PeerChannel`).
+    /// A supergroup or channel.
     Channel {
         /// The channel's id (without the -100 prefix).
         channel_id: i64,
@@ -27,7 +25,7 @@ pub enum Peer {
 }
 
 impl Peer {
-    /// pyrofork `PeerUser._parse` / `PeerChannel._parse`.
+    /// Parses a raw `Peer`.
     pub fn from_raw(peer: &enums::Peer) -> Self {
         match peer {
             enums::Peer::PeerUser(p) => Peer::User { user_id: p.user_id },
@@ -39,8 +37,7 @@ impl Peer {
     }
 }
 
-/// A topic of a forum (pyrofork `ForumTopic`; a deleted topic, pyrofork's
-/// `ForumTopicDeleted`, has only its id and `is_deleted`, D87).
+/// A topic of a forum.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ForumTopic {
     /// Its id (the id of the message that created it).
@@ -79,12 +76,12 @@ pub struct ForumTopic {
     pub unread_poll_votes_count: i32,
     /// The draft of the account in it.
     pub draft: Option<DraftMessage>,
-    /// It was deleted (pyrofork `ForumTopicDeleted`): only `id` is set.
+    /// It was deleted: only `id` is set.
     pub is_deleted: bool,
 }
 
 impl ForumTopic {
-    /// pyrofork `ForumTopic._parse` (and `ForumTopicDeleted._parse`).
+    /// A topic, or a deleted one.
     pub fn from_raw(topic: &enums::ForumTopic) -> Self {
         match topic {
             enums::ForumTopic::ForumTopicDeleted(t) => ForumTopic {
@@ -133,7 +130,7 @@ impl ForumTopic {
     }
 }
 
-/// A topic just created (pyrofork `ForumTopicCreated`).
+/// A topic just created.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ForumTopicCreated {
     /// Its id (the id of the message that created it).
@@ -147,8 +144,7 @@ pub struct ForumTopicCreated {
 }
 
 impl ForumTopicCreated {
-    /// pyrofork `ForumTopicCreated._parse`: the message's id and its
-    /// "topic created" action's fields (none without that action).
+    /// The message's id and its "topic created" action's fields (none without that action).
     pub fn from_raw(message: &enums::Message) -> Self {
         let (id, action) = match message {
             enums::Message::Message(m) => (m.id, None),
@@ -170,12 +166,12 @@ impl ForumTopicCreated {
     }
 }
 
-/// A topic was edited (pyrofork `ForumTopicEdited`): what changed.
+/// A topic was edited: what changed.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ForumTopicEdited {
     /// Its new title.
     pub title: Option<String>,
-    /// Never set: the action has no color (as pyrofork's).
+    /// Never set: the action has no color.
     pub icon_color: Option<i32>,
     /// Its new custom emoji icon.
     pub custom_emoji_id: Option<i64>,
@@ -186,7 +182,7 @@ pub struct ForumTopicEdited {
 }
 
 impl ForumTopicEdited {
-    /// pyrofork `ForumTopicEdited._parse`.
+    /// Parses a raw `MessageActionTopicEdit`.
     pub fn from_raw(action: &pyrorust_tl::types::MessageActionTopicEdit) -> Self {
         ForumTopicEdited {
             title: action.title.clone(),

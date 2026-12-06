@@ -1,5 +1,4 @@
-//! Telegram Stars, paid reactions, currency rates, boosts, invoices and
-//! payment forms (pyrofork `methods/payments`).
+//! Telegram Stars, paid reactions, currency rates, boosts, invoices and payment forms.
 
 use std::sync::LazyLock;
 
@@ -37,8 +36,7 @@ pub struct GetStarsTransactionsOptions {
 }
 
 impl Client {
-    /// The Stars balance of the account, or of a chat or bot it manages
-    /// (pyrofork `get_stars_balance`).
+    /// The Stars balance of the account, or of a chat or bot it manages.
     pub async fn get_stars_balance(&self, chat: Option<PeerRef>) -> Result<i64, ClientError> {
         let peer = match chat {
             None => enums::InputPeer::InputPeerSelf,
@@ -50,8 +48,7 @@ impl Client {
         Ok(crate::types::StarsAmount::from_raw(&r.balance).amount())
     }
 
-    /// The Stars and transactions of the account (`PeerRef::Me`), or of a
-    /// chat or bot it manages (pyrofork `get_stars_transactions`).
+    /// The Stars and transactions of the account (`PeerRef::Me`), or of a chat or bot it manages.
     pub async fn get_stars_transactions(
         &self,
         chat: impl Into<PeerRef>,
@@ -72,7 +69,7 @@ impl Client {
         Ok(StarsStatus::from_raw(&answer))
     }
 
-    /// Transactions by id (pyrofork `get_stars_transactions_by_id`).
+    /// Transactions by id.
     pub async fn get_stars_transactions_by_id(
         &self,
         transactions: &[InputStarsTransaction],
@@ -91,8 +88,7 @@ impl Client {
         Ok(StarsStatus::from_raw(&answer))
     }
 
-    /// Refunds a Stars payment to a user (bots; pyrofork
-    /// `refund_star_payment`): `true`.
+    /// Refunds a Stars payment to a user: `true`.
     pub async fn refund_star_payment(
         &self,
         user: impl Into<PeerRef>,
@@ -106,8 +102,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Cancels, or restores, a user's Stars subscription to the bot
-    /// (pyrofork `edit_user_star_subscription`).
+    /// Cancels, or restores, a user's Stars subscription to the bot.
     pub async fn edit_user_star_subscription(
         &self,
         user: impl Into<PeerRef>,
@@ -122,10 +117,9 @@ impl Client {
         .await
     }
 
-    /// Sends Stars to a message as a paid reaction (pyrofork
-    /// `send_paid_reaction`): the message's reactions from the answer's
-    /// updateMessageReactions, `None` without one. `anonymous`: `Some(true)`
-    /// hides the sender, `Some(false)` shows it, `None` keeps the default.
+    /// Sends Stars to a message as a paid reaction: the message's reactions from the answer's
+    /// updateMessageReactions, `None` without one. `anonymous`: `Some(true)` hides the sender,
+    /// `Some(false)` shows it, `None` keeps the default.
     pub async fn send_paid_reaction(
         &self,
         chat: impl Into<PeerRef>,
@@ -162,8 +156,7 @@ impl Client {
         }))
     }
 
-    /// The exchange rates of the currencies Telegram knows (pyrofork
-    /// `get_currency_exchange_rates`).
+    /// The exchange rates of the currencies Telegram knows.
     pub async fn get_currency_exchange_rates(
         &self,
     ) -> Result<Vec<CurrencyExchangeRate>, ClientError> {
@@ -173,7 +166,7 @@ impl Client {
         Ok(r.rates.iter().map(CurrencyExchangeRate::from_raw).collect())
     }
 
-    /// The boosts a user gave a chat (pyrofork `get_user_chat_boosts`).
+    /// The boosts a user gave a chat.
     pub async fn get_user_chat_boosts(
         &self,
         chat: impl Into<PeerRef>,
@@ -193,7 +186,7 @@ impl Client {
     }
 }
 
-/// Options of [`Client::send_paid_media`], as pyrofork's keyword arguments.
+/// Options of [`Client::send_paid_media`].
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SendPaidMediaOptions {
     /// Send on behalf of the business account of this connection (bots).
@@ -216,7 +209,7 @@ pub struct SendPaidMediaOptions {
     pub payload: Option<String>,
 }
 
-/// Options of [`Client::send_invoice`], as pyrofork's keyword arguments.
+/// Options of [`Client::send_invoice`].
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SendInvoiceOptions {
     /// The payment provider's token (none for Telegram Stars).
@@ -251,8 +244,7 @@ pub struct SendInvoiceOptions {
     pub reply_markup: Option<InlineKeyboardMarkup>,
 }
 
-/// Options of [`Client::create_invoice_link`], as pyrofork's keyword
-/// arguments.
+/// Options of [`Client::create_invoice_link`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CreateInvoiceLinkOptions {
     /// The payment provider's token (none for Telegram Stars).
@@ -286,8 +278,7 @@ pub struct CreateInvoiceLinkOptions {
     pub is_flexible: bool,
 }
 
-/// pyrofork's invoice link: `t.me/$slug` and its variants (Python's `$`
-/// also matches before a last newline).
+/// An invoice link: `t.me/$slug` and its variants (`$` also matches before a final newline).
 static INVOICE_LINK: LazyLock<Regex> = LazyLock::new(|| {
     #[allow(clippy::unwrap_used)] // a constant pattern
     Regex::new(r"^(?:https?://)?(?:www\.)?(?:t(?:elegram)?\.(?:org|me|dog)/\$)([\w-]+)\n?\z")
@@ -304,7 +295,7 @@ async fn input_invoice(
         InputInvoice::Link(link) => link.is_empty(),
     };
     if empty {
-        // pyrofork: a falsy message id or link is none.
+        // A zero message id or an empty link is none.
         return Err(ClientError::InvalidArgument(
             "You should pass at least one parameter to this method.",
         ));
@@ -346,8 +337,7 @@ fn raw_invoice(currency: &str, prices: &[LabeledPrice]) -> types::Invoice {
 }
 
 impl Client {
-    /// Sends an invoice (bots; pyrofork `send_invoice`): `None` when the
-    /// answer carries no message.
+    /// Sends an invoice: `None` when the answer carries no message.
     pub async fn send_invoice(
         &self,
         chat: impl Into<PeerRef>,
@@ -438,9 +428,8 @@ impl Client {
         self.message_from_updates(&answer, false).await
     }
 
-    /// A link to an invoice (bots; pyrofork `create_invoice_link`). A photo
-    /// without its size, width and height is
-    /// [`ClientError::InvalidArgument`] (pyrofork can't write it).
+    /// A link to an invoice. A photo without its size, width and height is
+    /// [`ClientError::InvalidArgument`].
     pub async fn create_invoice_link(
         &self,
         title: &str,
@@ -503,8 +492,7 @@ impl Client {
         Ok(r.url)
     }
 
-    /// The payment form of an invoice message or link (pyrofork
-    /// `get_payment_form`).
+    /// The payment form of an invoice message or link.
     pub async fn get_payment_form(
         &self,
         invoice: InputInvoice,
@@ -519,10 +507,9 @@ impl Client {
         Ok(PaymentForm::from_raw(&form))
     }
 
-    /// Pays an invoice with Stars (pyrofork `send_payment_form`): its
-    /// form is read first. The photos and videos the payment unlocked,
-    /// from the first update that carries them; `None` without one, or
-    /// when the payment needs a verification.
+    /// Pays an invoice with Stars: its form is read first. The photos and videos the payment
+    /// unlocked, from the first update that carries them; `None` without one, or when the payment
+    /// needs a verification.
     pub async fn send_payment_form(
         &self,
         invoice: InputInvoice,
@@ -559,12 +546,9 @@ impl Client {
         }))
     }
 
-    /// Sends photos, videos and animations paid with Stars (pyrofork
-    /// `send_paid_media`): the messages sent, parsed without further
-    /// requests. Audios and documents are `InvalidArgument` (pyrofork's
-    /// ValueError), and so is a file id of another type (animations are
-    /// sent by video file ids, as pyrofork). As pyrofork, a file id is sent
-    /// without its spoiler.
+    /// Sends photos, videos and animations paid with Stars: the messages sent, parsed without
+    /// further requests. Audios and documents are `InvalidArgument`, and so is a file id of another
+    /// type. A file id is sent without its spoiler.
     pub async fn send_paid_media(
         &self,
         chat: impl Into<PeerRef>,
@@ -582,7 +566,7 @@ impl Client {
                         "audios and documents are not supported by send_paid_media",
                     ))
                 }
-                // pyrofork sends a file id without its spoiler.
+                // A file id is sent without its spoiler.
                 (InputMedia::Photo(p), InputFile::FileId(id)) => {
                     let media = input_media_from_file_id(id, Some(FileType::Photo), false, None)?;
                     match &p.live_video {
@@ -636,8 +620,7 @@ impl Client {
             allow_paid_stars: None,
             suggested_post: None,
         };
-        // pyrofork waits out flood waits below a minute, except through a
-        // business connection.
+        // Flood waits below a minute are waited out, except through a business connection.
         let answer = self
             .invoke_through(business, &request, business.is_none().then_some(60))
             .await?;

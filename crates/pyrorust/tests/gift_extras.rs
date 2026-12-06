@@ -1,7 +1,7 @@
 //! Gift resale and crafting, gift codes and Premium gifts, compared byte
 //! for byte with every request pyrofork makes and, field by field, with
 //! what it reads; and the gift, gift code and gifted Premium of service
-//! messages (tests/vectors/gen_gift_extras_vectors.py). The fake server
+//! messages. The fake server
 //! gives pyrofork's answers, in order. The client is a bot.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -39,7 +39,7 @@ const REQUESTS: [u32; 10] = [
 ];
 
 /// pyrofork's inputPeerUser where a Premium gift invoice wants an
-/// InputUser (D47).
+/// InputUser.
 fn normalise(body: &[u8]) -> Vec<u8> {
     const PREMIUM: [u8; 4] = 0xdaba_b2ef_u32.to_le_bytes();
     const INPUT_PEER_USER: [u8; 4] = 0xdde8_a54c_u32.to_le_bytes();

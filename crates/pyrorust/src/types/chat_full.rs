@@ -1,6 +1,5 @@
-//! The parts of a full chat get_chat reads (pyrofork `ChatReactions`,
-//! `BotVerification` and `CommunityChat`, D167; `ChatShareTheme`,
-//! `ChatShareThemeEmoji` and `ChatShareThemeUniqueGift`, D169).
+//! The parts of a full chat get_chat reads (`ChatShareTheme`, `ChatShareThemeEmoji` and
+//! `ChatShareThemeUniqueGift`).
 
 use std::collections::HashMap;
 
@@ -8,7 +7,7 @@ use pyrorust_tl::enums;
 
 use crate::types::{Chat, Gift, MessageEntity, Reaction, User};
 
-/// The reactions a chat allows (pyrofork `ChatReactions`).
+/// The reactions a chat allows.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct ChatReactions {
     /// Every reaction is allowed.
@@ -20,7 +19,7 @@ pub struct ChatReactions {
 }
 
 impl ChatReactions {
-    /// pyrofork `ChatReactions._parse`: none when no reaction is allowed.
+    /// None when no reaction is allowed.
     pub fn from_raw(reactions: &enums::ChatReactions) -> Option<ChatReactions> {
         match reactions {
             enums::ChatReactions::ChatReactionsAll(r) => Some(ChatReactions {
@@ -29,7 +28,7 @@ impl ChatReactions {
                 reactions: Vec::new(),
             }),
             enums::ChatReactions::ChatReactionsSome(r) => Some(ChatReactions {
-                // pyrofork keeps a none for an empty reaction (D167).
+                // An empty reaction is kept as none.
                 reactions: r.reactions.iter().filter_map(Reaction::from_raw).collect(),
                 ..ChatReactions::default()
             }),
@@ -38,7 +37,7 @@ impl ChatReactions {
     }
 }
 
-/// How a bot verified a chat (pyrofork `BotVerification`).
+/// How a bot verified a chat.
 #[derive(Debug, Clone, PartialEq)]
 pub struct BotVerification {
     /// The bot, when it came along.
@@ -52,7 +51,7 @@ pub struct BotVerification {
 }
 
 impl BotVerification {
-    /// pyrofork `BotVerification._parse`.
+    /// Parses a raw `BotVerification`.
     pub fn from_raw(
         verification: &enums::BotVerification,
         users: &HashMap<i64, enums::User>,
@@ -68,7 +67,7 @@ impl BotVerification {
     }
 }
 
-/// A chat of a community (pyrofork `CommunityChat`).
+/// A chat of a community.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CommunityChat {
     /// The chat.
@@ -80,8 +79,7 @@ pub struct CommunityChat {
 }
 
 impl CommunityChat {
-    /// pyrofork `CommunityChat._parse`: none for a chat that didn't come
-    /// along.
+    /// None for a chat that didn't come along.
     pub fn from_raw(
         peer: &enums::CommunityPeer,
         users: &HashMap<i64, enums::User>,
@@ -96,20 +94,16 @@ impl CommunityChat {
     }
 }
 
-/// The theme of the screen sharing a link to a user or a chat (pyrofork
-/// `ChatShareTheme`).
+/// The theme of the screen sharing a link to a user or a chat.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ChatShareTheme {
-    /// Emoji on a background (pyrofork `ChatShareThemeEmoji`).
+    /// Emoji on a background.
     Emoji(ChatShareThemeEmoji),
-    /// A unique gift the user or chat owns (pyrofork
-    /// `ChatShareThemeUniqueGift`; its stickers' set names are read by
-    /// get_chat).
+    /// A unique gift the user or chat owns (its stickers' set names are read by get_chat).
     UniqueGift(Box<Gift>),
 }
 
-/// The theme with emoji placed on a background (pyrofork
-/// `ChatShareThemeEmoji`).
+/// The theme with emoji placed on a background.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct ChatShareThemeEmoji {
     /// The emoji.
@@ -120,7 +114,7 @@ pub struct ChatShareThemeEmoji {
 }
 
 impl ChatShareTheme {
-    /// pyrofork `ChatShareTheme._parse`: none for the default theme.
+    /// None for the default theme.
     pub fn from_raw(
         theme: &enums::ShareTheme,
         users: &HashMap<i64, enums::User>,

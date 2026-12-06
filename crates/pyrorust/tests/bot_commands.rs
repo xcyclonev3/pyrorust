@@ -1,6 +1,6 @@
 //! set_bot_commands, get_bot_commands and delete_bot_commands with every
 //! scope, compared byte for byte with every request pyrofork makes and with
-//! what it gives (tests/vectors/gen_bot_command_vectors.py). The fake server
+//! what it gives. The fake server
 //! gives pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -62,9 +62,8 @@ fn group(id: i64) -> enums::Chat {
     .into()
 }
 
-/// pyrofork puts `resolve_peer`'s inputPeerUser in the InputUser of a
-/// chat member's scope; pyrorust sends the inputUser the schema wants
-/// (D47). Same fields, other constructor id.
+/// pyrofork puts `resolve_peer`'s inputPeerUser in the InputUser of a chat member's scope; pyrorust
+/// sends the inputUser the schema wants. Same fields, other constructor id.
 fn schema_user(body: &[u8]) -> Vec<u8> {
     const PEER_USER_SCOPE: [u8; 4] = 0x0a13_21f3_u32.to_le_bytes();
     const INPUT_PEER_CHAT: [u8; 4] = 0x35a9_5cb9_u32.to_le_bytes();

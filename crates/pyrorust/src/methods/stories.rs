@@ -1,8 +1,6 @@
-//! Stories (pyrofork `methods/users`: get_stories, get_peer_stories,
-//! get_all_stories, get_stories_history, get_story_album_stories,
-//! export_story_link, delete_stories) and the requests pyrofork makes to
-//! read a story (`Story._parse`): its poster, forward header and channel
-//! posts.
+//! Stories (get_stories, get_peer_stories, get_all_stories, get_stories_history,
+//! get_story_album_stories, export_story_link, delete_stories) and the requests that read a
+//! story: its poster, forward header and channel posts.
 
 use pyrorust_tl::{enums, functions};
 
@@ -13,7 +11,7 @@ use crate::types::{
 use crate::utils::{get_channel_id, input_channel, peer_id};
 use crate::{Client, ClientError, PeerRef};
 
-/// Whose story it is, from the peer pyrofork parses it with.
+/// Whose story it is, from its peer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Owner {
     /// A user, by id.
@@ -22,8 +20,7 @@ pub(crate) enum Owner {
     Channel(i64),
     /// The account (`inputPeerSelf`).
     Me,
-    /// A basic group: pyrofork fails on it (a user_id it doesn't have);
-    /// nobody is read.
+    /// A basic group: nobody is read.
     Other,
 }
 
@@ -50,7 +47,7 @@ impl Owner {
 }
 
 impl Client {
-    /// pyrofork `get_users` of one user: `None` for an empty user.
+    /// One user: `None` for an empty user.
     async fn story_user(&self, user_id: i64) -> Result<Option<User>, ClientError> {
         Ok(self
             .get_users([user_id])
@@ -60,8 +57,8 @@ impl Client {
             .flatten())
     }
 
-    /// The chat of a channel read with channels.getChannels, as pyrofork's
-    /// `Story._parse` and `MediaAreaChannelPost._parse`.
+    /// The chat of a channel read with channels.getChannels, for a story's poster and
+    /// channel posts.
     async fn story_channel(&self, channel_id: i64) -> Result<Option<Chat>, ClientError> {
         let peer = self.resolve_peer(get_channel_id(channel_id)).await?;
         let channel = input_channel(&peer).ok_or(ClientError::InvalidArgument(
@@ -77,9 +74,8 @@ impl Client {
         Ok(chats.first().and_then(Chat::from_raw))
     }
 
-    /// The poster of a skipped or deleted story: pyrofork's get_chat for a
-    /// channel (asked for its chat id, D134), the account for itself and
-    /// get_users otherwise.
+    /// The poster of a skipped or deleted story: get_chat for a channel (asked for its chat id),
+    /// the account for itself and get_users otherwise.
     async fn story_poster(
         &self,
         owner: Owner,
@@ -92,9 +88,8 @@ impl Client {
         })
     }
 
-    /// pyrofork `Story._parse`, with the requests it makes, in its order:
-    /// the poster, the story's sender, its forward header and its channel
-    /// posts.
+    /// With the requests it makes, in its order: the poster, the story's sender, its forward header
+    /// and its channel posts.
     pub(crate) async fn parse_story(
         &self,
         item: &enums::StoryItem,
@@ -131,7 +126,7 @@ impl Client {
             Some(enums::Peer::PeerChannel(p)) => {
                 story.sender_chat = self.story_channel(p.channel_id).await?;
             }
-            // pyrofork asks channels.getChannels for the group's id.
+            // channels.getChannels is asked for the group's id.
             Some(enums::Peer::PeerChat(p)) => {
                 story.sender_chat = self.story_channel(p.chat_id).await?;
             }
@@ -184,9 +179,8 @@ impl Client {
         Ok(out)
     }
 
-    /// The rest of pyrofork's `MessageStory._parse`: the poster when the
-    /// message doesn't carry it, then, for a user account, the story itself.
-    /// A failure leaves what was read, as pyrofork's (logged).
+    /// The rest of a message's story: the poster when the message doesn't carry it,
+    /// then, for a user account, the story itself. A failure leaves what was read (logged).
     pub(crate) async fn complete_message_story(&self, raw: &enums::Message, message: &mut Message) {
         let enums::Message::Message(m) = raw else {
             return;
@@ -224,8 +218,7 @@ impl Client {
         }
     }
 
-    /// Stories of a chat by id (pyrofork `get_stories`; one id is a list of
-    /// at most one, D134).
+    /// Stories of a chat by id (one id is a list of at most one).
     pub async fn get_stories(
         &self,
         chat: impl Into<PeerRef>,
@@ -244,8 +237,7 @@ impl Client {
         self.parse_stories(&r.stories, Owner::of_input(&peer)).await
     }
 
-    /// The active stories of a chat (pyrofork `get_peer_stories`; its
-    /// generator collected, as D70).
+    /// The active stories of a chat.
     pub async fn get_peer_stories(
         &self,
         chat: impl Into<PeerRef>,
@@ -262,9 +254,7 @@ impl Client {
             .await
     }
 
-    /// The active stories of every chat the account follows (pyrofork
-    /// `get_all_stories`; nothing when Telegram says nothing changed, where
-    /// pyrofork fails, D134).
+    /// The active stories of every chat the account follows.
     pub async fn get_all_stories(&self) -> Result<Vec<StoryItem>, ClientError> {
         let r = match self
             .invoke_with_sleep_threshold(
@@ -290,8 +280,7 @@ impl Client {
         Ok(out)
     }
 
-    /// The archived stories of a chat, the account's without one (pyrofork
-    /// `get_stories_history`).
+    /// The archived stories of a chat, the account's without one.
     pub async fn get_stories_history(
         &self,
         chat: Option<PeerRef>,
@@ -312,8 +301,7 @@ impl Client {
         self.parse_stories(&r.stories, Owner::of_input(&peer)).await
     }
 
-    /// The stories of an album, page after page (pyrofork
-    /// `get_story_album_stories`; `limit` 0: all of them).
+    /// The stories of an album, page after page (`limit` 0: all of them).
     pub async fn get_story_album_stories(
         &self,
         chat: impl Into<PeerRef>,
@@ -356,7 +344,7 @@ impl Client {
         }
     }
 
-    /// A link to a story (pyrofork `export_story_link`).
+    /// A link to a story.
     pub async fn export_story_link(
         &self,
         chat: impl Into<PeerRef>,
@@ -372,8 +360,7 @@ impl Client {
         Ok(ExportedStoryLink::from_raw(&link))
     }
 
-    /// Deletes stories of a chat, the account's without one (pyrofork
-    /// `delete_stories`: `false` when Telegram refuses).
+    /// Deletes stories of a chat, the account's without one (`false` when Telegram refuses).
     pub async fn delete_stories(
         &self,
         story_ids: &[i32],

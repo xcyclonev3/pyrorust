@@ -1,7 +1,6 @@
-//! Stories, compared byte for byte with every request pyrofork makes to get,
-//! read and delete them, and field by field with the stories it reads
-//! (tests/vectors/gen_story_vectors.py). The fake server gives pyrofork's
-//! answers, in order.
+//! Stories, compared byte for byte with every request pyrofork makes to get, read and delete them,
+//! and field by field with the stories it reads. The fake server gives pyrofork's answers, in
+//! order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -145,7 +144,7 @@ async fn requests_match_pyrofork() {
     }
 }
 
-/// Telegram's "nothing changed" is no story (pyrofork fails on it, D134).
+/// Telegram's "nothing changed" is no story (pyrofork fails on it).
 #[tokio::test]
 async fn unchanged_stories_are_none() {
     let serve = responder(move |r: &ReceivedRequest| {

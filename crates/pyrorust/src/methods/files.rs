@@ -1,13 +1,10 @@
-//! File transfers (port of pyrofork `Client.get_file`, `save_file` and
-//! `inline_session.get_media_session` / `get_session`).
+//! File transfers.
 //!
-//! Transfers go through media sessions, one per data center, kept for the
-//! next transfers: on the account's data center with its auth key, on
-//! another one with a new auth key and the authorization exported to it.
-//! Downloads request up to [`DOWNLOAD_PARTS_IN_FLIGHT`] parts ahead and hand
-//! them out in order; uploads send up to [`UPLOAD_PARTS_IN_FLIGHT`] parts at
-//! a time. Unlike pyrofork, a part that fails ends the transfer with its
-//! error (pyrofork logs it and returns a partial file, D48).
+//! Transfers go through media sessions, one per data center, kept for the next transfers: on the
+//! account's data center with its auth key, on another one with a new auth key and the
+//! authorization exported to it. Downloads request up to [`DOWNLOAD_PARTS_IN_FLIGHT`] parts ahead
+//! and hand them out in order; uploads send up to [`UPLOAD_PARTS_IN_FLIGHT`] parts at a time.
+//! A part that fails ends the transfer with its error.
 
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
@@ -26,9 +23,9 @@ use crate::types::{Downloadable, MediaFile};
 use crate::utils::get_channel_id;
 use crate::{Client, ClientError};
 
-/// Parts a download requests ahead (pyrofork `DOWNLOAD_PARTS_IN_FLIGHT`).
+/// Parts a download requests ahead.
 pub const DOWNLOAD_PARTS_IN_FLIGHT: usize = 4;
-/// Parts an upload sends at the same time (pyrofork `UPLOAD_PARTS_IN_FLIGHT`).
+/// Parts an upload sends at the same time.
 pub const UPLOAD_PARTS_IN_FLIGHT: usize = 4;
 /// Size of a downloaded part.
 pub const DOWNLOAD_CHUNK: usize = 1024 * 1024;
@@ -36,12 +33,11 @@ pub const DOWNLOAD_CHUNK: usize = 1024 * 1024;
 pub const UPLOAD_PART: usize = 512 * 1024;
 /// Files above this size are uploaded as big files.
 const BIG_FILE: u64 = 10 * 1024 * 1024;
-/// Flood waits a transfer part waits out (pyrofork: 30 s).
+/// Flood waits a transfer part waits out (30 s).
 const TRANSFER_SLEEP_THRESHOLD: i64 = 30;
 
-/// A transfer progress callback: `(done, total)` in bytes; returning
-/// `false` stops the transfer with [`ClientError::TransmissionStopped`]
-/// (pyrofork's `stop_transmission`). `total` is 0 when unknown.
+/// A transfer progress callback: `(done, total)` in bytes; returning `false` stops the transfer
+/// with [`ClientError::TransmissionStopped`]. `total` is 0 when unknown.
 pub type Progress = Arc<dyn Fn(u64, u64) -> bool + Send + Sync>;
 
 /// What to upload.
@@ -61,8 +57,8 @@ pub enum UploadSource {
 /// Options of [`Client::get_file`].
 #[derive(Clone, Default)]
 pub struct DownloadOptions {
-    /// The file size, when known: no part past it is requested, and progress
-    /// reports it as the total (pyrofork `file_size`).
+    /// The file size, when known: no part past it is requested, and progress reports it as the
+    /// total.
     pub file_size: u64,
     /// Stop after this many parts of 1 MiB (0: the whole file).
     pub limit: u32,
@@ -82,19 +78,18 @@ impl std::fmt::Debug for DownloadOptions {
     }
 }
 
-/// The directory pyrofork downloads to when the file name has none.
+/// The directory files are downloaded to when the file name has none.
 pub const DEFAULT_DOWNLOAD_DIR: &str = "downloads";
 
-/// Where [`Client::download_media`] writes `media` for the `file_name`
-/// argument (pyrofork `download_media`'s rules; `rnd` is the number of
-/// generated names):
+/// Where [`Client::download_media`] writes `media` for the `file_name` argument (`rnd` is the
+/// number of generated names):
 /// - `file_name` is split into a directory and a name, as `os.path.split`;
 ///   a missing directory is [`DEFAULT_DOWNLOAD_DIR`]; relative directories
-///   are relative to the current directory (pyrofork: the main script's).
+///   are relative to the current directory.
 /// - A missing name is the media's file name. Names lose their directories
-///   (`/` and `\\`, D53) and NUL characters; `.` and `..` are no name.
+///   (`/` and `\\`) and NUL characters; `.` and `..` are no name.
 /// - Without a name: `<file type>_<UTC date>_<rnd><extension>`, the
-///   extension from the MIME type or the file type, as pyrofork.
+///   extension from the MIME type or the file type.
 pub fn download_path(
     media: &MediaFile,
     file_type: FileType,
@@ -160,10 +155,8 @@ fn split_path(path: &str) -> (&str, &str) {
     (if trimmed.is_empty() { head } else { trimmed }, tail)
 }
 
-/// pyrofork's file name sanitising (CWE-22): the last component only, no
-/// NUL, not `.` or `..`. Backslashes separate components too (pyrofork
-/// turns them into slashes after this check, which lets a name leave the
-/// directory, D53).
+/// File name sanitising (CWE-22): the last component only, no NUL, not `.` or `..`.
+/// Backslashes separate components too.
 fn sanitize_file_name(name: &str) -> String {
     let base = name.rsplit(['/', '\\']).next().unwrap_or_default();
     let base: String = base.chars().filter(|c| *c != '\0').collect();
@@ -180,7 +173,7 @@ fn unix_now() -> i64 {
         .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
 }
 
-/// `%Y-%m-%d_%H-%M-%S` of a unix time, in UTC (pyrofork uses local time, D53).
+/// `%Y-%m-%d_%H-%M-%S` of a unix time, in UTC.
 fn format_utc(time: i64) -> String {
     let days = time.div_euclid(86_400);
     let secs = time.rem_euclid(86_400);
@@ -202,7 +195,7 @@ fn format_utc(time: i64) -> String {
     )
 }
 
-/// The input location of a file id (pyrofork `get_file`).
+/// The input location of a file id.
 pub fn input_location(file_id: &FileId) -> Result<enums::InputFileLocation, ClientError> {
     match &file_id.location {
         FileLocation::Photo {
@@ -297,9 +290,8 @@ async fn invoke_part<R: RemoteCall>(
 }
 
 impl Client {
-    /// The session for file transfers on `dc_id` (pyrofork `get_media_session`):
-    /// started once and kept. A half-started session (e.g. a cancelled
-    /// transfer) is stopped and not kept.
+    /// The session for file transfers on `dc_id`: started once and kept. A half-started session
+    /// (e.g. a cancelled transfer) is stopped and not kept.
     pub async fn media_session(&self, dc_id: i32) -> Result<Session, ClientError> {
         let mut sessions = self.inner.media_sessions.lock().await;
         if let Some(session) = sessions.get(&dc_id) {
@@ -310,10 +302,9 @@ impl Client {
         Ok(session)
     }
 
-    /// The session for requests that must run on `dc_id` (pyrofork
-    /// `get_session`): `None` on the account's own data center, where the
-    /// client's session is used; elsewhere started once (with the exported
-    /// authorization) and kept.
+    /// The session for requests that must run on `dc_id`: `None` on the account's own data center,
+    /// where the client's session is used; elsewhere started once (with the exported authorization)
+    /// and kept.
     pub(crate) async fn dc_session(&self, dc_id: i32) -> Result<Option<Session>, ClientError> {
         let home = self.with_storage(|s| s.dc_id())??;
         if dc_id == home {
@@ -352,8 +343,7 @@ impl Client {
             .await
     }
 
-    /// pyrofork `get_session`: exports the authorization to `dc_id` (3 tries
-    /// on AUTH_BYTES_INVALID).
+    /// Exports the authorization to `dc_id` (3 tries on AUTH_BYTES_INVALID).
     async fn import_authorization(&self, session: &Session, dc_id: i32) -> Result<(), ClientError> {
         let mut last = None;
         for _ in 0..3 {
@@ -377,8 +367,8 @@ impl Client {
         Err(last.unwrap_or(ClientError::UnexpectedAnswer("AUTH_BYTES_INVALID")))
     }
 
-    /// Downloads a file part by part (pyrofork `get_file`): the next parts
-    /// are requested while the current one is handed out.
+    /// Downloads a file part by part: the next parts are requested while the current one is handed
+    /// out.
     pub async fn get_file(
         &self,
         file_id: &FileId,
@@ -423,12 +413,10 @@ impl Client {
         Ok(out)
     }
 
-    /// Streams a file id, media or message part by part (pyrofork
-    /// `stream_media`): `limit` parts of 1 MiB (0: all), from part `offset`.
-    /// A negative offset counts from the end of the media, which needs its
-    /// size (a message or media; a bare file id is `InvalidArgument`); one
-    /// that stays negative counts from the start, as pyrofork's
-    /// `abs(offset)`. A message without media is `InvalidArgument`.
+    /// Streams a file id, media or message part by part: `limit` parts of 1 MiB (0: all), from part
+    /// `offset`. A negative offset counts from the end of the media, which needs its size (a
+    /// message or media; a bare file id is `InvalidArgument`); one that stays negative counts from
+    /// the start's `abs(offset)`. A message without media is `InvalidArgument`.
     pub async fn stream_media(
         &self,
         media: &(impl Downloadable + ?Sized),
@@ -462,14 +450,11 @@ impl Client {
         .await
     }
 
-    /// Downloads a file id, media or message (pyrofork `download_media`) to
-    /// the path [`download_path`] gives for `file_name`: `"downloads/"` (or
-    /// `""`) puts it in `downloads/` under its own or a generated name, a
-    /// name ending in `/` is a directory, a name without a directory goes to
-    /// `downloads/` too, as in pyrofork. The file is written to
-    /// `<path>.temp` and renamed once complete; a failed or stopped download
-    /// leaves neither (pyrofork returns `None`, D48: here the error). Missing
-    /// directories are created. The media's size is used unless
+    /// Downloads a file id, media or message to the path [`download_path`] gives for `file_name`:
+    /// `"downloads/"` (or `""`) puts it in `downloads/` under its own or a generated name, a name
+    /// ending in `/` is a directory, a name without a directory goes to `downloads/` too. The file
+    /// is written to `<path>.temp` and renamed once complete; a failed or stopped download leaves
+    /// neither. Missing directories are created. The media's size is used unless
     /// `options.file_size` is set.
     pub async fn download_media(
         &self,
@@ -526,9 +511,8 @@ impl Client {
         }
     }
 
-    /// Uploads a file (pyrofork `save_file`): parts of 512 KiB, up to
-    /// [`UPLOAD_PARTS_IN_FLIGHT`] at a time; files above 10 MiB as big files.
-    /// The progress is reported as parts are read, in order, as pyrofork.
+    /// Uploads a file: parts of 512 KiB, up to [`UPLOAD_PARTS_IN_FLIGHT`] at a time; files above 10
+    /// MiB as big files. The progress is reported as parts are read, in order.
     pub async fn save_file(
         &self,
         source: UploadSource,
@@ -807,7 +791,6 @@ impl FileDownload {
         self.requested += 1;
     }
 
-    /// pyrofork `request_next_parts`.
     fn request_next_parts(&mut self) {
         while self.pending.len() < DOWNLOAD_PARTS_IN_FLIGHT
             && self.requested < self.total
@@ -819,10 +802,9 @@ impl FileDownload {
         }
     }
 
-    /// The next part, or `None` at the end of the file (or of `limit`).
-    /// When the progress callback returns `false`, the chunk it was called
-    /// for is still returned and the next call fails with
-    /// [`ClientError::TransmissionStopped`] (pyrofork's order).
+    /// The next part, or `None` at the end of the file (or of `limit`). When the progress callback
+    /// returns `false`, the chunk it was called for is still returned and the next call fails with
+    /// [`ClientError::TransmissionStopped`].
     pub async fn next_chunk(&mut self) -> Result<Option<Vec<u8>>, ClientError> {
         if self.stopped {
             self.stopped = false;
@@ -878,7 +860,7 @@ impl FileDownload {
                 self.offset_bytes
             };
             if !progress(done, self.file_size) {
-                // As pyrofork: the chunk is handed out, the next call stops.
+                // The chunk is handed out, the next call stops.
                 self.stopped = true;
                 for task in self.pending.drain(..) {
                     task.abort();

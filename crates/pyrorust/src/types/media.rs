@@ -1,14 +1,11 @@
-//! Media objects of messages (pyrofork `types.Photo`, `Thumbnail`,
-//! `Document`, `Video`, `Audio`, `Voice`, `Animation`, `VideoNote`,
-//! `Sticker`, `Contact`, `Location`, `Venue`, `Dice`), with file ids
-//! encoded exactly as pyrofork does (differential test).
+//! Media objects of messages, with file ids encoded exactly (differential test).
 
 use pyrorust_tl::{enums, types};
 
 use crate::file_id::{FileId, FileLocation, FileType, FileUniqueId, PhotoSource, MAJOR, MINOR};
 use crate::types::MaskPosition;
 
-/// A photo size or document thumbnail (pyrofork `types.Thumbnail`).
+/// A photo size or document thumbnail.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Thumbnail {
     /// File id, to download it.
@@ -23,7 +20,7 @@ pub struct Thumbnail {
     pub file_size: i64,
 }
 
-/// A photo (pyrofork `types.Photo`): its biggest size, the others as thumbnails.
+/// A photo: its biggest size, the others as thumbnails.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Photo {
     /// File id of the biggest size.
@@ -63,7 +60,7 @@ pub struct DocumentInfo {
     pub thumbs: Vec<Thumbnail>,
 }
 
-/// A general file (pyrofork `types.Document`).
+/// A general file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Document {
     /// Ids, type, size, date, thumbnails.
@@ -72,7 +69,7 @@ pub struct Document {
     pub file_name: Option<String>,
 }
 
-/// A video (pyrofork `types.Video`).
+/// A video.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Video {
     /// Ids, type, size, date, thumbnails.
@@ -95,7 +92,7 @@ pub struct Video {
     pub start_timestamp: Option<i32>,
 }
 
-/// A round video note (pyrofork `types.VideoNote`).
+/// A round video note.
 #[derive(Debug, Clone, PartialEq)]
 pub struct VideoNote {
     /// Ids, type, size, date, thumbnails.
@@ -106,7 +103,7 @@ pub struct VideoNote {
     pub duration: f64,
 }
 
-/// An animation (pyrofork `types.Animation`).
+/// An animation.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Animation {
     /// Ids, type, size, date, thumbnails.
@@ -121,7 +118,7 @@ pub struct Animation {
     pub file_name: Option<String>,
 }
 
-/// A music file (pyrofork `types.Audio`).
+/// A music file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Audio {
     /// Ids, type, size, date, thumbnails.
@@ -136,7 +133,7 @@ pub struct Audio {
     pub file_name: Option<String>,
 }
 
-/// A voice note (pyrofork `types.Voice`).
+/// A voice note.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Voice {
     /// Ids, type, size, date (voice notes have no thumbnails).
@@ -147,12 +144,12 @@ pub struct Voice {
     pub waveform: Option<Vec<u8>>,
 }
 
-/// A sticker (pyrofork `types.Sticker`).
+/// A sticker.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Sticker {
     /// Ids, type, size, date, thumbnails.
     pub info: DocumentInfo,
-    /// Width (512 without size attributes, as pyrofork).
+    /// Width.
     pub width: i32,
     /// Height.
     pub height: i32,
@@ -172,12 +169,12 @@ pub struct Sticker {
     pub file_name: Option<String>,
     /// The id and access hash of its set.
     pub set_id: Option<(i64, i64)>,
-    /// The short name of its set, read by the client from `set_id` (none
-    /// when it can't be read, or before the client reads it: D165).
+    /// The short name of its set, read by the client from `set_id` (none when it can't be read, or
+    /// before the client reads it).
     pub set_name: Option<String>,
 }
 
-/// A shared contact (pyrofork `types.Contact`).
+/// A shared contact.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Contact {
     /// Phone number.
@@ -192,7 +189,7 @@ pub struct Contact {
     pub user_id: Option<i64>,
 }
 
-/// A point on the map (pyrofork `types.Location`).
+/// A point on the map.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Location {
     /// Longitude.
@@ -209,7 +206,7 @@ pub struct Location {
     pub proximity_alert_radius: Option<i32>,
 }
 
-/// A venue (pyrofork `types.Venue`).
+/// A venue.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Venue {
     /// Where it is (none for an empty point).
@@ -224,7 +221,7 @@ pub struct Venue {
     pub foursquare_type: String,
 }
 
-/// A dice (pyrofork `types.Dice`).
+/// A dice.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Dice {
     /// The emoji.
@@ -233,8 +230,8 @@ pub struct Dice {
     pub value: i32,
 }
 
-/// A file to download and what pyrofork's `download_media` reads from its
-/// media object: the name, size, MIME type and date.
+/// A file to download and what `download_media` reads from its media object: the name,
+/// size, MIME type and date.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MediaFile {
     /// File id.
@@ -249,8 +246,7 @@ pub struct MediaFile {
     pub date: Option<i32>,
 }
 
-/// Something with a file to download: a file id, a media object or a
-/// message (what pyrofork's `download_media` accepts).
+/// Something with a file to download: a file id, a media object or a message.
 pub trait Downloadable {
     /// The file, or `None` when there is nothing to download.
     fn media_file(&self) -> Option<MediaFile>;
@@ -376,7 +372,7 @@ fn size_letter(kind: &str) -> char {
     kind.chars().next().unwrap_or('\0')
 }
 
-/// pyrofork `Thumbnail._parse` of a photo (all sizes but the biggest) or a document.
+/// The thumbnails of a photo (all sizes but the biggest) or a document.
 fn thumbnails(
     sizes: &[enums::PhotoSize],
     file_type: FileType,
@@ -427,7 +423,7 @@ fn thumbnails(
 }
 
 impl Photo {
-    /// pyrofork `Photo._parse`: `None` for an empty photo or one with only previews.
+    /// `None` for an empty photo or one with only previews.
     pub fn from_raw(photo: &enums::Photo, ttl_seconds: Option<i32>) -> Option<Photo> {
         let enums::Photo::Photo(p) = photo else {
             return None;
@@ -489,8 +485,7 @@ impl Photo {
 }
 
 impl Video {
-    /// pyrofork `Photo._parse_live_video`: the video of a live photo, a
-    /// video even without its video attribute (as TDLib takes it).
+    /// The video of a live photo, a video even without its video attribute (as TDLib takes it).
     pub fn live_from_raw(doc: &types::Document, ttl_seconds: Option<i32>) -> Video {
         use enums::DocumentAttribute as D;
         let video = doc.attributes.iter().rev().find_map(|a| match a {
@@ -544,7 +539,7 @@ impl DocumentInfo {
     }
 }
 
-/// The media object of a document, by pyrofork's attribute rules.
+/// The media object of a document, by its attributes.
 #[derive(Debug, Clone, PartialEq)]
 pub enum DocumentMedia {
     /// An animation.
@@ -564,11 +559,9 @@ pub enum DocumentMedia {
 }
 
 impl Sticker {
-    /// pyrofork `Sticker._parse` of a document: its sticker attribute, else
-    /// its custom emoji attribute (whose `text_color` is
-    /// `needs_repainting`, and the document id `custom_emoji_id`; a
-    /// sticker's mask coordinates are its `mask_position`); `None`
-    /// with neither (pyrofork: KeyError).
+    /// The sticker of a document: its sticker attribute, else its custom emoji
+    /// attribute (whose `text_color` is `needs_repainting`, and the document id `custom_emoji_id`;
+    /// a sticker's mask coordinates are its `mask_position`); `None` with neither.
     pub fn from_document(doc: &types::Document) -> Option<Sticker> {
         use enums::DocumentAttribute as D;
         let sticker = doc.attributes.iter().rev().find_map(|a| match a {
@@ -620,7 +613,7 @@ impl Sticker {
 }
 
 impl DocumentMedia {
-    /// pyrofork's document branch of `Message._parse`.
+    /// The media of a document in a message.
     pub fn from_raw(doc: &types::Document, ttl_seconds: Option<i32>) -> DocumentMedia {
         use enums::DocumentAttribute as D;
         let last = |f: &dyn Fn(&D) -> bool| doc.attributes.iter().rev().find(|a| f(a));
@@ -635,8 +628,8 @@ impl DocumentMedia {
         if last(&|a| matches!(a, D::DocumentAttributeAnimated)).is_some() {
             return DocumentMedia::Animation(Animation::from_document(doc, video, file_name));
         }
-        // pyrofork types a document as a sticker by its sticker attribute, and
-        // then reads that attribute (custom emoji attributes come second).
+        // A document is a sticker by its sticker attribute, and then reads that
+        // attribute (custom emoji attributes come second).
         if last(&|a| matches!(a, D::DocumentAttributeSticker(_))).is_some() {
             if let Some(sticker) = Sticker::from_document(doc) {
                 return DocumentMedia::Sticker(sticker);
@@ -664,8 +657,7 @@ impl DocumentMedia {
         }
     }
 
-    /// pyrofork `parse_rich_message_document`: the media of a rich message
-    /// (no stickers or video notes: a round video is a video).
+    /// The media of a rich message (no stickers or video notes: a round video is a video).
     pub(crate) fn from_rich_document(doc: &types::Document) -> DocumentMedia {
         use enums::DocumentAttribute as D;
         let file_name = document_file_name(doc);
@@ -695,7 +687,7 @@ impl DocumentMedia {
     }
 }
 
-/// The file name of a document (pyrofork reads its last filename attribute).
+/// The file name of a document.
 pub(crate) fn document_file_name(doc: &types::Document) -> Option<String> {
     doc.attributes.iter().rev().find_map(|a| match a {
         enums::DocumentAttribute::DocumentAttributeFilename(f) => Some(f.file_name.clone()),
@@ -704,9 +696,7 @@ pub(crate) fn document_file_name(doc: &types::Document) -> Option<String> {
 }
 
 impl Animation {
-    /// pyrofork `Animation._parse_chat_animation`: the biggest video of a
-    /// profile photo, `None` without one. The file name has a random
-    /// number, as pyrofork's.
+    /// The biggest video of a profile photo, `None` without one. The file name has a random number.
     pub fn from_chat_animation(photo: &enums::Photo) -> Option<Animation> {
         let enums::Photo::Photo(p) = photo else {
             return None;
@@ -759,7 +749,6 @@ impl Animation {
         })
     }
 
-    /// pyrofork `Animation._parse`.
     pub(crate) fn from_document(
         doc: &types::Document,
         video: Option<&types::DocumentAttributeVideo>,
@@ -776,7 +765,6 @@ impl Animation {
 }
 
 impl Video {
-    /// pyrofork `Video._parse`.
     pub(crate) fn from_document(
         doc: &types::Document,
         v: &types::DocumentAttributeVideo,
@@ -796,8 +784,7 @@ impl Video {
         }
     }
 
-    /// The cover and start of a message's video (pyrofork `Video._parse`'s
-    /// `cover` and `start_timestamp`).
+    /// The cover and start of a message's video.
     pub(crate) fn with_cover(mut self, media: &types::MessageMediaDocument) -> Video {
         self.cover = media
             .video_cover
@@ -810,7 +797,6 @@ impl Video {
 }
 
 impl Voice {
-    /// pyrofork `Voice._parse`.
     pub(crate) fn from_document(doc: &types::Document, a: &types::DocumentAttributeAudio) -> Voice {
         Voice {
             info: DocumentInfo::new(doc, FileType::Voice, false),
@@ -821,7 +807,6 @@ impl Voice {
 }
 
 impl Audio {
-    /// pyrofork `Audio._parse`.
     pub(crate) fn from_document(
         doc: &types::Document,
         a: &types::DocumentAttributeAudio,
@@ -838,7 +823,6 @@ impl Audio {
 }
 
 impl Document {
-    /// pyrofork `Document._parse`.
     pub(crate) fn from_document(doc: &types::Document, file_name: Option<String>) -> Document {
         Document {
             info: DocumentInfo::new(doc, FileType::Document, true),
@@ -848,7 +832,7 @@ impl Document {
 }
 
 impl Location {
-    /// pyrofork `Location._parse`: `None` for an empty point.
+    /// `None` for an empty point.
     pub fn from_raw(
         geo: &enums::GeoPoint,
         live: Option<&types::MessageMediaGeoLive>,
@@ -868,7 +852,7 @@ impl Location {
 }
 
 impl Contact {
-    /// pyrofork `Contact._parse`.
+    /// Parses a raw `MessageMediaContact`.
     pub fn from_raw(c: &types::MessageMediaContact) -> Contact {
         Contact {
             phone_number: c.phone_number.clone(),
@@ -881,7 +865,7 @@ impl Contact {
 }
 
 impl Venue {
-    /// pyrofork `Venue._parse`.
+    /// Parses a raw `MessageMediaVenue`.
     pub fn from_raw(v: &types::MessageMediaVenue) -> Venue {
         Venue {
             location: Location::from_raw(&v.geo, None),

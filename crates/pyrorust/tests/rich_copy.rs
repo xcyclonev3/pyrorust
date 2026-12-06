@@ -2,8 +2,7 @@
 //! rich message, `types/rich_messages/rich_message_copy.py`), compared byte
 //! for byte with every request pyrofork makes (users.getUsers for the
 //! mentioned users the session doesn't know, messages.getRichMessage, the
-//! send and the forward made instead) and with what it gives
-//! (tests/vectors/gen_rich_copy_vectors.py). The fake server gives
+//! send and the forward made instead) and with what it gives. The fake server gives
 //! pyrofork's answers, in order; each case has a session of its own.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -42,7 +41,7 @@ fn user(id: i64, access_hash: i64, bot: bool) -> enums::User {
     enums::User::User(u)
 }
 
-/// pyrofork replies with an empty `quote_text`; pyrorust leaves it out (D50).
+/// pyrofork replies with an empty `quote_text`; pyrorust leaves it out.
 fn without_empty_quote(reply_to: &mut Option<enums::InputReplyTo>) {
     if let Some(enums::InputReplyTo::InputReplyToMessage(r)) = reply_to {
         if r.quote_text.as_deref() == Some("") {

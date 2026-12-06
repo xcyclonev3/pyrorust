@@ -1,6 +1,6 @@
 //! The bot username methods, verifications and set_user_emoji_status,
 //! compared byte for byte with every request pyrofork makes and with what it
-//! gives (tests/vectors/gen_bot_username_vectors.py). The fake server gives
+//! gives. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -47,7 +47,7 @@ fn channel(id: i64, access_hash: i64) -> enums::Chat {
 }
 
 /// pyrofork puts `resolve_peer`'s inputPeerUser where the schema wants an
-/// InputUser; pyrorust sends the inputUser (D47). Same fields, other
+/// InputUser; pyrorust sends the inputUser. Same fields, other
 /// constructor id.
 fn schema_user(body: &[u8]) -> Vec<u8> {
     const INPUT_PEER_USER: [u8; 4] = 0xdde8_a54c_u32.to_le_bytes();

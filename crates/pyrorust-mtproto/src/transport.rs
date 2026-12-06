@@ -1,5 +1,4 @@
-//! MTProto transports: packet framing, without I/O
-//! (port of pyrogram/connection/transport/tcp).
+//! MTProto transports: packet framing, without I/O.
 //!
 //! <https://core.telegram.org/mtproto/mtproto-transports>. A [`Codec`] holds
 //! the bytes to send right after connecting and an [`Encoder`]/[`Decoder`]
@@ -57,10 +56,10 @@ pub trait Decoder: Send {
     fn decode(&mut self, buf: &mut Vec<u8>) -> Result<Option<Vec<u8>>, TransportError>;
 }
 
-/// The transports pyrofork offers (`protocol_factory`).
+/// The TCP transports of MTProto.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum TransportKind {
-    /// `TCPAbridged` (pyrofork's default).
+    /// `TCPAbridged`, the default.
     #[default]
     Abridged,
     /// `TCPIntermediate`.

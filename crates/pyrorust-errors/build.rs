@@ -1,13 +1,12 @@
-//! Generates `RpcErrorKind` from `source/*.tsv` with pyrofork's class names
-//! (port of pyrofork compiler/errors/compiler.py).
+//! Generates `RpcErrorKind` from `source/*.tsv` with pyrofork's class names.
 
 use std::collections::HashMap;
 use std::error::Error;
 use std::fmt::Write as _;
 use std::path::Path;
 
-/// pyrofork imports the code modules in this order; for an id under several
-/// codes, the class of the module imported last is the one exported.
+/// Pyrofork imports the code modules in this order; for an id under several codes, the class of the
+/// module imported last is the one exported.
 const IMPORT_ORDER: [&str; 8] = [
     "420_FLOOD",
     "303_SEE_OTHER",
@@ -79,7 +78,7 @@ fn title(s: &str) -> String {
     out
 }
 
-/// pyrofork's sub class name for an error id.
+/// Pyrofork's sub class name for an error id.
 fn class_name(id: &str) -> String {
     let s = id.replace("_X", "_");
     let camel: String = snek(&s).split('_').map(title).collect();

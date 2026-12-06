@@ -1,6 +1,4 @@
-//! MIME types of file names and extensions of MIME types (pyrofork
-//! `Client.guess_mime_type` / `Client.guess_extension`, which use Python's
-//! `mimetypes` with pyrofork's table).
+//! MIME types of file names and extensions of MIME types.
 
 #[path = "mime_table.rs"]
 mod table;
@@ -23,10 +21,8 @@ fn lookup(map: &'static [(&'static str, &'static str)], key: &str) -> Option<&'s
         .map(|i| map[i].1)
 }
 
-/// The MIME type of a file name, as pyrofork guesses it: `.tgz` and the
-/// like stand for `.tar.gz`, a compression suffix (`.gz`, `.bz2` ...) is
-/// skipped, the extension is case insensitive. URLs are not parsed (pyrofork
-/// only guesses for file names).
+/// The MIME type of a file name: `.tgz` and the like stand for `.tar.gz`, a compression suffix
+/// (`.gz`, `.bz2`, ...) is skipped, the extension is case insensitive. URLs are not parsed.
 pub fn guess_mime_type(file_name: &str) -> Option<&'static str> {
     let (base, ext) = split_ext(file_name);
     let (mut base, mut ext) = (base.to_string(), ext.to_string());
@@ -46,8 +42,8 @@ pub fn guess_mime_type(file_name: &str) -> Option<&'static str> {
     lookup(table::TYPES, &ext.to_lowercase())
 }
 
-/// The first extension (with the dot) of a MIME type, as pyrofork's
-/// `guess_extension`; the type is case insensitive.
+/// The first extension (with the dot) of a MIME type; the type is case
+/// insensitive.
 pub fn guess_extension(mime_type: &str) -> Option<&'static str> {
     lookup(table::EXTENSIONS, &mime_type.to_lowercase())
 }

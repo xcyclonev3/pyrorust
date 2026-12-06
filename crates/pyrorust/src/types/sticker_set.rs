@@ -1,10 +1,8 @@
-//! Sticker sets and mask positions (pyrofork
-//! `types/messages_and_media/stickerset.py`, `mask_position.py` and
-//! `enums/mask_point.py`).
+//! Sticker sets and mask positions.
 
 use pyrorust_tl::{enums, types};
 
-/// A sticker set (pyrofork `StickerSet`).
+/// A sticker set.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StickerSet {
     /// The set's id.
@@ -22,7 +20,7 @@ pub struct StickerSet {
 }
 
 impl StickerSet {
-    /// pyrofork `StickerSet._parse`.
+    /// Parses a raw `StickerSet`.
     pub fn from_raw(set: &enums::StickerSet) -> StickerSet {
         let enums::StickerSet::StickerSet(s) = set;
         StickerSet {
@@ -36,7 +34,7 @@ impl StickerSet {
     }
 }
 
-/// The part of the face a mask is placed on (pyrofork `enums.MaskPoint`).
+/// The part of the face a mask is placed on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MaskPoint {
     /// The forehead.
@@ -63,7 +61,7 @@ impl MaskPoint {
     }
 }
 
-/// Where a mask is placed (pyrofork `MaskPosition`).
+/// Where a mask is placed.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MaskPosition {
     /// The part of the face it is placed relative to.
@@ -77,8 +75,7 @@ pub struct MaskPosition {
 }
 
 impl MaskPosition {
-    /// pyrofork `MaskPosition._parse`: `None` for a point this version
-    /// doesn't know.
+    /// `None` for a point this version doesn't know.
     pub fn from_raw(coords: &enums::MaskCoords) -> Option<MaskPosition> {
         let enums::MaskCoords::MaskCoords(c) = coords;
         Some(MaskPosition {
@@ -89,7 +86,7 @@ impl MaskPosition {
         })
     }
 
-    /// The position as Telegram takes it (pyrofork `MaskPosition.write`).
+    /// The position as Telegram takes it.
     pub fn to_raw(&self) -> enums::MaskCoords {
         types::MaskCoords {
             n: self.point as i32,
@@ -101,7 +98,7 @@ impl MaskPosition {
     }
 }
 
-/// What kind of sticker a file is (pyrofork `enums.StickerFormat`).
+/// What kind of sticker a file is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum StickerFormat {
     /// A static sticker: a WEBP or PNG image.
@@ -113,8 +110,7 @@ pub enum StickerFormat {
 }
 
 impl StickerFormat {
-    /// The format a MIME type tells: a TGS animation or a WEBM video, else a
-    /// static image (pyrofork `sticker_inputs.STICKER_FORMATS`).
+    /// The format a MIME type tells: a TGS animation or a WEBM video, else a static image.
     pub fn from_mime_type(mime_type: Option<&str>) -> StickerFormat {
         match mime_type {
             Some("application/x-tgsticker") => StickerFormat::Animated,

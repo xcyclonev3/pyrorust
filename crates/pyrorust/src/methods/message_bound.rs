@@ -1,8 +1,7 @@
-//! pyrofork `Message`'s other bound methods (D173): `link`, the deprecated
-//! `forward_*` accessors, `get_media_group`, `edit_text` (alias `edit`),
-//! `edit_caption`, `edit_media`, `edit_reply_markup`, `forward`, `delete`,
-//! `react`, `retract_vote`, `download`, `vote`, `pin`, `unpin`,
-//! `transcribe`, `translate` and `summarize`.
+//! Other methods of `Message`: `link`, the deprecated `forward_*` accessors,
+//! `get_media_group`, `edit_text` (alias `edit`), `edit_caption`, `edit_media`,
+//! `edit_reply_markup`, `forward`, `delete`, `react`, `retract_vote`, `download`, `vote`, `pin`,
+//! `unpin`, `transcribe`, `translate` and `summarize`.
 
 use crate::methods::files::DownloadOptions;
 use crate::methods::forward::ForwardOptions;
@@ -24,20 +23,16 @@ impl Message {
             .ok_or(ClientError::InvalidArgument("the message has no chat"))
     }
 
-    /// The message's business connection unless one is given (pyrofork's
-    /// edits: `self.business_connection_id if business_connection_id is
-    /// None`).
+    /// The message's business connection unless one is given.
     fn edit_business(&self, given: &mut Option<String>) {
         if given.is_none() {
             given.clone_from(&self.business_connection_id);
         }
     }
 
-    /// A link to the message (pyrofork `Message.link`): `t.me/<username>`
-    /// in a group, supergroup or channel with a username (with the thread
-    /// in a supergroup), `tg://openmessage` in a private chat, else
-    /// `t.me/c/<channel id>`. `None` without a chat, or in a private chat
-    /// without a sender (pyrofork: AttributeError).
+    /// A link to the message: `t.me/<username>` in a group, supergroup or channel with a username
+    /// (with the thread in a supergroup), `tg://openmessage` in a private chat, else
+    /// `t.me/c/<channel id>`. `None` without a chat, or in a private chat without a sender.
     pub fn link(&self) -> Option<String> {
         let chat = self.chat.as_ref()?;
         let thread = self.message_thread_id.filter(|&t| t != 0);
@@ -66,8 +61,7 @@ impl Message {
         })
     }
 
-    /// pyrofork's deprecated `Message.forward_from`: the user of the
-    /// forward's origin.
+    /// Deprecated accessor: the user of the forward's origin.
     #[deprecated(note = "use `forward_origin`'s `sender_user`")]
     pub fn forward_from(&self) -> Option<&User> {
         match self.forward_origin.as_deref()? {
@@ -76,8 +70,8 @@ impl Message {
         }
     }
 
-    /// pyrofork's deprecated `Message.forward_sender_name`: the name of the
-    /// forward's hidden or imported sender.
+    /// Deprecated accessor: the name of the forward's hidden or
+    /// imported sender.
     #[deprecated(note = "use `forward_origin`'s `sender_user_name`")]
     pub fn forward_sender_name(&self) -> Option<&str> {
         match self.forward_origin.as_deref()? {
@@ -91,8 +85,8 @@ impl Message {
         }
     }
 
-    /// pyrofork's deprecated `Message.forward_from_chat`: the channel, else
-    /// the sender chat, of the forward's origin.
+    /// Deprecated accessor: the channel, else the sender chat, of the
+    /// forward's origin.
     #[deprecated(note = "use `forward_origin`'s `chat` or `sender_chat`")]
     pub fn forward_from_chat(&self) -> Option<&Chat> {
         match self.forward_origin.as_deref()? {
@@ -102,8 +96,7 @@ impl Message {
         }
     }
 
-    /// pyrofork's deprecated `Message.forward_from_message_id`: the post's
-    /// id of a channel origin.
+    /// Deprecated accessor: the post's id of a channel origin.
     #[deprecated(note = "use `forward_origin`'s `message_id`")]
     pub fn forward_from_message_id(&self) -> Option<i32> {
         match self.forward_origin.as_deref()? {
@@ -112,8 +105,8 @@ impl Message {
         }
     }
 
-    /// pyrofork's deprecated `Message.forward_signature`: the author's
-    /// signature of a chat or channel origin.
+    /// Deprecated accessor: the author's signature of a chat or
+    /// channel origin.
     #[deprecated(note = "use `forward_origin`'s `author_signature`")]
     pub fn forward_signature(&self) -> Option<&str> {
         match self.forward_origin.as_deref()? {
@@ -127,8 +120,7 @@ impl Message {
         }
     }
 
-    /// pyrofork's deprecated `Message.forward_date`: the date of the
-    /// forward's origin (unix time).
+    /// Deprecated accessor: the date of the forward's origin (unix time).
     #[deprecated(note = "use `forward_origin`'s `date`")]
     pub fn forward_date(&self) -> Option<i32> {
         Some(match self.forward_origin.as_deref()? {
@@ -140,15 +132,13 @@ impl Message {
         })
     }
 
-    /// The messages of the message's album (pyrofork
-    /// `Message.get_media_group`).
+    /// The messages of the message's album.
     pub async fn get_media_group(&self, client: &Client) -> Result<Vec<Message>, ClientError> {
         client.get_media_group(self.bound_chat()?, self.id).await
     }
 
-    /// Edits the message's text (pyrofork `Message.edit_text`, alias
-    /// `edit`), through the message's business connection unless the
-    /// options give one.
+    /// Edits the message's text (alias `edit`), through the message's business connection unless
+    /// the options give one.
     pub async fn edit_text(
         &self,
         client: &Client,
@@ -160,7 +150,7 @@ impl Message {
         client.edit_message_text(chat, self.id, text, options).await
     }
 
-    /// pyrofork `Message.edit`: [`Message::edit_text`].
+    /// [`Message::edit_text`].
     pub async fn edit(
         &self,
         client: &Client,
@@ -170,7 +160,7 @@ impl Message {
         self.edit_text(client, text, options).await
     }
 
-    /// Edits the message's caption (pyrofork `Message.edit_caption`).
+    /// Edits the message's caption.
     pub async fn edit_caption(
         &self,
         client: &Client,
@@ -184,7 +174,7 @@ impl Message {
             .await
     }
 
-    /// Replaces the message's media (pyrofork `Message.edit_media`).
+    /// Replaces the message's media.
     pub async fn edit_media(
         &self,
         client: &Client,
@@ -198,8 +188,7 @@ impl Message {
             .await
     }
 
-    /// Replaces the message's inline keyboard (pyrofork
-    /// `Message.edit_reply_markup`).
+    /// Replaces the message's inline keyboard.
     pub async fn edit_reply_markup(
         &self,
         client: &Client,
@@ -213,8 +202,7 @@ impl Message {
             .await
     }
 
-    /// Forwards the message (pyrofork `Message.forward`; the messages sent,
-    /// always a `Vec` as forward_messages', D46).
+    /// Forwards the message (the messages sent, always a `Vec` as forward_messages').
     pub async fn forward(
         &self,
         client: &Client,
@@ -226,16 +214,15 @@ impl Message {
             .await
     }
 
-    /// Deletes the message (pyrofork `Message.delete`; pyrofork's default
-    /// `revoke` is true): the number of messages deleted.
+    /// Deletes the message: the number of messages deleted.
     pub async fn delete(&self, client: &Client, revoke: bool) -> Result<i32, ClientError> {
         client
             .delete_messages(self.bound_chat()?, vec![self.id], revoke)
             .await
     }
 
-    /// Reacts to the message, an empty `emoji` retracting the reaction
-    /// (pyrofork `Message.react`, whose `add_to_recent` is never sent).
+    /// Reacts to the message, an empty `emoji` retracting the reaction (whose `add_to_recent` is
+    /// never sent).
     pub async fn react(
         &self,
         client: &Client,
@@ -255,13 +242,12 @@ impl Message {
         client.send_reaction(self.bound_chat()?, options).await
     }
 
-    /// Retracts the account's vote in the message's poll (pyrofork
-    /// `Message.retract_vote`).
+    /// Retracts the account's vote in the message's poll.
     pub async fn retract_vote(&self, client: &Client) -> Result<Poll, ClientError> {
         client.retract_vote(self.bound_chat()?, self.id).await
     }
 
-    /// Downloads the message's media (pyrofork `Message.download`).
+    /// Downloads the message's media.
     pub async fn download(
         &self,
         client: &Client,
@@ -271,13 +257,12 @@ impl Message {
         client.download_media(self, file_name, options).await
     }
 
-    /// Votes in the message's poll (pyrofork `Message.vote`).
+    /// Votes in the message's poll.
     pub async fn vote(&self, client: &Client, options: &[usize]) -> Result<Poll, ClientError> {
         client.vote_poll(self.bound_chat()?, self.id, options).await
     }
 
-    /// Pins the message (pyrofork `Message.pin`; no business connection, as
-    /// pyrofork's): the service message, when there is one.
+    /// Pins the message: the service message, when there is one.
     pub async fn pin(
         &self,
         client: &Client,
@@ -295,21 +280,19 @@ impl Message {
             .await
     }
 
-    /// Unpins the message (pyrofork `Message.unpin`).
+    /// Unpins the message.
     pub async fn unpin(&self, client: &Client) -> Result<bool, ClientError> {
         client
             .unpin_chat_message(self.bound_chat()?, self.id, None)
             .await
     }
 
-    /// Transcribes the message's voice or video note (pyrofork
-    /// `Message.transcribe`).
+    /// Transcribes the message's voice or video note.
     pub async fn transcribe(&self, client: &Client) -> Result<TranscribedAudio, ClientError> {
         client.transcribe_audio(self.bound_chat()?, self.id).await
     }
 
-    /// Translates the message's text (pyrofork `Message.translate`; always a
-    /// `Vec`, as translate_message_text's).
+    /// Translates the message's text (always a `Vec`, as translate_message_text's).
     pub async fn translate(
         &self,
         client: &Client,
@@ -327,7 +310,7 @@ impl Message {
             .await
     }
 
-    /// Summarizes the message (pyrofork `Message.summarize`).
+    /// Summarizes the message.
     pub async fn summarize(
         &self,
         client: &Client,

@@ -1,5 +1,5 @@
 //! Polls: parsed as pyrofork's Poll._parse (a message's poll) and
-//! Poll._parse_update (updateMessagePoll) do (tests/vectors/gen_poll_vectors.py),
+//! Poll._parse_update (updateMessagePoll) do,
 //! and handed to the poll handler.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -107,7 +107,7 @@ fn poll(p: &Poll) -> Value {
 }
 
 /// What pyrofork gives, in pyrorust's shape: no entities are an empty list, and
-/// a voter missing from the users is left out instead of kept as `None` (D68).
+/// a voter missing from the users is left out instead of kept as `None`.
 fn normalized(mut want: Value) -> Value {
     if want["question_entities"].is_null() {
         want["question_entities"] = json!([]);

@@ -1,7 +1,6 @@
 //! answer_web_app_query, answer_guest_query, answer_chat_join_request_query
 //! and request_callback_answer, compared byte for byte with every request
-//! pyrofork makes and with what it gives
-//! (tests/vectors/gen_bot_query_vectors.py). The fake server gives
+//! pyrofork makes and with what it gives. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

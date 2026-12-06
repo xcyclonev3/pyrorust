@@ -1,9 +1,8 @@
 //! AES-256 in Infinite Garble Extension (IGE) mode, as used by MTProto.
 //!
-//! Port of tgcrypto-pyrofork `tgcrypto/ige256.c`. The 32-byte IV is the
-//! concatenation of the two IGE chaining values: for encryption the first half
-//! is XORed into the cipher input and the second half into its output; for
-//! decryption the roles are swapped.
+//! AES-256-IGE, as MTProto uses it. The 32-byte IV is the concatenation of the two
+//! IGE chaining values: for encryption the first half is XORed into the cipher input and the second
+//! half into its output; for decryption the roles are swapped.
 //!
 //! IGE is serial, so the loops run inside the aes crate's backend closure:
 //! the CPU feature dispatch happens once per call instead of once per block.

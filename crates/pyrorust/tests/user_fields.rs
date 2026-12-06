@@ -1,6 +1,5 @@
-//! Users parsed field by field as pyrofork's `User._parse` (D180;
-//! tests/vectors/gen_user_field_vectors.py), the bot and username flags of
-//! pyrofork tests/test_feature_fields.py among them.
+//! Users parsed field by field as pyrofork's `User._parse`, the bot and username flags of pyrofork
+//! tests/test_feature_fields.py among them.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 

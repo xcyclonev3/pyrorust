@@ -3,8 +3,7 @@
 //! delete_ephemeral_message, report_ephemeral_message,
 //! request_ephemeral_callback_answer and the bound methods of
 //! EphemeralMessage), compared byte for byte with every request pyrofork
-//! makes, uploads included, and with what it gives
-//! (tests/vectors/gen_ephemeral_vectors.py). The fake server gives pyrofork's
+//! makes, uploads included, and with what it gives. The fake server gives pyrofork's
 //! answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -55,9 +54,8 @@ fn fixed_file(id: i64) -> enums::InputFile {
     .into()
 }
 
-/// A request as the generator records it: random ids 0, no empty quote
-/// (D50) and (for pyrorust's requests, `ours`) uploads replaced by the fixed
-/// files.
+/// A request as the generator records it: random ids 0, no empty quote and (for pyrorust's
+/// requests, `ours`) uploads replaced by the fixed files.
 fn normalise(body: &[u8], ours: bool) -> Vec<u8> {
     let id = u32::from_le_bytes(body[..4].try_into().unwrap());
     if id == functions::ephemeral::SendMessage::CONSTRUCTOR_ID {

@@ -1,7 +1,6 @@
 //! save_prepared_inline_message, save_prepared_keyboard_button and
 //! get_prepared_keyboard_button, compared byte for byte with every request
-//! pyrofork makes and with what it gives or raises
-//! (tests/vectors/gen_prepared_vectors.py). The fake server gives pyrofork's
+//! pyrofork makes and with what it gives or raises. The fake server gives pyrofork's
 //! answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -29,7 +28,7 @@ const REQUESTS: [u32; 3] = [
     functions::bots::GetRequestedWebViewButton::CONSTRUCTOR_ID,
 ];
 
-/// pyrofork's inputPeerUser in the InputUser of the requests (D47, same
+/// pyrofork's inputPeerUser in the InputUser of the requests (same
 /// fields, other constructor id).
 fn normalise(body: &[u8]) -> Vec<u8> {
     const INPUT_PEER_USER: [u8; 4] = 0xdde8_a54c_u32.to_le_bytes();

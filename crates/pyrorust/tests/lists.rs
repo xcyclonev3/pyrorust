@@ -3,7 +3,7 @@
 //! the end of a page, short, empty and repeated pages, peers Telegram doesn't
 //! know and chats that can't be opened; then what Telegram sends without its
 //! users. Compared byte for byte with every request pyrofork makes and with
-//! what it gives (tests/vectors/gen_list_vectors.py): the fake server gives
+//! what it gives: the fake server gives
 //! pyrofork's answers, its errors among them, in order, to a client with a
 //! new storage for each list.
 

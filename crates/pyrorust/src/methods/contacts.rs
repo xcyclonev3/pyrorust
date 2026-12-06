@@ -1,4 +1,4 @@
-//! Contacts (pyrofork `methods/contacts`).
+//! Contacts.
 
 use pyrorust_tl::{enums, functions};
 
@@ -7,7 +7,7 @@ use crate::types::{InputPhoneContact, User};
 use crate::utils::input_user;
 use crate::{Client, ClientError, PeerRef};
 
-/// Options of [`Client::add_contact`] (pyrofork's keyword arguments).
+/// Options of [`Client::add_contact`].
 #[derive(Debug, Clone, Default)]
 pub struct AddContactOptions {
     /// The contact's last name.
@@ -32,9 +32,8 @@ fn updated_users(updates: &enums::Updates) -> Vec<User> {
 }
 
 impl Client {
-    /// Adds a user to the contacts (pyrofork `add_contact`): the user, as
-    /// Telegram gives it back. Something not a user is `InvalidArgument`
-    /// (pyrofork sends its InputPeer, D47).
+    /// Adds a user to the contacts: the user, as Telegram gives it back. Something not a user is
+    /// `InvalidArgument`.
     pub async fn add_contact(
         &self,
         user: impl Into<PeerRef>,
@@ -66,10 +65,8 @@ impl Client {
             .ok_or(ClientError::UnexpectedAnswer("no users in the answer"))
     }
 
-    /// Deletes contacts (pyrofork `delete_contacts`; its single user for a
-    /// single id is a list of one): the users, none when nothing changed.
-    /// Something not a user is `InvalidArgument` (pyrofork sends its
-    /// InputPeer, D47).
+    /// Deletes contacts (always a list): the users, none when
+    /// nothing changed. Something not a user is `InvalidArgument`.
     pub async fn delete_contacts<P: Into<PeerRef>>(
         &self,
         user_ids: impl IntoIterator<Item = P>,
@@ -87,8 +84,7 @@ impl Client {
         Ok(updated_users(&updates))
     }
 
-    /// The contacts (pyrofork `get_contacts`; none when Telegram answers
-    /// "not modified").
+    /// The contacts (none when Telegram answers "not modified").
     pub async fn get_contacts(&self) -> Result<Vec<User>, ClientError> {
         let contacts = self
             .invoke(&functions::contacts::GetContacts { hash: 0 })
@@ -99,7 +95,7 @@ impl Client {
         Ok(c.users.iter().filter_map(User::from_raw).collect())
     }
 
-    /// How many contacts the user has (pyrofork `get_contacts_count`).
+    /// How many contacts the user has.
     pub async fn get_contacts_count(&self) -> Result<usize, ClientError> {
         let contacts = self
             .invoke(&functions::contacts::GetContacts { hash: 0 })
@@ -110,9 +106,8 @@ impl Client {
         Ok(c.contacts.len())
     }
 
-    /// Imports phone contacts (pyrofork `import_contacts`): Telegram's
-    /// answer, as pyrofork's. Each contact's `client_id` is random
-    /// (pyrofork: a message id).
+    /// Imports phone contacts: Telegram's answer. Each contact's `client_id` is random (a message
+    /// id).
     pub async fn import_contacts(
         &self,
         contacts: &[InputPhoneContact],

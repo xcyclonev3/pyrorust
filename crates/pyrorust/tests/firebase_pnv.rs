@@ -1,6 +1,6 @@
 //! Firebase phone number verification logins, compared byte for byte with
 //! every request pyrofork makes, field by field with what it gives and with
-//! the account it stores (tests/vectors/gen_firebase_vectors.py), and the
+//! the account it stores, and the
 //! move to the account's data center.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

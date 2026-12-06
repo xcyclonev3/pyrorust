@@ -1,6 +1,6 @@
 //! Posting, editing and reposting stories, compared byte for byte with every
 //! request pyrofork makes and field by field with the story it reads from
-//! the answer (tests/vectors/gen_story_post_vectors.py). The fake server
+//! the answer. The fake server
 //! gives pyrofork's answers, in order. Uploads are checked field by field.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -53,7 +53,7 @@ fn find(body: &[u8], id: u32) -> Vec<usize> {
 }
 
 /// pyrofork sends InputPeers where the schema wants the users of privacy
-/// rules and the channels of areas (D47); a story's random id is 0.
+/// rules and the channels of areas; a story's random id is 0.
 fn normalise_post(body: &[u8]) -> Vec<u8> {
     let mut body = normalise(body);
     let id = u32::from_le_bytes(body[..4].try_into().unwrap());
@@ -448,7 +448,7 @@ async fn uploads_match_pyrofork() {
             video: Some(bytes("noext")),
             ..EditStoryOptions::default()
         },
-        // Users without a privacy are the only rules (pyrofork fails, D135).
+        // Users without a privacy are the only rules (pyrofork fails).
         EditStoryOptions {
             allowed_users: users(&[8]),
             denied_users: users(&[9]),

@@ -1,4 +1,4 @@
-//! Message entities (pyrofork `types.MessageEntity` and `enums.MessageEntityType`).
+//! Message entities.
 
 use pyrorust_tl::{enums, types};
 
@@ -58,7 +58,7 @@ pub enum MessageEntityType {
     Unknown,
 }
 
-/// A special part of a text (pyrofork `types.MessageEntity`).
+/// A special part of a text.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MessageEntity {
     /// Kind.
@@ -118,7 +118,7 @@ impl MessageEntity {
         }
     }
 
-    /// Converts a raw entity (pyrofork `MessageEntity._parse`).
+    /// Converts a raw entity.
     pub fn from_raw(entity: &enums::MessageEntity) -> Self {
         use enums::MessageEntity as M;
         use MessageEntityType as T;
@@ -177,8 +177,7 @@ impl MessageEntity {
         out
     }
 
-    /// The raw entity to send (pyrofork `MessageEntity.write`). Text
-    /// mentions need the user's access hash; `None` drops them.
+    /// The raw entity to send. Text mentions need the user's access hash; `None` drops them.
     pub fn to_raw(
         &self,
         mention: impl Fn(i64) -> Option<enums::InputUser>,

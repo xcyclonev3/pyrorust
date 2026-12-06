@@ -1,10 +1,8 @@
-//! The kinds of messages a search looks for (pyrofork
-//! `enums/messages_filter.py`).
+//! The kinds of messages a search looks for.
 
 use pyrorust_tl::{enums, types};
 
-/// The kind of messages [`Client::search_messages`] and the global search
-/// look for (pyrofork `enums.MessagesFilter`).
+/// The kind of messages [`Client::search_messages`] and the global search look for.
 ///
 /// [`Client::search_messages`]: crate::Client::search_messages
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
@@ -29,8 +27,7 @@ pub enum MessagesFilter {
     VoiceNote,
     /// Video note messages.
     VideoNote,
-    /// Audio and video note messages (pyrofork's alias of `VideoNote`: the
-    /// same filter).
+    /// Audio and video note messages.
     AudioVideoNote,
     /// Audio messages (music).
     Audio,
@@ -51,7 +48,7 @@ pub enum MessagesFilter {
 }
 
 impl MessagesFilter {
-    /// The filter as Telegram takes it (pyrofork `filter.value()`).
+    /// The filter as Telegram takes it.
     pub fn to_raw(self) -> enums::MessagesFilter {
         use enums::MessagesFilter as F;
         match self {

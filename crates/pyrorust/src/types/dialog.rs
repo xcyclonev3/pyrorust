@@ -1,10 +1,10 @@
-//! Dialogs (pyrofork `types.Dialog` and `types.DraftMessage`).
+//! Dialogs.
 
 use pyrorust_tl::{enums, types};
 
 use crate::types::{Chat, Message, MessageEntity, RichMessage};
 
-/// A message draft (pyrofork `DraftMessage`).
+/// A message draft.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DraftMessage {
     /// When the draft was saved (unix time).
@@ -28,7 +28,7 @@ pub struct DraftMessage {
 }
 
 impl DraftMessage {
-    /// pyrofork `DraftMessage._parse`: `None` for an empty draft.
+    /// `None` for an empty draft.
     pub fn from_raw(draft: &enums::DraftMessage) -> Option<DraftMessage> {
         let enums::DraftMessage::DraftMessage(d) = draft else {
             return None;
@@ -59,7 +59,7 @@ impl DraftMessage {
     }
 }
 
-/// A chat in the account's chat list (pyrofork `Dialog`).
+/// A chat in the account's chat list.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Dialog {
     /// The chat.
@@ -81,8 +81,7 @@ pub struct Dialog {
 }
 
 impl Dialog {
-    /// pyrofork `Dialog._parse`, with its chat and last message parsed
-    /// (pyrofork lists dialogs, not the folder of archived chats).
+    /// With its chat and last message parsed.
     pub fn from_raw(dialog: &types::Dialog, chat: Chat, top_message: Option<Message>) -> Dialog {
         Dialog {
             chat,

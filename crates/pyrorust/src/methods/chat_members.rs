@@ -1,6 +1,4 @@
-//! Chat members (pyrofork `ban_chat_member`, `unban_chat_member`,
-//! `promote_chat_member`, `set_administrator_title`, `get_chat_member`,
-//! `get_chat_members` and `get_chat_members_count`).
+//! Chat members.
 
 use std::collections::HashMap;
 
@@ -12,7 +10,7 @@ use crate::types::{ChatMember, ChatMembersFilter, ChatPrivileges, Message};
 use crate::utils::{input_channel, input_user};
 use crate::{Client, ClientError, PeerRef};
 
-/// Options of [`Client::get_chat_members`] (pyrofork's defaults).
+/// Options of [`Client::get_chat_members`].
 #[derive(Debug, Clone, Default)]
 pub struct GetChatMembersOptions {
     /// The name to look for (supergroups and channels; queryable filters).
@@ -63,7 +61,7 @@ fn belongs_to_a_user() -> ClientError {
     ClientError::InvalidArgument("the chat id belongs to a user")
 }
 
-/// The members of a basic group (pyrofork reads them from its full chat).
+/// The members of a basic group.
 fn group_members(full: enums::messages::ChatFull) -> Vec<ChatMember> {
     let enums::messages::ChatFull::ChatFull(r) = full;
     let participants = match r.full_chat {
@@ -81,11 +79,9 @@ fn group_members(full: enums::messages::ChatFull) -> Vec<ChatMember> {
 }
 
 impl Client {
-    /// Bans a user from a group, a supergroup or a channel (pyrofork
-    /// `ban_chat_member`): until `until_date` (unix time, 0: forever) in
-    /// supergroups and channels; removed (and its messages deleted with
-    /// `revoke_messages`) from basic groups. The service message, when there
-    /// is one; `None` is pyrofork's `True`.
+    /// Bans a user from a group, a supergroup or a channel: until `until_date` (unix time, 0:
+    /// forever) in supergroups and channels; removed (and its messages deleted with
+    /// `revoke_messages`) from basic groups. The service message, when there is one.
     pub async fn ban_chat_member(
         &self,
         chat: impl Into<PeerRef>,
@@ -143,8 +139,7 @@ impl Client {
         self.message_from_updates(&answer, false).await
     }
 
-    /// Lifts a user's ban in a supergroup or channel (pyrofork
-    /// `unban_chat_member`).
+    /// Lifts a user's ban in a supergroup or channel.
     pub async fn unban_chat_member(
         &self,
         chat: impl Into<PeerRef>,
@@ -187,9 +182,8 @@ impl Client {
         Ok(true)
     }
 
-    /// Makes a user an administrator of a supergroup or channel, with these
-    /// privileges (pyrofork's default: can manage the chat) and title (none:
-    /// the current one stays) (pyrofork `promote_chat_member`).
+    /// Makes a user an administrator of a supergroup or channel, with these privileges and title
+    /// (none: the current one stays).
     pub async fn promote_chat_member(
         &self,
         chat: impl Into<PeerRef>,
@@ -209,8 +203,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Sets the title of an administrator or the owner of a supergroup
-    /// (pyrofork `set_administrator_title`): the owner's rights are sent
+    /// Sets the title of an administrator or the owner of a supergroup: the owner's rights are sent
     /// empty, an administrator keeps its own.
     pub async fn set_administrator_title(
         &self,
@@ -266,8 +259,7 @@ impl Client {
         Ok(true)
     }
 
-    /// A member of a chat (pyrofork `get_chat_member`); a user who isn't one
-    /// of a basic group's members is USER_NOT_PARTICIPANT, as pyrofork.
+    /// A member of a chat; a user who isn't one of a basic group's members is USER_NOT_PARTICIPANT.
     pub async fn get_chat_member(
         &self,
         chat: impl Into<PeerRef>,
@@ -320,9 +312,8 @@ impl Client {
         }
     }
 
-    /// The members of a chat (pyrofork's generator `get_chat_members`,
-    /// collected, D70): all of a basic group's; for supergroups and channels,
-    /// those of the filter and query, at most `limit` (0: all), 200 a request.
+    /// The members of a chat: all of a basic group's; for supergroups and channels, those of the
+    /// filter and query, at most `limit` (0: all), 200 a request.
     pub async fn get_chat_members(
         &self,
         chat: impl Into<PeerRef>,
@@ -374,9 +365,8 @@ impl Client {
         }
     }
 
-    /// How many members a chat has, or with `join_request` how many ask to
-    /// join (pyrofork `get_chat_members_count`); `None` where Telegram doesn't
-    /// say (pyrofork gives `None` or fails, D70).
+    /// How many members a chat has, or with `join_request` how many ask to join; `None` where
+    /// Telegram doesn't say.
     pub async fn get_chat_members_count(
         &self,
         chat: impl Into<PeerRef>,

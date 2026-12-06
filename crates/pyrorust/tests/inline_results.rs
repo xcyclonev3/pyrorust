@@ -1,6 +1,5 @@
 //! answer_inline_query with every result and message content type,
-//! compared byte for byte with pyrofork's messages.setInlineBotResults
-//! (tests/vectors/gen_inline_result_vectors.py).
+//! compared byte for byte with pyrofork's messages.setInlineBotResults.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -566,7 +565,7 @@ async fn results_without_id_get_a_random_uuid() {
 }
 
 /// pyrofork fails on an invoice photo without its size, width and height;
-/// pyrorust refuses it before anything is sent (D166).
+/// pyrorust refuses it before anything is sent.
 #[tokio::test]
 async fn an_invoice_photo_needs_its_size() {
     let (client, server, _dir) = setup("inline-results-invoice-photo").await;

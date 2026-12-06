@@ -2,7 +2,7 @@
 //! read_business_message, set_business_account_name / bio / username,
 //! remove_business_account_profile_photo, get_business_account_star_balance,
 //! transfer_business_account_stars), compared byte for byte with every
-//! request pyrofork makes (tests/vectors/gen_business_account_vectors.py),
+//! request pyrofork makes,
 //! and their argument checks.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

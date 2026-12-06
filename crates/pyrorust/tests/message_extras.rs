@@ -2,8 +2,7 @@
 //! delete_all_recent_message_reactions_from_sender, approve_suggested_post,
 //! decline_suggested_post, send_message_view_metrics, stop_pending_message
 //! and get_personal_chat_history, compared byte for byte with every request
-//! pyrofork makes and with what it gives or raises
-//! (tests/vectors/gen_message_extra_vectors.py). The fake server gives
+//! pyrofork makes and with what it gives or raises. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -47,7 +46,7 @@ fn channel(id: i64, access_hash: i64) -> enums::Chat {
 }
 
 /// The random view id of 0; pyrofork's inputPeerUser in the InputUser of
-/// messages.getPersonalChannelHistory (D47).
+/// messages.getPersonalChannelHistory.
 fn normalise(body: &[u8]) -> Vec<u8> {
     const INPUT_PEER_USER: [u8; 4] = 0xdde8_a54c_u32.to_le_bytes();
     const INPUT_USER: [u8; 4] = 0xf211_58c6_u32.to_le_bytes();

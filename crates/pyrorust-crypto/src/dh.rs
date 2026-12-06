@@ -1,8 +1,7 @@
 //! Diffie-Hellman parameter checks for the auth key exchange.
 //!
-//! Port of the "Security checks" block of pyrogram/session/auth.py, after
-//! <https://core.telegram.org/mtproto/security_guidelines#g-a-and-g-b-validation>.
-//! Values are big-endian byte strings, as they arrive in TL `bytes` fields.
+//! After <https://core.telegram.org/mtproto/security_guidelines#g-a-and-g-b-validation>. Values
+//! are big-endian byte strings, as they arrive in TL `bytes` fields.
 
 use num_bigint::BigUint;
 
@@ -49,7 +48,7 @@ pub fn check_dh_public_value(value: &[u8], dh_prime: &[u8]) -> Result<(), Crypto
 /// `base^exponent mod modulus` as 256 big-endian bytes (for `g_b` and the
 /// auth key). Fails for a zero modulus or one wider than 2048 bits.
 ///
-/// Not constant-time (num-bigint), like pyrofork's `pow`; see PORTING.md.
+/// Not constant-time: it uses num-bigint's `pow`.
 pub fn dh_mod_pow(base: &[u8], exponent: &[u8], modulus: &[u8]) -> Result<[u8; 256], CryptoError> {
     let m = BigUint::from_bytes_be(modulus);
     if m == BigUint::ZERO || m.bits() > 2048 {

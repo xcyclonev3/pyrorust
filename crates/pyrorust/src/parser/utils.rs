@@ -1,5 +1,4 @@
-//! Text helpers shared by the parsers (port of pyrogram/parser/utils.py and
-//! the parts of Python's `html` module they rely on).
+//! Text helpers shared by the parsers.
 
 use super::entities::{HTML5, INVALID_CHARREFS, INVALID_CODEPOINTS};
 
@@ -127,7 +126,7 @@ pub fn html_unescape(text: &str) -> String {
     out
 }
 
-/// A custom emoji id given as text (`-?[0-9]{1,19}` within i64), as pyrofork accepts it.
+/// A custom emoji id given as text (`-?[0-9]{1,19}` within i64).
 pub fn custom_emoji_id(value: Option<&str>) -> Option<i64> {
     let value = value?;
     let digits = value.strip_prefix('-').unwrap_or(value);
@@ -160,7 +159,7 @@ fn py_int(text: &str) -> Option<i64> {
     Some(if negative { -value } else { value })
 }
 
-/// The Unix time of a formatted date (0 < t < 2^31), as pyrofork's `get_unix_time`.
+/// The Unix time of a formatted date (0 < t < 2^31).
 pub fn unix_time(value: Option<&str>) -> Option<i32> {
     let v = py_int(value?)?;
     (0 < v && v < (1i64 << 31)).then_some(v as i32)
@@ -183,7 +182,7 @@ pub struct DateFlags {
     pub day_of_week: bool,
 }
 
-/// pyrofork's `get_formatted_date` validation: `Err` for an invalid format.
+/// The validation of a date format: `Err` for an invalid format.
 pub fn date_flags(format: Option<&str>) -> Result<DateFlags, String> {
     let format = format.unwrap_or("");
     let mut flags = DateFlags::default();
@@ -204,7 +203,7 @@ pub fn date_flags(format: Option<&str>) -> Result<DateFlags, String> {
     Ok(flags)
 }
 
-/// pyrofork's `get_date_format`.
+/// The format of a date entity: `r` when relative, else its date and time flags.
 pub fn date_format(relative: bool, flags: [(char, bool); 5]) -> String {
     if relative {
         return "r".into();
@@ -216,7 +215,7 @@ pub fn date_format(relative: bool, flags: [(char, bool); 5]) -> String {
         .collect()
 }
 
-/// pyrofork's `strip_closing_tags`: whitespace around the closing tags at the end goes.
+/// Removes the whitespace around the closing tags at the end.
 pub fn strip_closing_tags(text: &str) -> String {
     let end = text.trim_end_matches(py_isspace);
     if !end.ends_with('>') {

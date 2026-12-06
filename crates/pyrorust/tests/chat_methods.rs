@@ -1,6 +1,6 @@
 //! get_chat, get_chat_preview, restrict_chat_member and set_chat_permissions,
 //! compared byte for byte with every request pyrofork makes and with what it
-//! returns (tests/vectors/gen_chat_method_vectors.py). The fake server gives
+//! returns. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -487,7 +487,7 @@ async fn requests_match_pyrofork() {
     assert_eq!(cases.len(), 26);
 
     // get_chat with a link to a chat the account isn't in points to
-    // get_chat_preview (pyrofork returns the preview, D73).
+    // get_chat_preview (pyrofork returns the preview).
     let preview = case("link preview");
     *queue.lock().unwrap() = [hex::decode(preview["answers"][0].as_str().unwrap()).unwrap()].into();
     assert!(matches!(

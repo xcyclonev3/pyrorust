@@ -1,7 +1,4 @@
-//! Chats (pyrofork `types.Chat` as its `_parse_*_chat` make it, `enums.ChatType`,
-//! `ChatPhoto`, `Username`, `Restriction`, `ChatColor`, `enums.ReplyColor`,
-//! `enums.ProfileColor`, `Birthday` and `ChatPreview`), and the full chat of
-//! pyrofork's `Chat._parse_full`.
+//! Chats, and full chats.
 
 use std::collections::HashMap;
 
@@ -14,7 +11,7 @@ use crate::types::{
 };
 use crate::utils::get_channel_id;
 
-/// The kind of a chat (pyrofork `enums.ChatType`).
+/// The kind of a chat.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ChatType {
@@ -36,7 +33,7 @@ pub enum ChatType {
     Community,
 }
 
-/// pyrofork `_parse_channel_chat`: the type of a channel, in its order.
+/// The type of a channel, in its order.
 fn channel_type(c: &pyrorust_tl::types::Channel) -> ChatType {
     if c.monoforum {
         ChatType::Monoforum
@@ -51,7 +48,7 @@ fn channel_type(c: &pyrorust_tl::types::Channel) -> ChatType {
     }
 }
 
-/// A chat's photo (pyrofork `ChatPhoto`).
+/// A chat's photo.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChatPhoto {
     /// The file id of the small (160x160) photo, for downloads.
@@ -66,12 +63,12 @@ pub struct ChatPhoto {
     pub has_animation: bool,
     /// Whether it's a photo the user set for this account only.
     pub is_personal: bool,
-    /// The stripped thumbnail's bytes (pyrofork `StrippedThumbnail.data`).
+    /// The stripped thumbnail's bytes.
     pub minithumbnail: Option<Vec<u8>>,
 }
 
 impl ChatPhoto {
-    /// pyrofork `ChatPhoto._parse` of a user's photo.
+    /// The photo of a user.
     pub fn from_user_photo(
         photo: &enums::UserProfilePhoto,
         peer_id: i64,
@@ -91,7 +88,7 @@ impl ChatPhoto {
         }
     }
 
-    /// pyrofork `ChatPhoto._parse` of a group's or channel's photo.
+    /// The photo of a group or channel.
     pub fn from_chat_photo(
         photo: &enums::ChatPhoto,
         peer_id: i64,
@@ -111,7 +108,7 @@ impl ChatPhoto {
         }
     }
 
-    /// pyrofork `chat_photo_file_ids`: both sizes share the unique id.
+    /// Both sizes share the unique id.
     fn new(
         dc_id: i32,
         photo_id: i64,
@@ -155,7 +152,7 @@ impl ChatPhoto {
     }
 }
 
-/// One of the usernames of a user or chat (pyrofork `Username`).
+/// One of the usernames of a user or chat.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Username {
     /// The username.
@@ -171,7 +168,7 @@ pub struct Username {
 }
 
 impl Username {
-    /// pyrofork `Username._parse`.
+    /// Parses a raw `Username`.
     pub fn from_raw(username: &enums::Username) -> Username {
         let enums::Username::Username(u) = username;
         Username {
@@ -184,7 +181,7 @@ impl Username {
     }
 }
 
-/// Why a user or chat is restricted on a platform (pyrofork `Restriction`).
+/// Why a user or chat is restricted on a platform.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Restriction {
     /// The platform (`ios`, `android`, `all`, ...).
@@ -196,7 +193,7 @@ pub struct Restriction {
 }
 
 impl Restriction {
-    /// pyrofork `Restriction._parse`.
+    /// Parses a raw `RestrictionReason`.
     pub fn from_raw(restriction: &enums::RestrictionReason) -> Restriction {
         let enums::RestrictionReason::RestrictionReason(r) = restriction;
         Restriction {
@@ -214,7 +211,7 @@ macro_rules! color_enum {
         #[allow(missing_docs)]
         pub enum $name {
             $($variant,)*
-            /// A value pyrofork doesn't know (pyrofork fails, D72).
+            /// An unknown value.
             Other(i32),
         }
 
@@ -239,7 +236,7 @@ macro_rules! color_enum {
 }
 
 color_enum!(
-    /// The color of a name and of replies (pyrofork `enums.ReplyColor`).
+    /// The color of a name and of replies.
     ReplyColor {
         Red = 0,
         Orange = 1,
@@ -267,7 +264,7 @@ color_enum!(
 );
 
 color_enum!(
-    /// The color of a profile (pyrofork `enums.ProfileColor`).
+    /// The color of a profile.
     ProfileColor {
         Red = 0,
         Orange = 1,
@@ -288,11 +285,10 @@ color_enum!(
     }
 );
 
-/// A color of a user or chat (pyrofork `ChatColor`): a [`ReplyColor`] or a
-/// [`ProfileColor`].
+/// A color of a user or chat: a [`ReplyColor`] or a [`ProfileColor`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ChatColor<C> {
-    /// The color; pyrofork gives none for color 0 (its value is falsy).
+    /// The color; none for color 0.
     pub color: Option<C>,
     /// The custom emoji of the background.
     pub background_emoji_id: Option<i64>,
@@ -309,7 +305,7 @@ impl<C> ChatColor<C> {
                 color: None,
                 background_emoji_id: Some(c.background_emoji_id),
             },
-            // Only sent by clients; pyrofork finds neither field.
+            // Only sent by clients: neither field.
             enums::PeerColor::InputPeerColorCollectible(_) => ChatColor {
                 color: None,
                 background_emoji_id: None,
@@ -319,23 +315,21 @@ impl<C> ChatColor<C> {
 }
 
 impl ChatColor<ReplyColor> {
-    /// pyrofork `ChatColor._parse`.
+    /// The name and reply color of a raw `PeerColor`.
     pub fn reply(color: &enums::PeerColor) -> ChatColor<ReplyColor> {
         ChatColor::from_raw(color, ReplyColor::from_value)
     }
 }
 
 impl ChatColor<ProfileColor> {
-    /// pyrofork `ChatColor._parse_profile_color`.
+    /// The profile color of a raw `PeerColor`.
     pub fn profile(color: &enums::PeerColor) -> ChatColor<ProfileColor> {
         ChatColor::from_raw(color, ProfileColor::from_value)
     }
 }
 
-/// A chat: a private chat, a group, a supergroup or a channel, with the
-/// fields of pyrofork's `_parse_user_chat`, `_parse_chat_chat`,
-/// `_parse_channel_chat` and `_parse_community_chat`, and those `get_chat`
-/// adds (pyrofork `_parse_full`).
+/// A chat: a private chat, a group, a supergroup, a channel or a community, with the fields
+/// [`Client::get_chat`](crate::Client::get_chat) adds.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Chat {
     /// Bot API style id (users > 0, groups < 0, channels < -10^12).
@@ -366,7 +360,7 @@ pub struct Chat {
     pub title: Option<String>,
     /// Username, for users, supergroups and channels.
     pub username: Option<String>,
-    /// The other usernames (pyrofork: `None` for none).
+    /// The other usernames (`None` for none).
     pub usernames: Vec<Username>,
     /// First name, for private chats.
     pub first_name: Option<String>,
@@ -382,7 +376,7 @@ pub struct Chat {
     pub members_count: Option<i32>,
     /// How many users ask to join.
     pub join_requests_count: Option<i32>,
-    /// Why the chat is restricted (pyrofork: `None` for none).
+    /// Why the chat is restricted (`None` for none).
     pub restrictions: Vec<Restriction>,
     /// What members may do by default.
     pub permissions: Option<ChatPermissions>,
@@ -402,8 +396,7 @@ pub struct Chat {
     pub is_paid_reactions_available: bool,
     /// Gifts can be sent to the channel (get_chat).
     pub is_gifts_available: bool,
-    /// Messages are translated automatically (get_chat; Telegram's full
-    /// channel doesn't say, so pyrofork never sets it).
+    /// Messages are translated automatically.
     pub is_auto_translation_enabled: bool,
     /// The user's bio (get_chat).
     pub bio: Option<String>,
@@ -457,25 +450,23 @@ pub struct Chat {
     pub bot_verification: Option<Box<BotVerification>>,
     /// The wallpaper's file, `wallpaper.jpg` (get_chat).
     pub wallpaper: Option<Box<Document>>,
-    /// The community's chats (get_chat; pyrofork: `None` for none).
+    /// The community's chats.
     pub community_chats: Vec<CommunityChat>,
     /// The user's business information (get_chat).
     pub business_info: Option<Box<BusinessInfo>>,
     /// The theme of the screen sharing a link to the user or channel
     /// (get_chat).
     pub share_theme: Option<Box<ChatShareTheme>>,
-    /// The user's or channel's active stories (get_chat; pyrofork: `None`
-    /// for none).
+    /// The user's or channel's active stories.
     pub stories: Vec<StoryItem>,
 }
 
-/// pyrofork `Chat._parse_community_id`.
 pub(crate) fn community_id(raw: Option<i64>) -> Option<i64> {
     raw.filter(|id| *id != 0).map(get_channel_id)
 }
 
 impl Chat {
-    /// A chat with only an id and a kind (pyrofork `Chat(id=..., type=...)`).
+    /// A chat with only an id and a kind.
     pub fn new(id: i64, kind: ChatType) -> Chat {
         Chat {
             id,
@@ -569,8 +560,7 @@ impl Chat {
         }
     }
 
-    /// The private chat with a user (pyrofork `_parse_user_chat`); `None`
-    /// for an empty user.
+    /// The private chat with a user; `None` for an empty user.
     pub fn from_raw_user(user: &enums::User) -> Option<Chat> {
         let enums::User::User(u) = user else {
             return None;
@@ -614,9 +604,7 @@ impl Chat {
         })
     }
 
-    /// Parses a raw chat, channel or community (pyrofork `_parse_chat_chat`,
-    /// `_parse_channel_chat`, `_parse_community_chat`); `None` for an empty
-    /// chat.
+    /// Parses a raw chat, channel or community; `None` for an empty chat.
     pub fn from_raw(chat: &enums::Chat) -> Option<Chat> {
         Some(match chat {
             enums::Chat::Chat(c) => {
@@ -726,8 +714,7 @@ impl Chat {
         })
     }
 
-    /// A chat with only an id and the most likely type (pyrofork `_parse_peer`
-    /// with `fallback=True`, for peers that came without their chat).
+    /// A chat with only an id and the most likely type.
     pub fn minimal(peer: &enums::Peer) -> Chat {
         match peer {
             enums::Peer::PeerUser(p) => Chat::new(p.user_id, ChatType::Private),
@@ -752,7 +739,7 @@ impl Chat {
     }
 }
 
-/// The data center of a chat photo (pyrofork `getattr(photo, "dc_id", None)`).
+/// The data center of a chat photo.
 fn photo_dc(photo: &enums::ChatPhoto) -> Option<i32> {
     match photo {
         enums::ChatPhoto::ChatPhoto(p) => Some(p.dc_id),
@@ -760,7 +747,7 @@ fn photo_dc(photo: &enums::ChatPhoto) -> Option<i32> {
     }
 }
 
-/// A user's birthday (pyrofork `Birthday`).
+/// A user's birthday.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Birthday {
     /// Day of the month.
@@ -772,7 +759,7 @@ pub struct Birthday {
 }
 
 impl Birthday {
-    /// pyrofork `Birthday._parse`.
+    /// Parses a raw `Birthday`.
     pub fn from_raw(birthday: &enums::Birthday) -> Birthday {
         let enums::Birthday::Birthday(b) = birthday;
         Birthday {
@@ -782,7 +769,7 @@ impl Birthday {
         }
     }
 
-    /// pyrofork `Birthday.write`.
+    /// The raw `Birthday` to send.
     pub fn to_raw(&self) -> enums::Birthday {
         pyrorust_tl::types::Birthday {
             day: self.day,
@@ -793,14 +780,12 @@ impl Birthday {
     }
 }
 
-/// A chat the user can join by an invite link but isn't in (pyrofork
-/// `ChatPreview`).
+/// A chat the user can join by an invite link but isn't in.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatPreview {
     /// The title.
     pub title: String,
-    /// `Group`, `Channel` or `Supergroup` (pyrofork: the strings "group",
-    /// "channel", "supergroup").
+    /// `Group`, `Channel` or `Supergroup` (the strings "group", "channel", "supergroup").
     pub kind: ChatType,
     /// How many members.
     pub members_count: i32,
@@ -811,7 +796,7 @@ pub struct ChatPreview {
 }
 
 impl ChatPreview {
-    /// pyrofork `ChatPreview._parse`.
+    /// Parses a raw `ChatInvite`.
     pub fn from_raw(invite: &pyrorust_tl::types::ChatInvite) -> ChatPreview {
         ChatPreview {
             title: invite.title.clone(),
@@ -834,8 +819,7 @@ impl ChatPreview {
     }
 }
 
-/// pyrofork `Chat._parse_user`: the user of an id, from the users if it's
-/// there; none for no id.
+/// The user of an id, from the users if it's there; none for no id.
 fn user_of(id: Option<i64>, users: &HashMap<i64, enums::User>) -> Option<Box<User>> {
     let id = id.filter(|id| *id != 0)?;
     Some(Box::new(
@@ -850,14 +834,13 @@ fn user_of(id: Option<i64>, users: &HashMap<i64, enums::User>) -> Option<Box<Use
 }
 
 impl Chat {
-    /// The private chat of a full user (pyrofork `Chat._parse_full` of a
-    /// `users.UserFull`), without what get_chat asks Telegram for (the
-    /// personal channel and the pinned message).
+    /// The private chat of a full user, without what get_chat asks Telegram for (the personal
+    /// channel and the pinned message).
     pub fn from_user_full(full: &enums::users::UserFull) -> Chat {
         let enums::users::UserFull::UserFull(r) = full;
         let enums::UserFull::UserFull(f) = &r.full_user;
         let users = by_id(&r.users);
-        // pyrofork: KeyError for a user that didn't come along (D73).
+        // An error for a user that didn't come along.
         let mut chat = users
             .get(&f.id)
             .and_then(Chat::from_raw_user)
@@ -885,8 +868,7 @@ impl Chat {
         chat
     }
 
-    /// A full group, channel or community (pyrofork `Chat._parse_full` of a
-    /// `messages.ChatFull`), without the pinned message get_chat asks for.
+    /// A full group, channel or community, without the pinned message get_chat asks for.
     pub fn from_chat_full(full: &enums::messages::ChatFull) -> Chat {
         let enums::messages::ChatFull::ChatFull(r) = full;
         let users = by_id(&r.users);
@@ -967,7 +949,7 @@ impl Chat {
                     .and_then(|id| chats.get(&id))
                     .and_then(|c| Chat::from_raw(c))
                     .map(Box::new);
-                // pyrofork: KeyError for a chat that didn't come along (D73).
+                // An error for a chat that didn't come along.
                 chat.send_as_chat = f
                     .default_send_as
                     .as_ref()
@@ -1003,8 +985,8 @@ fn share_theme(
     ChatShareTheme::from_raw(theme?, users, chats).map(Box::new)
 }
 
-/// pyrofork's wallpaper of a full chat: the file of a wallpaper that has
-/// one, named `wallpaper.jpg`.
+/// The wallpaper of a full chat: the file of a wallpaper that has one, named
+/// `wallpaper.jpg`.
 fn wallpaper(wallpaper: Option<&enums::WallPaper>) -> Option<Box<Document>> {
     match wallpaper? {
         enums::WallPaper::WallPaper(w) => match &w.document {
@@ -1043,8 +1025,7 @@ fn raw_chat_id(chat: &enums::Chat) -> i64 {
     }
 }
 
-/// A backdrop of the share themes of chats (pyrofork
-/// `ChatShareThemeBackdrop`); colors are RGB.
+/// A backdrop of the share themes of chats; colors are RGB.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChatShareThemeBackdrop {
     /// Its identifier.
@@ -1062,7 +1043,7 @@ pub struct ChatShareThemeBackdrop {
 }
 
 impl ChatShareThemeBackdrop {
-    /// pyrofork `ChatShareThemeBackdrop._parse`.
+    /// Parses a raw `ShareThemeBackdropOption`.
     pub fn from_raw(backdrop: &enums::ShareThemeBackdropOption) -> Self {
         let enums::ShareThemeBackdropOption::ShareThemeBackdropOption(b) = backdrop;
         ChatShareThemeBackdrop {

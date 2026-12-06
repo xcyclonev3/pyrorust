@@ -1,17 +1,15 @@
-//! HTML widgets (pyrofork `types/messages_and_media/widget.py`).
+//! HTML widgets.
 
 use std::io::Read;
 
 use pyrorust_tl::types;
 
-/// The biggest HTML of a widget, decompressed (pyrofork
-/// `MAX_WIDGET_HTML_SIZE`).
+/// The biggest HTML of a widget, decompressed.
 pub const MAX_WIDGET_HTML_SIZE: usize = 1 << 20;
 
-/// The HTML of a widget, sent compressed with gzip or zlib, as TDLib reads
-/// it: `None` if it isn't valid UTF-8, is cut short or decompresses to more
-/// than [`MAX_WIDGET_HTML_SIZE`] bytes (pyrofork `decompress_widget_html`).
-/// Bytes after a gzip stream are left alone, as Python's zlib does.
+/// The HTML of a widget, sent compressed with gzip or zlib, as TDLib reads it: `None` if it isn't
+/// valid UTF-8, is cut short or decompresses to more than [`MAX_WIDGET_HTML_SIZE`] bytes. Bytes
+/// after a gzip stream are left alone, as Python's zlib does.
 pub fn decompress_widget_html(payload: &[u8]) -> Option<String> {
     let html = if payload.starts_with(&[0x1f, 0x8b]) {
         // The decoder checks the CRC and length that end the stream.
@@ -56,7 +54,7 @@ fn inflate_zlib(payload: &[u8]) -> Option<Vec<u8>> {
     }
 }
 
-/// An HTML widget (pyrofork `Widget`).
+/// An HTML widget.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Widget {
     /// Its HTML.
@@ -78,8 +76,7 @@ pub struct Widget {
 }
 
 impl Widget {
-    /// pyrofork `Widget._parse`: `None` (with a warning) when its HTML can't
-    /// be read.
+    /// `None` (with a warning) when its HTML can't be read.
     pub fn from_raw(widget: &types::MessageMediaWidget) -> Option<Widget> {
         let Some(html) = decompress_widget_html(&widget.payload) else {
             tracing::warn!("A widget with an invalid HTML payload is left out");

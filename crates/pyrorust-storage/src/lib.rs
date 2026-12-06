@@ -1,8 +1,7 @@
-//! Session storage: Storage trait, SQLite and memory backends, pyrofork-compatible session strings.
+//! Session storage: the Storage trait, SQLite and memory backends, session strings.
 //!
-//! Port of pyrofork's `pyrogram/storage`. [`SqliteStorage`] uses the same
-//! schema as pyrofork's `FileStorage`/`MemoryStorage`, so `.session` files
-//! and session strings move between pyrofork and pyrorust unchanged.
+//! [`SqliteStorage`] uses the schema of Pyrogram and pyrofork, so `.session` files and session
+//! strings move between them and pyrorust unchanged.
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
@@ -42,7 +41,7 @@ impl From<rusqlite::Error> for StorageError {
     }
 }
 
-/// The kind of a cached peer (pyrofork stores it as text).
+/// The kind of a cached peer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PeerKind {
     /// A user.
@@ -58,7 +57,7 @@ pub enum PeerKind {
 }
 
 impl PeerKind {
-    /// pyrofork's text for it.
+    /// Its name in the storage.
     pub fn as_str(self) -> &'static str {
         match self {
             PeerKind::User => "user",
@@ -69,7 +68,7 @@ impl PeerKind {
         }
     }
 
-    /// Parses pyrofork's text.
+    /// Parses its name in the storage.
     pub fn parse(text: &str) -> Result<Self, StorageError> {
         Ok(match text {
             "user" => PeerKind::User,
@@ -82,7 +81,7 @@ impl PeerKind {
     }
 }
 
-/// A cached peer (pyrofork's `(id, access_hash, type, username, phone_number)`).
+/// A cached peer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PeerRecord {
     /// Bot-API style peer id (users > 0, groups < 0, channels < -10^12).
@@ -112,10 +111,10 @@ pub struct UpdateState {
     pub seq: Option<i32>,
 }
 
-/// `MAX_CHANNEL_ID` of pyrofork's utils: channel peer ids are `MAX_CHANNEL_ID - channel_id`.
+/// Channel peer ids are `MAX_CHANNEL_ID - channel_id`.
 pub const MAX_CHANNEL_ID: i64 = -1_000_000_000_000;
 
-/// The input peer for a cached peer (pyrofork `get_input_peer`).
+/// The input peer for a cached peer.
 pub fn input_peer(id: i64, access_hash: i64, kind: PeerKind) -> enums::InputPeer {
     use pyrorust_tl::types;
     match kind {
@@ -136,7 +135,7 @@ pub fn input_peer(id: i64, access_hash: i64, kind: PeerKind) -> enums::InputPeer
     }
 }
 
-/// Where a client keeps its session (pyrofork's `Storage` interface).
+/// Where a client keeps its session.
 ///
 /// Setters of the session values write through at once; peer, username and
 /// update-state changes may be batched until [`Storage::save`] or
@@ -183,7 +182,7 @@ pub trait Storage: Send {
     fn remove_state(&mut self, id: i64) -> Result<(), StorageError>;
     /// The input peer of a cached peer id.
     fn get_peer_by_id(&self, id: i64) -> Result<enums::InputPeer, StorageError>;
-    /// The input peer of a cached username (expires after 8 hours, like pyrofork).
+    /// The input peer of a cached username.
     fn get_peer_by_username(&self, username: &str) -> Result<enums::InputPeer, StorageError>;
     /// The input peer of a cached phone number.
     fn get_peer_by_phone_number(
@@ -196,7 +195,7 @@ pub trait Storage: Send {
     /// Writes pending changes older than the commit delay (call it periodically).
     fn flush_due(&mut self) -> Result<(), StorageError>;
 
-    /// pyrofork's `export_session_string` of the stored values.
+    /// The session string of the stored values.
     fn export_session_string(&self) -> Result<String, StorageError> {
         let data = SessionData {
             dc_id: self.dc_id()?,

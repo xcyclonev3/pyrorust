@@ -1,5 +1,4 @@
-//! Reaction updates, compared field by field with pyrofork's
-//! (tests/vectors/gen_reaction_update_vectors.py): updateBotMessageReaction
+//! Reaction updates, compared field by field with pyrofork's: updateBotMessageReaction
 //! and updateBotMessageReactions as its dispatcher parses them, with their
 //! handler, or dropped where its parser fails.
 
@@ -123,7 +122,7 @@ async fn updates_match_pyrofork() {
 }
 
 /// pyrofork keeps an empty reaction among a user's reactions as `None`;
-/// pyrorust leaves it out (D143).
+/// pyrorust leaves it out.
 #[test]
 fn empty_reactions_are_left_out() {
     let update = pyrorust_tl::types::UpdateBotMessageReaction {

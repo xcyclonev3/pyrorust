@@ -1,7 +1,4 @@
-//! Discussion threads, read receipts and starting bots (pyrofork
-//! `methods/messages/get_discussion_message.py`,
-//! `get_discussion_replies.py`, `get_discussion_replies_count.py`,
-//! `get_message_read_participants.py` and `start_bot.py`).
+//! Discussion threads, read receipts and starting bots.
 
 use std::collections::HashMap;
 
@@ -16,11 +13,9 @@ use crate::utils::input_user;
 use crate::{Client, ClientError, PeerRef, SendOptions};
 
 impl Client {
-    /// The first message of the discussion of a channel post or of a
-    /// thread in a group (pyrofork `get_discussion_message`): reply to it to
-    /// comment the post or continue the thread. It's read as pyrofork's
-    /// `Message._parse` (with the message it replies to); an answer without
-    /// messages is `UnexpectedAnswer` (pyrofork: IndexError).
+    /// The first message of the discussion of a channel post or of a thread in a group: reply to it
+    /// to comment the post or continue the thread. It's parsed (with the message
+    /// it replies to); an answer without messages is `UnexpectedAnswer`.
     pub async fn get_discussion_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -45,11 +40,9 @@ impl Client {
         Ok(self.complete_message(raw, message, &users, &chats).await)
     }
 
-    /// The replies of a discussion thread, newest first, read by pages of
-    /// 100 (pyrofork `get_discussion_replies`, its generator collected as
-    /// D70): each page from the number of replies read so far, until a page
-    /// is empty or `limit` replies came (0: all). Replied messages aren't
-    /// read.
+    /// The replies of a discussion thread, newest first, read by pages of 100: each page from the
+    /// number of replies read so far, until a page is empty or `limit` replies came (0: all).
+    /// Replied messages aren't read.
     pub async fn get_discussion_replies(
         &self,
         chat: impl Into<PeerRef>,
@@ -87,9 +80,8 @@ impl Client {
         }
     }
 
-    /// How many replies a discussion thread has (pyrofork
-    /// `get_discussion_replies_count`): the count Telegram gives with one
-    /// reply, or the number of replies when it gives them all.
+    /// How many replies a discussion thread has: the count Telegram gives with one reply, or the
+    /// number of replies when it gives them all.
     pub async fn get_discussion_replies_count(
         &self,
         chat: impl Into<PeerRef>,
@@ -111,10 +103,8 @@ impl Client {
         Ok(messages_count(answer))
     }
 
-    /// The users who read a message, and when (pyrofork
-    /// `get_message_read_participants`, its generator collected as D70);
-    /// each user is read with [`Client::get_users`], one request each, as
-    /// pyrofork.
+    /// The users who read a message, and when; each user is read with
+    /// [`Client::get_users`], one request each.
     pub async fn get_message_read_participants(
         &self,
         chat: impl Into<PeerRef>,
@@ -139,11 +129,9 @@ impl Client {
         Ok(out)
     }
 
-    /// Starts a bot (pyrofork `start_bot`): without a deep linking
-    /// parameter, sends it "/start"; with one, a messages.startBot, whose
-    /// new message is read as pyrofork's `Message._parse` (`None` without
-    /// one). Something not a user is `InvalidArgument` (pyrofork sends its
-    /// InputPeer as the bot, D47).
+    /// Starts a bot: without a deep linking parameter, sends it "/start"; with one, a
+    /// messages.startBot, whose new message is parsed (`None` without one).
+    /// Something not a user is `InvalidArgument`.
     pub async fn start_bot(
         &self,
         chat: impl Into<PeerRef>,

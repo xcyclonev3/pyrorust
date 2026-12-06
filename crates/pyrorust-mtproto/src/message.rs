@@ -1,12 +1,11 @@
-//! Message ids, sequence numbers and outgoing messages
-//! (port of pyrogram/session/internals/msg_id.py, seq_no.py, msg_factory.py).
+//! Message ids, sequence numbers and outgoing messages.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use pyrorust_tl::core::Message;
 
-/// Generates client msg_ids: `unix_time << 32`, +4 for each further id in the
-/// same second (pyrofork's `MsgId`), never going back even if the clock does.
+/// Generates client msg_ids: `unix_time << 32`, +4 for each further id in the same second, never
+/// going back even if the clock does.
 #[derive(Debug, Clone, Default)]
 pub struct MsgIdGenerator {
     last: i64,
@@ -86,7 +85,7 @@ pub fn is_content_related(body: &[u8]) -> bool {
     }
 }
 
-/// Numbers outgoing messages (pyrofork's `MsgFactory`).
+/// Numbers outgoing messages.
 #[derive(Debug, Clone, Default)]
 pub struct MessageFactory {
     /// The msg_id generator (its time offset is corrected by the session).

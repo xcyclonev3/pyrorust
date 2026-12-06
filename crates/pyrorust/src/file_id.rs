@@ -1,9 +1,9 @@
-//! Bot API compatible `file_id` / `file_unique_id` (port of pyrogram/file_id.py).
+//! Bot API compatible `file_id` / `file_unique_id`.
 //!
-//! A file id is url-safe base64 (no padding) of a zero-run-length-encoded
-//! little-endian structure ending with the minor and major version. Encoding
-//! reproduces pyrofork byte for byte, including its quirks (see the notes on
-//! [`FileId::encode`] and [`FileUniqueId::encode`]).
+//! A file id is url-safe base64 (no padding) of a zero-run-length-encoded little-endian structure
+//! ending with the minor and major version. Encoding gives the same ids as Pyrogram and pyrofork
+//! byte for byte, including their quirks (see the notes on [`FileId::encode`] and
+//! [`FileUniqueId::encode`]).
 
 /// Why a file id could not be decoded.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -15,10 +15,10 @@ pub enum FileIdError {
     /// The data ends too early.
     #[error("file id too short")]
     Truncated,
-    /// A file type pyrofork does not know.
+    /// An unknown file type.
     #[error("unknown file_type {0}")]
     UnknownFileType(i32),
-    /// A thumbnail source pyrofork does not know.
+    /// An unknown thumbnail source.
     #[error("unknown thumbnail_source {0}")]
     UnknownThumbnailSource(i32),
     /// A file unique type without a decoder.
@@ -29,7 +29,7 @@ pub enum FileIdError {
     InvalidThumbnailSize(i32),
 }
 
-/// File types (pyrofork `FileType`).
+/// File types.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[allow(missing_docs)]
 pub enum FileType {
@@ -79,8 +79,8 @@ impl FileType {
         Self::ALL.iter().copied().find(|t| *t as i32 == value)
     }
 
-    /// The lower-case name of pyrofork's `FileType` member (`"video_note"`),
-    /// used in generated download file names.
+    /// The lower-case name of the type (`"video_note"`), used in generated
+    /// download file names.
     pub fn name(self) -> &'static str {
         match self {
             FileType::Thumbnail => "thumbnail",
@@ -117,7 +117,7 @@ impl FileType {
     }
 }
 
-/// Where a photo-like file comes from (pyrofork `ThumbnailSource` and its fields).
+/// Where a photo-like file comes from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PhotoSource {
     /// Legacy location (major version < 4, or source 0).
@@ -193,7 +193,7 @@ pub enum FileLocation {
 pub struct FileId {
     /// Major version (4 for current ids).
     pub major: u8,
-    /// Minor version (30 for ids made by pyrofork).
+    /// Minor version.
     pub minor: u8,
     /// File type.
     pub file_type: FileType,
@@ -208,9 +208,9 @@ pub struct FileId {
 const WEB_LOCATION_FLAG: i32 = 1 << 24;
 const FILE_REFERENCE_FLAG: i32 = 1 << 25;
 
-/// pyrofork `FileId.MAJOR` / `MINOR`.
+/// The major version written at the end of file ids.
 pub const MAJOR: u8 = 4;
-/// pyrofork `FileId.MINOR`.
+/// The minor version written at the end of file ids.
 pub const MINOR: u8 = 30;
 
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -255,9 +255,9 @@ pub fn b64_decode(text: &str) -> Result<Vec<u8>, FileIdError> {
     Ok(out)
 }
 
-/// Zero-run-length encoding: each run of zeros becomes `0, count`. A run
-/// longer than 255 becomes several (`0, 255, 0, rest`), which every decoder
-/// reads back; pyrofork fails on it (`bytes must be in range(0, 256)`, D185).
+/// Zero-run-length encoding: each run of zeros becomes `0, count`. A run longer than 255 becomes
+/// several (`0, 255, 0, rest`), which every decoder reads back (Pyrogram fails to encode it: `bytes
+/// must be in range(0, 256)`).
 pub fn rle_encode(data: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(data.len());
     let mut zeros = 0u8;
@@ -437,9 +437,8 @@ impl FileId {
 
     /// Encodes with the id's own version.
     ///
-    /// Like pyrofork, a document id with neither URL nor file reference gets
-    /// `minor, major` written twice (pyrofork tests the type after adding the
-    /// flags to it), so decoded ids encode back to the same string.
+    /// A document id with neither URL nor file reference gets `minor, major` written
+    /// twice, so decoded ids encode back to the same string.
     pub fn encode(&self) -> String {
         let mut out = Vec::with_capacity(64);
         let mut raw_type = self.file_type as i32;
@@ -564,7 +563,7 @@ impl FileId {
     }
 }
 
-/// File unique types (pyrofork `FileUniqueType`).
+/// File unique types.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[allow(missing_docs)]
 pub enum FileUniqueType {
@@ -576,7 +575,7 @@ pub enum FileUniqueType {
     Temp = 5,
 }
 
-/// A decoded `file_unique_id` (the kinds pyrofork can decode).
+/// A decoded `file_unique_id`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FileUniqueId {
     /// A web file.
@@ -626,9 +625,8 @@ impl FileUniqueId {
         }
     }
 
-    /// Encodes like pyrofork. For web ids pyrofork packs only the first byte
-    /// of the serialised URL (`struct.pack("<is", ...)`); this is kept so the
-    /// ids are the same.
+    /// Encodes the unique id. For web ids only the first byte of the serialised URL is packed, as
+    /// Pyrogram does; this is kept so the ids are the same.
     pub fn encode(&self) -> String {
         let mut out = Vec::with_capacity(16);
         out.extend_from_slice(&(self.file_unique_type() as i32).to_le_bytes());

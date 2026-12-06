@@ -1,5 +1,4 @@
-//! A member of a group call (pyrofork
-//! `types/user_and_chats/group_call_member.py`).
+//! A member of a group call.
 
 use std::collections::HashMap;
 
@@ -8,7 +7,7 @@ use pyrorust_tl::enums;
 use crate::types::Chat;
 use crate::utils::raw_peer_id;
 
-/// A member of a group call (pyrofork `GroupCallMember`).
+/// A member of a group call.
 #[derive(Debug, Clone, PartialEq)]
 pub struct GroupCallMember {
     /// The user or chat, with its "about" text as `bio`.
@@ -44,8 +43,7 @@ pub struct GroupCallMember {
 }
 
 impl GroupCallMember {
-    /// pyrofork `GroupCallMember._parse`; `None` when the answer lacks
-    /// the member's user or chat (pyrofork: a KeyError).
+    /// `None` when the answer lacks the member's user or chat.
     pub fn from_raw(
         member: &enums::GroupCallParticipant,
         users: &HashMap<i64, &enums::User>,

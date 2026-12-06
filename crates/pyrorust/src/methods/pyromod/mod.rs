@@ -1,5 +1,4 @@
-//! pyromod: waiting for the next message or button press of a chat, and
-//! listeners (pyrofork `methods/pyromod` and `handlers/conversation_handler.py`).
+//! Pyromod: waiting for the next message or button press of a chat, and listeners.
 
 use std::sync::atomic::AtomicU64;
 use std::sync::{Mutex, RwLock};

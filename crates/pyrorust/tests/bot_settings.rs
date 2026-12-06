@@ -1,8 +1,7 @@
 //! get_bot_info, set_bot_info, get_bot_default_privileges,
 //! set_bot_default_privileges, get_chat_menu_button and
 //! set_chat_menu_button, compared byte for byte with every request pyrofork
-//! makes and with what it gives
-//! (tests/vectors/gen_bot_settings_vectors.py). The fake server gives
+//! makes and with what it gives. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -33,7 +32,7 @@ const REQUESTS: [u32; 7] = [
 ];
 
 /// pyrofork puts `resolve_peer`'s inputPeerUser and inputPeerSelf where the
-/// schema wants an InputUser; pyrorust sends the inputUser (D47). Same
+/// schema wants an InputUser; pyrorust sends the inputUser. Same
 /// fields, other constructor ids.
 fn schema_user(body: &[u8]) -> Vec<u8> {
     const INPUT_PEER_USER: [u8; 4] = 0xdde8_a54c_u32.to_le_bytes();

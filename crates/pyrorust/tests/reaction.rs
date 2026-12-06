@@ -1,6 +1,5 @@
 //! send_reaction, compared byte for byte with every request pyrofork makes
-//! and with what it gives or raises, MessageReactions included
-//! (tests/vectors/gen_reaction_vectors.py). The fake server gives
+//! and with what it gives or raises, MessageReactions included. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -168,7 +167,7 @@ async fn requests_match_pyrofork() {
 }
 
 /// A story reaction without an emoji removes the reaction (reactionEmpty):
-/// pyrofork fails to write it (D104). More than one is refused.
+/// pyrofork fails to write it. More than one is refused.
 #[tokio::test]
 async fn story_reactions_without_one_emoji() {
     let serve = responder(|r: &ReceivedRequest| {

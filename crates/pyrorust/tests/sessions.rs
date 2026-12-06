@@ -1,7 +1,5 @@
-//! get_active_sessions and dismiss_web_token, compared byte for byte with
-//! every request pyrofork makes and field by field with what it gives
-//! (tests/vectors/gen_session_vectors.py). The fake server gives pyrofork's
-//! answers, in order.
+//! get_active_sessions and dismiss_web_token, compared byte for byte with every request pyrofork
+//! makes and field by field with what it gives. The fake server gives pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 

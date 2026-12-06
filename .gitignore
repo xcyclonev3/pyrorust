@@ -2,7 +2,7 @@
 **/*.rs.bk
 Cargo.lock.orig
 
-# Python helpers (golden-vector generators)
+# Local Python environment
 __pycache__/
 *.pyc
 /.venv/

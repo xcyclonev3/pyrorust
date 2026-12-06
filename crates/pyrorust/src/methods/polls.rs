@@ -1,6 +1,4 @@
-//! Polls (pyrofork `send_poll`, `vote_poll`, `stop_poll`, `add_poll_option`,
-//! `delete_poll_option`, `get_poll_vote_statistics`, `get_unread_poll_votes`
-//! and `read_all_chat_poll_votes`).
+//! Polls.
 
 use std::collections::HashMap;
 
@@ -16,7 +14,7 @@ use crate::types::{
 };
 use crate::{Client, ClientError, PeerRef, SendOptions};
 
-/// Options of [`Client::send_poll`] (pyrofork's defaults).
+/// Options of [`Client::send_poll`].
 #[derive(Clone)]
 pub struct SendPollOptions {
     /// Entities of the question instead of parsing.
@@ -139,8 +137,7 @@ impl Default for SendPollOptions {
     }
 }
 
-/// The poll of an answer's first update (pyrofork
-/// `Poll._parse(client, r.updates[0], r.users)`).
+/// The poll of an answer's first update.
 fn poll_of_answer(answer: enums::Updates) -> Result<Poll, ClientError> {
     let (updates, users) = match answer {
         enums::Updates::Updates(u) => (u.updates, u.users),
@@ -161,7 +158,7 @@ fn poll_of_answer(answer: enums::Updates) -> Result<Poll, ClientError> {
 }
 
 impl Client {
-    /// The text and raw entities pyrofork's `utils.parse_text_entities` gives.
+    /// The text and raw entities of a parsed text.
     fn poll_text(
         &self,
         text: &str,
@@ -179,7 +176,7 @@ impl Client {
         Ok((text, entities.unwrap_or_default()))
     }
 
-    /// pyrofork `PollOption.write` with its media.
+    /// Writes a poll option with its media.
     async fn input_poll_answer(
         &self,
         peer: &enums::InputPeer,
@@ -194,7 +191,7 @@ impl Client {
         .into())
     }
 
-    /// The poll of a message (pyrofork reads it with get_messages).
+    /// The poll of a message.
     async fn message_poll(&self, chat: &PeerRef, message_id: i32) -> Result<Poll, ClientError> {
         self.get_messages(
             chat.clone(),
@@ -209,8 +206,8 @@ impl Client {
         .ok_or(ClientError::InvalidArgument("the message has no poll"))
     }
 
-    /// Sends a poll (pyrofork `send_poll`). Only quizzes keep their correct
-    /// options, explanation and explanation media, as TDLib.
+    /// Sends a poll. Only quizzes keep their correct options, explanation and explanation media, as
+    /// TDLib.
     pub async fn send_poll(
         &self,
         chat: impl Into<PeerRef>,
@@ -314,8 +311,8 @@ impl Client {
             .await
     }
 
-    /// Votes in the poll of a message, for the options of these indexes
-    /// (pyrofork `vote_poll`); no options retracts the vote.
+    /// Votes in the poll of a message, for the options of these indexes; no options retracts the
+    /// vote.
     pub async fn vote_poll(
         &self,
         chat: impl Into<PeerRef>,
@@ -343,9 +340,8 @@ impl Client {
         poll_of_answer(answer)
     }
 
-    /// Retracts the user's vote in the poll of a message (pyrofork
-    /// `retract_vote`: one messages.sendVote without options, the poll not
-    /// read first as [`Client::vote_poll`] does).
+    /// Retracts the user's vote in the poll of a message (one messages.sendVote without options,
+    /// the poll not read first as [`Client::vote_poll`] does).
     pub async fn retract_vote(
         &self,
         chat: impl Into<PeerRef>,
@@ -361,7 +357,7 @@ impl Client {
         poll_of_answer(answer)
     }
 
-    /// Closes the poll of a message (pyrofork `stop_poll`).
+    /// Closes the poll of a message.
     pub async fn stop_poll(
         &self,
         chat: impl Into<PeerRef>,
@@ -425,7 +421,7 @@ impl Client {
         poll_of_answer(answer)
     }
 
-    /// Adds an option to a poll that takes them (pyrofork `add_poll_option`).
+    /// Adds an option to a poll that takes them.
     pub async fn add_poll_option(
         &self,
         chat: impl Into<PeerRef>,
@@ -443,8 +439,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Deletes an option of a poll, by its bytes (pyrofork
-    /// `delete_poll_option`; a `PollOption`'s `data`).
+    /// Deletes an option of a poll, by its bytes (a `PollOption`'s `data`).
     pub async fn delete_poll_option(
         &self,
         chat: impl Into<PeerRef>,
@@ -460,7 +455,7 @@ impl Client {
         Ok(true)
     }
 
-    /// The vote statistics of a poll (pyrofork `get_poll_vote_statistics`).
+    /// The vote statistics of a poll.
     pub async fn get_poll_vote_statistics(
         &self,
         chat: impl Into<PeerRef>,
@@ -479,9 +474,8 @@ impl Client {
         })
     }
 
-    /// The messages with poll votes the account hasn't seen, newest first, at
-    /// most `limit` (0: all); pyrofork's generator `get_unread_poll_votes`,
-    /// collected (D69).
+    /// The messages with poll votes the account hasn't seen, newest first, at most `limit` (0:
+    /// all).
     pub async fn get_unread_poll_votes(
         &self,
         chat: impl Into<PeerRef>,
@@ -525,8 +519,7 @@ impl Client {
         }
     }
 
-    /// Marks the poll votes of a chat as seen (pyrofork
-    /// `read_all_chat_poll_votes`), repeating while Telegram has more.
+    /// Marks the poll votes of a chat as seen, repeating while Telegram has more.
     pub async fn read_all_chat_poll_votes(
         &self,
         chat: impl Into<PeerRef>,

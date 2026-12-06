@@ -1,11 +1,9 @@
-//! Answers to inline queries (pyrofork `types.InlineQueryResult*` and the
-//! `types.Input*MessageContent` they send); written to raw results by
-//! [`crate::Client::answer_inline_query`].
+//! Answers to inline queries; written to raw results by [`crate::Client::answer_inline_query`].
 
 use crate::parser::ParseMode;
 use crate::types::{InlineKeyboardMarkup, InputRichMessage, LabeledPrice, MessageEntity};
 
-/// A text message (pyrofork `InputTextMessageContent`).
+/// A text message.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct InputTextMessageContent {
     /// The text.
@@ -28,7 +26,7 @@ impl InputTextMessageContent {
     }
 }
 
-/// A point on the map (pyrofork `InputLocationMessageContent`).
+/// A point on the map.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct InputLocationMessageContent {
     /// Latitude.
@@ -45,8 +43,7 @@ pub struct InputLocationMessageContent {
     pub proximity_alert_radius: Option<i32>,
 }
 
-/// A venue (pyrofork `InputVenueMessageContent`, which sends no provider:
-/// the Google place fields are kept but not sent, as pyrofork).
+/// A venue.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct InputVenueMessageContent {
     /// Latitude.
@@ -67,7 +64,7 @@ pub struct InputVenueMessageContent {
     pub google_place_type: Option<String>,
 }
 
-/// A phone contact (pyrofork `InputContactMessageContent`).
+/// A phone contact.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct InputContactMessageContent {
     /// Phone number.
@@ -80,34 +77,31 @@ pub struct InputContactMessageContent {
     pub vcard: Option<String>,
 }
 
-/// A rich message (pyrofork `InputRichMessageContent`); its media are
-/// uploaded for the bot's own chat.
+/// A rich message; its media are uploaded for the bot's own chat.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InputRichMessageContent {
     /// The rich message.
     pub rich_message: InputRichMessage,
 }
 
-/// An invoice (pyrofork `InputInvoiceMessageContent`, D166).
+/// An invoice.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct InputInvoiceMessageContent {
     /// The product's name.
     pub title: String,
     /// Its description.
     pub description: String,
-    /// The bot's own payload, which the payment updates carry (pyrofork's
-    /// `str` is its UTF-8 bytes).
+    /// The bot's own payload, which the payment updates carry.
     pub payload: Vec<u8>,
     /// The currency (`XTR` for Telegram Stars).
     pub currency: String,
     /// The parts of the price.
     pub prices: Vec<LabeledPrice>,
-    /// The payment provider's token (sent empty when `None`; pyrofork
-    /// needs one, an empty one for Telegram Stars).
+    /// The payment provider's token.
     pub provider_token: Option<String>,
-    /// The most a tip can be (not sent, as pyrofork's).
+    /// The most a tip can be.
     pub max_tip_amount: Option<i64>,
-    /// The tips suggested (not sent, as pyrofork's).
+    /// The tips suggested.
     pub suggested_tip_amounts: Option<Vec<i64>>,
     /// JSON data for the payment provider (`{}` when `None`).
     pub provider_data: Option<String>,
@@ -137,7 +131,7 @@ pub struct InputInvoiceMessageContent {
 }
 
 impl InputInvoiceMessageContent {
-    /// An invoice with pyrofork's defaults.
+    /// An invoice with the defaults.
     pub fn new(
         title: impl Into<String>,
         description: impl Into<String>,
@@ -156,8 +150,7 @@ impl InputInvoiceMessageContent {
     }
 }
 
-/// What a chosen result sends instead of its own media (pyrofork
-/// `InputMessageContent`).
+/// What a chosen result sends instead of its own media.
 #[derive(Debug, Clone, PartialEq)]
 pub enum InputMessageContent {
     /// A text message.
@@ -198,7 +191,7 @@ impl From<InputInvoiceMessageContent> for InputMessageContent {
     }
 }
 
-/// A link to an article or web page (pyrofork `InlineQueryResultArticle`).
+/// A link to an article or web page.
 #[derive(Debug, Clone, PartialEq, Default)]
 #[allow(missing_docs)]
 pub struct InlineQueryResultArticle {
@@ -216,7 +209,7 @@ pub struct InlineQueryResultArticle {
     pub thumb_height: i32,
 }
 
-/// A photo by URL (pyrofork `InlineQueryResultPhoto`).
+/// A photo by URL.
 #[derive(Debug, Clone, PartialEq, Default)]
 #[allow(missing_docs)]
 pub struct InlineQueryResultPhoto {
@@ -241,7 +234,7 @@ pub struct InlineQueryResultPhoto {
     pub description: Option<String>,
 }
 
-/// A GIF or soundless MPEG-4 by URL (pyrofork `InlineQueryResultAnimation`).
+/// A GIF or soundless MPEG-4 by URL.
 #[derive(Debug, Clone, PartialEq)]
 #[allow(missing_docs)]
 pub struct InlineQueryResultAnimation {
@@ -263,10 +256,10 @@ pub struct InlineQueryResultAnimation {
     pub animation_duration: i32,
     /// The animation itself when `None`.
     pub thumb_url: Option<String>,
-    /// pyrofork default "image/jpeg".
+    /// Default "image/jpeg".
     pub thumb_mime_type: String,
     pub title: Option<String>,
-    /// Kept, not sent (as pyrofork).
+    /// Kept, not sent.
     pub description: Option<String>,
 }
 
@@ -291,7 +284,7 @@ impl Default for InlineQueryResultAnimation {
     }
 }
 
-/// An MP3 by URL (pyrofork `InlineQueryResultAudio`).
+/// An MP3 by URL.
 #[derive(Debug, Clone, PartialEq, Default)]
 #[allow(missing_docs)]
 pub struct InlineQueryResultAudio {
@@ -315,7 +308,7 @@ pub struct InlineQueryResultAudio {
     pub thumb_url: Option<String>,
 }
 
-/// A file by URL: a PDF or a ZIP (pyrofork `InlineQueryResultDocument`).
+/// A file by URL: a PDF or a ZIP.
 #[derive(Debug, Clone, PartialEq)]
 #[allow(missing_docs)]
 pub struct InlineQueryResultDocument {
@@ -333,7 +326,7 @@ pub struct InlineQueryResultDocument {
     pub caption_entities: Option<Vec<MessageEntity>>,
     pub document_url: String,
     pub title: String,
-    /// pyrofork default "application/zip".
+    /// Default "application/zip".
     pub mime_type: String,
     pub description: String,
     pub thumb_url: Option<String>,
@@ -361,7 +354,7 @@ impl Default for InlineQueryResultDocument {
     }
 }
 
-/// A video page or MPEG-4 by URL (pyrofork `InlineQueryResultVideo`).
+/// A video page or MPEG-4 by URL.
 #[derive(Debug, Clone, PartialEq)]
 #[allow(missing_docs)]
 pub struct InlineQueryResultVideo {
@@ -380,7 +373,7 @@ pub struct InlineQueryResultVideo {
     pub video_url: String,
     pub thumb_url: String,
     pub title: String,
-    /// pyrofork default "video/mp4".
+    /// Default "video/mp4".
     pub mime_type: String,
     pub video_width: i32,
     pub video_height: i32,
@@ -409,7 +402,7 @@ impl Default for InlineQueryResultVideo {
     }
 }
 
-/// A voice recording by URL (pyrofork `InlineQueryResultVoice`).
+/// A voice recording by URL.
 #[derive(Debug, Clone, PartialEq, Default)]
 #[allow(missing_docs)]
 pub struct InlineQueryResultVoice {
@@ -430,7 +423,7 @@ pub struct InlineQueryResultVoice {
     pub voice_duration: i32,
 }
 
-/// A contact (pyrofork `InlineQueryResultContact`).
+/// A contact.
 #[derive(Debug, Clone, PartialEq, Default)]
 #[allow(missing_docs)]
 pub struct InlineQueryResultContact {
@@ -449,7 +442,7 @@ pub struct InlineQueryResultContact {
     pub thumb_height: i32,
 }
 
-/// A location (pyrofork `InlineQueryResultLocation`).
+/// A location.
 #[derive(Debug, Clone, PartialEq, Default)]
 #[allow(missing_docs)]
 pub struct InlineQueryResultLocation {
@@ -466,13 +459,13 @@ pub struct InlineQueryResultLocation {
     pub live_period: Option<i32>,
     pub heading: Option<i32>,
     pub proximity_alert_radius: Option<i32>,
-    /// Kept, not sent (as pyrofork).
+    /// Kept, not sent.
     pub thumb_url: Option<String>,
     pub thumb_width: i32,
     pub thumb_height: i32,
 }
 
-/// A venue (pyrofork `InlineQueryResultVenue`).
+/// A venue.
 #[derive(Debug, Clone, PartialEq, Default)]
 #[allow(missing_docs)]
 pub struct InlineQueryResultVenue {
@@ -490,13 +483,13 @@ pub struct InlineQueryResultVenue {
     pub foursquare_type: Option<String>,
     pub google_place_id: Option<String>,
     pub google_place_type: Option<String>,
-    /// Kept, not sent (as pyrofork).
+    /// Kept, not sent.
     pub thumb_url: Option<String>,
     pub thumb_width: i32,
     pub thumb_height: i32,
 }
 
-/// A photo on Telegram, by file id (pyrofork `InlineQueryResultCachedPhoto`).
+/// A photo on Telegram, by file id.
 #[derive(Debug, Clone, PartialEq, Default)]
 #[allow(missing_docs)]
 pub struct InlineQueryResultCachedPhoto {
@@ -513,14 +506,14 @@ pub struct InlineQueryResultCachedPhoto {
     /// Entities of the caption instead of parsing.
     pub caption_entities: Option<Vec<MessageEntity>>,
     pub photo_file_id: String,
-    /// Kept, not sent (as pyrofork).
+    /// Kept, not sent.
     pub title: Option<String>,
-    /// Kept, not sent (as pyrofork).
+    /// Kept, not sent.
     pub description: Option<String>,
 }
 
-/// A file on Telegram, by file id: the cached animation, audio, document,
-/// sticker, video and voice results of pyrofork share it.
+/// A file on Telegram, by file id: the cached animation, audio, document, sticker, video and voice
+/// results share it.
 #[derive(Debug, Clone, PartialEq, Default)]
 #[allow(missing_docs)]
 pub struct InlineQueryResultCachedFile {
@@ -530,7 +523,7 @@ pub struct InlineQueryResultCachedFile {
     pub reply_markup: Option<InlineKeyboardMarkup>,
     /// What to send instead of the result's own media.
     pub input_message_content: Option<InputMessageContent>,
-    /// The caption (stickers are sent without one, as pyrofork).
+    /// The caption.
     pub caption: String,
     /// Parse mode of the caption (the client's when `None`).
     pub parse_mode: Option<ParseMode>,
@@ -543,42 +536,42 @@ pub struct InlineQueryResultCachedFile {
     pub description: Option<String>,
 }
 
-/// A result of an inline query (pyrofork `InlineQueryResult`).
+/// A result of an inline query.
 #[derive(Debug, Clone, PartialEq)]
 pub enum InlineQueryResult {
-    /// pyrofork `InlineQueryResultArticle` ("article").
+    /// An article result ("article").
     Article(InlineQueryResultArticle),
-    /// pyrofork `InlineQueryResultPhoto` ("photo").
+    /// A photo result ("photo").
     Photo(InlineQueryResultPhoto),
-    /// pyrofork `InlineQueryResultAnimation` ("gif").
+    /// An animation result ("gif").
     Animation(InlineQueryResultAnimation),
-    /// pyrofork `InlineQueryResultAudio` ("audio").
+    /// An audio result ("audio").
     Audio(InlineQueryResultAudio),
-    /// pyrofork `InlineQueryResultDocument` ("file").
+    /// A document result ("file").
     Document(InlineQueryResultDocument),
-    /// pyrofork `InlineQueryResultVideo` ("video").
+    /// A video result ("video").
     Video(InlineQueryResultVideo),
-    /// pyrofork `InlineQueryResultVoice` ("voice").
+    /// A voice result ("voice").
     Voice(InlineQueryResultVoice),
-    /// pyrofork `InlineQueryResultContact` ("contact").
+    /// A contact result ("contact").
     Contact(InlineQueryResultContact),
-    /// pyrofork `InlineQueryResultLocation` ("location").
+    /// A location result ("location").
     Location(InlineQueryResultLocation),
-    /// pyrofork `InlineQueryResultVenue` ("venue").
+    /// A venue result ("venue").
     Venue(InlineQueryResultVenue),
-    /// pyrofork `InlineQueryResultCachedPhoto` ("photo").
+    /// A cached photo result ("photo").
     CachedPhoto(InlineQueryResultCachedPhoto),
-    /// pyrofork `InlineQueryResultCachedAnimation` ("gif").
+    /// A cached animation result ("gif").
     CachedAnimation(InlineQueryResultCachedFile),
-    /// pyrofork `InlineQueryResultCachedAudio` ("audio"; no title).
+    /// A cached audio result ("audio"; no title).
     CachedAudio(InlineQueryResultCachedFile),
-    /// pyrofork `InlineQueryResultCachedDocument` ("file").
+    /// A cached document result ("file").
     CachedDocument(InlineQueryResultCachedFile),
-    /// pyrofork `InlineQueryResultCachedSticker` ("sticker"; no caption).
+    /// A cached sticker result ("sticker"; no caption).
     CachedSticker(InlineQueryResultCachedFile),
-    /// pyrofork `InlineQueryResultCachedVideo` ("video").
+    /// A cached video result ("video").
     CachedVideo(InlineQueryResultCachedFile),
-    /// pyrofork `InlineQueryResultCachedVoice` ("voice").
+    /// A cached voice result ("voice").
     CachedVoice(InlineQueryResultCachedFile),
 }
 
@@ -607,7 +600,7 @@ result_from!(
 );
 
 impl InlineQueryResult {
-    /// The result's `type` (pyrofork's).
+    /// The result's `type`.
     pub fn kind(&self) -> &'static str {
         use InlineQueryResult as R;
         match self {

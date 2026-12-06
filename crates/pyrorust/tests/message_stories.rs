@@ -1,7 +1,7 @@
 //! The stories of messages (pyrofork `MessageStory._parse`), compared byte
 //! for byte with every request pyrofork makes to read them with
 //! get_messages, by a bot and by a user, and field by field with what it
-//! reads (tests/vectors/gen_message_story_vectors.py).
+//! reads.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 

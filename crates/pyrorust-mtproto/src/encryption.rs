@@ -1,4 +1,4 @@
-//! MTProto 2.0 message encryption (port of pyrogram/crypto/mtproto.py).
+//! MTProto 2.0 message encryption.
 //!
 //! <https://core.telegram.org/mtproto/description>. An encrypted packet is
 //! `auth_key_id (8) | msg_key (16) | AES-256-IGE(salt | session_id | msg_id |
@@ -62,7 +62,7 @@ impl fmt::Debug for AuthKey {
     }
 }
 
-/// A packet that failed the MTProto security checks (pyrofork: `SecurityCheckMismatch`).
+/// A packet that failed the MTProto security checks (`SecurityCheckMismatch`).
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[non_exhaustive]
 pub enum SecurityError {
@@ -142,7 +142,7 @@ pub fn kdf(auth_key: &AuthKey, msg_key: &[u8; 16], client_to_server: bool) -> ([
     (key, iv)
 }
 
-/// Padding length pyrofork uses: the minimum (≥ 12) that aligns to 16 bytes.
+/// Padding length: the minimum (≥ 12) that aligns to 16 bytes.
 pub fn padding_len(message_len: usize) -> usize {
     (16 - (16 + message_len + 12) % 16) % 16 + 12
 }

@@ -1,6 +1,5 @@
 //! Inline queries and chosen inline results: parsed as pyrofork's
-//! InlineQuery._parse / ChosenInlineResult._parse do
-//! (tests/vectors/gen_inline_update_vectors.py), and handed to their handlers.
+//! InlineQuery._parse / ChosenInlineResult._parse do, and handed to their handlers.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -83,7 +82,7 @@ fn updates_parse_like_pyrofork() {
                 assert_eq!(location(&r.location), case["location"], "{name}");
                 let mut want = case["inline_message_id"].clone();
                 if name == "inline message 64" {
-                    // pyrofork packs 32-bit ids only; pyrorust both (D65).
+                    // pyrofork packs 32-bit ids only; pyrorust both.
                     assert_eq!(want, Value::Null);
                     let id: enums::InputBotInlineMessageID = types::InputBotInlineMessageID64 {
                         dc_id: 4,

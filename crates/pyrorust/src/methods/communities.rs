@@ -1,4 +1,4 @@
-//! Communities (pyrofork `methods/communities`).
+//! Communities.
 
 use pyrorust_tl::{enums, functions};
 
@@ -8,8 +8,7 @@ use crate::utils::input_channel;
 use crate::{Client, ClientError, PeerRef};
 
 impl Client {
-    /// The InputChannel of a community; something else is
-    /// `InvalidArgument` (pyrofork sends its InputPeer).
+    /// The InputChannel of a community; something else is `InvalidArgument`.
     async fn community_channel(
         &self,
         community_id: impl Into<PeerRef>,
@@ -20,8 +19,7 @@ impl Client {
         ))
     }
 
-    /// Makes a community with a chat in it (pyrofork `create_community`):
-    /// the community of the answer, `None` without one.
+    /// Makes a community with a chat in it: the community of the answer, `None` without one.
     pub async fn create_community(
         &self,
         title: &str,
@@ -49,8 +47,7 @@ impl Client {
             .and_then(Chat::from_raw))
     }
 
-    /// Adds a chat to a community, hidden or shown (pyrofork
-    /// `add_chat_to_community`).
+    /// Adds a chat to a community, hidden or shown.
     pub async fn add_chat_to_community(
         &self,
         community_id: impl Into<PeerRef>,
@@ -69,8 +66,7 @@ impl Client {
         .await
     }
 
-    /// Removes a chat from a community (pyrofork
-    /// `remove_chat_from_community`).
+    /// Removes a chat from a community.
     pub async fn remove_chat_from_community(
         &self,
         community_id: impl Into<PeerRef>,
@@ -88,7 +84,7 @@ impl Client {
         .await
     }
 
-    /// The communities the user joined (pyrofork `get_joined_communities`).
+    /// The communities the user joined.
     pub async fn get_joined_communities(&self) -> Result<Vec<Chat>, ClientError> {
         let chats = self
             .invoke(&functions::communities::GetJoinedCommunities {})
@@ -104,8 +100,7 @@ impl Client {
             .collect())
     }
 
-    /// Collapses or expands a community in the chat list (pyrofork
-    /// `set_community_collapsed`).
+    /// Collapses or expands a community in the chat list.
     pub async fn set_community_collapsed(
         &self,
         community_id: impl Into<PeerRef>,
@@ -120,8 +115,7 @@ impl Client {
         Ok(true)
     }
 
-    /// The requests of chats to join a community, `limit` of them (0:
-    /// all; pyrofork `get_community_chat_requests`), in pages of up to 100.
+    /// The requests of chats to join a community, `limit` of them, in pages of up to 100.
     pub async fn get_community_chat_requests(
         &self,
         community_id: impl Into<PeerRef>,
@@ -164,8 +158,7 @@ impl Client {
         }
     }
 
-    /// Lets a chat join a community (pyrofork
-    /// `approve_community_chat_request`).
+    /// Lets a chat join a community.
     pub async fn approve_community_chat_request(
         &self,
         community_id: impl Into<PeerRef>,
@@ -175,8 +168,7 @@ impl Client {
             .await
     }
 
-    /// Refuses a chat's request to join a community (pyrofork
-    /// `decline_community_chat_request`).
+    /// Refuses a chat's request to join a community.
     pub async fn decline_community_chat_request(
         &self,
         community_id: impl Into<PeerRef>,
@@ -202,8 +194,7 @@ impl Client {
         .await
     }
 
-    /// Lets every chat that asked join a community (pyrofork
-    /// `approve_all_community_chat_requests`).
+    /// Lets every chat that asked join a community.
     pub async fn approve_all_community_chat_requests(
         &self,
         community_id: impl Into<PeerRef>,
@@ -212,8 +203,7 @@ impl Client {
             .await
     }
 
-    /// Refuses every chat that asked to join a community (pyrofork
-    /// `decline_all_community_chat_requests`).
+    /// Refuses every chat that asked to join a community.
     pub async fn decline_all_community_chat_requests(
         &self,
         community_id: impl Into<PeerRef>,
@@ -231,7 +221,7 @@ impl Client {
             .await
     }
 
-    /// Bans a user from a community (pyrofork `ban_community_member`).
+    /// Bans a user from a community.
     pub async fn ban_community_member(
         &self,
         community_id: impl Into<PeerRef>,
@@ -240,8 +230,7 @@ impl Client {
         self.toggle_community_ban(community_id, user, false).await
     }
 
-    /// Lifts a user's ban from a community (pyrofork
-    /// `unban_community_member`).
+    /// Lifts a user's ban from a community.
     pub async fn unban_community_member(
         &self,
         community_id: impl Into<PeerRef>,
@@ -266,8 +255,7 @@ impl Client {
         .await
     }
 
-    /// The chats of a community a user made and joined (pyrofork
-    /// `get_community_member_chats`).
+    /// The chats of a community a user made and joined.
     pub async fn get_community_member_chats(
         &self,
         community_id: impl Into<PeerRef>,

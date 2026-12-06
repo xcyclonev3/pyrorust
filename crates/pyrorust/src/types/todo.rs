@@ -1,7 +1,4 @@
-//! To-do lists (checklists) (pyrofork `types/messages_and_media/todo_list.py`,
-//! `todo_task.py`, `todo_tasks_added.py`, `todo_tasks_completed.py`,
-//! `todo_tasks_incompleted.py` and
-//! `types/input_message_content/input_todo_task.py`).
+//! To-do lists (checklists).
 
 use std::collections::HashMap;
 
@@ -17,7 +14,7 @@ fn title(t: &enums::TextWithEntities) -> (String, Vec<MessageEntity>) {
     )
 }
 
-/// A to-do list (pyrofork `TodoList`).
+/// A to-do list.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct TodoList {
     /// Its title.
@@ -33,7 +30,7 @@ pub struct TodoList {
 }
 
 impl TodoList {
-    /// pyrofork `TodoList._parse` of a messageMediaToDo.
+    /// The to-do list of a messageMediaToDo.
     pub fn from_raw(media: &types::MessageMediaToDo, users: &HashMap<i64, enums::User>) -> Self {
         let enums::TodoList::TodoList(list) = &media.todo;
         let (title, entities) = title(&list.title);
@@ -57,7 +54,7 @@ impl TodoList {
     }
 }
 
-/// A task of a to-do list (pyrofork `TodoTask`).
+/// A task of a to-do list.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct TodoTask {
     /// Its id, unique in its list.
@@ -76,7 +73,7 @@ pub struct TodoTask {
 }
 
 impl TodoTask {
-    /// pyrofork `TodoTask._parse`, with the list's completions by task id.
+    /// With the list's completions by task id.
     pub(crate) fn from_raw(
         item: &enums::TodoItem,
         users: &HashMap<i64, enums::User>,
@@ -102,31 +99,28 @@ impl TodoTask {
     }
 }
 
-/// The service message of tasks added to a to-do list (pyrofork
-/// `TodoTasksAdded`).
+/// The service message of tasks added to a to-do list.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct TodoTasksAdded {
     /// The added tasks.
     pub tasks: Vec<TodoTask>,
 }
 
-/// The service message of tasks marked as done (pyrofork
-/// `TodoTasksCompleted`).
+/// The service message of tasks marked as done.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TodoTasksCompleted {
     /// The ids of the tasks.
     pub ids: Vec<i32>,
 }
 
-/// The service message of tasks marked as not done (pyrofork
-/// `TodoTasksIncompleted`).
+/// The service message of tasks marked as not done.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TodoTasksIncompleted {
     /// The ids of the tasks.
     pub ids: Vec<i32>,
 }
 
-/// A task to send (pyrofork `InputTodoTask`).
+/// A task to send.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct InputTodoTask {
     /// Its title (parsed with the method's parse mode unless `entities`).
@@ -149,9 +143,8 @@ impl InputTodoTask {
     }
 }
 
-/// A task of [`Client::edit_message_checklist`](crate::Client::edit_message_checklist):
-/// a new one, or one of the list kept as it is (pyrofork's `InputTodoTask` or
-/// `TodoTask`; a kept task's title isn't parsed).
+/// A task of [`Client::edit_message_checklist`](crate::Client::edit_message_checklist): a new one, or
+/// one of the list kept as it is (a kept task's title isn't parsed).
 #[derive(Debug, Clone, PartialEq)]
 pub enum ChecklistTask {
     /// A new or changed task.

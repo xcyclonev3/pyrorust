@@ -1,4 +1,4 @@
-//! Sticker sets and sticker files (pyrofork `methods/stickers`).
+//! Sticker sets and sticker files.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -12,11 +12,10 @@ use crate::types::{
 };
 use crate::{Client, ClientError, PeerRef};
 
-/// The emoji pyrofork gives a sticker when none is given.
+/// The emoji of a sticker when none is given.
 pub const DEFAULT_STICKER_EMOJI: &str = "🤔";
 
-/// What [`Client::replace_sticker_in_set`] sets besides the sticker
-/// (pyrofork's keyword arguments).
+/// What [`Client::replace_sticker_in_set`] sets besides the sticker.
 #[derive(Debug, Clone)]
 pub struct ReplaceStickerOptions {
     /// The owner of the set, whose chat a bot uploads into (required for
@@ -44,8 +43,7 @@ impl Default for ReplaceStickerOptions {
     }
 }
 
-/// The InputDocument of a sticker given by file id: any file id of a
-/// document goes, as TDLib's (pyrofork `sticker_inputs.get_input_document`).
+/// The InputDocument of a sticker given by file id: any file id of a document goes, as TDLib's.
 pub(crate) fn input_document(sticker: &str) -> Result<enums::InputDocument, ClientError> {
     let decoded = FileId::decode(sticker).map_err(|_| {
         ClientError::InvalidArgument("failed to decode the sticker: not a valid file id")
@@ -69,8 +67,7 @@ pub(crate) fn input_document(sticker: &str) -> Result<enums::InputDocument, Clie
     }
 }
 
-/// The emoji of a sticker in one string (pyrofork
-/// `sticker_inputs.get_emojis`); none is `InvalidArgument`.
+/// The emoji of a sticker in one string; none is `InvalidArgument`.
 pub(crate) fn emojis(emoji_list: &[impl AsRef<str>]) -> Result<String, ClientError> {
     let emojis: String = emoji_list.iter().map(AsRef::as_ref).collect();
     if emojis.is_empty() {
@@ -81,9 +78,8 @@ pub(crate) fn emojis(emoji_list: &[impl AsRef<str>]) -> Result<String, ClientErr
     Ok(emojis)
 }
 
-/// The search keywords of a sticker, separated by commas; commas and line
-/// breaks within one become spaces, as TDLib's (pyrofork
-/// `sticker_inputs.get_keywords`).
+/// The search keywords of a sticker, separated by commas; commas and line breaks within one become
+/// spaces, as TDLib's.
 pub(crate) fn keywords(keywords: &[impl AsRef<str>]) -> String {
     keywords
         .iter()
@@ -109,7 +105,7 @@ fn sticker_set(answer: enums::messages::StickerSet) -> Result<StickerSet, Client
 }
 
 impl Client {
-    /// A sticker set by its short name (pyrofork `get_sticker_set`).
+    /// A sticker set by its short name.
     pub async fn get_sticker_set(&self, set_short_name: &str) -> Result<StickerSet, ClientError> {
         let answer = self
             .invoke(&functions::messages::GetStickerSet {
@@ -120,7 +116,7 @@ impl Client {
         sticker_set(answer)
     }
 
-    /// Deletes a sticker set the user made (pyrofork `delete_sticker_set`).
+    /// Deletes a sticker set the user made.
     pub async fn delete_sticker_set(&self, set_short_name: &str) -> Result<bool, ClientError> {
         self.invoke(&functions::stickers::DeleteStickerSet {
             stickerset: short_name(set_short_name),
@@ -128,9 +124,8 @@ impl Client {
         .await
     }
 
-    /// The custom emoji stickers a forum topic can have as icon (pyrofork
-    /// `get_forum_topic_icon_stickers`): the set's name is kept, as
-    /// pyrofork's, so only the stickers of other sets read theirs (D165).
+    /// The custom emoji stickers a forum topic can have as icon: the set's name is kept, so only
+    /// the stickers of other sets read theirs.
     pub async fn get_forum_topic_icon_stickers(&self) -> Result<Vec<Sticker>, ClientError> {
         let answer = self
             .invoke(&functions::messages::GetStickerSet {
@@ -156,9 +151,8 @@ impl Client {
         Ok(stickers)
     }
 
-    /// Sets the sticker set of a supergroup (pyrofork
-    /// `set_chat_sticker_set`). Another chat is `InvalidArgument`, before
-    /// anything is sent.
+    /// Sets the sticker set of a supergroup. Another chat is `InvalidArgument`, before anything is
+    /// sent.
     pub async fn set_chat_sticker_set(
         &self,
         chat: impl Into<PeerRef>,
@@ -168,8 +162,7 @@ impl Client {
             .await
     }
 
-    /// Removes the sticker set of a supergroup (pyrofork
-    /// `delete_chat_sticker_set`). Another chat is `InvalidArgument`.
+    /// Removes the sticker set of a supergroup. Another chat is `InvalidArgument`.
     pub async fn delete_chat_sticker_set(
         &self,
         chat: impl Into<PeerRef>,
@@ -199,7 +192,7 @@ impl Client {
         .await
     }
 
-    /// Renames a sticker set (pyrofork `set_sticker_set_title`).
+    /// Renames a sticker set.
     pub async fn set_sticker_set_title(
         &self,
         set_short_name: &str,
@@ -214,8 +207,7 @@ impl Client {
         sticker_set(answer)
     }
 
-    /// Changes the emoji of a sticker (pyrofork `set_sticker_emoji_list`).
-    /// None is `InvalidArgument`.
+    /// Changes the emoji of a sticker. None is `InvalidArgument`.
     pub async fn set_sticker_emoji_list(
         &self,
         sticker: &str,
@@ -226,8 +218,7 @@ impl Client {
         self.change_sticker(sticker, emoji, None, None).await
     }
 
-    /// Changes the search keywords of a sticker; none removes them
-    /// (pyrofork `set_sticker_keywords`).
+    /// Changes the search keywords of a sticker; none removes them.
     pub async fn set_sticker_keywords(
         &self,
         sticker: &str,
@@ -238,8 +229,7 @@ impl Client {
         self.change_sticker(sticker, None, None, keywords).await
     }
 
-    /// Changes where a mask is placed; `None` removes it (pyrofork
-    /// `set_sticker_mask_position`).
+    /// Changes where a mask is placed; `None` removes it.
     pub async fn set_sticker_mask_position(
         &self,
         sticker: &str,
@@ -268,8 +258,7 @@ impl Client {
         sticker_set(answer)
     }
 
-    /// Moves a sticker in its set, 0 being the first place (pyrofork
-    /// `set_sticker_position_in_set`). A negative position is
+    /// Moves a sticker in its set, 0 being the first place. A negative position is
     /// `InvalidArgument`.
     pub async fn set_sticker_position_in_set(
         &self,
@@ -290,7 +279,7 @@ impl Client {
         sticker_set(answer)
     }
 
-    /// Removes a sticker from its set (pyrofork `delete_sticker_from_set`).
+    /// Removes a sticker from its set.
     pub async fn delete_sticker_from_set(&self, sticker: &str) -> Result<StickerSet, ClientError> {
         let answer = self
             .invoke(&functions::stickers::RemoveStickerFromSet {
@@ -300,8 +289,7 @@ impl Client {
         sticker_set(answer)
     }
 
-    /// Sets the thumbnail of a custom emoji set to one of its emoji; `None`
-    /// sets its first (pyrofork `set_custom_emoji_sticker_set_thumbnail`).
+    /// Sets the thumbnail of a custom emoji set to one of its emoji; `None` sets its first.
     pub async fn set_custom_emoji_sticker_set_thumbnail(
         &self,
         set_short_name: &str,
@@ -317,12 +305,10 @@ impl Client {
         sticker_set(answer)
     }
 
-    /// Uploads a sticker file without sending it (pyrofork
-    /// `upload_sticker_file`), as TDLib's uploadStickerFile: a static
-    /// sticker as an image/png document whatever its image, a video sticker
-    /// as video/webm and an animated one as a 512x512 sticker. A bot needs
-    /// `user_id`, the owner of the set, whose chat it uploads into. A file id
-    /// or a missing file is `InvalidArgument`, and so are animated and video
+    /// Uploads a sticker file without sending it, as TDLib's uploadStickerFile: a static sticker as
+    /// an image/png document whatever its image, a video sticker as video/webm and an animated one
+    /// as a 512x512 sticker. A bot needs `user_id`, the owner of the set, whose chat it uploads
+    /// into. A file id or a missing file is `InvalidArgument`, and so are animated and video
     /// stickers by URL.
     pub async fn upload_sticker_file(
         &self,
@@ -339,9 +325,8 @@ impl Client {
         ))
     }
 
-    /// Replaces a sticker of a set by another, given by file id or uploaded
-    /// as [`Client::upload_sticker_file`] does (pyrofork
-    /// `replace_sticker_in_set`). No emoji is `InvalidArgument`.
+    /// Replaces a sticker of a set by another, given by file id or uploaded as
+    /// [`Client::upload_sticker_file`] does. No emoji is `InvalidArgument`.
     pub async fn replace_sticker_in_set(
         &self,
         old_sticker: &str,
@@ -370,9 +355,8 @@ impl Client {
         sticker_set(answer)
     }
 
-    /// Sets the thumbnail of a sticker set, given by file id or uploaded
-    /// (an animated one as a 100x100 sticker); `None` removes it (pyrofork
-    /// `set_sticker_set_thumbnail`).
+    /// Sets the thumbnail of a sticker set, given by file id or uploaded (an animated one as a
+    /// 100x100 sticker); `None` removes it.
     pub async fn set_sticker_set_thumbnail(
         &self,
         set_short_name: &str,
@@ -397,9 +381,8 @@ impl Client {
         sticker_set(answer)
     }
 
-    /// Adds a sticker to a set (pyrofork `add_sticker_to_set`). A file to
-    /// upload is sent as a document to `user_id` (the user's own chat by
-    /// default), then deleted. Bots need `user_id`.
+    /// Adds a sticker to a set. A file to upload is sent as a document to `user_id` (the user's own
+    /// chat by default), then deleted. Bots need `user_id`.
     pub async fn add_sticker_to_set(
         &self,
         set_short_name: &str,
@@ -426,9 +409,8 @@ impl Client {
         sticker_set(answer)
     }
 
-    /// Makes a sticker set of one sticker, owned by `user_id` (the user by
-    /// default; required for bots) (pyrofork `create_sticker_set`). A file to
-    /// upload is sent as a document to `user_id`, then deleted.
+    /// Makes a sticker set of one sticker, owned by `user_id` (the user by default; required for
+    /// bots). A file to upload is sent as a document to `user_id`, then deleted.
     pub async fn create_sticker_set(
         &self,
         title: &str,
@@ -472,8 +454,7 @@ impl Client {
         self.me().is_some_and(|m| m.is_bot)
     }
 
-    /// The InputDocument of a sticker given by file id, or of a file once
-    /// uploaded (pyrofork `sticker_inputs.get_new_input_document`).
+    /// The InputDocument of a sticker given by file id, or of a file once uploaded.
     async fn new_input_document(
         &self,
         sticker: &InputFile,
@@ -495,8 +476,7 @@ impl Client {
         .into())
     }
 
-    /// pyrofork `sticker_inputs.upload_sticker`: messages.uploadMedia into
-    /// the chat with `user_id` (the user's own by default).
+    /// `messages.uploadMedia` into the chat with `user_id` (the user's own by default).
     async fn upload_sticker(
         &self,
         sticker: &InputFile,
@@ -591,10 +571,9 @@ impl Client {
         ))
     }
 
-    /// The InputDocument of a sticker given by file id (of any kind, as
-    /// pyrofork's), or sent as a document to `user_id` (the user's own chat
-    /// by default) and deleted, as pyrofork's `add_sticker_to_set` and
-    /// `create_sticker_set` do.
+    /// The InputDocument of a sticker given by file id, or sent as a document to `user_id` (the
+    /// user's own chat by default) and deleted, as `add_sticker_to_set` and `create_sticker_set`
+    /// do.
     async fn sent_document(
         &self,
         sticker: &InputFile,

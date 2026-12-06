@@ -1,6 +1,6 @@
 //! set_parse_mode: the example of pyrofork's docstring, sent after each
 //! `set_parse_mode` and with a parse mode given to the method, compared with
-//! what pyrofork's parser makes of it (tests/vectors/gen_parse_mode_vectors.py).
+//! what pyrofork's parser makes of it.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 

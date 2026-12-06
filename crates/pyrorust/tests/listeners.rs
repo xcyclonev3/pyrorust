@@ -1,7 +1,7 @@
 //! pyromod's listeners: `listen`, `ask`, `register_next_step_handler`,
 //! stopping and finding them (port of pyrofork tests/test_pyromod.py's
 //! listener cases and of test_handler_callbacks.py's listener case), and
-//! pyrofork's Identifier matching (tests/vectors/gen_pyromod_vectors.py).
+//! pyrofork's Identifier matching.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 

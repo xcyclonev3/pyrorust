@@ -1,6 +1,6 @@
 //! enable_cloud_password, change_cloud_password and remove_cloud_password,
 //! compared with every request pyrofork makes and with what it gives or
-//! raises (tests/vectors/gen_password_vectors.py). The fake server gives
+//! raises. The fake server gives
 //! pyrofork's answers, in order. The new salt and the SRP proof are random:
 //! their shape and the new password's verifier are checked, then they are
 //! zeroed and the rest compared byte for byte.

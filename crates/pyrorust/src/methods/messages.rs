@@ -1,5 +1,4 @@
-//! Message methods (port of pyrogram/methods/messages): reading messages
-//! (get_messages) with pyrofork's read_messages / parse_messages rules.
+//! Message methods: reading messages (get_messages), with their replies and related messages.
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -12,30 +11,27 @@ use crate::types::{Chat, ForumTopic, Message, MessageMediaType, MessageServiceTy
 use crate::utils::{get_channel_id, get_peer_type, input_peer_id, peer_id, PeerType};
 use crate::{Client, ClientError, PeerRef};
 
-/// How long a topic read for the messages of updates is kept (pyrofork
-/// `TOPIC_CACHE_SECONDS`).
+/// How long a topic read for the messages of updates is kept.
 const TOPIC_CACHE_SECONDS: u64 = 300;
 
-/// How long a topic that couldn't be read is not read again (pyrofork
-/// `TOPIC_RETRY_SECONDS`).
+/// How long a topic that couldn't be read is not read again.
 const TOPIC_RETRY_SECONDS: u64 = 30;
 
 /// Which messages [`Client::get_messages`] reads.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MessageIds {
-    /// These messages (pyrofork `message_ids`).
+    /// These messages.
     Ids(Vec<i32>),
-    /// The messages these ones reply to (pyrofork `reply_to_message_ids`).
+    /// The messages these ones reply to.
     RepliesTo(Vec<i32>),
 }
 
 /// Options of [`Client::get_messages`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GetMessagesOptions {
-    /// How deep replied messages are read (pyrofork `replies`, default 1;
-    /// 0 reads none, negative reads them all).
+    /// How deep replied messages are read (default 1; 0 reads none, negative reads them all).
     pub replies: i32,
-    /// Flood waits up to this many seconds are waited out (pyrofork default
+    /// Flood waits up to this many seconds are waited out (default
     /// -1: all of them).
     pub sleep_threshold: i64,
 }
@@ -77,7 +73,7 @@ impl From<enums::messages::Messages> for RawMessages {
 
 type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 
-/// pyrofork `get_raw_peer`: the Peer of a Bot API id.
+/// The Peer of a Bot API id.
 fn raw_peer(id: i64) -> enums::Peer {
     match get_peer_type(id) {
         Some(PeerType::User) => types::PeerUser { user_id: id }.into(),
@@ -109,8 +105,8 @@ fn reply_header(message: &enums::Message) -> Option<&types::MessageReplyHeader> 
     }
 }
 
-/// The thread of a regular message right in a forum topic: the topic
-/// pyrofork looks up for it (its `thread_id`).
+/// The thread of a regular message right in a forum topic: the topic looked up for it (its
+/// `thread_id`).
 fn topic_thread(raw: &enums::Message, message: &Message) -> Option<i32> {
     let enums::Message::Message(m) = raw else {
         return None;
@@ -138,7 +134,7 @@ fn raw_id(message: &enums::Message) -> i32 {
     }
 }
 
-/// pyrofork `keep_chat`: an empty related message is one of `chat`.
+/// An empty related message is one of `chat`.
 pub(crate) fn keep_chat(mut message: Message, chat: Option<Box<Chat>>) -> Message {
     if message.empty && message.chat.is_none() {
         message.chat = chat;
@@ -146,7 +142,7 @@ pub(crate) fn keep_chat(mut message: Message, chat: Option<Box<Chat>>) -> Messag
     message
 }
 
-/// pyrofork `reply_chat`: the chat of the message `message` replies to.
+/// The chat of the message `message` replies to.
 pub(crate) fn reply_chat(
     message: &Message,
     raw: &enums::Message,
@@ -164,10 +160,9 @@ pub(crate) fn reply_chat(
 }
 
 impl Client {
-    /// Reads messages by id, or the messages others reply to (pyrofork
-    /// `get_messages`). Messages that are deleted, out of reach or (outside
-    /// channels) of another chat come back empty, with the chat they were
-    /// asked in. Replied messages are read `options.replies` levels deep.
+    /// Reads messages by id, or the messages others reply to. Messages that are deleted, out of
+    /// reach or (outside channels) of another chat come back empty, with the chat they were asked
+    /// in. Replied messages are read `options.replies` levels deep.
     pub async fn get_messages(
         &self,
         chat: impl Into<PeerRef>,
@@ -218,7 +213,6 @@ impl Client {
         })
     }
 
-    /// pyrofork `utils.read_messages`.
     pub(crate) async fn read_messages(
         &self,
         peer: &enums::InputPeer,
@@ -283,7 +277,7 @@ impl Client {
         Ok(raw)
     }
 
-    /// pyrofork `utils.parse_messages`: parses, caches, and reads the replied messages.
+    /// Parses, caches, and reads the replied messages.
     pub(crate) async fn parse_messages(
         &self,
         raw: RawMessages,
@@ -308,7 +302,7 @@ impl Client {
             .iter()
             .map(|m| Message::from_raw(m, &users, &chats))
             .collect();
-        // pyrofork: the topics of the answer, none read.
+        // The topics of the answer, none read.
         let topics: HashMap<i32, &enums::ForumTopic> =
             raw.topics.iter().map(|t| (topic_id(t), t)).collect();
         for (raw, message) in raw.messages.iter().zip(parsed.iter_mut()) {
@@ -369,10 +363,9 @@ impl Client {
         Ok(parsed)
     }
 
-    /// pyrofork `utils.read_related_message`: a message completing the one
-    /// being parsed, or `None` if it cannot be read now. A flood wait above
-    /// the client's threshold is not waited out: no related message is read
-    /// until it is over, so updates are not held up.
+    /// A message completing the one being parsed, or `None` if it cannot be read now. A flood wait
+    /// above the client's threshold is not waited out: no related message is read until it is over,
+    /// so updates are not held up.
     pub(crate) async fn read_related_message(
         &self,
         chat_id: i64,
@@ -384,8 +377,7 @@ impl Client {
             .await
     }
 
-    /// `read_related_message`, waiting out the flood waits up to
-    /// `sleep_threshold` seconds (pyrofork's `sleep_threshold` argument).
+    /// `read_related_message`, waiting out the flood waits up to `sleep_threshold` seconds.
     async fn read_related_message_waiting(
         &self,
         chat_id: i64,
@@ -425,10 +417,9 @@ impl Client {
         }
     }
 
-    /// pyrofork `utils.read_message_topic`: the topic of a message of an
-    /// update, read with the message (no flood wait waited out) and kept 5
-    /// minutes, or 30 seconds when there is none, unless a "topic edited"
-    /// message comes; a message deleted before it is read says nothing.
+    /// The topic of a message of an update, read with the message (no flood wait waited out) and
+    /// kept 5 minutes, or 30 seconds when there is none, unless a "topic edited" message comes; a
+    /// message deleted before it is read says nothing.
     pub(crate) async fn read_message_topic(
         &self,
         chat_id: i64,
@@ -458,8 +449,7 @@ impl Client {
         topic
     }
 
-    /// pyrofork: a "topic edited" message drops the topic kept for its
-    /// thread.
+    /// A "topic edited" message drops the topic kept for its thread.
     pub(crate) fn forget_edited_topic(&self, raw: &enums::Message, message: &Message) {
         let enums::Message::MessageService(m) = raw else {
             return;
@@ -475,8 +465,7 @@ impl Client {
         }
     }
 
-    /// The message that launched a giveaway (pyrofork `GiveawayResult._parse`'s
-    /// read_related_message), none when it can't be read.
+    /// The message that launched a giveaway, none when it can't be read.
     async fn giveaway_message(&self, g: &types::MessageMediaGiveawayResults) -> Option<Message> {
         self.read_related_message(
             get_channel_id(g.channel_id),
@@ -486,9 +475,9 @@ impl Client {
         .await
     }
 
-    /// The parts of pyrofork's `Message._parse` that read other messages
-    /// (with `replies=1`, as for updates): the replied message, the pinned
-    /// message of a pin, the message of a to-do or game score service.
+    /// The parts of parsing a message that read other messages (with `replies=1`, as for
+    /// updates): the replied message, the pinned message of a pin, the message of a to-do or game
+    /// score service.
     pub(crate) async fn complete_message(
         &self,
         raw: &enums::Message,
@@ -500,9 +489,8 @@ impl Client {
             .await
     }
 
-    /// `complete_message`; with `fetch_topic`, for the messages of updates,
-    /// the topic is read too (pyrofork's `fetch_topic`), after the reads of
-    /// the media and before the replied message, as pyrofork.
+    /// `complete_message`; with `fetch_topic`, for the messages of updates, the topic is read too,
+    /// after the reads of the media and before the replied message.
     pub(crate) async fn complete_message_with(
         &self,
         raw: &enums::Message,
@@ -520,7 +508,7 @@ impl Client {
         match raw {
             enums::Message::Message(m) => {
                 if let Some(enums::MessageMedia::MessageMediaGiveawayResults(g)) = &m.media {
-                    // pyrofork GiveawayResult._parse: the giveaway's message.
+                    // The giveaway's message.
                     let launch = self.giveaway_message(g).await;
                     if let Some(result) = &mut message.giveaway_result {
                         result.giveaway_message = launch.map(Box::new);
@@ -566,7 +554,7 @@ impl Client {
                         message.reply_to_message = Some(Box::new(reply));
                     }
                 } else if let Some(story_id) = message.reply_to_story_id {
-                    // pyrofork: get_stories of the poster, none when it fails.
+                    // `get_stories` of the poster, none when it fails.
                     let poster = message
                         .reply_to_story_user_id
                         .or(message.reply_to_story_chat_id);
@@ -619,7 +607,7 @@ impl Client {
                             reply.map(|r| Box::new(keep_chat(r, message.chat.clone())));
                     }
                 }
-                // pyrofork: the manager bot of a message the bot receives is itself.
+                // The manager bot of a message the bot receives is itself.
                 enums::MessageAction::MessageActionManagedBotCreated(_) if !m.out => {
                     if let Some(created) = &mut message.managed_bot_created {
                         created.manager_bot = self.me();
@@ -633,9 +621,8 @@ impl Client {
         message
     }
 
-    /// The message of a bot's callback query (pyrofork `CallbackQuery._parse`):
-    /// from the cache, else read; when it cannot be read or is gone, an empty
-    /// message with its id and chat (the Bot API's InaccessibleMessage).
+    /// The message of a bot's callback query: from the cache, else read; when it cannot be read or
+    /// is gone, an empty message with its id and chat (the Bot API's InaccessibleMessage).
     pub(crate) async fn callback_message(
         &self,
         query: &types::UpdateBotCallbackQuery,
@@ -664,7 +651,7 @@ impl Client {
         }
     }
 
-    /// Caches a parsed message (pyrofork caches every parsed message but polls).
+    /// Caches a parsed message.
     pub(crate) fn cache_message(&self, message: &Message) {
         if message.empty || message.media == Some(MessageMediaType::Poll) {
             return;

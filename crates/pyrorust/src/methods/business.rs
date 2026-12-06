@@ -1,6 +1,4 @@
-//! Business connections (port of pyrofork `get_business_connection` and of
-//! the business routing of `Client.invoke`: `read_business_connection`,
-//! `business_connection_session`).
+//! Business connections.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -19,13 +17,11 @@ use crate::types::{
 };
 use crate::{Client, ClientError, PeerRef};
 
-/// A connection that can't be read is not asked for again before this
-/// (pyrofork `UNREADABLE_CONNECTION_SECONDS`).
+/// A connection that can't be read is not asked for again before this.
 const UNREADABLE_CONNECTION: Duration = Duration::from_secs(60);
 
 impl Client {
-    /// Reads a business connection of the bot (pyrofork
-    /// `get_business_connection`), and keeps it for the requests through it.
+    /// Reads a business connection of the bot, and keeps it for the requests through it.
     pub async fn get_business_connection(
         &self,
         business_connection_id: &str,
@@ -64,9 +60,7 @@ impl Client {
         Ok(connection)
     }
 
-    /// Deletes messages of the business account (pyrofork
-    /// `delete_business_messages`; for everyone); returns how many were
-    /// deleted.
+    /// Deletes messages of the business account (for everyone); returns how many were deleted.
     pub async fn delete_business_messages(
         &self,
         business_connection_id: &str,
@@ -82,8 +76,7 @@ impl Client {
         Ok(a.pts_count)
     }
 
-    /// Marks a private chat of the business account read up to a message
-    /// (pyrofork `read_business_message`).
+    /// Marks a private chat of the business account read up to a message.
     pub async fn read_business_message(
         &self,
         business_connection_id: &str,
@@ -110,9 +103,8 @@ impl Client {
         Ok(true)
     }
 
-    /// Changes the name of the business account (pyrofork
-    /// `set_business_account_name`): both names are sent, so the name
-    /// becomes exactly the one given.
+    /// Changes the name of the business account: both names are sent, so the name becomes exactly
+    /// the one given.
     pub async fn set_business_account_name(
         &self,
         business_connection_id: &str,
@@ -132,8 +124,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Changes (or with `None`, removes) the bio of the business account
-    /// (pyrofork `set_business_account_bio`).
+    /// Changes (or with `None`, removes) the bio of the business account.
     pub async fn set_business_account_bio(
         &self,
         business_connection_id: &str,
@@ -149,8 +140,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Changes (or with `None`, removes) the username of the business
-    /// account (pyrofork `set_business_account_username`).
+    /// Changes (or with `None`, removes) the username of the business account.
     pub async fn set_business_account_username(
         &self,
         business_connection_id: &str,
@@ -164,8 +154,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Removes the profile photo of the business account, or its public
-    /// photo (pyrofork `remove_business_account_profile_photo`).
+    /// Removes the profile photo of the business account, or its public photo.
     pub async fn remove_business_account_profile_photo(
         &self,
         business_connection_id: &str,
@@ -181,8 +170,7 @@ impl Client {
         Ok(true)
     }
 
-    /// The Telegram Stars of the business account (pyrofork
-    /// `get_business_account_star_balance`; the connection is read first).
+    /// The Telegram Stars of the business account (the connection is read first).
     pub async fn get_business_account_star_balance(
         &self,
         business_connection_id: &str,
@@ -201,9 +189,8 @@ impl Client {
         })
     }
 
-    /// Transfers Telegram Stars of the business account to the bot (pyrofork
-    /// `transfer_business_account_stars`): paid only if Telegram's price is
-    /// the given amount, as TDLib.
+    /// Transfers Telegram Stars of the business account to the bot: paid only if Telegram's price
+    /// is the given amount, as TDLib.
     pub async fn transfer_business_account_stars(
         &self,
         business_connection_id: &str,
@@ -278,9 +265,8 @@ impl Client {
         Ok(true)
     }
 
-    /// pyrofork `read_business_connection`: the connection, read once for
-    /// all the requests waiting for it; `None` when Telegram refuses to tell
-    /// (not asked again for a minute).
+    /// The connection, read once for all the requests waiting for it; `None` when Telegram refuses
+    /// to tell (not asked again for a minute).
     async fn read_business_connection(
         &self,
         connection_id: &str,
@@ -322,10 +308,8 @@ impl Client {
         result
     }
 
-    /// pyrofork `business_connection_session`: the session of the
-    /// connection's data center; the client's own when it is there, or when
-    /// the connection can't be read (Telegram then answers about the
-    /// connection itself).
+    /// The session of the connection's data center; the client's own when it is there, or when the
+    /// connection can't be read (Telegram then answers about the connection itself).
     async fn business_connection_session(
         &self,
         connection_id: &str,
@@ -347,10 +331,8 @@ impl Client {
         }
     }
 
-    /// Runs `request` on behalf of the business account of a connection
-    /// (pyrofork `invoke(..., business_connection_id=...)`): wrapped in
-    /// invokeWithBusinessConnection and sent to the connection's data
-    /// center, as TDLib does.
+    /// Runs `request` on behalf of the business account of a connection: wrapped in
+    /// invokeWithBusinessConnection and sent to the connection's data center, as TDLib does.
     pub async fn invoke_with_business_connection<R: RemoteCall>(
         &self,
         business_connection_id: &str,
@@ -360,8 +342,7 @@ impl Client {
             .await
     }
 
-    /// `request` through the business connection when there is one (what
-    /// pyrofork's methods do with `business_connection_id`), else as it is.
+    /// `request` through the business connection when there is one, else as it is.
     pub(crate) async fn invoke_through<R: RemoteCall>(
         &self,
         business_connection_id: Option<&str>,
@@ -380,11 +361,9 @@ impl Client {
         self.invoke_on(&session, &wrapped, sleep_threshold).await
     }
 
-    /// pyrofork `utils.get_business_media`: a file to upload (or a URL) is
-    /// made a photo or a document first with messages.uploadMedia, on the
-    /// client's data center where its parts are, and sent by id to the
-    /// connection's data center, which doesn't have them. Other media are
-    /// sent as they are.
+    /// A file to upload (or a URL) is made a photo or a document first with messages.uploadMedia,
+    /// on the client's data center where its parts are, and sent by id to the connection's data
+    /// center, which doesn't have them. Other media are sent as they are.
     pub(crate) async fn business_media(
         &self,
         peer: &enums::InputPeer,
@@ -468,8 +447,8 @@ impl Client {
 }
 
 impl Client {
-    /// Answers a shipping query (pyrofork `answer_shipping_query`): the
-    /// options when delivery is possible, else the error shown to the user.
+    /// Answers a shipping query: the options when delivery is possible, else the error shown to the
+    /// user.
     pub async fn answer_shipping_query(
         &self,
         shipping_query_id: i64,
@@ -481,7 +460,7 @@ impl Client {
             functions::messages::SetBotShippingResults {
                 query_id: shipping_query_id,
                 error: None,
-                // pyrofork sends no empty list.
+                // No empty list is sent.
                 shipping_options: Some(
                     shipping_options
                         .iter()
@@ -500,9 +479,8 @@ impl Client {
         self.invoke(&request).await
     }
 
-    /// Answers a pre-checkout query (pyrofork `answer_pre_checkout_query`):
-    /// `success` to go on with the payment, else the error shown to the
-    /// user.
+    /// Answers a pre-checkout query: `success` to go on with the payment, else the error shown to
+    /// the user.
     pub async fn answer_pre_checkout_query(
         &self,
         pre_checkout_query_id: i64,
@@ -517,8 +495,7 @@ impl Client {
         .await
     }
 
-    /// Confirms a business bot connected to the account from another device
-    /// (pyrofork `confirm_business_connected_bot`).
+    /// Confirms a business bot connected to the account from another device.
     pub async fn confirm_business_connected_bot(
         &self,
         bot: impl Into<PeerRef>,
@@ -530,7 +507,7 @@ impl Client {
 }
 
 impl ShippingQuery {
-    /// Answers the query (pyrofork `ShippingQuery.answer`).
+    /// Answers the query.
     pub async fn answer(
         &self,
         client: &Client,
@@ -545,7 +522,7 @@ impl ShippingQuery {
 }
 
 impl PreCheckoutQuery {
-    /// Answers the query (pyrofork `PreCheckoutQuery.answer`).
+    /// Answers the query.
     pub async fn answer(
         &self,
         client: &Client,
@@ -558,8 +535,7 @@ impl PreCheckoutQuery {
     }
 }
 
-/// Options of [`Client::set_business_account_profile_photo`], as
-/// pyrofork's keyword arguments: a photo or a video.
+/// Options of [`Client::set_business_account_profile_photo`]: a photo or a video.
 #[derive(Debug, Clone, Default)]
 pub struct SetBusinessAccountProfilePhotoOptions {
     /// A photo to upload.
@@ -573,10 +549,8 @@ pub struct SetBusinessAccountProfilePhotoOptions {
 }
 
 impl Client {
-    /// The gifts of the business account (pyrofork
-    /// `get_business_account_gifts`, its generator collected, as D70; the
-    /// connection is read first). `sort_by_value` is pyrofork's
-    /// `sort_by_price`.
+    /// The gifts of the business account (the connection is read
+    /// first). `sort_by_value` sorts by price.
     pub async fn get_business_account_gifts(
         &self,
         business_connection_id: &str,
@@ -603,8 +577,8 @@ impl Client {
             let next_offset = r.next_offset;
             let users = users_by_id(r.users);
             let chats = chats_by_id(r.chats);
-            // pyrofork parses the whole page (reading its sticker set names)
-            // before it yields the gifts.
+            // The whole page is parsed (its sticker set names read) before it gives the
+            // gifts.
             let mut page: Vec<Gift> = r
                 .gifts
                 .iter()
@@ -624,9 +598,8 @@ impl Client {
         }
     }
 
-    /// Deletes a regular gift of the business account without its Stars
-    /// (pyrofork `delete_business_account_gift`); the id is pyrofork's
-    /// owned gift id (as `craft_gift`'s).
+    /// Deletes a regular gift of the business account without its Stars; the id is an owned
+    /// gift id (as `craft_gift`'s).
     pub async fn delete_business_account_gift(
         &self,
         business_connection_id: &str,
@@ -640,9 +613,8 @@ impl Client {
         .await
     }
 
-    /// Sets which gifts the business account accepts and whether it shows
-    /// the gift button (pyrofork `set_business_account_gift_settings`: the
-    /// gift settings only, as TDLib sends them for bots).
+    /// Sets which gifts the business account accepts and whether it shows the gift button (the gift
+    /// settings only, as TDLib sends them for bots).
     pub async fn set_business_account_gift_settings(
         &self,
         business_connection_id: &str,
@@ -669,11 +641,9 @@ impl Client {
         Ok(true)
     }
 
-    /// Sets the profile photo of the business account, a photo or a video
-    /// (pyrofork `set_business_account_profile_photo`): uploaded by the bot
-    /// for the account, as TDLib does. A file that is not on disk is
-    /// `InvalidArgument`, as is no photo and no video, both, or a start time
-    /// without a video or below 0 (pyrofork's ValueError).
+    /// Sets the profile photo of the business account, a photo or a video: uploaded by the bot for
+    /// the account, as TDLib does. A file that is not on disk is `InvalidArgument`, as is no photo
+    /// and no video, both, or a start time without a video or below 0.
     pub async fn set_business_account_profile_photo(
         &self,
         business_connection_id: &str,

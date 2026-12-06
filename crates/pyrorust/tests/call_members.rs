@@ -1,6 +1,5 @@
 //! get_call_members, compared byte for byte with every request pyrofork
-//! makes and with what it gives or raises
-//! (tests/vectors/gen_call_member_vectors.py). The fake server gives
+//! makes and with what it gives or raises. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

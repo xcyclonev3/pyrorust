@@ -2,7 +2,7 @@
 //! (pyrofork get_business_account_gifts, delete_business_account_gift,
 //! set_business_account_gift_settings, set_business_account_profile_photo),
 //! compared byte for byte with every request pyrofork makes and with the
-//! gifts it reads (tests/vectors/gen_business_gifts_vectors.py). The fake
+//! gifts it reads. The fake
 //! server gives pyrofork's answers, in order. The client is a bot, as the
 //! generator's.
 

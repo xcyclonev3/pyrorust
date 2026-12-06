@@ -1,5 +1,5 @@
 //! Message fields beyond those of tests/messages.rs, compared with pyrofork's
-//! `Message._parse` (tests/vectors/gen_message_field_vectors.py): the simple
+//! `Message._parse`: the simple
 //! service payloads of every MessageAction constructor and of targeted
 //! cases, and the reply, sender tag, summary language, effect and guest
 //! caller fields of messages.
@@ -86,7 +86,7 @@ fn photo(p: &Option<pyrorust::types::Photo>) -> Value {
     json!(p.as_ref().map(|p| p.file_unique_id.clone()))
 }
 
-/// gen_message_field_vectors.py's WebPagePreview: the page field by field,
+/// The vectors' WebPagePreview: the page field by field,
 /// its media by kind, unique id and file name.
 fn web_page_preview(p: &WebPagePreview) -> Value {
     let media = |kind: &str, info: &pyrorust::types::DocumentInfo, name: &Option<String>| {
@@ -130,7 +130,7 @@ fn web_page_preview(p: &WebPagePreview) -> Value {
     ])
 }
 
-/// gen_message_field_vectors.py's Video: unique id, file name, cover and
+/// The vectors' Video: unique id, file name, cover and
 /// start.
 fn video(v: &Video) -> Value {
     json!([
@@ -565,8 +565,7 @@ fn describe(m: &Message) -> Value {
 }
 
 /// pyrofork's expected fields, with what pyrorust does on purpose: the
-/// flags of a bot invite are false, not None, and a chat theme has its emoji
-/// (D156).
+/// flags of a bot invite are false, not None, and a chat theme has its emoji.
 fn expected(case: &Value) -> Value {
     let mut fields = case["fields"].clone();
     if let Some(Value::Array(b)) = fields.get_mut("bot_allowed") {
@@ -581,7 +580,7 @@ fn expected(case: &Value) -> Value {
     }
     if let Some(Value::Array(w)) = fields.get_mut("chat_wallpaper_updated") {
         // pyrofork reads `is_same` and `is_both`, which the action hasn't:
-        // here its `same` and `for_both` (D161).
+        // here its `same` and `for_both`.
         let action: enums::Message = read(case["raw"].as_str().unwrap());
         let enums::Message::MessageService(m) = action else {
             panic!("not a service message")
@@ -604,7 +603,7 @@ fn expected(case: &Value) -> Value {
     fields
 }
 
-/// Where pyrorust differs on purpose (D155, D157, D158).
+/// Where pyrorust differs on purpose.
 fn expected_difference(case: &str, fields: &Value) -> Option<Value> {
     let mut fields = fields.clone();
     match case {
@@ -617,7 +616,7 @@ fn expected_difference(case: &str, fields: &Value) -> Option<Value> {
             fields["giveaway_result"][4] = json!([7]);
             return Some(fields);
         }
-        // pyrofork passes the users as `hide_winners` (D160).
+        // pyrofork passes the users as `hide_winners`.
         "external reply giveaway results" => {
             fields["external_reply"][19] = json!([
                 ["chat", -1_000_000_000_400_i64, "CHANNEL", "Chan"],
@@ -637,7 +636,7 @@ fn expected_difference(case: &str, fields: &Value) -> Option<Value> {
         }
         _ => {}
     }
-    // pyrofork fails on a story: it parses the media as a story item (D160).
+    // pyrofork fails on a story: it parses the media as a story item.
     let story = |story: Value| {
         let mut reply = vec![Value::Null; 24];
         reply[0] = json!(["MessageOriginUser", 3, 7]);
@@ -657,12 +656,12 @@ fn expected_difference(case: &str, fields: &Value) -> Option<Value> {
         "joined by link without sender" => {
             Some(json!({"chat_join_type": "BY_LINK", "new_chat_members": []}))
         }
-        // pyrofork's Str(None): the text "None" (D157).
+        // pyrofork's Str(None): the text "None".
         "quote without offset and text" => {
             Some(json!({"quote": [null, null, 0, true], "reply_to_message_id": 4}))
         }
         "external reply story" => Some(story(Value::Null)),
-        // pyrofork fails on a wallpaper without its file or document (D161).
+        // pyrofork fails on a wallpaper without its file or document.
         "wallpaper without document" => Some(json!({"chat_wallpaper_updated": [
             [7, "s3", null, false, false, false, false, null],
             false,
@@ -778,7 +777,7 @@ fn message_fields_parse_like_pyrofork() {
 }
 
 /// The rare payloads are boxed: a big Message overflows the stack of the
-/// deep futures that carry it in debug builds (D156).
+/// deep futures that carry it in debug builds.
 #[test]
 fn a_message_stays_small() {
     let size = std::mem::size_of::<Message>();

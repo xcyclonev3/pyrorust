@@ -441,7 +441,7 @@ async fn waiters_stay_when_the_handlers_are_reset() {
 }
 
 /// The waiter's chat from a name: pyrofork's `get_chat` (the "me" case of
-/// gen_chat_method_vectors.py, answered by its users.userFull).
+/// the chat method vectors, answered by its users.userFull).
 #[tokio::test]
 async fn a_chat_given_by_name_is_read_first() {
     let vectors: serde_json::Value =

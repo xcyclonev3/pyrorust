@@ -1,10 +1,4 @@
-//! Login methods (port of pyrogram/methods/auth: send_code, resend_code,
-//! sign_in, check_password, get_password_hint, send_recovery_code,
-//! recover_password, log_out, get_active_sessions, dismiss_web_token,
-//! get_oauth_link_info, accept_oauth_request, decline_oauth_request,
-//! check_oauth_request_match_code, init_firebase_pnv_login,
-//! finish_firebase_pnv_login, firebase_pnv_sign_up, sign_in_qrcode) and the
-//! login flow of pyrofork's `Client.authorize`, with the questions asked
+//! Login methods and the interactive login flow, with the questions asked
 //! through [`LoginInput`] instead of the terminal.
 
 use std::future::Future;
@@ -27,8 +21,8 @@ use crate::{Client, ClientError};
 /// A boxed future, for [`LoginInput`] implementations.
 pub type LoginFuture<'a, T> = Pin<Box<dyn Future<Output = Result<T, ClientError>> + Send + 'a>>;
 
-/// Answers the questions of a user login ([`Client::authorize`]): what
-/// pyrofork asks on the terminal.
+/// Answers the questions of a user login ([`Client::authorize`]): phone number, code and
+/// password.
 pub trait LoginInput: Send + Sync {
     /// The phone number to log in with.
     fn phone_number(&self) -> LoginFuture<'_, String>;
@@ -45,9 +39,7 @@ pub trait LoginInput: Send + Sync {
     }
 }
 
-/// Fixed answers (pyrofork's `phone_number`, `phone_code` and `password`
-/// client parameters, e.g. for test accounts): a rejected answer ends the
-/// login with its error.
+/// Fixed answers (e.g. for test accounts): a rejected answer ends the login with its error.
 #[derive(Clone, Default)]
 pub struct StaticLogin {
     /// The phone number.
@@ -86,14 +78,14 @@ impl LoginInput for StaticLogin {
     }
 }
 
-/// `phone_number.strip(" +")`, as pyrofork.
+/// The phone number without the spaces and `+` around it.
 fn clean_phone(phone_number: &str) -> String {
     phone_number
         .trim_matches(|c| c == ' ' || c == '+')
         .to_string()
 }
 
-/// Whether an error is a 400 (pyrofork's `BadRequest`): a wrong answer to ask again.
+/// Whether an error is a 400: a wrong answer to ask again.
 fn is_bad_request(error: &ClientError) -> bool {
     error.rpc().is_some_and(|e| e.code == 400)
 }
@@ -103,8 +95,7 @@ fn is_rpc(error: &ClientError, kind: RpcErrorKind) -> bool {
 }
 
 impl Client {
-    /// Sends a login code (pyrofork `send_code`), following
-    /// PHONE_MIGRATE / NETWORK_MIGRATE to the account's data center.
+    /// Sends a login code, following PHONE_MIGRATE / NETWORK_MIGRATE to the account's data center.
     pub async fn send_code(&self, phone_number: &str) -> Result<SentCode, ClientError> {
         let phone_number = clean_phone(phone_number);
         let mut migrations = 0;
@@ -142,7 +133,7 @@ impl Client {
         }
     }
 
-    /// Sends the code again, the next way (pyrofork `resend_code`).
+    /// Sends the code again, the next way.
     pub async fn resend_code(
         &self,
         phone_number: &str,
@@ -158,7 +149,7 @@ impl Client {
         sent_code(sent)
     }
 
-    /// Logs a user in with the code (pyrofork `sign_in`).
+    /// Logs a user in with the code.
     ///
     /// Fails with `SESSION_PASSWORD_NEEDED` when the account has a password
     /// ([`Client::check_password`] next), and with `PHONE_NUMBER_UNOCCUPIED`
@@ -180,16 +171,14 @@ impl Client {
         self.authorized(answer, "auth.signIn")
     }
 
-    /// The hint of the two-step verification password (pyrofork `get_password_hint`).
+    /// The hint of the two-step verification password.
     pub async fn get_password_hint(&self) -> Result<String, ClientError> {
         let enums::account::Password::Password(p) =
             self.invoke(&functions::account::GetPassword {}).await?;
         Ok(p.hint.unwrap_or_default())
     }
 
-    /// The SRP proof of the two-step verification password, with the
-    /// account's current parameters (pyrofork `utils.compute_password_check`
-    /// of `account.getPassword`).
+    /// The SRP proof of the two-step verification password, with the account's current parameters.
     pub(crate) async fn password_check(
         &self,
         password: &str,
@@ -199,8 +188,7 @@ impl Client {
         srp_check(&p, password)
     }
 
-    /// Completes a login with the two-step verification password (pyrofork
-    /// `check_password`), proving it with SRP.
+    /// Completes a login with the two-step verification password, proving it with SRP.
     pub async fn check_password(&self, password: &str) -> Result<User, ClientError> {
         let password = self.password_check(password).await?;
         let authorization = self
@@ -209,7 +197,7 @@ impl Client {
         self.authorized(authorization, "auth.checkPassword")
     }
 
-    /// Emails a password recovery code; returns the email pattern (pyrofork `send_recovery_code`).
+    /// Emails a password recovery code; returns the email pattern.
     pub async fn send_recovery_code(&self) -> Result<String, ClientError> {
         let enums::auth::PasswordRecovery::PasswordRecovery(r) = self
             .invoke(&functions::auth::RequestPasswordRecovery {})
@@ -217,8 +205,7 @@ impl Client {
         Ok(r.email_pattern)
     }
 
-    /// Logs in with an emailed recovery code, removing the password
-    /// (pyrofork `recover_password`).
+    /// Logs in with an emailed recovery code, removing the password.
     pub async fn recover_password(&self, recovery_code: &str) -> Result<User, ClientError> {
         let authorization = self
             .invoke(&functions::auth::RecoverPassword {
@@ -229,7 +216,7 @@ impl Client {
         self.authorized(authorization, "auth.recoverPassword")
     }
 
-    /// Logs out, stops the client and deletes the session file (pyrofork `log_out`).
+    /// Logs out, stops the client and deletes the session file.
     pub async fn log_out(&self) -> Result<(), ClientError> {
         self.invoke(&functions::auth::LogOut {}).await?;
         self.stop().await;
@@ -247,9 +234,9 @@ impl Client {
         Ok(())
     }
 
-    /// The interactive login of pyrofork's `authorize` (bot token first, if
-    /// configured): phone number, code, then password if the account has one.
-    /// Wrong answers (400 errors) are reported to `input` and asked again.
+    /// The interactive login (bot token first, if configured): phone
+    /// number, code, then password if the account has one. Wrong answers (400 errors) are reported
+    /// to `input` and asked again.
     pub async fn authorize(&self, input: &dyn LoginInput) -> Result<User, ClientError> {
         if let Some(token) = self.config().bot_token.clone() {
             return self.sign_in_bot(&token).await;
@@ -299,7 +286,7 @@ impl Client {
         let a = match answer {
             enums::auth::Authorization::Authorization(a) => a,
             enums::auth::Authorization::AuthorizationSignUpRequired(_) => {
-                // pyrofork raises PhoneNumberUnoccupied: apps cannot sign up.
+                // PhoneNumberUnoccupied: apps cannot sign up.
                 let error = RpcError::new(400, "PHONE_NUMBER_UNOCCUPIED").caused_by(request);
                 return Err(ClientError::Invocation(InvocationError::Rpc(error)));
             }
@@ -313,9 +300,8 @@ impl Client {
         Ok(user)
     }
 
-    /// What to do with an external link the user opened, as
-    /// [`Client::get_login_url_info`] does for login buttons (pyrofork
-    /// `get_external_link_info`).
+    /// What to do with an external link the user opened, as [`Client::get_login_url_info`] does for
+    /// login buttons.
     pub async fn get_external_link_info(&self, link: &str) -> Result<LoginUrlInfo, ClientError> {
         let request = functions::messages::RequestUrlAuth {
             peer: None,
@@ -327,10 +313,8 @@ impl Client {
         url_auth_info(self.invoke(&request).await, link.to_string())
     }
 
-    /// The URL that logs the user in on the website of an external link,
-    /// `None` when only a notification about the login has to be shown
-    /// (pyrofork `get_external_link`; see
-    /// [`Client::get_external_link_info`] first).
+    /// The URL that logs the user in on the website of an external link, `None` when only a
+    /// notification about the login has to be shown (see [`Client::get_external_link_info`] first).
     pub async fn get_external_link(
         &self,
         link: &str,
@@ -352,12 +336,10 @@ impl Client {
         accepted_url(result, link.to_string())
     }
 
-    /// What an OAuth link asks: a website or app that wants the user to log
-    /// in with the account (pyrofork `get_oauth_link_info`). The link is
-    /// `tg://oauth?token=…` or `tg://resolve?domain=oauth&startapp=…`,
-    /// written again as Telegram takes it; others are `InvalidArgument`
-    /// before any request. An answer that is no request is pyrofork's
-    /// `UrlExpired` (400 URL_EXPIRED), as TDLib's.
+    /// What an OAuth link asks: a website or app that wants the user to log in with the account.
+    /// The link is `tg://oauth?token=…` or `tg://resolve?domain=oauth&startapp=…`, written again as
+    /// Telegram takes it; others are `InvalidArgument` before any request. An answer that is no
+    /// request is `UrlExpired` (400 URL_EXPIRED), as in TDLib.
     pub async fn get_oauth_link_info(
         &self,
         url: &str,
@@ -382,8 +364,7 @@ impl Client {
         }
     }
 
-    /// Accepts the login request of an OAuth link (pyrofork
-    /// `accept_oauth_request`; `url` as [`OauthLinkInfo::url`]): the URL to
+    /// Accepts the login request of an OAuth link (`url` as [`OauthLinkInfo::url`]): the URL to
     /// open, `None` when there is none.
     pub async fn accept_oauth_request(
         &self,
@@ -407,8 +388,7 @@ impl Client {
         accepted_url(result, url.to_string())
     }
 
-    /// Declines the login request of an OAuth link (pyrofork
-    /// `decline_oauth_request`).
+    /// Declines the login request of an OAuth link.
     pub async fn decline_oauth_request(&self, url: &str) -> Result<bool, ClientError> {
         self.invoke(&functions::messages::DeclineUrlAuth {
             url: url.to_string(),
@@ -416,8 +396,7 @@ impl Client {
         .await
     }
 
-    /// Whether `match_code` is the code the website of an OAuth link shows
-    /// (pyrofork `check_oauth_request_match_code`).
+    /// Whether `match_code` is the code the website of an OAuth link shows.
     pub async fn check_oauth_request_match_code(
         &self,
         url: &str,
@@ -430,10 +409,8 @@ impl Client {
         .await
     }
 
-    /// Begins a login with Firebase phone number verification (pyrofork
-    /// `init_firebase_pnv_login`), following PHONE_MIGRATE /
-    /// NETWORK_MIGRATE to the account's data center as
-    /// [`Client::send_code`].
+    /// Begins a login with Firebase phone number verification, following PHONE_MIGRATE /
+    /// NETWORK_MIGRATE to the account's data center as [`Client::send_code`].
     pub async fn init_firebase_pnv_login(
         &self,
         except_ids: Option<&[i64]>,
@@ -462,8 +439,7 @@ impl Client {
         }
     }
 
-    /// Ends a login with Firebase phone number verification with the token
-    /// Google gave (pyrofork `finish_firebase_pnv_login`).
+    /// Ends a login with Firebase phone number verification with the token Google gave.
     pub async fn finish_firebase_pnv_login(
         &self,
         google_token: &str,
@@ -476,8 +452,7 @@ impl Client {
         self.authorization_result(answer, "auth.FinishFirebasePnvLogin")
     }
 
-    /// Signs up the number of a Firebase login that has no account yet
-    /// (pyrofork `firebase_pnv_sign_up`).
+    /// Signs up the number of a Firebase login that has no account yet.
     pub async fn firebase_pnv_sign_up(
         &self,
         first_name: &str,
@@ -494,8 +469,7 @@ impl Client {
         self.authorization_result(answer, "auth.FirebasePnvSignUp")
     }
 
-    /// pyrofork `parse_authorization`: the account, stored, or the terms of
-    /// service to accept before signing up.
+    /// The account, stored, or the terms of service to accept before signing up.
     fn authorization_result(
         &self,
         answer: enums::auth::Authorization,
@@ -513,10 +487,8 @@ impl Client {
         }
     }
 
-    /// Logs in with a QR code (pyrofork `sign_in_qrcode`): a token to show
-    /// as a QR code ([`LoginToken::url`]; pyrofork prints it on the
-    /// terminal), or the account once a logged-in app scanned it, following
-    /// the account to its data center.
+    /// Logs in with a QR code: a token to show as a QR code, or the account once a logged-in app
+    /// scanned it, following the account to its data center.
     pub async fn sign_in_qrcode(&self) -> Result<QrCodeLogin, ClientError> {
         let answer = self
             .invoke(&functions::auth::ExportLoginToken {
@@ -551,8 +523,7 @@ impl Client {
         )?)))
     }
 
-    /// The sessions logged in to the account (pyrofork
-    /// `get_active_sessions`).
+    /// The sessions logged in to the account.
     pub async fn get_active_sessions(&self) -> Result<ActiveSessions, ClientError> {
         let authorizations = self
             .invoke(&functions::account::GetAuthorizations {})
@@ -560,8 +531,7 @@ impl Client {
         Ok(ActiveSessions::from_raw(&authorizations))
     }
 
-    /// Refuses the login of a website by its web token (pyrofork
-    /// `dismiss_web_token`).
+    /// Refuses the login of a website by its web token.
     pub async fn dismiss_web_token(&self, token: &str) -> Result<bool, ClientError> {
         self.invoke(&functions::auth::CancelWebTokenAuthorization {
             web_auth_token: token.to_string(),
@@ -570,8 +540,8 @@ impl Client {
     }
 }
 
-/// pyrofork `get_oauth_link`: an OAuth link as Telegram takes it, from
-/// `tg:` links (the fragment left out, the first value of each argument).
+/// An OAuth link as Telegram takes it, from `tg:` links (the fragment left out, the first value of
+/// each argument).
 pub(crate) fn oauth_link(url: &str) -> Result<String, ClientError> {
     let link = url.split('#').next().unwrap_or_default();
     let scheme: String = link.chars().take(3).collect();
@@ -626,8 +596,8 @@ fn sent_code(sent: enums::auth::SentCode) -> Result<SentCode, ClientError> {
     }
 }
 
-/// The SRP proof of the two-step verification password with the parameters
-/// of an account.password answer (pyrofork `utils.compute_password_check`).
+/// The SRP proof of the two-step verification password with the parameters of an account.password
+/// answer.
 pub(crate) fn srp_check(
     p: &types::account::Password,
     password: &str,

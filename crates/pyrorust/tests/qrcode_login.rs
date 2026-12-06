@@ -1,6 +1,6 @@
 //! QR code logins, compared byte for byte with every request pyrofork's
 //! sign_in_qrcode makes, with what it gives (the token and the link it
-//! shows) and with what it stores (tests/vectors/gen_qrcode_vectors.py),
+//! shows) and with what it stores,
 //! its move to another data center included.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

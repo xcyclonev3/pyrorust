@@ -1,11 +1,11 @@
-//! Users (pyrofork `types.User`, D180).
+//! Users.
 
 use pyrorust_tl::enums;
 
 use super::chat::community_id;
 use super::{ChatColor, ChatPhoto, EmojiStatus, ProfileColor, ReplyColor, Restriction, Username};
 
-/// When a user was last online (pyrofork `enums.UserStatus`).
+/// When a user was last online.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum UserStatus {
     /// Online now.
@@ -22,7 +22,7 @@ pub enum UserStatus {
     LongAgo,
 }
 
-/// pyrofork `User._parse_status`: (status, last online, next offline).
+/// (status, last online, next offline).
 fn parse_status(
     status: Option<&enums::UserStatus>,
     is_bot: bool,
@@ -79,7 +79,7 @@ pub struct User {
     pub last_name: Option<String>,
     /// Main username: the editable one, else the first other one.
     pub username: Option<String>,
-    /// The other usernames (pyrofork's `None` for none is empty).
+    /// The other usernames.
     pub usernames: Vec<Username>,
     /// IETF language tag.
     pub language_code: Option<String>,
@@ -93,7 +93,7 @@ pub struct User {
     pub last_online_date: Option<i32>,
     /// Unix time the online status expires, for online users.
     pub next_offline_date: Option<i32>,
-    /// Frozen: it has a verification icon (pyrofork's `frozen_icon`).
+    /// Frozen: it has a verification icon.
     pub is_frozen: bool,
     /// Only contacts or Premium users can write to it.
     pub is_contacts_only: bool,
@@ -142,8 +142,8 @@ pub struct User {
 }
 
 impl User {
-    /// The user `id` of `users`, or, when it didn't come along, a user with
-    /// only its id; `None` for a deleted user (pyrofork `User._parse_id`).
+    /// The user `id` of `users`, or, when it didn't come along, a user with only its id; `None` for
+    /// a deleted user.
     pub(crate) fn from_id(
         users: &std::collections::HashMap<i64, enums::User>,
         id: i64,
@@ -157,7 +157,7 @@ impl User {
         }
     }
 
-    /// Parses a raw user (`None` for `userEmpty`, as pyrofork).
+    /// Parses a raw user.
     pub fn from_raw(user: &enums::User) -> Option<User> {
         let enums::User::User(u) = user else {
             return None;
@@ -249,7 +249,7 @@ impl User {
         })
     }
 
-    /// pyrofork `User._parse_user_status`: a user with only an id and status.
+    /// A user with only an id and status.
     pub fn from_status_update(update: &pyrorust_tl::types::UpdateUserStatus) -> User {
         let (status, last_online_date, next_offline_date) =
             parse_status(Some(&update.status), false);

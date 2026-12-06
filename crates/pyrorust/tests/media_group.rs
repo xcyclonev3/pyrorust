@@ -1,6 +1,6 @@
 //! Media groups (pyrofork `get_media_group`, `copy_media_group`,
 //! `forward_media_group`): the requests compared byte for byte with
-//! pyrofork's (tests/vectors/gen_media_group_vectors.py).
+//! pyrofork's.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -76,8 +76,8 @@ fn compared(server: &FakeServer) -> Vec<ReceivedRequest> {
         .collect()
 }
 
-/// Random ids 0; pyrofork's requests with inputUser / inputChannel (D57)
-/// and without an empty quote (D50).
+/// Random ids 0; pyrofork's requests with inputUser / inputChannel
+/// and without an empty quote.
 fn normalized(body: &[u8], pyrofork: bool) -> Vec<u8> {
     let body = if pyrofork {
         input_channel(&input_users(body))

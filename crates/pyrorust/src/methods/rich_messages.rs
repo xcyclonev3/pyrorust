@@ -1,7 +1,5 @@
-//! Sending, editing and reading rich messages (pyrofork
-//! `methods/messages/send_rich_message.py`, `edit_message_rich_message.py`
-//! and `get_full_rich_message.py`; `edit_inline_rich_message` is with the
-//! other inline edits).
+//! Sending, editing and reading rich messages (`edit_inline_rich_message` is with the other inline
+//! edits).
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -16,8 +14,7 @@ use crate::types::{
 use crate::utils::input_peer_id;
 use crate::{Client, ClientError, PeerRef};
 
-/// What [`Client::send_rich_message`] takes besides the message (the
-/// arguments of pyrofork's `send_rich_message`).
+/// What [`Client::send_rich_message`] takes besides the message.
 #[derive(Debug, Clone, Default)]
 pub struct SendRichMessageOptions {
     /// Send silently.
@@ -54,15 +51,14 @@ pub struct SendRichMessageOptions {
     pub reply_markup: Option<ReplyMarkup>,
 }
 
-/// What [`Client::send_rich`] writes: a rich message to send, or a received
-/// one copied (pyrofork's `InputRichMessage` or `RichMessageCopy`).
+/// What [`Client::send_rich`] writes: a rich message to send, or a received one copied.
 pub(crate) enum RichSource<'a> {
     Input(&'a InputRichMessage),
     Copy(RichMessageCopy<'a>),
 }
 
 impl Client {
-    /// Sends a rich message (pyrofork `send_rich_message`).
+    /// Sends a rich message.
     pub async fn send_rich_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -73,7 +69,7 @@ impl Client {
             .await
     }
 
-    /// pyrofork `send_rich_message` with a rich message to send or a copy.
+    /// Sends a rich message, or a copy of one.
     pub(crate) async fn send_rich(
         &self,
         chat: PeerRef,
@@ -184,8 +180,7 @@ impl Client {
         Ok(message)
     }
 
-    /// Replaces a message with a rich message (pyrofork
-    /// `edit_message_rich_message`).
+    /// Replaces a message with a rich message.
     pub async fn edit_message_rich_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -225,8 +220,7 @@ impl Client {
             ))
     }
 
-    /// The whole rich message of a message whose rich message isn't full
-    /// (pyrofork `get_full_rich_message`); `None` without one.
+    /// The whole rich message of a message whose rich message isn't full; `None` without one.
     pub async fn get_full_rich_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -250,8 +244,7 @@ impl Client {
     }
 }
 
-/// What [`Client::send_rich_message_draft`] takes besides the draft
-/// (pyrofork's optional arguments).
+/// What [`Client::send_rich_message_draft`] takes besides the draft.
 #[derive(Debug, Clone, Default)]
 pub struct SendRichMessageDraftOptions {
     /// The forum topic in which the message will be sent.
@@ -262,7 +255,7 @@ pub struct SendRichMessageDraftOptions {
     pub keep_on_stop: bool,
 }
 
-/// pyrofork `get_translation_tone`: none for the neutral tone.
+/// None for the neutral tone.
 fn translation_tone(tone: Option<&str>) -> Result<Option<String>, ClientError> {
     match tone {
         None | Some("" | "neutral") => Ok(None),
@@ -274,9 +267,8 @@ fn translation_tone(tone: Option<&str>) -> Result<Option<String>, ClientError> {
 }
 
 impl Client {
-    /// Sends a draft of a rich message being generated, shown to the user as
-    /// a pending message (pyrofork `send_rich_message_draft`). Drafts with
-    /// the same `draft_id` update the pending message.
+    /// Sends a draft of a rich message being generated, shown to the user as a pending message.
+    /// Drafts with the same `draft_id` update the pending message.
     pub async fn send_rich_message_draft(
         &self,
         chat: impl Into<PeerRef>,
@@ -301,9 +293,8 @@ impl Client {
         .await
     }
 
-    /// Translates a rich message (pyrofork `translate_rich_message`); the
-    /// tone is "formal", "neutral" (the default) or "casual". `None` if
-    /// Telegram gives no translation.
+    /// Translates a rich message; the tone is "formal", "neutral" (the default) or "casual". `None`
+    /// if Telegram gives no translation.
     pub async fn translate_rich_message(
         &self,
         rich_message: &InputRichMessage,
@@ -321,8 +312,7 @@ impl Client {
         .await
     }
 
-    /// Translates the rich message of a message (pyrofork
-    /// `translate_message_rich_message`).
+    /// Translates the rich message of a message.
     pub async fn translate_message_rich_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -341,8 +331,7 @@ impl Client {
         .await
     }
 
-    /// pyrofork `translate_rich_messages`: an empty rich message for an
-    /// empty text.
+    /// An empty rich message for an empty text.
     async fn translate_rich_messages(
         &self,
         request: functions::messages::TranslateRichMessage,
@@ -358,8 +347,7 @@ impl Client {
         }
     }
 
-    /// Writes a rich message from a prompt with AI (pyrofork
-    /// `create_rich_message_with_ai`), in `language_code` if given.
+    /// Writes a rich message from a prompt with AI, in `language_code` if given.
     pub async fn create_rich_message_with_ai(
         &self,
         prompt: &str,
@@ -381,8 +369,7 @@ impl Client {
         .await
     }
 
-    /// Fixes the spelling and grammar of a rich message with AI (pyrofork
-    /// `fix_rich_message_with_ai`).
+    /// Fixes the spelling and grammar of a rich message with AI.
     pub async fn fix_rich_message_with_ai(
         &self,
         rich_message: &InputRichMessage,
@@ -398,7 +385,6 @@ impl Client {
         .await
     }
 
-    /// pyrofork `compose_rich_message`.
     async fn compose_rich_message(
         &self,
         request: functions::messages::ComposeRichMessageWithAI,

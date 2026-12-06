@@ -1,7 +1,4 @@
-//! Stories (pyrofork `Story`, `StorySkipped`, `StoryDeleted`, `StoryViews`,
-//! `StoryForwardHeader`, `MediaArea`, `MediaAreaChannelPost`,
-//! `MediaAreaCoordinates`, `ExportedStoryLink` and `enums.StoryPrivacy`).
-//! What needs Telegram (their users and chats) is read by
+//! Stories. What needs Telegram (their users and chats) is read by
 //! [`crate::Client`]: see `methods/stories.rs`.
 
 use pyrorust_tl::{enums, types};
@@ -9,7 +6,7 @@ use pyrorust_tl::{enums, types};
 use crate::types::{Animation, Audio, Chat, MessageEntity, MessageMediaType, Photo, User, Video};
 use crate::PeerRef;
 
-/// Who can see a story (pyrofork `enums.StoryPrivacy`).
+/// Who can see a story.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum StoryPrivacy {
     /// Everyone.
@@ -25,7 +22,7 @@ pub enum StoryPrivacy {
 }
 
 impl StoryPrivacy {
-    /// The pyrofork name (`PUBLIC`, `CLOSE_FRIENDS`...).
+    /// The name (`PUBLIC`, `CLOSE_FRIENDS`, ...).
     pub fn name(self) -> &'static str {
         match self {
             StoryPrivacy::Public => "PUBLIC",
@@ -37,9 +34,7 @@ impl StoryPrivacy {
     }
 }
 
-/// A story's views (pyrofork `StoryViews`): both `None` for a story without
-/// views. `view_count` is the views' count (pyrofork reads a field the raw
-/// views don't have, D134).
+/// A story's views: both `None` for a story without views. `view_count` is the views' count.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct StoryViews {
     /// How many viewed it.
@@ -49,7 +44,7 @@ pub struct StoryViews {
 }
 
 impl StoryViews {
-    /// pyrofork `StoryViews._parse`.
+    /// Parses a raw `StoryViews`.
     pub fn from_raw(views: Option<&enums::StoryViews>) -> StoryViews {
         match views {
             Some(enums::StoryViews::StoryViews(v)) => StoryViews {
@@ -61,7 +56,7 @@ impl StoryViews {
     }
 }
 
-/// Where a reposted story comes from (pyrofork `StoryForwardHeader`).
+/// Where a reposted story comes from.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct StoryForwardHeader {
     /// The user who posted it.
@@ -76,8 +71,7 @@ pub struct StoryForwardHeader {
     pub is_modified: bool,
 }
 
-/// The place of an area on a story, in percent of the media (pyrofork
-/// `MediaAreaCoordinates`).
+/// The place of an area on a story, in percent of the media.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct MediaAreaCoordinates {
     /// Abscissa of the center.
@@ -93,7 +87,7 @@ pub struct MediaAreaCoordinates {
 }
 
 impl MediaAreaCoordinates {
-    /// pyrofork `MediaAreaCoordinates._parse`.
+    /// Parses a raw `MediaAreaCoordinates`.
     pub fn from_raw(c: &enums::MediaAreaCoordinates) -> MediaAreaCoordinates {
         let enums::MediaAreaCoordinates::MediaAreaCoordinates(c) = c;
         MediaAreaCoordinates {
@@ -106,7 +100,7 @@ impl MediaAreaCoordinates {
     }
 }
 
-/// A channel post shown on a story (pyrofork `MediaAreaChannelPost`).
+/// A channel post shown on a story.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MediaAreaChannelPost {
     /// Where it is.
@@ -117,8 +111,8 @@ pub struct MediaAreaChannelPost {
     pub message_id: i32,
 }
 
-/// An area of a story (pyrofork `MediaArea`): pyrofork reads channel posts
-/// only, other areas are `None` in [`Story::media_areas`].
+/// An area of a story: channel posts are read, other areas are `None` in
+/// [`Story::media_areas`].
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum MediaArea {
@@ -126,7 +120,7 @@ pub enum MediaArea {
     ChannelPost(MediaAreaChannelPost),
 }
 
-/// A story (pyrofork `Story`).
+/// A story.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Story {
     /// Its id.
@@ -167,7 +161,7 @@ pub struct Story {
     pub caption_entities: Option<Vec<MessageEntity>>,
     /// Its views.
     pub views: StoryViews,
-    /// Who can see it (the last rule pyrofork knows).
+    /// Who can see it.
     pub privacy: Option<StoryPrivacy>,
     /// Where it was reposted from.
     pub forward_from: Option<StoryForwardHeader>,
@@ -175,13 +169,13 @@ pub struct Story {
     pub allowed_users: Option<Vec<i64>>,
     /// Users not allowed to see it.
     pub denied_users: Option<Vec<i64>>,
-    /// Its areas (`None` for an area pyrofork doesn't read).
+    /// Its areas.
     pub media_areas: Option<Vec<Option<MediaArea>>>,
     /// Its music.
     pub music: Option<Audio>,
 }
 
-/// A story not sent yet: pyrofork `StorySkipped`.
+/// A story not sent yet.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct StorySkipped {
     /// Its id.
@@ -198,7 +192,7 @@ pub struct StorySkipped {
     pub close_friends: bool,
 }
 
-/// A deleted story: pyrofork `StoryDeleted`.
+/// A deleted story.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct StoryDeleted {
     /// Its id.
@@ -209,8 +203,7 @@ pub struct StoryDeleted {
     pub sender_chat: Option<Chat>,
 }
 
-/// What pyrofork's `Story._parse` gives: a story, or a skipped or deleted
-/// one (D134).
+/// A story, or a skipped or deleted one.
 #[derive(Debug, Clone, PartialEq)]
 pub enum StoryItem {
     /// A story.
@@ -232,10 +225,8 @@ impl StoryItem {
     }
 }
 
-/// The story of a message (pyrofork `MessageStory`, D136): its poster, read
-/// from the message's users and chats (else from Telegram), and its id; for
-/// a user account, the story itself (pyrofork's `Message.story` is then the
-/// story instead).
+/// The story of a message: its poster, read from the message's users and chats (else from
+/// Telegram), and its id; for a user account, the story itself.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct MessageStory {
     /// The user who posted it.
@@ -249,7 +240,7 @@ pub struct MessageStory {
 }
 
 impl MessageStory {
-    /// The part of pyrofork's `MessageStory._parse` that needs no request.
+    /// The story of a message, as far as it needs no request.
     pub(crate) fn from_raw(
         s: &types::MessageMediaStory,
         users: &std::collections::HashMap<i64, enums::User>,
@@ -271,19 +262,19 @@ impl MessageStory {
     }
 }
 
-/// A link to a story (pyrofork `ExportedStoryLink`).
+/// A link to a story.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ExportedStoryLink {
     /// The link.
     pub link: String,
 }
 
-/// pyrofork's `timestamp_to_datetime`: no time for 0.
+/// No time for 0.
 fn time(t: i32) -> Option<i32> {
     (t != 0).then_some(t)
 }
 
-/// The last attribute of each kind wins, as pyrofork's `{type(i): i}`.
+/// The last attribute of each kind wins.
 fn last<'a, T>(
     doc: &'a types::Document,
     pick: impl Fn(&'a enums::DocumentAttribute) -> Option<&'a T>,
@@ -292,9 +283,8 @@ fn last<'a, T>(
 }
 
 impl Story {
-    /// The fields of pyrofork's `Story._parse` that need no requests: the
-    /// rest (its users and chats, forward header and areas) is set by the
-    /// client.
+    /// The fields of a story that need no requests: the rest (its users and
+    /// chats, forward header and areas) is set by the client.
     pub(crate) fn from_item(s: &types::StoryItem) -> Story {
         use enums::DocumentAttribute as A;
         let mut story = Story {
@@ -397,7 +387,7 @@ impl StorySkipped {
 }
 
 impl ExportedStoryLink {
-    /// pyrofork `ExportedStoryLink._parse`.
+    /// Parses a raw `ExportedStoryLink`.
     pub fn from_raw(link: &enums::ExportedStoryLink) -> ExportedStoryLink {
         let enums::ExportedStoryLink::ExportedStoryLink(l) = link;
         ExportedStoryLink {
@@ -406,8 +396,7 @@ impl ExportedStoryLink {
     }
 }
 
-/// Who can see a story to post (pyrofork `enums.StoriesPrivacyRules`,
-/// written by its `StoriesPrivacyRules` type).
+/// Who can see a story to post (written by its `StoriesPrivacyRules` type).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum StoriesPrivacyRules {
     /// Everyone.
@@ -423,7 +412,6 @@ pub enum StoriesPrivacyRules {
 }
 
 impl StoriesPrivacyRules {
-    /// pyrofork `StoriesPrivacyRules.write`.
     pub(crate) fn to_raw(self) -> enums::InputPrivacyRule {
         use enums::InputPrivacyRule as R;
         match self {
@@ -436,11 +424,10 @@ impl StoriesPrivacyRules {
     }
 }
 
-/// A channel post to show on a story (pyrofork
-/// `InputMediaAreaChannelPost`).
+/// A channel post to show on a story.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InputMediaAreaChannelPost {
-    /// Where it is (0 is the official apps' default, as pyrofork).
+    /// Where it is.
     pub coordinates: MediaAreaCoordinates,
     /// The channel.
     pub chat: PeerRef,
@@ -448,7 +435,7 @@ pub struct InputMediaAreaChannelPost {
     pub message_id: i32,
 }
 
-/// An area to show on a story (pyrofork `InputMediaArea`).
+/// An area to show on a story.
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum InputMediaArea {

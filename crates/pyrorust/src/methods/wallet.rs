@@ -1,7 +1,5 @@
-//! The TON wallet (pyrofork `methods/wallet`): its state, transactions,
-//! NFTs and the wallets of users (D138); replacing and backing it up,
-//! transfers and TON Center requests (D139); TON Connect and on-ramp
-//! payments (D140).
+//! The TON wallet: its state, transactions, NFTs and the wallets of users; replacing and backing it
+//! up, transfers and TON Center requests; TON Connect and on-ramp payments.
 
 use std::collections::HashMap;
 
@@ -19,8 +17,7 @@ use crate::types::{
 };
 use crate::{Client, ClientError, PeerRef};
 
-/// The optional arguments of [`Client::create_on_ramp_payment_session`]
-/// (pyrofork's keyword arguments; empty ones are none, as pyrofork's).
+/// The optional arguments of [`Client::create_on_ramp_payment_session`].
 #[derive(Debug, Clone, Default)]
 pub struct CreateOnRampPaymentSessionOptions {
     /// The way to pay.
@@ -41,20 +38,20 @@ pub struct CreateOnRampPaymentSessionOptions {
     pub fail_return_url: Option<String>,
 }
 
-/// pyrofork's `x or None` of a text.
+/// A text, `None` when empty.
 fn given(s: Option<&str>) -> Option<String> {
     s.filter(|s| !s.is_empty()).map(str::to_string)
 }
 
-/// pyrofork's "no limit": `(1 << 31) - 1`.
+/// "No limit": `(1 << 31) - 1`.
 const ALL: usize = (1 << 31) - 1;
 
 fn users_of(users: &[enums::User]) -> HashMap<i64, &enums::User> {
     users.iter().map(|u| (user_id(u), u)).collect()
 }
 
-/// The updates of an answer, as pyrofork reads them: an `Updates` or
-/// `UpdatesCombined`'s, an `UpdateShort`'s one, else none.
+/// The updates of an answer: an `Updates` or `UpdatesCombined`'s, an `UpdateShort`'s one, else
+/// none.
 pub(crate) fn updates_of(answer: enums::Updates) -> (Vec<enums::Update>, Vec<enums::User>) {
     match answer {
         enums::Updates::Updates(u) => (u.updates, u.users),
@@ -65,17 +62,15 @@ pub(crate) fn updates_of(answer: enums::Updates) -> (Vec<enums::Update>, Vec<enu
 }
 
 impl Client {
-    /// The account's TON wallet (pyrofork `get_ton_wallet_state`).
+    /// The account's TON wallet.
     pub async fn get_ton_wallet_state(&self) -> Result<TonWalletState, ClientError> {
         let state = self.invoke(&functions::wallet::GetState {}).await?;
         Ok(TonWalletState::from_raw(&state))
     }
 
-    /// The wallet's transactions, newest first, `limit` of them (0: all;
-    /// pyrofork `get_ton_wallet_transactions`, its generator collected as
-    /// D70) from `offset`, in pages of up to 100 read from the answer's next
-    /// offset until a page is empty or has none; only the received or the
-    /// sent ones with `is_inbound` / `is_outbound`.
+    /// The wallet's transactions, newest first, `limit` of them from `offset`, in pages of up to
+    /// 100 read from the answer's next offset until a page is empty or has none; only the received
+    /// or the sent ones with `is_inbound` / `is_outbound`.
     pub async fn get_ton_wallet_transactions(
         &self,
         limit: usize,
@@ -113,8 +108,7 @@ impl Client {
         }
     }
 
-    /// Transactions by id (pyrofork `get_ton_wallet_transaction`; always a
-    /// list, D138).
+    /// Transactions by id (always a list).
     pub async fn get_ton_wallet_transaction(
         &self,
         transaction_ids: &[&str],
@@ -131,8 +125,7 @@ impl Client {
             .collect())
     }
 
-    /// Transactions by the hash of their message (pyrofork
-    /// `get_ton_wallet_transaction_by_msg_hash`; always a list, D138).
+    /// Transactions by the hash of their message (always a list).
     pub async fn get_ton_wallet_transaction_by_msg_hash(
         &self,
         msg_hashes: &[&str],
@@ -149,9 +142,8 @@ impl Client {
             .collect())
     }
 
-    /// The wallet's NFTs, `limit` of them (0: all; pyrofork
-    /// `get_ton_wallet_nfts`, its generator collected) from `offset`, in
-    /// pages of up to 20 as get_ton_wallet_transactions'.
+    /// The wallet's NFTs, `limit` of them from `offset`, in pages of up to 20 as
+    /// get_ton_wallet_transactions'.
     pub async fn get_ton_wallet_nfts(
         &self,
         limit: usize,
@@ -184,8 +176,7 @@ impl Client {
         }
     }
 
-    /// The TON wallets of users (pyrofork `get_user_ton_wallet_addresses`;
-    /// always a list, D138). A chat that isn't a user is `InvalidArgument`.
+    /// The TON wallets of users (always a list). A chat that isn't a user is `InvalidArgument`.
     pub async fn get_user_ton_wallet_addresses(
         &self,
         users: &[PeerRef],
@@ -208,8 +199,7 @@ impl Client {
             .collect())
     }
 
-    /// The wallet of an address (pyrofork `get_address_ton_wallet`): `None`
-    /// when Telegram knows none.
+    /// The wallet of an address: `None` when Telegram knows none.
     pub async fn get_address_ton_wallet(
         &self,
         address: &str,
@@ -227,8 +217,7 @@ impl Client {
             .map(|a| UserTonWalletAddress::from_raw(a, &users, None)))
     }
 
-    /// Creates a TON wallet for a user who has none (pyrofork
-    /// `create_user_ton_wallet`): its address, of the user asked for when the
+    /// Creates a TON wallet for a user who has none: its address, of the user asked for when the
     /// answer doesn't say; `None` without one.
     pub async fn create_user_ton_wallet(
         &self,
@@ -253,8 +242,7 @@ impl Client {
             .map(|a| UserTonWalletAddress::from_raw(a, &users, asked)))
     }
 
-    /// The data centers that can hold parts of the wallet's backup (pyrofork
-    /// `get_ton_wallet_backup_holder_dcs`).
+    /// The data centers that can hold parts of the wallet's backup.
     pub async fn get_ton_wallet_backup_holder_dcs(
         &self,
     ) -> Result<Vec<TonWalletBackupHolderDc>, ClientError> {
@@ -264,9 +252,8 @@ impl Client {
         Ok(dcs.iter().map(TonWalletBackupHolderDc::from_raw).collect())
     }
 
-    /// The gasless transfers the wallet can make (pyrofork
-    /// `get_ton_wallet_gasless_transfers_info`): the answer's first
-    /// updateWalletGaslessInfo, `None` without one.
+    /// The gasless transfers the wallet can make: the answer's first updateWalletGaslessInfo,
+    /// `None` without one.
     pub async fn get_ton_wallet_gasless_transfers_info(
         &self,
     ) -> Result<Option<TonWalletGaslessTransfersInfo>, ClientError> {
@@ -280,8 +267,7 @@ impl Client {
         }))
     }
 
-    /// What to sign to prove a wallet is the account's (pyrofork
-    /// `get_ton_wallet_ownership_proof_challenge`).
+    /// What to sign to prove a wallet is the account's.
     pub async fn get_ton_wallet_ownership_proof_challenge(
         &self,
     ) -> Result<TonWalletOwnershipProofChallenge, ClientError> {
@@ -291,8 +277,7 @@ impl Client {
         Ok(TonWalletOwnershipProofChallenge::from_raw(&challenge))
     }
 
-    /// Whether the wallet bot holds a balance for the account (pyrofork
-    /// `check_wallet_bot_balance`).
+    /// Whether the wallet bot holds a balance for the account.
     pub async fn check_wallet_bot_balance(&self) -> Result<WalletBotBalance, ClientError> {
         let balance = self
             .invoke(&functions::wallet::GetExistingWaltBalance {})
@@ -300,8 +285,7 @@ impl Client {
         Ok(WalletBotBalance::from_raw(&balance))
     }
 
-    /// The URL of the TON Center streaming API (pyrofork
-    /// `get_ton_center_streaming_api_url`).
+    /// The URL of the TON Center streaming API.
     pub async fn get_ton_center_streaming_api_url(
         &self,
     ) -> Result<TonCenterStreamingApiUrl, ClientError> {
@@ -313,9 +297,8 @@ impl Client {
 }
 
 impl Client {
-    /// The SRP proof of the two-step verification password, as pyrofork's
-    /// `compute_password_check(GetPassword)` when a password is given (an
-    /// empty one is none).
+    /// The SRP proof of the two-step verification password, when one is given (an empty one is
+    /// none).
     async fn wallet_password(
         &self,
         password: Option<&str>,
@@ -326,8 +309,8 @@ impl Client {
         }
     }
 
-    /// Deletes the account's TON wallet (pyrofork `delete_ton_wallet`),
-    /// with the two-step verification password if the account has one.
+    /// Deletes the account's TON wallet, with the two-step verification password if the account has
+    /// one.
     pub async fn delete_ton_wallet(
         &self,
         password: Option<&str>,
@@ -342,8 +325,7 @@ impl Client {
         Ok(TonWalletState::from_raw(&state))
     }
 
-    /// Replaces the account's TON wallet with an imported one (pyrofork
-    /// `replace_ton_wallet`): `proof` proves it is the account's.
+    /// Replaces the account's TON wallet with an imported one: `proof` proves it is the account's.
     pub async fn replace_ton_wallet(
         &self,
         proof: &TonWalletOwnershipProof,
@@ -365,8 +347,8 @@ impl Client {
         Ok(TonWalletState::from_raw(&state))
     }
 
-    /// Backs the wallet's secret phrase up on Telegram, in parts encrypted
-    /// for the holder data centers (pyrofork `enable_ton_wallet_backup`).
+    /// Backs the wallet's secret phrase up on Telegram, in parts encrypted for the holder data
+    /// centers.
     pub async fn enable_ton_wallet_backup(
         &self,
         encrypted_parts: Vec<Vec<u8>>,
@@ -382,8 +364,7 @@ impl Client {
         Ok(TonWalletState::from_raw(&state))
     }
 
-    /// Removes the wallet's backup (pyrofork `disable_ton_wallet_backup`),
-    /// with the two-step verification password if the account has one.
+    /// Removes the wallet's backup, with the two-step verification password if the account has one.
     pub async fn disable_ton_wallet_backup(
         &self,
         password: Option<&str>,
@@ -399,8 +380,7 @@ impl Client {
         Ok(TonWalletState::from_raw(&state))
     }
 
-    /// Removes the wallet's backup, proving the wallet is the account's
-    /// (pyrofork `disable_ton_wallet_backup_with_proof`).
+    /// Removes the wallet's backup, proving the wallet is the account's.
     pub async fn disable_ton_wallet_backup_with_proof(
         &self,
         proof: &TonWalletOwnershipProof,
@@ -415,9 +395,8 @@ impl Client {
         Ok(TonWalletState::from_raw(&state))
     }
 
-    /// Where the parts of the wallet's secret phrase are (pyrofork
-    /// `export_ton_wallet_secret_phrase`), with the two-step verification
-    /// password if the account has one.
+    /// Where the parts of the wallet's secret phrase are, with the two-step verification password
+    /// if the account has one.
     pub async fn export_ton_wallet_secret_phrase(
         &self,
         password: Option<&str>,
@@ -429,9 +408,8 @@ impl Client {
         Ok(TonWalletSecretPhraseParts::from_raw(&parts))
     }
 
-    /// A part of the wallet's secret phrase, encrypted for `public_key`, from
-    /// the data center holding it (pyrofork
-    /// `get_ton_wallet_encrypted_secret_phrase_part`).
+    /// A part of the wallet's secret phrase, encrypted for `public_key`, from the data center
+    /// holding it.
     pub async fn get_ton_wallet_encrypted_secret_phrase_part(
         &self,
         token: &str,
@@ -450,9 +428,8 @@ impl Client {
         Ok(part.data)
     }
 
-    /// Sends a transfer signed by the wallet (pyrofork
-    /// `send_ton_wallet_transfer`), to a user's wallet with `user`: the
-    /// answer's first updateSentWalletTransaction, `None` without one.
+    /// Sends a transfer signed by the wallet, to a user's wallet with `user`: the answer's first
+    /// updateSentWalletTransaction, `None` without one.
     pub async fn send_ton_wallet_transfer(
         &self,
         regular_transfer_data: &[u8],
@@ -483,10 +460,9 @@ impl Client {
         }))
     }
 
-    /// Sends a request to the TON Center API through Telegram (pyrofork
-    /// `send_ton_center_api_request`): a GET with `query`, a POST with
-    /// `payload`, never both (`InvalidArgument`). It runs on the data center
-    /// of web files, read from the config once.
+    /// Sends a request to the TON Center API through Telegram: a GET with `query`, a POST with
+    /// `payload`, never both (`InvalidArgument`). It runs on the data center of web files, read
+    /// from the config once.
     pub async fn send_ton_center_api_request(
         &self,
         endpoint: &str,
@@ -524,8 +500,7 @@ impl Client {
 }
 
 impl Client {
-    /// Creates a TON Connect session with an app (pyrofork
-    /// `create_ton_connect_session`).
+    /// Creates a TON Connect session with an app.
     pub async fn create_ton_connect_session(
         &self,
         dapp_client_id: &str,
@@ -540,7 +515,7 @@ impl Client {
         Ok(TonConnectSession::from_raw(&session))
     }
 
-    /// The account's TON Connect sessions (pyrofork `get_ton_connect_sessions`).
+    /// The account's TON Connect sessions.
     pub async fn get_ton_connect_sessions(&self) -> Result<Vec<TonConnectSession>, ClientError> {
         let enums::wallet::TonConnectSessions::TonConnectSessions(r) = self
             .invoke(&functions::wallet::TonConnectGetSessions {})
@@ -548,8 +523,7 @@ impl Client {
         Ok(r.sessions.iter().map(TonConnectSession::from_raw).collect())
     }
 
-    /// Gives a session the wallet's client id; the challenge to answer
-    /// (pyrofork `set_ton_connect_session_wallet_client_id`).
+    /// Gives a session the wallet's client id; the challenge to answer.
     pub async fn set_ton_connect_session_wallet_client_id(
         &self,
         session_id: i64,
@@ -564,8 +538,7 @@ impl Client {
         Ok(TonConnectChallenge::from_raw(&challenge))
     }
 
-    /// Sends the result of connecting a session (pyrofork
-    /// `send_ton_connect_session_connect_result`).
+    /// Sends the result of connecting a session.
     pub async fn send_ton_connect_session_connect_result(
         &self,
         session_id: i64,
@@ -584,8 +557,7 @@ impl Client {
         .await
     }
 
-    /// The id of a session's next event (pyrofork
-    /// `get_ton_connect_session_next_event_id`).
+    /// The id of a session's next event.
     pub async fn get_ton_connect_session_next_event_id(
         &self,
         session_id: i64,
@@ -596,8 +568,7 @@ impl Client {
         Ok(r.event_id)
     }
 
-    /// The pending requests of a session (pyrofork
-    /// `get_ton_connect_session_pending_requests`).
+    /// The pending requests of a session.
     pub async fn get_ton_connect_session_pending_requests(
         &self,
         session_id: i64,
@@ -611,8 +582,7 @@ impl Client {
         Ok(TonConnectRequests::from_raw(&pending))
     }
 
-    /// The pending requests of an app (pyrofork
-    /// `get_ton_connect_dapp_pending_requests`).
+    /// The pending requests of an app.
     pub async fn get_ton_connect_dapp_pending_requests(
         &self,
         dapp_client_id: &str,
@@ -626,8 +596,7 @@ impl Client {
         Ok(TonConnectRequests::from_raw(&pending))
     }
 
-    /// Claims a request of an app, or rejects it (pyrofork
-    /// `claim_ton_connect_request`).
+    /// Claims a request of an app, or rejects it.
     pub async fn claim_ton_connect_request(
         &self,
         session_id: i64,
@@ -648,7 +617,7 @@ impl Client {
         .await
     }
 
-    /// Answers a request of an app (pyrofork `answer_ton_connect_request`).
+    /// Answers a request of an app.
     pub async fn answer_ton_connect_request(
         &self,
         session_id: i64,
@@ -665,7 +634,7 @@ impl Client {
         .await
     }
 
-    /// Closes a session (pyrofork `disconnect_ton_connect_session`).
+    /// Closes a session.
     pub async fn disconnect_ton_connect_session(
         &self,
         session_id: i64,
@@ -678,8 +647,7 @@ impl Client {
         .await
     }
 
-    /// The providers that sell a cryptocurrency, all without one (pyrofork
-    /// `get_on_ramp_providers`).
+    /// The providers that sell a cryptocurrency, all without one.
     pub async fn get_on_ramp_providers(
         &self,
         cryptocurrency: Option<&str>,
@@ -692,8 +660,7 @@ impl Client {
         Ok(providers.iter().map(OnRampProvider::from_raw).collect())
     }
 
-    /// The currencies a provider takes for a cryptocurrency (pyrofork
-    /// `get_on_ramp_provider_base_currencies`).
+    /// The currencies a provider takes for a cryptocurrency.
     pub async fn get_on_ramp_provider_base_currencies(
         &self,
         provider_id: &str,
@@ -706,8 +673,7 @@ impl Client {
         .await
     }
 
-    /// Whether a cryptocurrency can be bought from a provider (pyrofork
-    /// `get_on_ramp_payment_availability`).
+    /// Whether a cryptocurrency can be bought from a provider.
     pub async fn get_on_ramp_payment_availability(
         &self,
         provider_id: &str,
@@ -724,7 +690,7 @@ impl Client {
         Ok(OnRampPaymentAvailability::from_raw(&availability))
     }
 
-    /// How much can be bought (pyrofork `get_on_ramp_payment_limits`).
+    /// How much can be bought.
     pub async fn get_on_ramp_payment_limits(
         &self,
         provider_id: &str,
@@ -743,8 +709,7 @@ impl Client {
         Ok(OnRampPaymentLimits::from_raw(&limits))
     }
 
-    /// The price of an amount bought or paid (pyrofork
-    /// `get_on_ramp_payment_quote`).
+    /// The price of an amount bought or paid.
     pub async fn get_on_ramp_payment_quote(
         &self,
         provider_id: &str,
@@ -767,8 +732,7 @@ impl Client {
         Ok(OnRampPaymentQuote::from_raw(&quote))
     }
 
-    /// Starts buying a cryptocurrency for `address` (pyrofork
-    /// `create_on_ramp_payment_session`).
+    /// Starts buying a cryptocurrency for `address`.
     pub async fn create_on_ramp_payment_session(
         &self,
         provider_id: &str,

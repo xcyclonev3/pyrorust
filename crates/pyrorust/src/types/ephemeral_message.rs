@@ -1,5 +1,4 @@
-//! Ephemeral messages (pyrofork
-//! `types/messages_and_media/ephemeral_message.py`).
+//! Ephemeral messages.
 
 use std::collections::HashMap;
 
@@ -12,8 +11,7 @@ use crate::types::{
 };
 use crate::utils::peer_id;
 
-/// A message of a chat only one of its members sees (pyrofork
-/// `EphemeralMessage`). Its content is read as a message's is (D84).
+/// A message of a chat only one of its members sees. Its content is read as a message's is.
 #[derive(Debug, Clone, PartialEq)]
 pub struct EphemeralMessage {
     /// Its identifier among the chat's ephemeral messages.
@@ -77,7 +75,7 @@ pub struct EphemeralMessage {
     pub venue: Option<Venue>,
     /// The contact.
     pub contact: Option<Contact>,
-    /// The link preview (D159).
+    /// The link preview.
     pub web_page_preview: Option<Box<WebPagePreview>>,
     /// The rich message.
     pub rich_message: Option<Box<RichMessage>>,
@@ -86,8 +84,7 @@ pub struct EphemeralMessage {
 }
 
 impl EphemeralMessage {
-    /// A deleted ephemeral message: its id and chat (pyrofork's
-    /// `EphemeralMessage(id=..., chat=...)` of deleted messages).
+    /// A deleted ephemeral message: its id and chat.
     pub fn deleted(id: i32, chat: Chat) -> Self {
         EphemeralMessage {
             id,
@@ -126,8 +123,7 @@ impl EphemeralMessage {
         }
     }
 
-    /// pyrofork `EphemeralMessage._parse_chat`: the chat of `peer`, or one
-    /// with only its id and most likely type.
+    /// The chat of `peer`, or one with only its id and most likely type.
     pub fn parse_chat(
         peer: &enums::Peer,
         users: &HashMap<i64, enums::User>,
@@ -143,8 +139,7 @@ impl EphemeralMessage {
         })
     }
 
-    /// pyrofork `EphemeralMessage._parse`: `None` for the templates of
-    /// welcome messages and messages without a chat (as TDLib).
+    /// `None` for the templates of welcome messages and messages without a chat (as TDLib).
     pub fn from_raw(
         message: &enums::EphemeralMessage,
         users: &HashMap<i64, enums::User>,

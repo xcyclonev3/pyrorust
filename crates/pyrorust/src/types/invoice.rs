@@ -1,5 +1,4 @@
-//! Invoices and payment forms (pyrofork `types/payments/labeled_price.py`,
-//! `invoice.py`, `payment_form.py`).
+//! Invoices and payment forms.
 
 use std::collections::HashMap;
 
@@ -7,7 +6,7 @@ use pyrorust_tl::{enums, types};
 
 use crate::types::{Animation, ExtendedMediaPreview, Photo, User, Video};
 
-/// A part of an invoice's price (pyrofork `LabeledPrice`).
+/// A part of an invoice's price.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LabeledPrice {
     /// What it is for.
@@ -35,8 +34,7 @@ impl LabeledPrice {
     }
 }
 
-/// An invoice (pyrofork `Invoice`): what a message invoice or a payment
-/// form asks to pay.
+/// An invoice: what a message invoice or a payment form asks to pay.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Invoice {
     /// The product's name.
@@ -58,7 +56,7 @@ pub struct Invoice {
 }
 
 impl Invoice {
-    /// pyrofork `Invoice._parse` of a message invoice.
+    /// The invoice of a message.
     pub fn from_raw(media: &types::MessageMediaInvoice) -> Invoice {
         Invoice {
             title: media.title.clone(),
@@ -72,8 +70,8 @@ impl Invoice {
         }
     }
 
-    /// The invoice of a payment form: the form's title and description,
-    /// the raw invoice's currency and flags, the sum of its prices (D128).
+    /// The invoice of a payment form: the form's title and description, the raw invoice's currency
+    /// and flags, the sum of its prices.
     fn from_form(title: &str, description: &str, invoice: &enums::Invoice) -> Invoice {
         let enums::Invoice::Invoice(i) = invoice;
         Invoice {
@@ -93,7 +91,7 @@ impl Invoice {
     }
 }
 
-/// A payment form (pyrofork `PaymentForm`), of an invoice message or link.
+/// A payment form, of an invoice message or link.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PaymentForm {
     /// The form's id, which paying names.
@@ -120,7 +118,7 @@ pub struct PaymentForm {
 }
 
 impl PaymentForm {
-    /// pyrofork `PaymentForm._parse`.
+    /// Parses a raw `PaymentForm`.
     pub fn from_raw(form: &enums::payments::PaymentForm) -> PaymentForm {
         use enums::payments::PaymentForm as F;
         let user_map = |list: &[enums::User]| -> HashMap<i64, enums::User> {
@@ -180,8 +178,7 @@ impl PaymentForm {
     }
 }
 
-/// A paid media: bought (pyrofork's photos, videos and animations of
-/// `send_payment_form` and `PaidMedia`), or a preview of it.
+/// A paid media: bought, or a preview of it.
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum ExtendedMedia {
@@ -196,13 +193,12 @@ pub enum ExtendedMedia {
 }
 
 impl ExtendedMedia {
-    /// The photo or video of a bought media, as `send_payment_form` reads
-    /// it: a document without a video attribute or another media is
-    /// `None` (pyrofork: KeyError, or nothing).
+    /// The photo or video of a bought media, as `send_payment_form` reads it: a document without a
+    /// video attribute or another media is `None`.
     pub(crate) fn from_bought(media: &enums::MessageMedia) -> Option<ExtendedMedia> {
         match media {
             enums::MessageMedia::MessageMediaPhoto(p) => {
-                // pyrofork reads no self-destruct timer here.
+                // No self-destruct timer here.
                 let mut photo = Photo::from_raw(p.photo.as_ref()?, None)?;
                 if let Some(enums::Document::Document(video)) = &p.video {
                     photo.live_video = Some(Video::live_from_raw(video, None));
@@ -223,8 +219,7 @@ impl ExtendedMedia {
     }
 }
 
-/// The invoice a payment form is asked for (pyrofork's `chat_id` /
-/// `message_id` / `invoice_link` arguments).
+/// The invoice a payment form is asked for.
 #[derive(Debug, Clone, PartialEq)]
 pub enum InputInvoice {
     /// An invoice message.

@@ -1,6 +1,5 @@
-//! pyrofork's `Cache` (pyrogram/client.py): a bounded map that, when it
-//! grows past its capacity, drops its oldest half (and one more), oldest
-//! meaning least recently inserted. Used for messages.
+//! A bounded map that, when it grows past its capacity, drops its oldest half (and one more),
+//! oldest meaning least recently inserted. Used for messages.
 
 use std::collections::{BTreeMap, HashMap};
 use std::hash::Hash;
@@ -21,9 +20,8 @@ impl<K: Hash + Eq + Clone, V> Cache<K, V> {
         Self::dropping(capacity, capacity / 2 + 1)
     }
 
-    /// An empty cache keeping at most `capacity` entries, dropping the
-    /// oldest `dropped` when it grows past it (pyrofork `Sticker.cache`:
-    /// 250 and 50).
+    /// An empty cache keeping at most `capacity` entries, dropping the oldest `dropped` when it
+    /// grows past it (250 and 50).
     pub fn dropping(capacity: usize, dropped: usize) -> Self {
         Cache {
             capacity,
@@ -59,7 +57,7 @@ impl<K: Hash + Eq + Clone, V> Cache<K, V> {
         }
     }
 
-    /// Removes `key` (pyrofork `store.pop(key, None)`).
+    /// Removes `key`.
     pub fn remove(&mut self, key: &K) -> Option<V> {
         let (stamp, value) = self.entries.remove(key)?;
         self.order.remove(&stamp);

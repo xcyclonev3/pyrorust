@@ -1,6 +1,4 @@
-//! Searches across chats (pyrofork `methods/messages/search_global.py`,
-//! `search_global_count.py`, `search_global_hashtag_messages.py` and
-//! `search_global_hashtag_messages_count.py`).
+//! Searches across chats.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -11,8 +9,7 @@ use crate::types::{Message, MessagesFilter};
 use crate::utils::peer_id;
 use crate::{Client, ClientError, PeerRef};
 
-/// Options of [`Client::search_global`] and [`Client::search_global_count`],
-/// as pyrofork's keyword arguments.
+/// Options of [`Client::search_global`] and [`Client::search_global_count`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SearchGlobalOptions {
     /// The text looked for.
@@ -31,11 +28,10 @@ pub struct SearchGlobalOptions {
     pub community: Option<PeerRef>,
 }
 
-/// pyrofork's `sleep_threshold` of each page of the global searches.
+/// The `sleep_threshold` of each page of the global searches.
 const SEARCH_SLEEP_THRESHOLD: i64 = 60;
 
-/// pyrofork `utils.get_next_search_offsets`: the rate, peer and id of the
-/// page after a page of global search results, with the key that tells
+/// The rate, peer and id of the page after a page of global search results, with the key that tells
 /// when a page comes again.
 struct NextOffsets {
     rate: i32,
@@ -44,14 +40,14 @@ struct NextOffsets {
     key: (Option<i32>, i32, i64, i32),
 }
 
-/// pyrofork's total of a global search: `limit` messages, or all of them.
+/// The total of a global search: `limit` messages, or all of them.
 fn search_total(limit: usize) -> (usize, i32) {
     let total = if limit == 0 { 1 << 31 } else { limit };
     (total, i32::try_from(total.min(100)).unwrap_or(100))
 }
 
 impl Client {
-    /// pyrofork `get_input_community`: the channel of a community.
+    /// The channel of a community.
     async fn input_community(
         &self,
         community: Option<PeerRef>,
@@ -73,10 +69,9 @@ impl Client {
         }
     }
 
-    /// pyrofork `utils.get_next_search_offsets`, from the raw messages of
-    /// the page (a parsed message can lack its chat or date): `None` at
-    /// the end, when the results all came at once (anything but a slice)
-    /// or the page has no message.
+    /// From the raw messages of the page (a parsed message can lack its chat or date): `None` at
+    /// the end, when the results all came at once (anything but a slice) or the page has no
+    /// message.
     async fn next_search_offsets(&self, answer: &enums::messages::Messages) -> Option<NextOffsets> {
         let enums::messages::Messages::MessagesSlice(r) = answer else {
             return None;
@@ -96,11 +91,9 @@ impl Client {
         })
     }
 
-    /// Reads the pages of a global search, from `request(rate, peer, id)`,
-    /// as pyrofork's search_global and search_global_hashtag_messages: the
-    /// messages of each page, then the page after its last message, until
-    /// `total` messages, a page that ends the results or the same page
-    /// again.
+    /// Reads the pages of a global search, from `request(rate, peer, id)` search_global and
+    /// search_global_hashtag_messages: the messages of each page, then the page after its last
+    /// message, until `total` messages, a page that ends the results or the same page again.
     async fn search_pages<R, F>(
         &self,
         total: usize,
@@ -136,9 +129,8 @@ impl Client {
         }
     }
 
-    /// The messages of all chats with a text or of a kind, newest first,
-    /// read by pages of 100 (pyrofork `search_global`, its generator
-    /// collected as D70). Replied messages aren't read.
+    /// The messages of all chats with a text or of a kind, newest first, read by pages of 100.
+    /// Replied messages aren't read.
     pub async fn search_global(
         &self,
         options: SearchGlobalOptions,
@@ -167,10 +159,8 @@ impl Client {
         .await
     }
 
-    /// How many messages a global search finds (pyrofork
-    /// `search_global_count`; `limit` isn't used): the count Telegram
-    /// gives with one message, or the number of messages when it gives them
-    /// all.
+    /// How many messages a global search finds (`limit` isn't used): the count Telegram gives with
+    /// one message, or the number of messages when it gives them all.
     pub async fn search_global_count(
         &self,
         options: SearchGlobalOptions,
@@ -196,10 +186,9 @@ impl Client {
         Ok(messages_count(answer))
     }
 
-    /// The public posts of channels with a hashtag, newest first, read by
-    /// pages of 100 from `offset_id` and `offset_date` (unix time, 0: now)
-    /// (pyrofork `search_global_hashtag_messages`, its generator collected
-    /// as D70; `limit` 0 for all of them).
+    /// The public posts of channels with a hashtag, newest first, read by pages of 100 from
+    /// `offset_id` and `offset_date` (unix time, 0: now) (`limit` 0 for
+    /// all of them).
     pub async fn search_global_hashtag_messages(
         &self,
         hashtag: &str,
@@ -224,8 +213,7 @@ impl Client {
         .await
     }
 
-    /// How many public posts of channels have a hashtag (pyrofork
-    /// `search_global_hashtag_messages_count`).
+    /// How many public posts of channels have a hashtag.
     pub async fn search_global_hashtag_messages_count(
         &self,
         hashtag: &str,

@@ -1,12 +1,11 @@
 //! pq factorisation for the auth key exchange and Telegram's DH prime.
 //!
-//! Port of pyrogram/crypto/prime.py. Unlike the Python version, a prime (or
-//! otherwise unfactorable) `pq` sent by a hostile server is rejected instead
-//! of looping forever, and every loop is bounded.
+//! A prime (or otherwise unfactorable) `pq` sent by a hostile server is rejected instead of looping
+//! forever, and every loop is bounded.
 
 use crate::error::CryptoError;
 
-/// Telegram's 2048-bit DH prime (`prime.CURRENT_DH_PRIME` in pyrofork), big-endian.
+/// Telegram's 2048-bit DH prime, big-endian.
 pub const CURRENT_DH_PRIME: [u8; 256] = [
     0xc7, 0x1c, 0xae, 0xb9, 0xc6, 0xb1, 0xc9, 0x04, 0x8e, 0x6c, 0x52, 0x2f, 0x70, 0xf1, 0x3f, 0x73,
     0x98, 0x0d, 0x40, 0x23, 0x8e, 0x3e, 0x21, 0xc1, 0x49, 0x34, 0xd0, 0x37, 0x56, 0x3d, 0x93, 0x0f,
@@ -59,8 +58,8 @@ pub fn decompose(pq: u64) -> Result<u64, CryptoError> {
     Err(invalid)
 }
 
-/// Factors the `pq` of `resPQ` into `(p, q)` with `p < q`, both 32-bit,
-/// as pyrofork's auth flow does (`sorted((g, pq // g))`, `to_bytes(4)`).
+/// Factors the `pq` of `resPQ` into `(p, q)` with `p < q`, both 32-bit, as the auth key exchange
+/// sends them.
 pub fn split_pq(pq: u64) -> Result<(u32, u32), CryptoError> {
     let g = decompose(pq)?;
     let (p, q) = (g.min(pq / g), g.max(pq / g));
@@ -169,8 +168,7 @@ fn is_prime(n: u64) -> bool {
     true
 }
 
-/// Small deterministic PRNG for the rho constants (no security role; pyrofork
-/// uses `random.randint` here).
+/// Small deterministic PRNG for the rho constants.
 struct SplitMix64(u64);
 
 impl SplitMix64 {
@@ -187,8 +185,8 @@ impl SplitMix64 {
 mod tests {
     use super::*;
 
-    /// pyrofork draws `m` from `[1, pq - 1]`, so it can be close to
-    /// `u64::MAX`; advancing Brent's inner counter by it must not overflow.
+    /// `m` is drawn from `[1, pq - 1]`, so it can be close to `u64::MAX`; advancing Brent's
+    /// inner counter by it must not overflow.
     #[test]
     fn brent_survives_a_huge_step_size() {
         let n = 0x17ED_4894_1A08_F981; // 0x494C553B * 0x53911073

@@ -1,5 +1,4 @@
-//! Chat folders (pyrofork `types.Folder`, `types.ExportedFolderLink` and
-//! `enums.FolderColor`).
+//! Chat folders.
 
 use std::collections::HashMap;
 
@@ -9,7 +8,7 @@ use crate::types::{Chat, MessageEntity};
 use crate::utils::input_peer_id;
 use crate::{Client, ClientError, PeerRef};
 
-/// The color of a folder's tag (pyrofork `enums.FolderColor`).
+/// The color of a folder's tag.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum FolderColor {
     /// No color.
@@ -32,8 +31,7 @@ pub enum FolderColor {
 }
 
 impl FolderColor {
-    /// The color of Telegram's value; no color for one newer than this
-    /// version, as pyrofork.
+    /// The color of Telegram's value; no color for one newer than this version.
     pub fn from_value(value: Option<i32>) -> FolderColor {
         match value {
             Some(0) => FolderColor::Red,
@@ -62,8 +60,7 @@ impl FolderColor {
     }
 }
 
-/// A chat folder of the account (pyrofork `Folder`). The chat kinds and
-/// exclusions are false for a shared folder, where pyrofork gives `None`.
+/// A chat folder of the account. The chat kinds and exclusions are false for a shared folder.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Folder {
     /// The folder id.
@@ -102,8 +99,7 @@ pub struct Folder {
     pub has_my_invites: bool,
 }
 
-/// pyrofork `folder_chat`: the chat of a folder's peer, Saved Messages
-/// included, if it came along.
+/// The chat of a folder's peer, Saved Messages included, if it came along.
 fn folder_chat(
     peer: &enums::InputPeer,
     me: Option<i64>,
@@ -131,9 +127,8 @@ fn folder_chat(
 }
 
 impl Folder {
-    /// pyrofork `Folder._parse`, with the users and chats of its peers;
-    /// `None` for the folder of all chats. `me` is the account's id, for
-    /// Saved Messages.
+    /// With the users and chats of its peers; `None` for the folder of all chats. `me` is the
+    /// account's id, for Saved Messages.
     pub fn from_raw(
         filter: &enums::DialogFilter,
         me: Option<i64>,
@@ -206,15 +201,14 @@ impl Folder {
         chats.iter().map(|c| PeerRef::Id(c.id)).collect()
     }
 
-    /// Deletes the folder (pyrofork `Folder.delete`).
+    /// Deletes the folder.
     pub async fn delete(&self, client: &Client) -> Result<bool, ClientError> {
         client.delete_folder(self.id).await
     }
 
-    /// Changes the folder (pyrofork `Folder.update`): what `update` leaves
-    /// out stays as it is. As pyrofork, the excluded and pinned chats are
-    /// kept only when the included chats are too; given included chats
-    /// replace all three lists.
+    /// Changes the folder: what `update` leaves out stays as it is. The excluded and
+    /// pinned chats are kept only when the included chats are too; given included chats replace all
+    /// three lists.
     pub async fn update(&self, client: &Client, update: FolderUpdate) -> Result<bool, ClientError> {
         let mut included = update.included_chats;
         let mut excluded = update.excluded_chats;
@@ -255,7 +249,7 @@ impl Folder {
         client.update_folder(self.id, &title, options).await
     }
 
-    /// Adds a chat to the folder (pyrofork `Folder.include_chat`).
+    /// Adds a chat to the folder.
     pub async fn include_chat(
         &self,
         client: &Client,
@@ -275,7 +269,7 @@ impl Folder {
         .await
     }
 
-    /// Excludes a chat from the folder (pyrofork `Folder.exclude_chat`).
+    /// Excludes a chat from the folder.
     pub async fn exclude_chat(
         &self,
         client: &Client,
@@ -295,7 +289,7 @@ impl Folder {
         .await
     }
 
-    /// Changes the color of the folder's tag (pyrofork `Folder.update_color`).
+    /// Changes the color of the folder's tag.
     pub async fn update_color(
         &self,
         client: &Client,
@@ -311,7 +305,7 @@ impl Folder {
         .await
     }
 
-    /// Pins a chat in the folder, including it (pyrofork `Folder.pin_chat`).
+    /// Pins a chat in the folder, including it.
     pub async fn pin_chat(
         &self,
         client: &Client,
@@ -334,7 +328,7 @@ impl Folder {
         .await
     }
 
-    /// Takes a chat out of the folder's lists (pyrofork `Folder.remove_chat`).
+    /// Takes a chat out of the folder's lists.
     pub async fn remove_chat(
         &self,
         client: &Client,
@@ -361,7 +355,7 @@ impl Folder {
         .await
     }
 
-    /// An invite link to the folder (pyrofork `Folder.export_link`).
+    /// An invite link to the folder.
     pub async fn export_link(
         &self,
         client: &Client,
@@ -370,8 +364,7 @@ impl Folder {
     }
 }
 
-/// What [`Folder::update`] changes (the arguments of pyrofork's
-/// `Folder.update`): empty lists, `None` and false keep the folder's.
+/// What [`Folder::update`] changes: empty lists, `None` and false keep the folder's.
 #[derive(Debug, Clone, Default)]
 pub struct FolderUpdate {
     /// The chats it includes.
@@ -404,7 +397,7 @@ pub struct FolderUpdate {
     pub color: Option<FolderColor>,
 }
 
-/// An invite link to a folder (pyrofork `ExportedFolderLink`).
+/// An invite link to a folder.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExportedFolderLink {
     /// The link.
@@ -414,8 +407,7 @@ pub struct ExportedFolderLink {
 }
 
 impl ExportedFolderLink {
-    /// The link of chatlists.exportedChatlistInvite (pyrofork looks for it
-    /// on the wrong object and gives `None`, D77).
+    /// The link of chatlists.exportedChatlistInvite.
     pub fn from_raw(r: &enums::chatlists::ExportedChatlistInvite) -> ExportedFolderLink {
         let enums::chatlists::ExportedChatlistInvite::ExportedChatlistInvite(r) = r;
         let enums::ExportedChatlistInvite::ExportedChatlistInvite(invite) = &r.invite;

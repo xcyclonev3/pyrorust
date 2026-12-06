@@ -1,5 +1,4 @@
-//! Link previews and the other qualities of a video (pyrofork `WebPage`,
-//! `WebPageEmpty`, `WebPagePreview` and `AlternativeVideo`, D159).
+//! Link previews and the other qualities of a video.
 
 use pyrorust_tl::{enums, types};
 
@@ -7,10 +6,10 @@ use super::media::{document_file_name, DocumentInfo};
 use crate::file_id::FileType;
 use crate::types::{Animation, Audio, Document, Photo, Video};
 
-/// A link preview (pyrofork `WebPage`).
+/// A link preview.
 #[derive(Debug, Clone, PartialEq)]
 pub struct WebPage {
-    /// Its id (pyrofork's `str` of it).
+    /// Its id.
     pub id: String,
     /// The full URL.
     pub url: String,
@@ -51,7 +50,7 @@ pub struct WebPage {
 }
 
 impl WebPage {
-    /// pyrofork `WebPage._parse`.
+    /// Parses a raw `WebPage`.
     pub fn from_raw(page: &types::WebPage) -> WebPage {
         use enums::DocumentAttribute as D;
         let (mut audio, mut document, mut animation, mut video) = (None, None, None, None);
@@ -66,7 +65,7 @@ impl WebPage {
                 D::DocumentAttributeAudio(a) => Some(a.as_ref()),
                 _ => None,
             });
-            // pyrofork's order: audio (a voice note too), animation, video, file.
+            // In this order: audio (a voice note too), animation, video, file.
             if let Some(a) = audio_attribute {
                 audio = Some(Audio::from_document(doc, a, file_name));
             } else if last(&|a| matches!(a, D::DocumentAttributeAnimated)).is_some() {
@@ -96,7 +95,7 @@ impl WebPage {
             embed_height: page.embed_height,
             duration: page.duration,
             author: page.author.clone(),
-            // pyrofork: the last AI compose tone attribute.
+            // The last AI compose tone attribute.
             custom_emoji_id: page
                 .attributes
                 .iter()
@@ -109,16 +108,16 @@ impl WebPage {
     }
 }
 
-/// A link preview that is not ready (pyrofork `WebPageEmpty`).
+/// A link preview that is not ready.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WebPageEmpty {
-    /// Its id (pyrofork's `str` of it).
+    /// Its id.
     pub id: String,
     /// The URL.
     pub url: Option<String>,
 }
 
-/// The page of a link preview (pyrofork's `WebPage | WebPageEmpty`).
+/// The page of a link preview.
 #[derive(Debug, Clone, PartialEq)]
 pub enum AnyWebPage {
     /// A preview.
@@ -127,7 +126,7 @@ pub enum AnyWebPage {
     Empty(WebPageEmpty),
 }
 
-/// The link preview of a message (pyrofork `WebPagePreview`).
+/// The link preview of a message.
 #[derive(Debug, Clone, PartialEq)]
 pub struct WebPagePreview {
     /// The page.
@@ -145,8 +144,7 @@ pub struct WebPagePreview {
 }
 
 impl WebPagePreview {
-    /// pyrofork `WebPagePreview._parse`: `None` for a pending or unchanged page,
-    /// which pyrofork doesn't show either.
+    /// `None` for a pending or unchanged page.
     pub fn from_raw(media: &types::MessageMediaWebPage, invert_media: bool) -> Option<Self> {
         let webpage = match &media.webpage {
             enums::WebPage::WebPage(p) => AnyWebPage::WebPage(Box::new(WebPage::from_raw(p))),
@@ -167,7 +165,7 @@ impl WebPagePreview {
     }
 }
 
-/// Another quality of a video (pyrofork `AlternativeVideo`).
+/// Another quality of a video.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AlternativeVideo {
     /// Ids, type, size, date, thumbnails.
@@ -187,8 +185,7 @@ pub struct AlternativeVideo {
 }
 
 impl AlternativeVideo {
-    /// pyrofork's alternative videos of a video message: the documents with a
-    /// video attribute.
+    /// The alternative videos of a video message: the documents with a video attribute.
     pub fn from_alt_documents(documents: &[enums::Document]) -> Vec<AlternativeVideo> {
         documents
             .iter()

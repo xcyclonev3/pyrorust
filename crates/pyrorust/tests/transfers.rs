@@ -446,7 +446,7 @@ async fn parts_are_handed_out_in_order() {
 }
 
 /// test_download_error_on_a_part: the parts before are handed out, then the
-/// error (pyrofork logs FILE_REFERENCE_EXPIRED and stops quietly, D48).
+/// error (pyrofork logs FILE_REFERENCE_EXPIRED and stops quietly).
 #[tokio::test]
 async fn an_error_on_a_part_ends_the_download() {
     let full = data(7 * CHUNK + 123);

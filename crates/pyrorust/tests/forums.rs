@@ -1,5 +1,5 @@
 //! The forum methods, compared byte for byte with every request pyrofork
-//! makes and with what it gives or raises (tests/vectors/gen_forum_vectors.py).
+//! makes and with what it gives or raises.
 //! The fake server gives pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

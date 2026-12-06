@@ -1,6 +1,5 @@
-//! pyrofork session strings: url-safe base64 (no padding) of
-//! `>BI?256sQ?` = dc_id, api_id, test_mode, auth_key, user_id, is_bot
-//! (271 bytes). The two older formats without api_id (`>B?256sI?`, 351
+//! Session strings: url-safe base64 (no padding) of `>BI?256sQ?` = dc_id, api_id, test_mode,
+//! auth_key, user_id, is_bot (271 bytes). The two older formats without api_id (`>B?256sI?`, 351
 //! characters, and `>B?256sQ?`, 356 characters) are read too.
 
 use crate::StorageError;
@@ -91,7 +90,7 @@ pub fn export_session_string(data: &SessionData) -> Result<String, StorageError>
     Ok(encode(&bytes))
 }
 
-/// Decodes a session string in any of pyrofork's three formats.
+/// Decodes a session string in any of its three formats.
 pub fn parse_session_string(text: &str) -> Result<SessionData, StorageError> {
     let old = text.len() == 351 || text.len() == 356;
     let bytes = decode(text)?;

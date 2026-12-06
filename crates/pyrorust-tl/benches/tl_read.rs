@@ -1,5 +1,5 @@
-//! Reading pyrofork's benchmark samples (benchmarks/tl_samples.py, dumped by
-//! gen_tl_samples.py): an update, 100 and 1000 channel messages.
+//! Reading pyrofork's benchmark samples (benchmarks/tl_samples.py): an update, 100 and 1000 channel
+//! messages.
 //!
 //! Run: `cargo bench -p pyrorust-tl --bench tl_read`
 

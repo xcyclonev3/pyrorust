@@ -1,4 +1,4 @@
-//! Peer id helpers (port of the peer parts of pyrogram/utils.py).
+//! Peer id helpers.
 
 use std::sync::LazyLock;
 
@@ -25,7 +25,7 @@ pub enum PeerType {
     Channel,
 }
 
-/// pyrofork `get_peer_type`; `None` for an invalid id.
+/// `None` for an invalid id.
 pub fn get_peer_type(peer_id: i64) -> Option<PeerType> {
     if peer_id < 0 {
         if MIN_CHAT_ID <= peer_id {
@@ -40,13 +40,13 @@ pub fn get_peer_type(peer_id: i64) -> Option<PeerType> {
     None
 }
 
-/// pyrofork `get_channel_id` (works both ways). Ids no channel has, which
-/// Python's integers hold, wrap instead of panicking.
+/// A channel's peer id from its id, or its id from its peer id. Ids no channel has
+/// wrap instead of panicking.
 pub fn get_channel_id(peer_id: i64) -> i64 {
     MAX_CHANNEL_ID.wrapping_sub(peer_id)
 }
 
-/// pyrofork `get_peer_id` of a `Peer`.
+/// The Bot API id of a `Peer`.
 pub fn peer_id(peer: &enums::Peer) -> i64 {
     match peer {
         enums::Peer::PeerUser(p) => p.user_id,
@@ -55,7 +55,7 @@ pub fn peer_id(peer: &enums::Peer) -> i64 {
     }
 }
 
-/// pyrofork `get_peer_id` of an `InputPeer` (`None` for self/empty/from-message peers).
+/// The Bot API id of an `InputPeer` (`None` for self/empty/from-message peers).
 pub fn input_peer_id(peer: &enums::InputPeer) -> Option<i64> {
     match peer {
         enums::InputPeer::InputPeerUser(p) => Some(p.user_id),
@@ -65,8 +65,7 @@ pub fn input_peer_id(peer: &enums::InputPeer) -> Option<i64> {
     }
 }
 
-/// The InputChannel of a channel's InputPeer (pyrofork sends the InputPeer
-/// itself where the schema wants an InputChannel).
+/// The InputChannel of a channel's InputPeer.
 pub(crate) fn input_channel(peer: &enums::InputPeer) -> Option<enums::InputChannel> {
     use pyrorust_tl::types;
     match peer {
@@ -89,8 +88,7 @@ pub(crate) fn input_channel(peer: &enums::InputPeer) -> Option<enums::InputChann
     }
 }
 
-/// The InputUser of a user's InputPeer (pyrofork sends the InputPeer itself
-/// where the schema wants an InputUser).
+/// The InputUser of a user's InputPeer.
 pub(crate) fn input_user(peer: &enums::InputPeer) -> Option<enums::InputUser> {
     use pyrorust_tl::types;
     match peer {
@@ -168,8 +166,8 @@ static URL_RE: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap()
 });
 
-/// pyrofork `get_first_url`: the first http(s) address of a text, after
-/// the HTML parser's trimming of leading and closing tags.
+/// The first http(s) address of a text, after the HTML parser's trimming of leading and closing
+/// tags.
 pub fn get_first_url(text: &str) -> Option<String> {
     let text = crate::parser::utils::strip_closing_tags(&crate::parser::html::strip_leading(text));
     URL_RE
@@ -263,7 +261,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn peer_types_follow_pyrofork() {
+    fn peer_types() {
         assert_eq!(get_peer_type(7), Some(PeerType::User));
         assert_eq!(get_peer_type(-123), Some(PeerType::Chat));
         assert_eq!(get_peer_type(-1000000000123), Some(PeerType::Channel));

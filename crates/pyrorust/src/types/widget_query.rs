@@ -1,6 +1,5 @@
-//! Queries of widgets (pyrofork `types/widgets`): a widget asking its bot
-//! for data, to sign data with the user's TON wallet or about a sent
-//! transaction (D142).
+//! Queries of widgets: a widget asking its bot for data, to sign data with the user's TON wallet or
+//! about a sent transaction.
 
 use std::collections::HashMap;
 
@@ -9,7 +8,7 @@ use pyrorust_tl::{enums, types};
 use crate::types::{pack_inline_message_id, Chat, TonWalletCard, User};
 use crate::{Client, ClientError};
 
-/// The TON wallet of the user of a widget query (pyrofork `WidgetQueryWallet`).
+/// The TON wallet of the user of a widget query.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct WidgetQueryWallet {
     /// Its address.
@@ -23,7 +22,7 @@ pub struct WidgetQueryWallet {
 }
 
 impl WidgetQueryWallet {
-    /// pyrofork `WidgetQueryWallet._parse`.
+    /// Parses a raw `UserWallet`.
     pub fn from_raw(wallet: &enums::UserWallet) -> WidgetQueryWallet {
         let enums::UserWallet::UserWallet(w) = wallet;
         WidgetQueryWallet {
@@ -38,15 +37,14 @@ impl WidgetQueryWallet {
     }
 }
 
-/// A widget asks for data (pyrofork `WidgetQueryTypeData`).
+/// A widget asks for data.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct WidgetQueryTypeData {
     /// The card of the user's TON wallet, when the widget asked for it.
     pub wallet_card: Option<TonWalletCard>,
 }
 
-/// A widget asks to sign data with the user's wallet (pyrofork
-/// `WidgetQueryTypeSignData`).
+/// A widget asks to sign data with the user's wallet.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct WidgetQueryTypeSignData {
     /// The wallet.
@@ -55,8 +53,7 @@ pub struct WidgetQueryTypeSignData {
     pub sign_data: String,
 }
 
-/// A widget tells about a transaction sent from the user's wallet (pyrofork
-/// `WidgetQueryTypeSentTransaction`).
+/// A widget tells about a transaction sent from the user's wallet.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct WidgetQueryTypeSentTransaction {
     /// The wallet.
@@ -65,7 +62,7 @@ pub struct WidgetQueryTypeSentTransaction {
     pub msg_hash: String,
 }
 
-/// What a widget asks (pyrofork `WidgetQueryType` and its subclasses).
+/// What a widget asks.
 #[derive(Debug, Clone, PartialEq)]
 pub enum WidgetQueryType {
     /// Data.
@@ -83,7 +80,7 @@ impl Default for WidgetQueryType {
 }
 
 impl WidgetQueryType {
-    /// pyrofork `WidgetQueryType._parse`: the wallet card only for data.
+    /// The wallet card only for data.
     pub fn from_raw(
         query_type: &enums::WidgetQueryType,
         wallet_card: Option<&enums::wallet::Card>,
@@ -111,18 +108,18 @@ impl WidgetQueryType {
     }
 }
 
-/// A query of a widget of a message, for its bot (pyrofork `WidgetQuery`).
+/// A query of a widget of a message, for its bot.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct WidgetQuery {
-    /// Its id, for [`Client::answer_widget_query`] (pyrofork: a string).
+    /// Its id, for [`Client::answer_widget_query`] (a string).
     pub id: i64,
     /// Who uses the widget.
     pub from_user: Option<User>,
-    /// Identifies the chat of the message (pyrofork: a string).
+    /// Identifies the chat of the message (a string).
     pub chat_instance: i64,
     /// What it asks.
     pub r#type: WidgetQueryType,
-    /// Its data (pyrofork: text when it is UTF-8; see [`Self::data_str`]).
+    /// Its data (text when it is UTF-8; see [`Self::data_str`]).
     pub data: Vec<u8>,
     /// The chat of the message, for messages the bot sent.
     pub chat: Option<Chat>,
@@ -137,8 +134,8 @@ pub struct WidgetQuery {
 }
 
 impl WidgetQuery {
-    /// pyrofork `WidgetQuery._parse` of updateBotWidgetQuery: the chat of
-    /// the message, or one with only its id when it didn't come.
+    /// The query of updateBotWidgetQuery: the chat of the message, or one with
+    /// only its id when it didn't come.
     pub fn from_raw(
         update: &types::UpdateBotWidgetQuery,
         users: &HashMap<i64, enums::User>,
@@ -161,7 +158,7 @@ impl WidgetQuery {
         }
     }
 
-    /// pyrofork `WidgetQuery._parse` of updateInlineBotWidgetQuery.
+    /// The query of updateInlineBotWidgetQuery.
     pub fn from_inline(
         update: &types::UpdateInlineBotWidgetQuery,
         users: &HashMap<i64, enums::User>,
@@ -180,34 +177,34 @@ impl WidgetQuery {
         }
     }
 
-    /// The data as text, when it is UTF-8 (pyrofork decodes it when it can).
+    /// The data as text, when it is UTF-8.
     pub fn data_str(&self) -> Option<&str> {
         std::str::from_utf8(&self.data).ok()
     }
 
-    /// Answers the query (pyrofork `WidgetQuery.answer`).
+    /// Answers the query.
     pub async fn answer(&self, client: &Client, data: Option<&str>) -> Result<bool, ClientError> {
         client.answer_widget_query(self.id, data).await
     }
 }
 
-/// A query of a shared widget, for its bot (pyrofork `SharedWidgetQuery`).
+/// A query of a shared widget, for its bot.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SharedWidgetQuery {
-    /// Its id, for [`Client::answer_widget_query`] (pyrofork: a string).
+    /// Its id, for [`Client::answer_widget_query`] (a string).
     pub id: i64,
     /// Who uses the widget.
     pub from_user: Option<User>,
     /// What it asks.
     pub r#type: WidgetQueryType,
-    /// Its data (pyrofork: text when it is UTF-8; see [`Self::data_str`]).
+    /// Its data (text when it is UTF-8; see [`Self::data_str`]).
     pub data: Vec<u8>,
     /// The widget's id.
     pub widget_id: i64,
 }
 
 impl SharedWidgetQuery {
-    /// pyrofork `SharedWidgetQuery._parse` of updateBotWidgetCopyQuery.
+    /// The query of updateBotWidgetCopyQuery.
     pub fn from_raw(
         update: &types::UpdateBotWidgetCopyQuery,
         users: &HashMap<i64, enums::User>,
@@ -221,12 +218,12 @@ impl SharedWidgetQuery {
         }
     }
 
-    /// The data as text, when it is UTF-8 (pyrofork decodes it when it can).
+    /// The data as text, when it is UTF-8.
     pub fn data_str(&self) -> Option<&str> {
         std::str::from_utf8(&self.data).ok()
     }
 
-    /// Answers the query (pyrofork `SharedWidgetQuery.answer`).
+    /// Answers the query.
     pub async fn answer(&self, client: &Client, data: Option<&str>) -> Result<bool, ClientError> {
         client.answer_widget_query(self.id, data).await
     }

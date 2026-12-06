@@ -1,5 +1,4 @@
-//! Games (pyrofork `types/messages_and_media/game.py` and
-//! `types/bots_and_keyboards/game_high_score.py`).
+//! Games.
 
 use std::collections::HashMap;
 
@@ -7,7 +6,7 @@ use pyrorust_tl::{enums, types};
 
 use crate::types::{Animation, Photo, User};
 
-/// A game (pyrofork `Game`).
+/// A game.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Game {
     /// Its id.
@@ -25,12 +24,12 @@ pub struct Game {
 }
 
 impl Game {
-    /// pyrofork `Game._parse`.
+    /// Parses a raw `MessageMediaGame`.
     pub fn from_raw(media: &types::MessageMediaGame) -> Self {
         let enums::Game::Game(g) = &media.game;
         let animation = match &g.document {
             Some(enums::Document::Document(doc)) => {
-                // pyrofork's dict of the attributes: the last of each kind.
+                // The last attribute of each kind.
                 let mut video = None;
                 let mut file_name = None;
                 for attribute in &doc.attributes {
@@ -57,7 +56,7 @@ impl Game {
     }
 }
 
-/// A score of a game's high score table (pyrofork `GameHighScore`).
+/// A score of a game's high score table.
 #[derive(Debug, Clone, PartialEq)]
 pub struct GameHighScore {
     /// The player (a user with only its id when it didn't come along).
@@ -69,7 +68,7 @@ pub struct GameHighScore {
 }
 
 impl GameHighScore {
-    /// pyrofork `GameHighScore._parse`.
+    /// Parses a raw `HighScore`.
     pub fn from_raw(score: &enums::HighScore, users: &HashMap<i64, enums::User>) -> Self {
         let enums::HighScore::HighScore(s) = score;
         let user = match users.get(&s.user_id) {

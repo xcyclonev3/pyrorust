@@ -1,4 +1,4 @@
-//! Telegram data center addresses (port of pyrogram/session/internals/data_center.py).
+//! Telegram data center addresses.
 
 const TEST: [(i32, &str); 3] = [
     (1, "149.154.175.10"),

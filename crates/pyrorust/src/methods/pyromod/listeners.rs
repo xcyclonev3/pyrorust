@@ -1,12 +1,9 @@
-//! pyromod's listeners: `listen`, `ask`, `register_next_step_handler`,
-//! stopping and finding them (pyrofork `methods/pyromod`), and the
-//! listener part of pyrofork's message and callback query handlers.
+//! Pyromod's listeners: `listen`, `ask`, `register_next_step_handler`, stopping and finding them,
+//! and the listener part of the message and callback query handlers.
 //!
-//! A listener waits for the next message or callback query its identifier
-//! and filter match. Only updates a handler of the same kind sees reach the
-//! listeners, as in pyrofork: the most specific listener that matches gets
-//! the update instead of the handler's callback, and the later groups don't
-//! see it.
+//! A listener waits for the next message or callback query its identifier and filter match. Only
+//! updates a handler of the same kind sees reach the listeners: the most specific listener that
+//! matches gets the update instead of the handler's callback, and the later groups don't see it.
 
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
@@ -26,19 +23,18 @@ use crate::{Client, ClientError, PeerRef, SendOptions};
 
 type BoxFuture<T> = std::pin::Pin<Box<dyn std::future::Future<Output = T> + Send>>;
 
-/// pyrofork's `PyromodConfig.unallowed_click_alert_text`.
+/// The default [`PyromodConfig::unallowed_click_alert_text`](crate::PyromodConfig::unallowed_click_alert_text).
 pub const UNALLOWED_CLICK_ALERT_TEXT: &str = "[pyromod] You're not expected to click this button.";
 
 /// Called when a `listen` times out, with its identifier, its listener and
 /// the timeout; `listen` then returns `Ok(None)`.
 pub type TimeoutHandler =
     Arc<dyn Fn(Identifier, ListenerInfo, Duration) -> BoxFuture<()> + Send + Sync>;
-/// Called when a waiting `listen` is stopped (with no identifier, as in
-/// pyrofork, and its listener); the `listen` then goes on waiting.
+/// Called when a waiting `listen` is stopped; the `listen` then goes on waiting.
 pub type StoppedHandler =
     Arc<dyn Fn(Option<Identifier>, ListenerInfo) -> BoxFuture<()> + Send + Sync>;
 
-/// How the listeners of a client end (pyrofork's global `PyromodConfig`).
+/// How the listeners of a client end.
 #[derive(Clone)]
 pub struct PyromodConfig {
     /// Called when a `listen` times out.
@@ -83,12 +79,11 @@ impl std::fmt::Debug for PyromodConfig {
     }
 }
 
-/// What a listener listens to, and how long it waits (the arguments of
-/// pyrofork's `listen` but the filter and listener type).
+/// What a listener listens to, and how long it waits.
 #[derive(Debug, Clone, Default)]
 pub struct ListenOptions {
-    /// The chats, users (pyrofork `user_id`), messages and inline messages
-    /// to listen to; a field left `None` matches any.
+    /// The chats, users, messages and inline messages to listen to; a field left `None` matches
+    /// any.
     pub identifier: Identifier,
     /// How long to wait (`None`: as long as it takes; `listen` and `ask`).
     pub timeout: Option<Duration>,
@@ -96,8 +91,7 @@ pub struct ListenOptions {
     pub unallowed_click_alert: ClickAlert,
 }
 
-/// The answer to [`Client::ask`] and the question (pyrofork sets the
-/// question as the answer's `sent_message`).
+/// The answer to [`Client::ask`] and the question.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Asked<T> {
     /// The answer.
@@ -106,8 +100,7 @@ pub struct Asked<T> {
     pub sent_message: Option<Message>,
 }
 
-/// Removes the listener of a `listen` when it ends, however it ends
-/// (pyrofork's done callback).
+/// Removes the listener of a `listen` when it ends, however it ends.
 struct ListenerGuard<'a, T: Listenable> {
     client: &'a Client,
     listener: &'a Listener<T>,
@@ -130,8 +123,7 @@ impl Client {
             .clone()
     }
 
-    /// Sets the client's pyromod configuration (pyrofork sets the fields of
-    /// its global `PyromodConfig`).
+    /// Sets the client's pyromod configuration.
     pub fn set_pyromod_config(&self, config: PyromodConfig) {
         *self
             .inner
@@ -165,12 +157,10 @@ impl Client {
         }
     }
 
-    /// The next message (`T` = [`Message`]) or callback query (`T` =
-    /// [`CallbackQuery`]) that matches the identifier of `options` and
-    /// passes `filter` (pyrofork `listen`). After the timeout: the
-    /// configuration's timeout handler and `Ok(None)`, or
-    /// [`ClientError::ListenerTimeout`] (see [`PyromodConfig`]); stopped:
-    /// [`ClientError::ListenerStopped`].
+    /// The next message (`T` = [`Message`]) or callback query (`T` = [`CallbackQuery`]) that
+    /// matches the identifier of `options` and passes `filter`. After the timeout: the
+    /// configuration's timeout handler and `Ok(None)`, or [`ClientError::ListenerTimeout`] (see
+    /// [`PyromodConfig`]); stopped: [`ClientError::ListenerStopped`].
     pub async fn listen<T: Listenable>(
         &self,
         filter: Option<Filter<T>>,
@@ -213,10 +203,8 @@ impl Client {
         }
     }
 
-    /// Sends `text` to `chat` (unless it is empty), then listens as
-    /// [`Client::listen`] (pyrofork `ask`). The listener listens to `chat`,
-    /// or to the chats of `options` when it has some (pyrofork's list of
-    /// chats, of which the first is asked).
+    /// Sends `text` to `chat` (unless it is empty), then listens as [`Client::listen`]. The
+    /// listener listens to `chat`, or to the chats of `options` when it has some.
     pub async fn ask<T: Listenable>(
         &self,
         chat: impl Into<PeerRef>,
@@ -240,9 +228,8 @@ impl Client {
         }))
     }
 
-    /// Calls `callback` with the next update that matches the identifier of
-    /// `options` and passes `filter`, instead of the handler that gets it
-    /// (pyrofork `register_next_step_handler`; the timeout is unused).
+    /// Calls `callback` with the next update that matches the identifier of `options` and passes
+    /// `filter`, instead of the handler that gets it (the timeout is unused).
     pub fn register_next_step_handler<T, F, Fut>(
         &self,
         callback: F,
@@ -260,8 +247,7 @@ impl Client {
         listener
     }
 
-    /// Removes a listener (pyrofork `remove_listener`): whoever waits for it
-    /// goes on waiting.
+    /// Removes a listener: whoever waits for it goes on waiting.
     pub fn remove_listener<T: Listenable>(&self, listener: &Listener<T>) {
         let mut listeners = lock(T::listeners(self));
         if let Some(at) = listeners.iter().position(|l| l == listener) {
@@ -269,9 +255,8 @@ impl Client {
         }
     }
 
-    /// Removes a listener and, if a `listen` waits for it, calls the stopped
-    /// handler or ends the `listen` with [`ClientError::ListenerStopped`]
-    /// (pyrofork `stop_listener`; see [`PyromodConfig`]).
+    /// Removes a listener and, if a `listen` waits for it, calls the stopped handler or ends the
+    /// `listen` with [`ClientError::ListenerStopped`] (see [`PyromodConfig`]).
     pub async fn stop_listener<T: Listenable>(&self, listener: &Listener<T>) {
         self.remove_listener(listener);
         if !listener.is_waiting() {
@@ -285,15 +270,14 @@ impl Client {
         }
     }
 
-    /// Stops the listeners `pattern` matches (pyrofork `stop_listening`).
+    /// Stops the listeners `pattern` matches.
     pub async fn stop_listening<T: Listenable>(&self, pattern: &Identifier) {
         for listener in self.get_many_listeners_matching_with_identifier_pattern::<T>(pattern) {
             self.stop_listener(&listener).await;
         }
     }
 
-    /// The most specific listener (the first of them) that matches the
-    /// identifier of an update (pyrofork `get_listener_matching_with_data`).
+    /// The most specific listener (the first of them) that matches the identifier of an update.
     pub fn get_listener_matching_with_data<T: Listenable>(
         &self,
         data: &Identifier,
@@ -301,8 +285,7 @@ impl Client {
         most_specific(self.get_many_listeners_matching_with_data(data))
     }
 
-    /// The most specific listener (the first of them) `pattern` matches
-    /// (pyrofork `get_listener_matching_with_identifier_pattern`).
+    /// The most specific listener (the first of them) `pattern` matches.
     pub fn get_listener_matching_with_identifier_pattern<T: Listenable>(
         &self,
         pattern: &Identifier,
@@ -310,8 +293,7 @@ impl Client {
         most_specific(self.get_many_listeners_matching_with_identifier_pattern(pattern))
     }
 
-    /// The listeners that match the identifier of an update, in the order
-    /// they were added (pyrofork `get_many_listeners_matching_with_data`).
+    /// The listeners that match the identifier of an update, in the order they were added.
     pub fn get_many_listeners_matching_with_data<T: Listenable>(
         &self,
         data: &Identifier,
@@ -323,8 +305,7 @@ impl Client {
             .collect()
     }
 
-    /// The listeners `pattern` matches, in the order they were added
-    /// (pyrofork `get_many_listeners_matching_with_identifier_pattern`).
+    /// The listeners `pattern` matches, in the order they were added.
     pub fn get_many_listeners_matching_with_identifier_pattern<T: Listenable>(
         &self,
         pattern: &Identifier,
@@ -336,8 +317,7 @@ impl Client {
             .collect()
     }
 
-    /// The listener of an update, and whether its filter passes (pyrofork's
-    /// `check_if_has_matching_listener`).
+    /// The listener of an update, and whether its filter passes.
     pub(crate) fn listener_of<T: Listenable>(
         &self,
         data: &Identifier,
@@ -348,8 +328,7 @@ impl Client {
         Some((listener, passes))
     }
 
-    /// The alert of a listener to a press its filter refuses, if any
-    /// (pyrofork `CallbackQueryHandler.check`).
+    /// The alert of a listener to a press its filter refuses, if any.
     pub(crate) fn unallowed_click_alert(
         &self,
         listener: &Listener<CallbackQuery>,
@@ -365,8 +344,8 @@ impl Client {
         }
     }
 
-    /// Answers a press with the alert of the listener that refused it; the
-    /// next handler of the group gets it (pyrofork: the handler doesn't match).
+    /// Answers a press with the alert of the listener that refused it; the next handler of the
+    /// group gets it (the handler doesn't match).
     pub(crate) async fn answer_unallowed_click(
         &self,
         query_id: i64,
@@ -382,8 +361,7 @@ impl Client {
         Err(HandlerError::ContinuePropagation)
     }
 
-    /// Gives the update to the listener that matched it (pyrofork
-    /// `resolve_future_or_callback`): later groups don't see it.
+    /// Gives the update to the listener that matched it: later groups don't see it.
     pub(crate) async fn resolve_listener<T: Listenable>(
         &self,
         listener: Listener<T>,
@@ -419,9 +397,8 @@ fn most_specific<T>(listeners: Vec<Listener<T>>) -> Option<Listener<T>> {
 }
 
 impl Message {
-    /// The next press of a button of this message (pyrofork
-    /// `Message.wait_for_click`): by one of `from_user_id` when given,
-    /// passing `filter`; the presses the filter refuses get `alert`.
+    /// The next press of a button of this message: by one of `from_user_id` when given, passing
+    /// `filter`; the presses the filter refuses get `alert`.
     pub async fn wait_for_click(
         &self,
         client: &Client,
@@ -449,7 +426,7 @@ impl Message {
 }
 
 impl Chat {
-    /// [`Client::listen`] to this chat (pyrofork `Chat.listen`).
+    /// [`Client::listen`] to this chat.
     pub async fn listen<T: Listenable>(
         &self,
         client: &Client,
@@ -460,7 +437,7 @@ impl Chat {
         client.listen(filter, options).await
     }
 
-    /// [`Client::ask`] this chat (pyrofork `Chat.ask`).
+    /// [`Client::ask`] this chat.
     pub async fn ask<T: Listenable>(
         &self,
         client: &Client,
@@ -473,8 +450,7 @@ impl Chat {
         client.ask(self.id, text, filter, options, send).await
     }
 
-    /// [`Client::stop_listening`] in this chat (pyrofork
-    /// `Chat.stop_listening`).
+    /// [`Client::stop_listening`] in this chat.
     pub async fn stop_listening<T: Listenable>(&self, client: &Client, pattern: &Identifier) {
         let pattern = Identifier {
             chat_id: Some(vec![PeerRef::Id(self.id)]),
@@ -485,7 +461,7 @@ impl Chat {
 }
 
 impl User {
-    /// [`Client::listen`] to this user (pyrofork `User.listen`).
+    /// [`Client::listen`] to this user.
     pub async fn listen<T: Listenable>(
         &self,
         client: &Client,
@@ -496,8 +472,7 @@ impl User {
         client.listen(filter, options).await
     }
 
-    /// [`Client::ask`] this user, in the chat with them (pyrofork
-    /// `User.ask`).
+    /// [`Client::ask`] this user, in the chat with them.
     pub async fn ask<T: Listenable>(
         &self,
         client: &Client,
@@ -511,8 +486,7 @@ impl User {
         client.ask(self.id, text, filter, options, send).await
     }
 
-    /// [`Client::stop_listening`] of this user (pyrofork
-    /// `User.stop_listening`).
+    /// [`Client::stop_listening`] of this user.
     pub async fn stop_listening<T: Listenable>(&self, client: &Client, pattern: &Identifier) {
         let pattern = Identifier {
             from_user_id: Some(vec![PeerRef::Id(self.id)]),

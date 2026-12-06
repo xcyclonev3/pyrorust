@@ -1,6 +1,5 @@
 //! The wallet updates, the wallet service messages and the wallet card of a
-//! chat, compared field by field with pyrofork's
-//! (tests/vectors/gen_wallet_update_vectors.py): the updates as its
+//! chat, compared field by field with pyrofork's: the updates as its
 //! dispatcher parses them, with their handler.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

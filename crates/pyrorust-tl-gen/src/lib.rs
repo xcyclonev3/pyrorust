@@ -7,9 +7,8 @@
 //! The code refers to the runtime of the `pyrorust-tl` crate through
 //! `crate::` paths, so it is meant to be `include!`d there.
 //!
-//! Every boxed type also implements `crate::Peers`: the users and chats a
-//! value carries in its `users` / `chats` fields, and in an `updates` field
-//! of type `Updates` (what pyrofork's `invoke` caches after each request).
+//! Every boxed type also implements `crate::Peers`: the users and chats a value carries in its
+//! `users` / `chats` fields, and in an `updates` field of type `Updates`.
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
@@ -50,8 +49,8 @@ const KEYWORDS: &[&str] = &[
     "virtual", "yield", "try", "gen",
 ];
 
-/// Field name in Rust: keywords become raw identifiers; `self` becomes `is_self`
-/// (as in pyrofork), since it cannot be a raw identifier.
+/// Field name in Rust: keywords become raw identifiers; `self` becomes `is_self`, since it cannot
+/// be a raw identifier.
 fn field_name(name: &str) -> String {
     match name {
         "self" => "is_self".to_string(),
@@ -488,8 +487,8 @@ impl Gen {
     }
 }
 
-/// Definitions pyrofork handles by hand (`pyrogram/raw/core`) are skipped:
-/// those using the untyped `Object` (rpc_result).
+/// Definitions handled by hand (`pyrorust_tl::core`) are skipped: those using the untyped
+/// `Object` (rpc_result).
 fn is_generated(def: &Definition) -> bool {
     !def.params.iter().any(|p| matches!(&p.ty, ParamType::Normal { ty, .. } if ty.name == "Object" && ty.namespace.is_empty()))
 }

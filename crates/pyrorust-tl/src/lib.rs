@@ -1,14 +1,13 @@
 //! Generated Telegram API (TL) types and functions.
 //!
-//! The schema in `tl/` (copied from pyrofork, layer [`LAYER`]) is turned
-//! into Rust by `build.rs` with pyrorust-tl-gen:
+//! The schema in `tl/` is turned into Rust by `build.rs` with pyrorust-tl-gen:
 //!
 //! - [`types`]: one struct per constructor (`types::InputPeerUser`),
 //! - [`enums`]: one enum per boxed type (`enums::InputPeer`), a variant per constructor,
 //! - [`functions`]: one struct per RPC function, implementing [`RemoteCall`].
 //!
-//! [`core`] holds what pyrofork writes by hand in `pyrogram/raw/core`
-//! (`message`, `msg_container`, `gzip_packed`, `rpc_result`, `future_salts`).
+//! [`core`] holds the objects read and written by hand (`message`, `msg_container`,
+//! `gzip_packed`, `rpc_result`, `future_salts`).
 //!
 //! Deserialisation never panics on malformed input: truncated data, unknown
 //! constructors, negative lengths and excessive nesting are [`DeserializeError`]s.
@@ -39,10 +38,9 @@ impl<R: RemoteCall + ?Sized> RemoteCall for &R {
     type Return = R::Return;
 }
 
-/// The users and chats a value carries: its `users` and `chats` fields, and
-/// those of an `updates` field of type `Updates` (pyrofork's `invoke` caches
-/// them after every request). Vectors and primitives carry none, as in
-/// pyrofork (`users.getUsers` results are cached by the methods using them).
+/// The users and chats a value carries: its `users` and `chats` fields, and those of an `updates`
+/// field of type `Updates`. Vectors and primitives carry none (`users.getUsers` results are cached
+/// by the methods using them).
 pub trait Peers {
     /// Appends the users and chats of `self`.
     fn collect_peers<'a>(

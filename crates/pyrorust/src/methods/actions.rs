@@ -1,5 +1,4 @@
-//! What the account shows it is doing in a chat, and its reactions
-//! (pyrofork `methods/messages/send_chat_action.py` and `send_reaction.py`).
+//! What the account shows it is doing in a chat, and its reactions.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -7,8 +6,7 @@ use crate::methods::chat_members::{chats_by_id, users_by_id};
 use crate::types::{ChatAction, MessageReactions, ReactionEmoji};
 use crate::{Client, ClientError, PeerRef};
 
-/// Options of [`Client::send_chat_action`], as pyrofork's keyword
-/// arguments.
+/// Options of [`Client::send_chat_action`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SendChatActionOptions {
     /// The thread or forum topic the action is shown in.
@@ -19,12 +17,11 @@ pub struct SendChatActionOptions {
     pub emoji: Option<String>,
     /// The message with the emoji (TriggerEmojiAnimation).
     pub emoji_message_id: Option<i32>,
-    /// The JSON of the interaction (TriggerEmojiAnimation): required, see
-    /// D103.
+    /// The JSON of the interaction (TriggerEmojiAnimation): required for it.
     pub emoji_message_interaction: Option<String>,
 }
 
-/// Options of [`Client::send_reaction`], as pyrofork's keyword arguments.
+/// Options of [`Client::send_reaction`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SendReactionOptions {
     /// The message reacted to.
@@ -40,10 +37,9 @@ pub struct SendReactionOptions {
 }
 
 impl Client {
-    /// Shows what the account is doing in a chat (pyrofork
-    /// `send_chat_action`): uploads and history imports with a progress of
-    /// 0, the emoji animations with their emoji (and message), else
-    /// `InvalidArgument` before any request.
+    /// Shows what the account is doing in a chat: uploads and history imports with a progress of 0,
+    /// the emoji animations with their emoji (and message), else `InvalidArgument` before any
+    /// request.
     pub async fn send_chat_action(
         &self,
         chat: impl Into<PeerRef>,
@@ -82,7 +78,7 @@ impl Client {
                 };
                 let Some(data) = options.emoji_message_interaction else {
                     return Err(ClientError::InvalidArgument(
-                        "emoji_message_interaction is required (D103)",
+                        "emoji_message_interaction is required",
                     ));
                 };
                 types::SendMessageEmojiInteraction {
@@ -105,10 +101,9 @@ impl Client {
         self.invoke_through(business, &request, None).await
     }
 
-    /// Reacts to a message or, without one, a story (pyrofork
-    /// `send_reaction`): the message's reactions from the answer's
-    /// updateMessageReactions (`None` without one, and for stories);
-    /// `InvalidArgument` before any request with neither.
+    /// Reacts to a message or, without one, a story: the message's reactions from the answer's
+    /// updateMessageReactions (`None` without one, and for stories); `InvalidArgument` before any
+    /// request with neither.
     pub async fn send_reaction(
         &self,
         chat: impl Into<PeerRef>,
@@ -160,8 +155,7 @@ impl Client {
         Ok(None)
     }
 
-    /// Deletes the reactions of a sender to a message (pyrofork
-    /// `delete_message_reactions_from_sender`); true also when it had none
+    /// Deletes the reactions of a sender to a message; true also when it had none
     /// (MESSAGE_NOT_MODIFIED, as TDLib).
     pub async fn delete_message_reactions_from_sender(
         &self,
@@ -181,8 +175,7 @@ impl Client {
         }
     }
 
-    /// Deletes the recent reactions of a sender in a chat (pyrofork
-    /// `delete_all_recent_message_reactions_from_sender`).
+    /// Deletes the recent reactions of a sender in a chat.
     pub async fn delete_all_recent_message_reactions_from_sender(
         &self,
         chat: impl Into<PeerRef>,

@@ -1,5 +1,4 @@
-//! Star gifts (pyrofork `types/payments/gift.py`, `gift_attribute.py` and
-//! `enums/gift_attribute_type.py`, `gift_attribute_rarity_type.py`).
+//! Star gifts.
 
 use std::collections::HashMap;
 
@@ -8,12 +7,12 @@ use pyrorust_tl::{enums, types};
 use crate::types::{Chat, MessageEntity, Sticker, User};
 use crate::utils::raw_peer_id;
 
-/// What a gift attribute is (pyrofork `GiftAttributeType`).
+/// What a gift attribute is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GiftAttributeType {
     /// The gift's model.
     Model,
-    /// The pattern of its background (pyrofork `SYMBOL`).
+    /// The pattern of its background.
     Symbol,
     /// Its background.
     Backdrop,
@@ -21,7 +20,7 @@ pub enum GiftAttributeType {
     OriginalDetails,
 }
 
-/// How rare a gift attribute is (pyrofork `GiftAttributeRarityType`).
+/// How rare a gift attribute is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GiftAttributeRarityType {
     /// In per mille: [`GiftAttribute::rarity`].
@@ -49,7 +48,7 @@ impl GiftAttributeRarityType {
     }
 }
 
-/// An attribute of an upgraded gift (pyrofork `GiftAttribute`).
+/// An attribute of an upgraded gift.
 #[derive(Debug, Clone, PartialEq)]
 pub struct GiftAttribute {
     /// What it is.
@@ -85,7 +84,7 @@ pub struct GiftAttribute {
     pub is_crafted: Option<bool>,
 }
 
-/// pyrofork `utils.parse_text_with_entities`: an empty text is none.
+/// An empty text is none.
 fn text(message: Option<&enums::TextWithEntities>) -> (Option<String>, Vec<MessageEntity>) {
     match message {
         Some(enums::TextWithEntities::TextWithEntities(t)) => (
@@ -108,7 +107,7 @@ fn user_of(peer: Option<&enums::Peer>, users: &HashMap<i64, enums::User>) -> Opt
 }
 
 impl GiftAttribute {
-    /// pyrofork `GiftAttribute._parse`.
+    /// Parses a raw `StarGiftAttribute`.
     pub fn from_raw(attr: &enums::StarGiftAttribute, users: &HashMap<i64, enums::User>) -> Self {
         use enums::StarGiftAttribute as A;
         let mut out = GiftAttribute {
@@ -168,9 +167,7 @@ impl GiftAttribute {
     }
 }
 
-/// A star gift (pyrofork `Gift`): a gift for sale, an upgraded (unique)
-/// gift, or a gift a chat received. What pyrofork leaves as `None` is
-/// `None` here too.
+/// A star gift: a gift for sale, an upgraded (unique) gift, or a gift a chat received.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Gift {
     /// The gift's id (an upgraded gift's own id).
@@ -233,8 +230,7 @@ pub struct Gift {
     pub is_limited: Option<bool>,
     /// The giver's name is hidden.
     pub is_name_hidden: Option<bool>,
-    /// Shown on the profile (pyrofork: `False` for a hidden gift, else
-    /// `None`).
+    /// Shown on the profile (`False` for a hidden gift, else `None`).
     pub is_saved: Option<bool>,
     /// Sold out.
     pub is_sold_out: Option<bool>,
@@ -265,7 +261,7 @@ fn date(d: Option<i32>) -> Option<i32> {
 }
 
 impl Gift {
-    /// pyrofork `Gift._parse`: a regular or an upgraded gift.
+    /// A regular or an upgraded gift.
     pub fn from_raw(
         gift: &enums::StarGift,
         users: &HashMap<i64, enums::User>,
@@ -277,7 +273,7 @@ impl Gift {
         }
     }
 
-    /// pyrofork `Gift._parse_regular`.
+    /// A regular gift for sale.
     pub fn from_regular(gift: &types::StarGift) -> Gift {
         Gift {
             id: gift.id,
@@ -297,8 +293,7 @@ impl Gift {
         }
     }
 
-    /// pyrofork `Gift._parse_unique`: the owner is the user, else the chat,
-    /// of the owner's id.
+    /// The owner is the user, else the chat, of the owner's id.
     pub fn from_unique(
         gift: &types::StarGiftUnique,
         users: &HashMap<i64, enums::User>,
@@ -336,7 +331,7 @@ impl Gift {
         }
     }
 
-    /// pyrofork `Gift._parse_saved`: a gift a chat received.
+    /// A gift a chat received.
     pub fn from_saved(
         saved: &types::SavedStarGift,
         users: &HashMap<i64, enums::User>,
@@ -360,7 +355,7 @@ impl Gift {
         gift
     }
 
-    /// The gift's link (upgraded gifts; pyrofork `Gift.link`).
+    /// The gift's link.
     pub fn link(&self) -> Option<String> {
         self.name
             .as_deref()

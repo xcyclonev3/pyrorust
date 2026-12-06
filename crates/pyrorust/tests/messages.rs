@@ -1,5 +1,5 @@
 //! Message parsing against pyrofork's Message._parse (vectors:
-//! tests/vectors/pyrofork_messages.jsonl.gz, made by gen_message_vectors.py):
+//! tests/vectors/pyrofork_messages.jsonl.gz):
 //! every media and service constructor of the schema, documents of each kind,
 //! and messages with the optional fields set.
 
@@ -79,7 +79,7 @@ fn thumbs(list: &[pyrorust::types::Thumbnail]) -> Option<Value> {
     })
 }
 
-/// The media object as gen_message_vectors.py writes it (None fields left out).
+/// The media object as the vectors have it (None fields left out).
 fn media_object(m: &Message) -> Value {
     use serde_json::{json, Map};
     let mut o = Map::new();
@@ -210,7 +210,7 @@ fn same(a: &Value, b: &Value) -> bool {
     }
 }
 
-/// Deliberate differences from pyrofork, by case (D42).
+/// Deliberate differences from pyrofork, by case.
 fn expected_difference(case: &str) -> Option<(&'static str, Value)> {
     match case {
         // pyrofork assigns INVOICE to the wrong variable and reports no media.

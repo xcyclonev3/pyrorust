@@ -1,5 +1,4 @@
-//! Throughput of the AES-256 modes; compare with
-//! `tests/vectors/bench_tgcrypto.py` (same sizes, tgcrypto-pyrofork).
+//! Throughput of the AES-256 modes, at the sizes tgcrypto's benchmarks use.
 //!
 //! Run: `cargo bench -p pyrorust-crypto --bench aes_modes`
 

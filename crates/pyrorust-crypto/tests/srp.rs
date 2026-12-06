@@ -1,5 +1,5 @@
 //! The 2FA password check against pyrofork's compute_password_check
-//! (vectors: tests/vectors/pyrofork_srp.txt, made by gen_srp_vectors.py).
+//! (vectors: tests/vectors/pyrofork_srp.txt).
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 

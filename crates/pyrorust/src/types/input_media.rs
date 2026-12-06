@@ -1,22 +1,19 @@
-//! Media to send in an album or to put in an edited message (port of pyrofork
-//! `pyrogram/types/input_media`: InputMedia, InputMediaPhoto, InputMediaVideo,
-//! InputMediaAnimation, InputMediaAudio and InputMediaDocument).
+//! Media to send in an album or to put in an edited message.
 //!
-//! Each type has pyrofork's fields and defaults: build one with `new` and set
-//! the other fields with struct update syntax,
-//! `InputMediaVideo { width: 640, ..InputMediaVideo::new(file) }`.
+//! Each type has its fields and defaults: build one with `new` and set the other fields with
+//! struct update syntax, `InputMediaVideo { width: 640, ..InputMediaVideo::new(file) }`.
 
 use crate::methods::media::InputFile;
 use crate::parser::ParseMode;
 use crate::types::MessageEntity;
 
-/// A photo of an album or an edited message (pyrofork `InputMediaPhoto`).
+/// A photo of an album or an edited message.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InputMediaPhoto {
     /// The photo.
     pub media: InputFile,
-    /// Caption: `None` keeps the current caption of an edited message;
-    /// pyrofork's default, `""`, removes it.
+    /// Caption: `None` keeps the current caption of an edited message; the default, `""`,
+    /// removes it.
     pub caption: Option<String>,
     /// Parse mode of the caption (the client's when `None`).
     pub parse_mode: Option<ParseMode>,
@@ -29,7 +26,7 @@ pub struct InputMediaPhoto {
 }
 
 impl InputMediaPhoto {
-    /// A photo with pyrofork's defaults.
+    /// A photo with the defaults.
     pub fn new(media: InputFile) -> Self {
         InputMediaPhoto {
             media,
@@ -42,7 +39,7 @@ impl InputMediaPhoto {
     }
 }
 
-/// A video of an album or an edited message (pyrofork `InputMediaVideo`).
+/// A video of an album or an edited message.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InputMediaVideo {
     /// The video.
@@ -63,14 +60,14 @@ pub struct InputMediaVideo {
     pub duration: f64,
     /// File name of an upload (the path's or the bytes' name by default).
     pub file_name: Option<String>,
-    /// Can be streamed (pyrofork's default: yes).
+    /// Can be streamed.
     pub supports_streaming: bool,
     /// Hide the video under a spoiler.
     pub has_spoiler: bool,
 }
 
 impl InputMediaVideo {
-    /// A video with pyrofork's defaults.
+    /// A video with the defaults.
     pub fn new(media: InputFile) -> Self {
         InputMediaVideo {
             media,
@@ -88,8 +85,7 @@ impl InputMediaVideo {
     }
 }
 
-/// An animation (GIF or silent video) of an album or an edited message
-/// (pyrofork `InputMediaAnimation`).
+/// An animation (GIF or silent video) of an album or an edited message.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InputMediaAnimation {
     /// The animation.
@@ -113,7 +109,7 @@ pub struct InputMediaAnimation {
 }
 
 impl InputMediaAnimation {
-    /// An animation with pyrofork's defaults.
+    /// An animation with the defaults.
     pub fn new(media: InputFile) -> Self {
         InputMediaAnimation {
             media,
@@ -129,7 +125,7 @@ impl InputMediaAnimation {
     }
 }
 
-/// A music file of an album or an edited message (pyrofork `InputMediaAudio`).
+/// A music file of an album or an edited message.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InputMediaAudio {
     /// The audio.
@@ -144,16 +140,16 @@ pub struct InputMediaAudio {
     pub caption_entities: Option<Vec<MessageEntity>>,
     /// Duration in seconds.
     pub duration: i32,
-    /// Performer (pyrofork's default: empty).
+    /// Performer.
     pub performer: String,
-    /// Title (pyrofork's default: empty).
+    /// Title.
     pub title: String,
     /// File name of an upload (the path's or the bytes' name by default).
     pub file_name: Option<String>,
 }
 
 impl InputMediaAudio {
-    /// An audio with pyrofork's defaults.
+    /// An audio with the defaults.
     pub fn new(media: InputFile) -> Self {
         InputMediaAudio {
             media,
@@ -169,8 +165,7 @@ impl InputMediaAudio {
     }
 }
 
-/// A general file of an album or an edited message (pyrofork
-/// `InputMediaDocument`).
+/// A general file of an album or an edited message.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InputMediaDocument {
     /// The file.
@@ -188,7 +183,7 @@ pub struct InputMediaDocument {
 }
 
 impl InputMediaDocument {
-    /// A document with pyrofork's defaults.
+    /// A document with the defaults.
     pub fn new(media: InputFile) -> Self {
         InputMediaDocument {
             media,
@@ -201,7 +196,7 @@ impl InputMediaDocument {
     }
 }
 
-/// Any media of an album or an edited message (pyrofork `InputMedia`).
+/// Any media of an album or an edited message.
 #[derive(Debug, Clone, PartialEq)]
 pub enum InputMedia {
     /// A photo.

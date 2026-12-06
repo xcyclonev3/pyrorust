@@ -1,9 +1,8 @@
-//! pyrofork `Message`'s reply methods (D172): `reply_text` (alias
-//! `reply`), `reply_animation`, `reply_audio`, `reply_cached_media`,
-//! `reply_chat_action`, `reply_contact`, `reply_document`, `reply_game`,
-//! `reply_inline_bot_result`, `reply_location`, `reply_media_group`,
-//! `reply_photo`, `reply_poll`, `reply_sticker`, `reply_venue`,
-//! `reply_video`, `reply_video_note`, `reply_voice` and `reply_web_page`.
+//! The reply methods of `Message`: `reply_text` (alias `reply`), `reply_animation`,
+//! `reply_audio`, `reply_cached_media`, `reply_chat_action`, `reply_contact`, `reply_document`,
+//! `reply_game`, `reply_inline_bot_result`, `reply_location`, `reply_media_group`, `reply_photo`,
+//! `reply_poll`, `reply_sticker`, `reply_venue`, `reply_video`, `reply_video_note`, `reply_voice`
+//! and `reply_web_page`.
 
 use crate::methods::bots::{SendGameOptions, SendInlineBotResultOptions};
 use crate::methods::input_media::SendMediaGroupOptions;
@@ -17,14 +16,11 @@ use crate::methods::web_page::SendWebPageOptions;
 use crate::types::{ChatAction, ChatType, InputMedia, InputPollOption, Message};
 use crate::{Client, ClientError, PeerRef, SendChatActionOptions, SendOptions};
 
-/// How a message is replied to (pyrofork's `quote` and `reply_in_chat_id`
-/// of `Message`'s reply methods).
+/// How a message is replied to.
 #[derive(Debug, Clone, Default)]
 pub struct MessageReply {
-    /// Reply to the message (a reply to `reply_to_message_id` of the
-    /// options if they have one); `None`: in all chats but private ones
-    /// (pyrofork's `self.chat.type != ChatType.PRIVATE`, so in a bot's
-    /// chat too).
+    /// Reply to the message (a reply to `reply_to_message_id` of the options if they have one);
+    /// `None`: in all chats but private ones (so in a bot's chat too).
     pub quote: Option<bool>,
     /// Send to this chat instead, replying to the message in its own chat.
     pub reply_in_chat_id: Option<PeerRef>,
@@ -71,10 +67,9 @@ impl Message {
             .ok_or(ClientError::InvalidArgument("the message has no chat"))
     }
 
-    /// pyrofork's reply preamble: `quote` defaults to the chat not being
-    /// private, a quote replies to the message, the thread is the
-    /// message's, and `reply_in_chat_id` sends elsewhere replying to the
-    /// message's chat.
+    /// The reply settings: `quote` defaults to the chat not being private, a quote replies
+    /// to the message, the thread is the message's, and `reply_in_chat_id` sends elsewhere replying
+    /// to the message's chat.
     fn reply_to(
         &self,
         reply: MessageReply,
@@ -102,7 +97,7 @@ impl Message {
         })
     }
 
-    /// pyrofork: the message's business connection when none is given.
+    /// The message's business connection when none is given.
     fn business_connection(&self, given: &mut Option<String>) {
         if given.is_none() {
             *given = self
@@ -112,7 +107,7 @@ impl Message {
         }
     }
 
-    /// Replies with a text (pyrofork `Message.reply_text`, alias `reply`).
+    /// Replies with a text (alias `reply`).
     pub async fn reply_text(
         &self,
         client: &Client,
@@ -127,7 +122,7 @@ impl Message {
         client.send_message(chat, text, options).await
     }
 
-    /// pyrofork `Message.reply`: [`Message::reply_text`].
+    /// [`Message::reply_text`].
     pub async fn reply(
         &self,
         client: &Client,
@@ -138,9 +133,8 @@ impl Message {
         self.reply_text(client, text, reply, options).await
     }
 
-    /// The reply fields of media options, with the message's business
-    /// connection unless `keep_business` is false (pyrofork's
-    /// `reply_cached_media` doesn't take it).
+    /// The reply fields of media options, with the message's business connection unless
+    /// `keep_business` is false.
     fn media_reply(
         &self,
         reply: MessageReply,
@@ -156,7 +150,7 @@ impl Message {
         Ok(chat)
     }
 
-    /// Replies with an animation (pyrofork `Message.reply_animation`).
+    /// Replies with an animation.
     pub async fn reply_animation(
         &self,
         client: &Client,
@@ -171,7 +165,7 @@ impl Message {
             .await
     }
 
-    /// Replies with an audio file (pyrofork `Message.reply_audio`).
+    /// Replies with an audio file.
     pub async fn reply_audio(
         &self,
         client: &Client,
@@ -184,9 +178,7 @@ impl Message {
         client.send_audio(chat, audio, attributes, options).await
     }
 
-    /// Replies with a file already on Telegram (pyrofork
-    /// `Message.reply_cached_media`: the message's business connection
-    /// isn't used).
+    /// Replies with a file already on Telegram (the message's business connection isn't used).
     pub async fn reply_cached_media(
         &self,
         client: &Client,
@@ -198,8 +190,7 @@ impl Message {
         client.send_cached_media(chat, file_id, options).await
     }
 
-    /// Tells the message's chat what the account is doing (pyrofork
-    /// `Message.reply_chat_action`).
+    /// Tells the message's chat what the account is doing.
     pub async fn reply_chat_action(
         &self,
         client: &Client,
@@ -211,7 +202,7 @@ impl Message {
         client.send_chat_action(chat, action, options).await
     }
 
-    /// Replies with a contact (pyrofork `Message.reply_contact`).
+    /// Replies with a contact.
     pub async fn reply_contact(
         &self,
         client: &Client,
@@ -227,7 +218,7 @@ impl Message {
             .await
     }
 
-    /// Replies with a document (pyrofork `Message.reply_document`).
+    /// Replies with a document.
     pub async fn reply_document(
         &self,
         client: &Client,
@@ -242,8 +233,7 @@ impl Message {
             .await
     }
 
-    /// Replies with a game of the bot (pyrofork `Message.reply_game`: in
-    /// the message's chat).
+    /// Replies with a game of the bot (in the message's chat).
     pub async fn reply_game(
         &self,
         client: &Client,
@@ -262,8 +252,7 @@ impl Message {
         client.send_game(chat, game_short_name, options).await
     }
 
-    /// Replies with a result of an inline bot's answer (pyrofork
-    /// `Message.reply_inline_bot_result`: in the message's chat).
+    /// Replies with a result of an inline bot's answer (in the message's chat).
     pub async fn reply_inline_bot_result(
         &self,
         client: &Client,
@@ -284,7 +273,7 @@ impl Message {
             .await
     }
 
-    /// Replies with a location (pyrofork `Message.reply_location`).
+    /// Replies with a location.
     pub async fn reply_location(
         &self,
         client: &Client,
@@ -300,7 +289,7 @@ impl Message {
             .await
     }
 
-    /// Replies with an album (pyrofork `Message.reply_media_group`).
+    /// Replies with an album.
     pub async fn reply_media_group(
         &self,
         client: &Client,
@@ -315,7 +304,7 @@ impl Message {
         client.send_media_group(chat, media, options).await
     }
 
-    /// Replies with a photo (pyrofork `Message.reply_photo`).
+    /// Replies with a photo.
     pub async fn reply_photo(
         &self,
         client: &Client,
@@ -327,7 +316,7 @@ impl Message {
         client.send_photo(chat, photo, options).await
     }
 
-    /// Replies with a poll (pyrofork `Message.reply_poll`).
+    /// Replies with a poll.
     pub async fn reply_poll(
         &self,
         client: &Client,
@@ -345,7 +334,7 @@ impl Message {
             .await
     }
 
-    /// Replies with a sticker (pyrofork `Message.reply_sticker`).
+    /// Replies with a sticker.
     pub async fn reply_sticker(
         &self,
         client: &Client,
@@ -360,7 +349,7 @@ impl Message {
             .await
     }
 
-    /// Replies with a venue (pyrofork `Message.reply_venue`).
+    /// Replies with a venue.
     pub async fn reply_venue(
         &self,
         client: &Client,
@@ -376,7 +365,7 @@ impl Message {
             .await
     }
 
-    /// Replies with a video (pyrofork `Message.reply_video`).
+    /// Replies with a video.
     pub async fn reply_video(
         &self,
         client: &Client,
@@ -389,7 +378,7 @@ impl Message {
         client.send_video(chat, video, attributes, options).await
     }
 
-    /// Replies with a video note (pyrofork `Message.reply_video_note`).
+    /// Replies with a video note.
     pub async fn reply_video_note(
         &self,
         client: &Client,
@@ -404,7 +393,7 @@ impl Message {
             .await
     }
 
-    /// Replies with a voice note (pyrofork `Message.reply_voice`).
+    /// Replies with a voice note.
     pub async fn reply_voice(
         &self,
         client: &Client,
@@ -417,7 +406,7 @@ impl Message {
         client.send_voice(chat, voice, attributes, options).await
     }
 
-    /// Replies with a link preview (pyrofork `Message.reply_web_page`).
+    /// Replies with a link preview.
     pub async fn reply_web_page(
         &self,
         client: &Client,

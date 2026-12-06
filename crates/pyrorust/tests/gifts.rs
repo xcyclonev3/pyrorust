@@ -1,6 +1,5 @@
 //! The gift methods, compared byte for byte with every request pyrofork
-//! makes and, field by field, with the gifts it reads
-//! (tests/vectors/gen_gift_vectors.py). The fake server gives pyrofork's
+//! makes and, field by field, with the gifts it reads. The fake server gives pyrofork's
 //! answers, in order. The client is a bot, as the generator's.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

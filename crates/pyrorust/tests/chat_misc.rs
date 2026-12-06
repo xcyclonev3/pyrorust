@@ -1,8 +1,7 @@
 //! set_chat_photo, get_guard_bot_web_app_url,
 //! process_chat_protected_content_disable_request and
 //! get_chat_share_theme_backdrops, compared byte for byte with every request
-//! pyrofork makes and with what it gives
-//! (tests/vectors/gen_chat_misc_vectors.py). The fake server gives
+//! pyrofork makes and with what it gives. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -330,7 +329,7 @@ async fn requests_match_pyrofork() {
             .as_array()
             .unwrap()
             .iter()
-            // pyrofork's inputPeerChannel in the InputChannel (D57).
+            // pyrofork's inputPeerChannel in the InputChannel.
             .map(|r| {
                 hex::encode(normalise(&input_channel(
                     &hex::decode(r.as_str().unwrap()).unwrap(),

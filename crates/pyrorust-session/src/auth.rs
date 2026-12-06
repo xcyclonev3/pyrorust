@@ -1,5 +1,5 @@
-//! Creating an authorization key for a data center, with retries
-//! (pyrofork `Auth.create`: up to 5 retries, a new connection each time).
+//! Creating an authorization key for a data center, with retries (up to 5 retries, a new connection
+//! each time).
 
 use std::time::Duration;
 
@@ -9,8 +9,7 @@ use pyrorust_mtproto::connection::{connect, ConnectionError};
 
 use crate::session::{address_of, SessionConfig};
 
-/// Creates a key for the session's data center with Telegram's server keys
-/// (5 retries, one second apart, like pyrofork).
+/// Creates a key for the session's data center with Telegram's server keys.
 pub async fn create_auth_key(config: &SessionConfig) -> Result<GeneratedKey, AuthError> {
     create_auth_key_with_keys(config, &SERVER_PUBLIC_KEYS, 5, Duration::from_secs(1)).await
 }

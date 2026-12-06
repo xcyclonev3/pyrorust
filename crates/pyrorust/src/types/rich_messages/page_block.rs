@@ -1,6 +1,4 @@
-//! The blocks of rich messages (pyrofork `types/rich_messages/page_block.py`,
-//! `page_block_caption.py`, `page_block_list_item.py`,
-//! `page_block_related_article.py` and `page_block_table_cell.py`).
+//! The blocks of rich messages.
 
 use std::collections::HashMap;
 
@@ -13,8 +11,7 @@ use crate::types::{
     Animation, Audio, Chat, Document, DocumentMedia, Location, Photo, Video, Voice,
 };
 
-/// The horizontal alignment of a table cell or a row of buttons (pyrofork
-/// `enums.PageBlockHorizontalAlignment`).
+/// The horizontal alignment of a table cell or a row of buttons.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PageBlockHorizontalAlignment {
     /// Left.
@@ -25,8 +22,7 @@ pub enum PageBlockHorizontalAlignment {
     Right,
 }
 
-/// The vertical alignment of a table cell (pyrofork
-/// `enums.PageBlockVerticalAlignment`).
+/// The vertical alignment of a table cell.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PageBlockVerticalAlignment {
     /// Top.
@@ -37,7 +33,7 @@ pub enum PageBlockVerticalAlignment {
     Bottom,
 }
 
-/// The caption of a block (pyrofork `PageBlockCaption`).
+/// The caption of a block.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PageBlockCaption {
     /// The caption.
@@ -47,7 +43,7 @@ pub struct PageBlockCaption {
 }
 
 impl PageBlockCaption {
-    /// pyrofork `PageBlockCaption._parse`: `None` when both are empty.
+    /// `None` when both are empty.
     pub(crate) fn parse(
         caption: &enums::PageCaption,
         cx: &ParseContext<'_>,
@@ -63,7 +59,7 @@ impl PageBlockCaption {
     }
 }
 
-/// An item of a [`PageBlock::List`] (pyrofork `PageBlockListItem`).
+/// An item of a [`PageBlock::List`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct PageBlockListItem {
     /// Its label: a bullet, or a number or letter with a dot.
@@ -76,13 +72,11 @@ pub struct PageBlockListItem {
     pub is_checked: bool,
     /// Its number in an ordered list (0 in other lists).
     pub value: i64,
-    /// The numbering of an ordered list: "a", "A", "i", "I" or "1" (empty
-    /// in other lists; pyrofork `type`).
+    /// The numbering of an ordered list: "a", "A", "i", "I" or "1".
     pub kind: String,
 }
 
-/// An article of a [`PageBlock::RelatedArticles`] (pyrofork
-/// `PageBlockRelatedArticle`).
+/// An article of a [`PageBlock::RelatedArticles`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct PageBlockRelatedArticle {
     /// Its URL.
@@ -99,7 +93,7 @@ pub struct PageBlockRelatedArticle {
     pub publish_date: Option<i32>,
 }
 
-/// A cell of a [`PageBlock::Table`] (pyrofork `PageBlockTableCell`).
+/// A cell of a [`PageBlock::Table`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct PageBlockTableCell {
     /// Its text.
@@ -117,7 +111,6 @@ pub struct PageBlockTableCell {
 }
 
 impl PageBlockTableCell {
-    /// pyrofork `PageBlockTableCell._parse`.
     fn parse(cell: &enums::PageTableCell, cx: &ParseContext<'_>) -> PageBlockTableCell {
         let enums::PageTableCell::PageTableCell(c) = cell;
         let align = if c.align_center {
@@ -145,8 +138,7 @@ impl PageBlockTableCell {
     }
 }
 
-/// A block of a rich message (pyrofork `PageBlock` and its subclasses, one
-/// variant each, named without the `PageBlock` prefix).
+/// A block of a rich message.
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum PageBlock {
@@ -418,7 +410,6 @@ pub enum PageBlock {
     Unsupported,
 }
 
-/// pyrofork `get_ordered_list_type`.
 fn ordered_list_type(kind: Option<&str>) -> String {
     match kind {
         Some(k) if k.chars().count() == 1 && "aAiI1".contains(k) => k.to_owned(),
@@ -426,7 +417,6 @@ fn ordered_list_type(kind: Option<&str>) -> String {
     }
 }
 
-/// pyrofork `get_ordered_list_label`.
 pub(crate) fn ordered_list_label(number: i64, kind: &str) -> String {
     if (kind == "a" || kind == "A") && number > 0 {
         let mut number = number;
@@ -478,8 +468,7 @@ pub(crate) fn ordered_list_label(number: i64, kind: &str) -> String {
     format!("{number}.")
 }
 
-/// pyrofork `collect_anchors` for blocks: their anchors in the order
-/// pyrofork walks the raw objects (the first one of a name wins).
+/// The anchors of blocks, in the order of the raw objects (the first one of a name wins).
 pub(crate) fn collect_block_anchors(
     blocks: &[enums::PageBlock],
     anchors: &mut HashMap<String, bool>,
@@ -598,12 +587,10 @@ fn collect_anchors(block: &enums::PageBlock, anchors: &mut HashMap<String, bool>
 }
 
 impl PageBlock {
-    /// pyrofork `PageBlock._parse_blocks`.
     pub(crate) fn parse_all(blocks: &[enums::PageBlock], cx: &ParseContext<'_>) -> Vec<PageBlock> {
         blocks.iter().map(|b| Self::parse(b, cx)).collect()
     }
 
-    /// pyrofork `PageBlock._parse`.
     pub(crate) fn parse(block: &enums::PageBlock, cx: &ParseContext<'_>) -> PageBlock {
         use enums::PageBlock as B;
         let text = |t: &enums::RichText| RichText::parse(t, cx);
@@ -924,13 +911,13 @@ impl PageBlock {
                     None
                 },
             },
-            // Input-only blocks never come from Telegram (pyrofork: unknown).
+            // Input-only blocks never come from Telegram (unknown).
             B::PageBlockUnsupported | B::InputPageBlockMap(_) => PageBlock::Unsupported,
         }
     }
 }
 
-/// An item without blocks gets an empty paragraph (pyrofork's `or [...]`).
+/// An item without blocks gets an empty paragraph.
 fn non_empty(blocks: Vec<PageBlock>) -> Vec<PageBlock> {
     if blocks.is_empty() {
         vec![PageBlock::Paragraph {

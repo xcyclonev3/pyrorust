@@ -1,8 +1,7 @@
-//! The chat list (pyrofork get_dialogs and get_dialogs_count), compared byte
-//! for byte with every request pyrofork makes and with the dialogs it gives
-//! (tests/vectors/gen_dialog_vectors.py): pages, their offsets, pinned
-//! dialogs, drafts, replied top messages and left-out dialogs. The fake
-//! server gives pyrofork's answers, in order.
+//! The chat list (pyrofork get_dialogs and get_dialogs_count), compared byte for byte with every
+//! request pyrofork makes and with the dialogs it gives: pages, their offsets, pinned dialogs,
+//! drafts, replied top messages and left-out dialogs. The fake server gives pyrofork's answers, in
+//! order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 

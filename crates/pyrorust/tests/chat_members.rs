@@ -1,6 +1,5 @@
 //! Chat member updates and join requests: parsed as pyrofork's
-//! ChatMemberUpdated._parse / ChatJoinRequest._parse do
-//! (tests/vectors/gen_chat_member_vectors.py), and handed to their handlers.
+//! ChatMemberUpdated._parse / ChatJoinRequest._parse do, and handed to their handlers.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -184,7 +183,7 @@ fn updates_parse_like_pyrofork() {
 }
 
 /// Where pyrofork fails (a chat or a stopping user that didn't come along),
-/// pyrorust gives one with only its id (D67).
+/// pyrorust gives one with only its id.
 #[test]
 fn missing_peers_fall_back_to_their_ids() {
     let parse = |update: enums::Update| {

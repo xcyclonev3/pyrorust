@@ -1,5 +1,5 @@
-//! A TCP connection to a data center over a transport, optionally through a
-//! SOCKS4/SOCKS5/HTTP proxy (port of pyrogram/connection and tcp.py).
+//! A TCP connection to a data center over a transport, optionally through a SOCKS4/SOCKS5/HTTP
+//! proxy.
 //!
 //! [`connect`] returns separate reader and writer halves so a session can
 //! receive while it sends. [`ConnectionReader::recv`] is cancel-safe: bytes
@@ -12,7 +12,7 @@ use tokio::net::TcpStream;
 
 use crate::transport::{Decoder, Encoder, TransportError, TransportKind};
 
-/// Proxy protocols (pyrofork: `scheme` SOCKS4, SOCKS5, HTTP).
+/// Proxy protocols (`scheme` SOCKS4, SOCKS5, HTTP).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ProxyKind {
     /// SOCKS4 (`username` is sent as the user id).
@@ -53,15 +53,15 @@ impl std::fmt::Debug for Proxy {
 /// How to connect.
 #[derive(Debug, Clone)]
 pub struct ConnectionConfig {
-    /// Framing (pyrofork's `protocol_factory`, default abridged).
+    /// Framing (default abridged).
     pub transport: TransportKind,
     /// Optional proxy.
     pub proxy: Option<Proxy>,
-    /// Timeout of one connection attempt (pyrofork `TCP.TIMEOUT`, 10 s).
+    /// Timeout of one connection attempt (10 s).
     pub connect_timeout: Duration,
-    /// A read gives up after this long without data (pyrofork: 10 s).
+    /// A read gives up after this long without data (10 s).
     pub read_timeout: Duration,
-    /// Connection attempts before giving up (pyrofork: 3, one second apart).
+    /// Connection attempts before giving up (3, one second apart).
     pub attempts: u32,
 }
 

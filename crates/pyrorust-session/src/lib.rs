@@ -1,6 +1,6 @@
 //! MTProto session lifecycle: invoke, retries, flood waits, reconnects and DC migration.
 //!
-//! Port of pyrofork's `pyrogram/session/session.py`.
+//! An MTProto session: one connection to a data center, with acks, resends, salts and reconnects.
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]

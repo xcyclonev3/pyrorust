@@ -1,7 +1,6 @@
 //! compose_text_with_ai, fix_text_with_ai, compose_rich_message_with_ai and
 //! the text composition style methods, compared byte for byte with every
-//! request pyrofork makes and with what it gives or raises
-//! (tests/vectors/gen_text_composition_vectors.py). The fake server gives
+//! request pyrofork makes and with what it gives or raises. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

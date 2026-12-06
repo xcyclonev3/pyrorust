@@ -1,6 +1,6 @@
 //! Contacts, locations, venues and dice against the fake server: pyrofork's
 //! send_contact / send_location / send_venue / send_dice requests compared
-//! byte for byte (tests/vectors/gen_misc_media_vectors.py).
+//! byte for byte.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -57,7 +57,7 @@ async fn setup(name: &str) -> (Client, FakeServer, WorkDir) {
     (client, server, dir)
 }
 
-/// pyrofork replies with an empty `quote_text`; pyrorust leaves it out (D50).
+/// pyrofork replies with an empty `quote_text`; pyrorust leaves it out.
 fn without_empty_quote(reply_to: &mut Option<enums::InputReplyTo>) {
     if let Some(enums::InputReplyTo::InputReplyToMessage(r)) = reply_to {
         if r.quote_text.as_deref() == Some("") {

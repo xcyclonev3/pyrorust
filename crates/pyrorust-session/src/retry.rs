@@ -9,12 +9,12 @@ use crate::error::InvocationError;
 /// How `invoke` retries.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RetryPolicy {
-    /// Retries after connection errors, 500 and 503 (pyrofork `MAX_RETRIES` = 10).
+    /// Retries after connection errors, 500 and 503.
     pub retries: u32,
-    /// Flood waits up to this many seconds are slept through; longer ones are
-    /// returned. Negative: always sleep (pyrofork `SLEEP_THRESHOLD` = 10).
+    /// Flood waits up to this many seconds are slept through; longer ones are returned. Negative:
+    /// always sleep.
     pub sleep_threshold: i64,
-    /// Pause before a retry (pyrofork: 0.5 s).
+    /// Pause before a retry (0.5 s).
     pub retry_delay: Duration,
 }
 

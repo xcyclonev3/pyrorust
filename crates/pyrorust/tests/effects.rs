@@ -1,7 +1,6 @@
 //! get_available_effects, get_custom_emoji_stickers, get_stake_dice_state
 //! and send_stake_dice, compared byte for byte with every request pyrofork
-//! makes and with what it gives or raises
-//! (tests/vectors/gen_effect_vectors.py). The fake server gives pyrofork's
+//! makes and with what it gives or raises. The fake server gives pyrofork's
 //! answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -42,7 +41,7 @@ fn supergroup() -> enums::Chat {
     enums::Chat::Channel(c)
 }
 
-/// The random id and client seed of 0, and pyrofork's empty quote (D50).
+/// The random id and client seed of 0, and pyrofork's empty quote.
 fn normalise(body: &[u8]) -> Vec<u8> {
     let id = u32::from_le_bytes(body[..4].try_into().unwrap());
     if id != functions::messages::SendMedia::CONSTRUCTOR_ID {

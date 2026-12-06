@@ -1,5 +1,4 @@
-//! Rich messages (pyrofork `types/rich_messages`): as received, and to
-//! send.
+//! Rich messages: as received, and to send.
 
 mod copy;
 mod input;
@@ -22,8 +21,8 @@ pub use page_block::{
 };
 pub use rich_text::{InlineButton, RichText};
 
-/// A message with rich formatting: headings, lists, tables, quotes, media,
-/// formulas, buttons and more (pyrofork `RichMessage`).
+/// A message with rich formatting: headings, lists, tables, quotes, media, formulas, buttons and
+/// more.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RichMessage {
     /// Its content.
@@ -33,13 +32,12 @@ pub struct RichMessage {
     /// Whether it is complete; when not, `get_full_rich_message` reads it
     /// all.
     pub is_full: bool,
-    /// The rich message as received, sent again when the message is copied
-    /// (pyrofork `_raw`).
+    /// The rich message as received, sent again when the message is copied.
     pub(crate) raw: Option<Box<types::RichMessage>>,
 }
 
 impl RichMessage {
-    /// A rich message without blocks (pyrofork `RichMessage(blocks=[])`).
+    /// A rich message without blocks.
     pub(crate) fn empty() -> RichMessage {
         RichMessage {
             blocks: Vec::new(),
@@ -49,7 +47,7 @@ impl RichMessage {
         }
     }
 
-    /// pyrofork `RichMessage._parse`.
+    /// Parses a raw `RichMessage`.
     pub fn from_raw(rich_message: &enums::RichMessage) -> RichMessage {
         let enums::RichMessage::RichMessage(r) = rich_message;
         // Links to "#name" open the anchor or the reference with that name;

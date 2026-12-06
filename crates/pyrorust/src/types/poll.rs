@@ -1,4 +1,4 @@
-//! Polls (pyrofork `types.Poll` and `types.PollOption`).
+//! Polls.
 
 use std::collections::HashMap;
 
@@ -10,7 +10,7 @@ use crate::types::{
     PollType, Sticker, User, Venue, Video, Voice,
 };
 
-/// pyrofork `utils.timestamp_to_datetime`: no time for 0.
+/// No time for 0.
 fn time(ts: Option<i32>) -> Option<i32> {
     ts.filter(|t| *t != 0)
 }
@@ -19,8 +19,7 @@ fn entities(raw: &[enums::MessageEntity]) -> Vec<MessageEntity> {
     raw.iter().map(MessageEntity::from_raw).collect()
 }
 
-/// A media attached to a poll, to one of its options or to a quiz
-/// explanation (pyrofork `Poll._parse_media`).
+/// A media attached to a poll, to one of its options or to a quiz explanation.
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum PollMedia {
@@ -45,7 +44,7 @@ pub enum PollMedia {
 }
 
 impl PollMedia {
-    /// pyrofork `Poll._parse_media`; link previews are not ported yet (D68).
+    /// Link previews are not parsed yet.
     pub fn from_raw(media: &enums::MessageMedia) -> Option<PollMedia> {
         use enums::MessageMedia as M;
         match media {
@@ -66,7 +65,7 @@ impl PollMedia {
                     DocumentMedia::Animation(a) => PollMedia::Animation(a),
                     DocumentMedia::Sticker(s) => PollMedia::Sticker(s),
                     DocumentMedia::Video(v) => PollMedia::Video(v),
-                    // pyrofork parses a round video as a video here.
+                    // A round video is a video here.
                     DocumentMedia::VideoNote(_) => PollMedia::Video(round_video(doc)),
                     DocumentMedia::Voice(v) => PollMedia::Voice(v),
                     DocumentMedia::Audio(a) => PollMedia::Audio(a),
@@ -78,7 +77,7 @@ impl PollMedia {
     }
 }
 
-/// pyrofork `Video._parse` of a round video.
+/// A round video as a video.
 fn round_video(doc: &types::Document) -> Video {
     use enums::DocumentAttribute as D;
     let video = doc.attributes.iter().rev().find_map(|a| match a {
@@ -102,7 +101,7 @@ fn round_video(doc: &types::Document) -> Video {
     }
 }
 
-/// An answer option of a poll (pyrofork `PollOption`).
+/// An answer option of a poll.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct PollOption {
     /// Its text.
@@ -122,7 +121,7 @@ pub struct PollOption {
 }
 
 impl PollOption {
-    /// pyrofork `PollOption._parse`.
+    /// Parses a raw `PollAnswer`.
     pub fn from_raw(
         answer: &enums::PollAnswer,
         users: &HashMap<i64, enums::User>,
@@ -131,7 +130,7 @@ impl PollOption {
     ) -> PollOption {
         let a = match answer {
             enums::PollAnswer::PollAnswer(a) => a,
-            // What the account sends; pyrofork fails on its missing option.
+            // What the account sends, without its option.
             enums::PollAnswer::InputPollAnswer(a) => {
                 let enums::TextWithEntities::TextWithEntities(text) = &a.text;
                 return PollOption {
@@ -155,7 +154,7 @@ impl PollOption {
     }
 }
 
-/// pyrofork `Chat._parse_peer`: the chat of a peer that came along.
+/// The chat of a peer that came along.
 fn peer_chat(
     peer: &enums::Peer,
     users: &HashMap<i64, enums::User>,
@@ -179,8 +178,8 @@ fn peer_chat(
     }
 }
 
-/// A poll (pyrofork `Poll`). The fields pyrofork leaves out of a poll known
-/// only by its results (an update without the poll) are `None`.
+/// A poll. The fields left out of a poll known only by its results (an update without
+/// the poll) are `None`.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Poll {
     /// Its id.
@@ -263,8 +262,7 @@ fn chosen_and_correct<'a>(
     (chosen, correct, voters)
 }
 
-/// pyrofork's recent voters: the users that came along (pyrofork keeps a
-/// `None` for a missing user, D68), `None` for none.
+/// The recent voters: the users that came along, `None` for none.
 fn recent_voters(
     peers: &Option<Vec<enums::Peer>>,
     users: &HashMap<i64, enums::User>,
@@ -281,8 +279,7 @@ fn recent_voters(
 }
 
 impl Poll {
-    /// pyrofork `Poll._parse` of a poll and its results (`attached_media`
-    /// from a message's media).
+    /// A poll and its results (`attached_media` from a message's media).
     pub fn from_raw(
         poll: &enums::Poll,
         results: &enums::PollResults,
@@ -292,7 +289,7 @@ impl Poll {
     ) -> Poll {
         let enums::Poll::Poll(poll) = poll;
         let enums::PollResults::PollResults(results) = results;
-        // pyrofork matches results by option bytes.
+        // Results match options by their bytes.
         let by_option: HashMap<&[u8], &types::PollAnswerVoters> = results
             .results
             .iter()
@@ -358,9 +355,7 @@ impl Poll {
         }
     }
 
-    /// pyrofork `Poll._parse_update`: the poll when the update has it
-    /// (pyrofork passes no chats: option authors are users only), else its
-    /// results with options of their bytes and votes.
+    /// The poll when the update has it, else its results with options of their bytes and votes.
     pub fn from_update(u: &types::UpdateMessagePoll, users: &HashMap<i64, enums::User>) -> Poll {
         if let Some(poll) = &u.poll {
             return Poll::from_raw(poll, &u.results, None, users, &HashMap::new());
@@ -396,8 +391,7 @@ impl Poll {
     }
 }
 
-/// An option of a poll to send or to add (pyrofork's `PollOption` as
-/// send_poll and add_poll_option take it, D69).
+/// An option of a poll to send or to add.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct InputPollOption {
     /// Its text.
@@ -432,8 +426,7 @@ impl From<String> for InputPollOption {
     }
 }
 
-/// A statistics graph (pyrofork `StatisticalGraphData`,
-/// `StatisticalGraphAsync` and `StatisticalGraphError`).
+/// A statistics graph.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StatisticalGraph {
     /// The graph's data.
@@ -456,7 +449,7 @@ pub enum StatisticalGraph {
 }
 
 impl StatisticalGraph {
-    /// pyrofork `StatisticalGraph._parse`.
+    /// Parses a raw `StatsGraph`.
     pub fn from_raw(graph: &enums::StatsGraph) -> StatisticalGraph {
         match graph {
             enums::StatsGraph::StatsGraph(g) => {
@@ -476,7 +469,7 @@ impl StatisticalGraph {
     }
 }
 
-/// The votes of a poll (pyrofork `PollVoteStatistics`).
+/// The votes of a poll.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PollVoteStatistics {
     /// How the votes are spread.

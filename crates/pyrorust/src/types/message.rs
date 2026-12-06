@@ -1,5 +1,4 @@
-//! Messages (pyrofork `types.Message`): the fields of `Message._parse` that
-//! need no request, with pyrofork's media and service classification.
+//! Messages: the fields that need no request, with the media and service classification.
 
 use std::collections::HashMap;
 
@@ -21,7 +20,7 @@ use crate::types::{
 };
 use crate::utils::{get_channel_id, get_peer_type, peer_id, raw_peer_id, PeerType};
 
-/// The kind of media a message carries (pyrofork `enums.MessageMediaType`).
+/// The kind of media a message carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum MessageMediaType {
@@ -61,7 +60,7 @@ pub enum MessageMediaType {
     GiveawayResult,
     /// A story.
     Story,
-    /// An invoice (pyrofork reports none here, a bug: see D42).
+    /// An invoice.
     Invoice,
     /// Paid media.
     PaidMedia,
@@ -71,7 +70,7 @@ pub enum MessageMediaType {
     Widget,
 }
 
-/// The kind of a service message (pyrofork `enums.MessageServiceType`).
+/// The kind of a service message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 #[allow(missing_docs)]
@@ -130,9 +129,8 @@ pub enum MessageServiceType {
 }
 
 impl MessageServiceType {
-    /// The service type of an action (the `isinstance(action, ...)` chain of
-    /// pyrofork's `Message._parse`); `None` for actions pyrofork does not type.
-    /// `has_reply`: the message replies to another (game scores need it).
+    /// The service type of an action; `None` for actions without one. `has_reply`: the
+    /// message replies to another (game scores need it).
     pub fn from_action(action: &enums::MessageAction, has_reply: bool) -> Option<Self> {
         use enums::MessageAction as A;
         use MessageServiceType as S;
@@ -155,7 +153,7 @@ impl MessageServiceType {
             }
             A::MessageActionTopicCreate(_) => S::ForumTopicCreated,
             A::MessageActionTopicEdit(a) => {
-                // pyrofork tests truthiness: an empty title is no title.
+                // An empty title is no title.
                 if a.title.as_deref().is_some_and(|t| !t.is_empty()) {
                     S::ForumTopicEdited
                 } else if a.hidden == Some(true) {
@@ -218,7 +216,7 @@ impl MessageServiceType {
             A::MessageActionGramTransfer(_) => S::TonWalletTransfer,
             A::MessageActionWalletTonConnectRequest(_) => S::TonConnectRequest,
             A::MessageActionPinMessage => S::PinnedMessage,
-            // pyrofork sets it once the replied game message is read.
+            // Set once the replied game message is read.
             A::MessageActionGameScore(_) if has_reply => S::GameHighScore,
             A::MessageActionTodoCompletions(_) => S::TodoTasksCompletion,
             A::MessageActionTodoAppendTasks(_) => S::TodoTasksAdded,
@@ -226,7 +224,7 @@ impl MessageServiceType {
         })
     }
 
-    /// Whether pyrofork gives the service message the id of the message it replies to.
+    /// Whether the service message keeps the id of the message it replies to.
     fn keeps_reply_id(self) -> bool {
         matches!(
             self,
@@ -238,7 +236,7 @@ impl MessageServiceType {
     }
 }
 
-/// Where a forwarded message comes from (pyrofork `types.MessageOrigin`).
+/// Where a forwarded message comes from.
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum MessageOrigin {
@@ -286,7 +284,7 @@ pub enum MessageOrigin {
 }
 
 impl MessageOrigin {
-    /// Parses a forward header (pyrofork `MessageOrigin._parse`).
+    /// Parses a forward header.
     pub fn from_raw(
         header: &enums::MessageFwdHeader,
         users: &HashMap<i64, enums::User>,
@@ -330,8 +328,7 @@ impl MessageOrigin {
     }
 }
 
-/// How a member joined, for the service messages of new members (pyrofork
-/// `enums.ChatJoinType`).
+/// How a member joined, for the service messages of new members.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ChatJoinType {
@@ -345,7 +342,7 @@ pub enum ChatJoinType {
     ByCommunity,
 }
 
-/// A user or a chat (pyrofork's `User | Chat` fields).
+/// A user or a chat.
 #[derive(Debug, Clone, PartialEq)]
 pub enum MessageSender {
     /// A user.
@@ -354,7 +351,7 @@ pub enum MessageSender {
     Chat(Box<Chat>),
 }
 
-/// The quoted part of a replied message (pyrofork `TextQuote`).
+/// The quoted part of a replied message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TextQuote {
     /// The quoted text.
@@ -382,7 +379,7 @@ pub struct Message {
     pub date: i32,
     /// Unix time of its last edit.
     pub edit_date: Option<i32>,
-    /// The edit is hidden (e.g. a reaction changed it; pyrofork's `react` filter).
+    /// The edit is hidden.
     pub edit_hide: bool,
     /// Text, for text messages (never empty).
     pub text: Option<String>,
@@ -400,27 +397,24 @@ pub struct Message {
     pub reply_to_message_id: Option<i32>,
     /// The first message of the thread it replies in (not in forums).
     pub reply_to_top_message_id: Option<i32>,
-    /// The ephemeral message it replies to (pyrofork
-    /// `reply_to_ephemeral_message_id`).
+    /// The ephemeral message it replies to.
     pub reply_to_ephemeral_message_id: Option<i32>,
     /// The forum topic (thread) it belongs to; 1 for the general topic.
     pub message_thread_id: Option<i32>,
-    /// The topic the message belongs to: from the answer of the methods that
-    /// read messages, and read once for the messages of a topic from updates
-    /// (pyrofork `topic`, D163). Not set for sent or edited messages.
+    /// The topic the message belongs to: from the answer of the methods that read messages, and
+    /// read once for the messages of a topic from updates. Not set for sent or edited messages.
     pub topic: Option<Box<ForumTopic>>,
     /// A message of a forum topic.
     pub is_topic_message: bool,
     /// The message it replies to, when read (`Client::get_messages`, updates).
     pub reply_to_message: Option<Box<Message>>,
-    /// The question of an answer [`Message::ask`] returns (pyrofork
-    /// `request`).
+    /// The question of an answer [`Message::ask`] returns.
     pub request: Option<Box<Message>>,
     /// The pinned message of a pin service message, when read.
     pub pinned_message: Option<Box<Message>>,
     /// Media kind, if any.
     pub media: Option<MessageMediaType>,
-    /// Service kind, for the service messages pyrofork types (others have none).
+    /// Service kind, for the service messages that have one.
     pub service: Option<MessageServiceType>,
     /// An empty (deleted or unknown) message.
     pub empty: bool,
@@ -434,8 +428,7 @@ pub struct Message {
     pub via_bot: Option<Box<User>>,
     /// The business connection it came through or was sent through (bots).
     pub business_connection_id: Option<String>,
-    /// The business bot that sent it on behalf of the account (pyrofork
-    /// `sender_business_bot`), when the bot came along.
+    /// The business bot that sent it on behalf of the account, when the bot came along.
     pub sender_business_bot: Option<Box<User>>,
     /// Views (channel posts).
     pub views: Option<i32>,
@@ -503,8 +496,8 @@ pub struct Message {
     pub todo: Option<TodoList>,
     /// The HTML widget (boxed: it is large and rare).
     pub widget: Option<Box<Widget>>,
-    /// The story of the message (pyrofork `Message.story`, D136): its poster
-    /// and id, and the story itself when the account is a user.
+    /// The story of the message: its poster and id, and the story itself when the account is a
+    /// user.
     pub story: Option<Box<MessageStory>>,
     /// Service message: toncoins sent to or from the account's wallet
     /// (boxed: it is rare).
@@ -523,38 +516,32 @@ pub struct Message {
     /// The rich message; when `is_full` is false, `get_full_rich_message`
     /// reads all of it.
     pub rich_message: Option<Box<RichMessage>>,
-    /// The sender's tag in the chat (pyrofork `sender_tag`, the raw `from_rank`).
+    /// The sender's tag in the chat (the raw `from_rank`).
     pub sender_tag: Option<String>,
-    /// The language of the message's summary (pyrofork `summary_language_code`).
+    /// The language of the message's summary.
     pub summary_language_code: Option<String>,
-    /// The id of the message's effect (pyrofork `effect_id`).
+    /// The id of the message's effect.
     pub effect_id: Option<i64>,
     /// The id of the story the message replies to.
     pub reply_to_story_id: Option<i32>,
-    /// That story, read for the messages of updates and the sent messages
-    /// (pyrofork `reply_to_story`, D164).
+    /// That story, read for the messages of updates and the sent messages.
     pub reply_to_story: Option<Box<StoryItem>>,
     /// The poster of that story, a user.
     pub reply_to_story_user_id: Option<i64>,
-    /// The poster of that story, a chat (pyrofork's `get_channel_id` of its
-    /// id, a basic group's too).
+    /// The poster of that story, a chat.
     pub reply_to_story_chat_id: Option<i64>,
-    /// The chat of the replied message, when it is another chat (pyrofork:
-    /// `get_channel_id` of the peer's raw id, whatever its kind, D155).
+    /// The chat of the replied message, when it is another chat (`get_channel_id` of the peer's raw
+    /// id, whatever its kind).
     pub reply_to_chat_id: Option<i64>,
-    /// The poll option the message replies to (pyrofork
-    /// `reply_to_poll_option_data`).
+    /// The poll option the message replies to.
     pub reply_to_poll_option_data: Option<Vec<u8>>,
-    /// The user or chat that called the bot in guest mode (pyrofork
-    /// `guest_bot_caller`; none when it didn't come along).
+    /// The user or chat that called the bot in guest mode (none when it didn't come along).
     pub guest_bot_caller: Option<Box<MessageSender>>,
-    /// Service message: new members (pyrofork `new_chat_members`; added
-    /// users that are deleted are left out).
+    /// Service message: new members (added users that are deleted are left out).
     pub new_chat_members: Option<Vec<User>>,
     /// Service message: how the new members joined.
     pub chat_join_type: Option<ChatJoinType>,
-    /// Service message: a member was accepted by an administrator (pyrofork
-    /// `ChatJoinedByRequest()`).
+    /// Service message: a member was accepted by an administrator.
     pub chat_joined_by_request: bool,
     /// Service message: a member left or was removed (boxed, as the other
     /// rare payloads: a message stays small).
@@ -573,12 +560,11 @@ pub struct Message {
     pub channel_chat_created: bool,
     /// Service message: boosts the sender applied to the chat.
     pub boosts_applied: Option<i32>,
-    /// Service message: the contact signed up (pyrofork `ContactRegistered()`).
+    /// Service message: the contact signed up.
     pub contact_registered: bool,
-    /// Service message: a screenshot was taken (pyrofork `ScreenshotTaken()`).
+    /// Service message: a screenshot was taken.
     pub screenshot_taken: bool,
-    /// Service message: the sender used a token that waives the paid
-    /// messages (pyrofork `PaidMessagesWaived()`).
+    /// Service message: the sender used a token that waives the paid messages.
     pub paid_messages_waived: bool,
     /// Service message: the general topic was hidden.
     pub general_topic_hidden: bool,
@@ -632,7 +618,7 @@ pub struct Message {
     /// Service message: a member asked to turn the content protection off.
     pub chat_has_protected_content_disable_requested:
         Option<ChatHasProtectedContentDisableRequested>,
-    /// The link preview (pyrofork `web_page_preview`; boxed: it is large).
+    /// The link preview (boxed: it is large).
     pub web_page_preview: Option<Box<WebPagePreview>>,
     /// The other qualities of the video.
     pub alternative_videos: Option<Vec<AlternativeVideo>>,
@@ -641,20 +627,18 @@ pub struct Message {
     /// The result of a giveaway: the message with its winners, or the
     /// service message (boxed: it is large and rare).
     pub giveaway_result: Option<Box<GiveawayResult>>,
-    /// The quoted part of the replied message (pyrofork `quote`).
+    /// The quoted part of the replied message.
     pub quote: Option<Box<TextQuote>>,
     /// The replied message, when it is in another chat or is a forward
     /// (boxed: it is large).
     pub external_reply: Option<Box<ExternalReplyInfo>>,
     /// Service message: chats or users shared with the bot.
     pub chats_shared: Option<Box<RequestedChats>>,
-    /// Service message: a game score (pyrofork `GameHighScore._parse_action`:
-    /// the sender and the score).
+    /// Service message: a game score (the sender and the score).
     pub game_high_score: Option<Box<GameHighScore>>,
 }
 
-/// The media kind of a raw media, and whether the message keeps it as media
-/// (pyrofork's `media` variable, which decides text vs caption).
+/// The media kind of a raw media, and whether the message keeps it as media.
 pub(super) fn media_type(media: &enums::MessageMedia) -> (Option<MessageMediaType>, bool) {
     use enums::MessageMedia as M;
     use MessageMediaType as T;
@@ -687,7 +671,7 @@ pub(super) fn media_type(media: &enums::MessageMedia) -> (Option<MessageMediaTyp
     (Some(kind), true)
 }
 
-/// The media kind of a document, from its attributes (pyrofork's order).
+/// The media kind of a document, from its attributes.
 fn document_type(attributes: &[enums::DocumentAttribute]) -> MessageMediaType {
     use enums::DocumentAttribute as D;
     let has = |f: fn(&D) -> bool| attributes.iter().any(f);
@@ -697,7 +681,7 @@ fn document_type(attributes: &[enums::DocumentAttribute]) -> MessageMediaType {
     if has(|a| matches!(a, D::DocumentAttributeSticker(_))) {
         return MessageMediaType::Sticker;
     }
-    // pyrofork keeps the last attribute of each type.
+    // The last attribute of each type is kept.
     let video = attributes.iter().rev().find_map(|a| match a {
         D::DocumentAttributeVideo(v) => Some(v),
         _ => None,
@@ -720,7 +704,7 @@ fn document_type(attributes: &[enums::DocumentAttribute]) -> MessageMediaType {
     }
 }
 
-/// pyrofork's `has_media_spoiler`: photos, animations and videos only.
+/// Photos, animations and videos only.
 pub(super) fn media_spoiler(media: &enums::MessageMedia, kind: Option<MessageMediaType>) -> bool {
     match (media, kind) {
         (enums::MessageMedia::MessageMediaPhoto(p), _) => p.spoiler,
@@ -765,8 +749,7 @@ impl Message {
                     outgoing: m.out,
                     mentioned: m.mentioned,
                     silent: m.silent,
-                    // A chat that didn't come along is known by id (pyrofork
-                    // `Chat._parse_peer(..., fallback=True)`).
+                    // A chat that didn't come along is known by id.
                     chat: Some(Box::new(
                         Chat::from_peer(&m.peer_id, users, chats)
                             .unwrap_or_else(|| Chat::minimal(&m.peer_id)),
@@ -778,8 +761,8 @@ impl Message {
                     ..Message::default()
                 };
                 Self::set_sender(&mut out, m.from_id.as_ref(), &m.peer_id, users, chats);
-                // pyrofork: the topic of a service message; the general topic
-                // of a forum only without a replied message.
+                // The topic of a service message; the general topic of a forum only without a
+                // replied message.
                 match &m.reply_to {
                     Some(enums::MessageReplyHeader::MessageReplyHeader(h)) => {
                         if h.forum_topic {
@@ -850,7 +833,7 @@ impl Message {
                             stars_amount: a.stars,
                         });
                     }
-                    // pyrofork reads the sender's id: without a sender, it fails.
+                    // Needs the sender's id: without a sender, there is none.
                     enums::MessageAction::MessageActionGiftPremium(a) => {
                         out.gifted_premium = out
                             .from_user
@@ -869,13 +852,12 @@ impl Message {
                     .flatten()
                     .map(MessageEntity::from_raw)
                     .collect();
-                // pyrofork: a text unless there is a media other than a link preview.
+                // A text unless there is a media other than a link preview.
                 let has_caption = has_media && media != Some(MessageMediaType::WebPagePreview);
                 let content = Some(m.message.clone()).filter(|t| !t.is_empty());
                 let mut out = Message {
                     id: m.id,
-                    // A chat that didn't come along is known by id (pyrofork
-                    // `Chat._parse_peer(..., fallback=True)`).
+                    // A chat that didn't come along is known by id.
                     chat: Some(Box::new(
                         Chat::from_peer(&m.peer_id, users, chats)
                             .unwrap_or_else(|| Chat::minimal(&m.peer_id)),
@@ -971,8 +953,7 @@ impl Message {
         }
     }
 
-    /// The media objects of pyrofork's `Message._parse` (its
-    /// `ExternalReplyInfo._parse` too).
+    /// The media objects of a message (and of an external reply).
     pub(super) fn set_media_objects(
         &mut self,
         media: &enums::MessageMedia,
@@ -1038,7 +1019,7 @@ impl Message {
         }
     }
 
-    /// The simple service payloads of pyrofork's `Message._parse`.
+    /// The simple service payloads of a message.
     fn set_service_fields(
         &mut self,
         m: &pyrorust_tl::types::MessageService,
@@ -1056,7 +1037,7 @@ impl Message {
                 self.chat_join_type = Some(ChatJoinType::ByAdd);
             }
             A::MessageActionChatJoinedByLink(_) => {
-                // pyrofork: [the sender], [None] without one (left out here).
+                // [the sender], [None] without one (left out here).
                 self.new_chat_members = Some(
                     m.from_id
                         .as_ref()
@@ -1091,7 +1072,7 @@ impl Message {
             A::MessageActionContactSignUp => self.contact_registered = true,
             A::MessageActionScreenshotTaken => self.screenshot_taken = true,
             A::MessageActionNoPaidMessagesTokenUsed => self.paid_messages_waived = true,
-            // pyrofork tests truthiness: an empty title is no title.
+            // An empty title is no title.
             A::MessageActionTopicEdit(a) if a.title.as_deref().is_none_or(str::is_empty) => {
                 if a.hidden == Some(true) {
                     self.general_topic_hidden = true;
@@ -1113,7 +1094,7 @@ impl Message {
         }
     }
 
-    /// The service payloads of pyrofork's `Message._parse` that are objects.
+    /// The service payloads of a message that are objects.
     fn set_service_objects(
         &mut self,
         message: &enums::Message,
@@ -1267,13 +1248,13 @@ impl Message {
         }
     }
 
-    /// pyrofork's reply / topic fields of a message.
+    /// The reply and topic fields of a message.
     fn set_reply(out: &mut Message, reply: &Option<enums::MessageReplyHeader>) {
         if let Some(enums::MessageReplyHeader::MessageReplyStoryHeader(h)) = reply {
             out.reply_to_story_id = Some(h.story_id);
             match &h.peer {
                 enums::Peer::PeerUser(p) => out.reply_to_story_user_id = Some(p.user_id),
-                // pyrofork: get_channel_id of the raw id, a basic group's too.
+                // `get_channel_id` of the raw id, a basic group's too.
                 other => out.reply_to_story_chat_id = Some(get_channel_id(raw_peer_id(other))),
             }
         }
@@ -1294,7 +1275,7 @@ impl Message {
                 }));
             }
             if let Some(peer) = &h.reply_to_peer_id {
-                // pyrofork: get_channel_id of the raw id, whatever the peer's kind.
+                // `get_channel_id` of the raw id, whatever the peer's kind.
                 let id = get_channel_id(raw_peer_id(peer));
                 if out.chat.as_ref().map(|c| c.id) != Some(id) {
                     out.reply_to_chat_id = Some(id);
@@ -1335,13 +1316,12 @@ impl Message {
         users: &HashMap<i64, enums::User>,
         chats: &HashMap<i64, enums::Chat>,
     ) {
-        // Private chats have no from_id: the sender is the peer (pyrofork does the same).
+        // Private chats have no from_id: the sender is the peer.
         let sender = from.unwrap_or(peer);
         match sender {
-            // A sender who didn't come along is known by id (pyrofork
-            // `User._parse_id`).
+            // A sender who didn't come along is known by id.
             enums::Peer::PeerUser(p) => out.from_user = User::from_id(users, p.user_id),
-            // pyrofork: channel posts have no sender chat (the chat is the sender).
+            // Channel posts have no sender chat (the chat is the sender).
             _ if out
                 .chat
                 .as_ref()
@@ -1359,13 +1339,13 @@ impl Message {
         self.text.as_deref().or(self.caption.as_deref())
     }
 
-    /// The text or caption as HTML (pyrofork `message.text.html`).
+    /// The text or caption as HTML.
     pub fn html(&self) -> Option<String> {
         self.content()
             .map(|t| parser::html::unparse(t, &self.entities))
     }
 
-    /// The text or caption as Markdown (pyrofork `message.text.markdown`).
+    /// The text or caption as Markdown.
     pub fn markdown(&self) -> Option<String> {
         self.content()
             .map(|t| parser::markdown::unparse(t, &self.entities))
@@ -1373,8 +1353,8 @@ impl Message {
 }
 
 impl Downloadable for Message {
-    /// The message's media, in pyrofork's order: audio, document, photo,
-    /// sticker, animation, video, voice, video note.
+    /// The message's media, in this order: audio, document, photo, sticker, animation, video,
+    /// voice, video note.
     fn media_file(&self) -> Option<MediaFile> {
         let found: [Option<&dyn Downloadable>; 9] = [
             self.audio.as_ref().map(|m| m as &dyn Downloadable),
@@ -1393,8 +1373,7 @@ impl Downloadable for Message {
     }
 }
 
-/// pyrofork `Chat._parse_community`: the community of `chats`, or one with
-/// only its id.
+/// The community of `chats`, or one with only its id.
 fn community_chat(id: i64, chats: &HashMap<i64, enums::Chat>) -> Option<Chat> {
     if id == 0 {
         return None;

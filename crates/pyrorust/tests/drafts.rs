@@ -1,7 +1,6 @@
-//! set_chat_draft_message and send_text_message_draft, compared byte for
-//! byte with every request pyrofork makes and with what it gives or raises
-//! (tests/vectors/gen_draft_vectors.py). The fake server gives pyrofork's
-//! answers, in order.
+//! set_chat_draft_message and send_text_message_draft, compared byte for byte with every request
+//! pyrofork makes and with what it gives or raises. The fake server gives pyrofork's answers, in
+//! order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -39,7 +38,7 @@ fn channel(id: i64, access_hash: i64) -> enums::Chat {
     enums::Chat::Channel(c)
 }
 
-/// pyrofork replies with an empty `quote_text`; pyrorust leaves it out (D50).
+/// pyrofork replies with an empty `quote_text`; pyrorust leaves it out.
 fn normalise(body: &[u8]) -> Vec<u8> {
     if body[..4] != functions::messages::SaveDraft::CONSTRUCTOR_ID.to_le_bytes() {
         return body.to_vec();

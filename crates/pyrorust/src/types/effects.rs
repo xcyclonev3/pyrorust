@@ -1,12 +1,10 @@
-//! Message effects and the stake dice game (pyrofork
-//! `types/messages_and_media/available_effect.py` and
-//! `stake_dice_state.py`).
+//! Message effects and the stake dice game.
 
 use pyrorust_tl::{enums, types};
 
 use crate::types::Sticker;
 
-/// A message effect (pyrofork `AvailableEffect`).
+/// A message effect.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct AvailableEffect {
     /// Its id (a message's `message_effect_id`).
@@ -26,7 +24,7 @@ pub struct AvailableEffect {
 }
 
 impl AvailableEffect {
-    /// pyrofork `AvailableEffect._parse`, with the effect's sticker document.
+    /// With the effect's sticker document.
     pub fn from_raw(effect: &enums::AvailableEffect, document: Option<&types::Document>) -> Self {
         let enums::AvailableEffect::AvailableEffect(e) = effect;
         AvailableEffect {
@@ -41,8 +39,7 @@ impl AvailableEffect {
     }
 }
 
-/// The state of the stake dice game (pyrofork `StakeDiceState`); without a
-/// hash, the stake dice can't be sent.
+/// The state of the stake dice game; without a hash, the stake dice can't be sent.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct StakeDiceState {
     /// The hash to send the stake dice with.
@@ -60,8 +57,7 @@ pub struct StakeDiceState {
 }
 
 impl StakeDiceState {
-    /// pyrofork `StakeDiceState._parse`: messages.emojiGameUnavailable is
-    /// a state without hash, as TDLib's.
+    /// `messages.emojiGameUnavailable` is a state without hash, as in TDLib.
     pub fn from_raw(info: &enums::messages::EmojiGameInfo) -> Self {
         let enums::messages::EmojiGameInfo::EmojiGameDiceInfo(i) = info else {
             return StakeDiceState::default();

@@ -2,8 +2,7 @@
 //! update_personal_chat, update_profile, set_emoji_status,
 //! get_default_emoji_statuses, get_common_chats, delete_profile_photos and
 //! the web browser settings methods, compared byte for byte with every
-//! request pyrofork makes and with what it gives or raises
-//! (tests/vectors/gen_user_vectors.py). The fake server gives pyrofork's
+//! request pyrofork makes and with what it gives or raises. The fake server gives pyrofork's
 //! answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -53,8 +52,8 @@ fn supergroup() -> enums::Chat {
     enums::Chat::Channel(c)
 }
 
-/// pyrofork's inputPeerUser in the InputUser of messages.getCommonChats
-/// (D47) and its inputPeerChannel in account.updatePersonalChannel (D57).
+/// pyrofork's inputPeerUser in the InputUser of messages.getCommonChats and its inputPeerChannel in
+/// account.updatePersonalChannel.
 fn normalise(body: &[u8]) -> Vec<u8> {
     const INPUT_PEER_USER: [u8; 4] = 0xdde8_a54c_u32.to_le_bytes();
     const INPUT_USER: [u8; 4] = 0xf211_58c6_u32.to_le_bytes();

@@ -1,7 +1,7 @@
 //! send_todo, add_task_to_todo, set_todo_tasks_completion and
 //! edit_message_checklist, with TodoList, TodoTask and the to-do service
 //! messages, compared byte for byte with every request pyrofork makes and
-//! with what it gives or raises (tests/vectors/gen_todo_vectors.py). The
+//! with what it gives or raises. The
 //! fake server gives pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -54,8 +54,8 @@ fn channel(id: i64, access_hash: i64) -> enums::Chat {
 }
 
 /// The generator's random ids of 0 (in messages.sendMedia, wrapped or not);
-/// pyrofork's inputPeerChannel in channels.getMessages (D57) and its
-/// inputPeerUser in text mentions (D47).
+/// pyrofork's inputPeerChannel in channels.getMessages and its
+/// inputPeerUser in text mentions.
 fn normalise(body: &[u8]) -> Vec<u8> {
     let body = &input_users(body);
     let send = functions::messages::SendMedia::CONSTRUCTOR_ID.to_le_bytes();
@@ -159,7 +159,7 @@ async fn requests_match_pyrofork() {
     let serve = responder(move |r: &ReceivedRequest| {
         let id = r.constructor_id();
         if id == READ {
-            // The business connection's data center (D60's routing, which
+            // The business connection's data center (a routing
             // pyrofork doesn't do): the client's own.
             let connection = types::BotBusinessConnection {
                 disabled: false,

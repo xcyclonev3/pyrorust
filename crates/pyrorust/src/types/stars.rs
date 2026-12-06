@@ -1,6 +1,4 @@
-//! Telegram Stars and boosts (pyrofork `types/payments/stars_status.py`,
-//! `stars_transaction.py`, `input_stars_transaction.py`,
-//! `currency_exchange_rate.py`, `types/user_and_chats/chat_boost*.py`).
+//! Telegram Stars and boosts.
 
 use std::collections::HashMap;
 
@@ -8,8 +6,7 @@ use pyrorust_tl::{enums, types};
 
 use crate::types::User;
 
-/// An amount of Stars or of Toncoins (raw `StarsAmount`, as pyrofork
-/// leaves it).
+/// An amount of Stars or of Toncoins.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StarsAmount {
     /// Stars, with their nanostars.
@@ -38,7 +35,7 @@ impl StarsAmount {
         }
     }
 
-    /// The whole amount (pyrofork `amount`).
+    /// The whole amount.
     pub fn amount(&self) -> i64 {
         match self {
             StarsAmount::Stars { amount, .. } | StarsAmount::Ton { amount } => *amount,
@@ -46,8 +43,7 @@ impl StarsAmount {
     }
 }
 
-/// The Stars of an account or chat and their transactions (pyrofork
-/// `StarsStatus`).
+/// The Stars of an account or chat and their transactions.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StarsStatus {
     /// The balance.
@@ -57,7 +53,7 @@ pub struct StarsStatus {
 }
 
 impl StarsStatus {
-    /// pyrofork `StarsStatus._parse`.
+    /// Parses a raw `StarsStatus`.
     pub fn from_raw(status: &enums::payments::StarsStatus) -> StarsStatus {
         let enums::payments::StarsStatus::StarsStatus(s) = status;
         let users = crate::methods::chat_members::users_by_id(s.users.clone());
@@ -73,7 +69,7 @@ impl StarsStatus {
     }
 }
 
-/// A Stars transaction (pyrofork `StarsTransaction`).
+/// A Stars transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StarsTransaction {
     /// Its id.
@@ -98,14 +94,14 @@ pub struct StarsTransaction {
     pub transaction_date: Option<i32>,
     /// The URL of a withdrawal.
     pub transaction_url: Option<String>,
-    /// The bot's payload (pyrofork: a `str` when it is UTF-8).
+    /// The bot's payload (text when it is UTF-8).
     pub payload: Option<Vec<u8>>,
     /// The message of a paid media purchase or reaction.
     pub message_id: Option<i32>,
 }
 
 impl StarsTransaction {
-    /// pyrofork `StarsTransaction._parse` (with the layer's `amount`).
+    /// A transaction (with the layer's `amount`).
     pub fn from_raw(
         transaction: &enums::StarsTransaction,
         users: &HashMap<i64, enums::User>,
@@ -135,7 +131,7 @@ impl StarsTransaction {
     }
 }
 
-/// A transaction to look up (pyrofork `InputStarsTransaction`).
+/// A transaction to look up.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct InputStarsTransaction {
     /// Its id.
@@ -145,7 +141,7 @@ pub struct InputStarsTransaction {
 }
 
 impl InputStarsTransaction {
-    /// pyrofork `InputStarsTransaction.write`.
+    /// The raw `InputStarsTransaction` to send.
     pub fn to_raw(&self) -> enums::InputStarsTransaction {
         types::InputStarsTransaction {
             refund: self.is_refund,
@@ -155,7 +151,7 @@ impl InputStarsTransaction {
     }
 }
 
-/// The rate of a currency (pyrofork `CurrencyExchangeRate`).
+/// The rate of a currency.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CurrencyExchangeRate {
     /// The currency code.
@@ -165,7 +161,7 @@ pub struct CurrencyExchangeRate {
 }
 
 impl CurrencyExchangeRate {
-    /// pyrofork `CurrencyExchangeRate._parse`.
+    /// Parses a raw `CurrencyRate`.
     pub fn from_raw(rate: &enums::CurrencyRate) -> CurrencyExchangeRate {
         let enums::CurrencyRate::CurrencyRate(r) = rate;
         CurrencyExchangeRate {
@@ -175,20 +171,20 @@ impl CurrencyExchangeRate {
     }
 }
 
-/// Where a boost comes from (pyrofork `ChatBoostSource*`).
+/// Where a boost comes from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ChatBoostSource {
-    /// A Premium subscriber's (pyrofork `ChatBoostSourcePremium`).
+    /// A Premium subscriber's.
     Premium {
         /// The booster.
         user: User,
     },
-    /// A gift code's (pyrofork `ChatBoostSourceGiftCode`).
+    /// A gift code's.
     GiftCode {
         /// The user the code was created for.
         user: User,
     },
-    /// A giveaway's (pyrofork `ChatBoostSourceGiveaway`).
+    /// A giveaway's.
     Giveaway {
         /// The giveaway message (0 until it is sent).
         giveaway_message_id: i32,
@@ -201,7 +197,7 @@ pub enum ChatBoostSource {
     },
 }
 
-/// A boost of a chat (pyrofork `ChatBoost`).
+/// A boost of a chat.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChatBoost {
     /// Its id.
@@ -215,8 +211,7 @@ pub struct ChatBoost {
 }
 
 impl ChatBoost {
-    /// pyrofork `ChatBoost._parse`: `None` for a boost without its user
-    /// (but giveaways), as TDLib.
+    /// `None` for a boost without its user (but giveaways), as TDLib.
     pub fn from_raw(boost: &enums::Boost, users: &HashMap<i64, enums::User>) -> Option<ChatBoost> {
         let enums::Boost::Boost(b) = boost;
         let user = |id: i64| {

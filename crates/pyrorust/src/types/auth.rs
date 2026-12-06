@@ -1,12 +1,10 @@
-//! Login types (pyrofork `types.SentCode`, `enums.SentCodeType`,
-//! `enums.NextCodeType`) and the account's sessions (`ActiveSession`,
-//! `ActiveSessions`, D148), OAuth links (`OauthLinkInfo`, D149) and Firebase
-//! logins (`FirebasePnvIntent`, `TermsOfService`, `AuthorizationResult`,
-//! D150), and QR code logins (`LoginToken`, `QrCodeLogin`, D151).
+//! Login types and the account's sessions (`ActiveSession`, `ActiveSessions`), OAuth links
+//! (`OauthLinkInfo`) and Firebase logins (`FirebasePnvIntent`, `TermsOfService`,
+//! `AuthorizationResult`), and QR code logins (`LoginToken`, `QrCodeLogin`).
 
 use pyrorust_tl::enums;
 
-/// How the confirmation code was sent (pyrofork `enums.SentCodeType`).
+/// How the confirmation code was sent.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum SentCodeType {
@@ -53,7 +51,7 @@ impl SentCodeType {
         }
     }
 
-    /// How the code was sent, in words (pyrofork `sent_code_description`).
+    /// How the code was sent, in words.
     pub fn description(self) -> &'static str {
         match self {
             SentCodeType::App => "Telegram app",
@@ -73,7 +71,7 @@ impl SentCodeType {
     }
 }
 
-/// How the next code would be sent by `resend_code` (pyrofork `enums.NextCodeType`).
+/// How the next code would be sent by `resend_code`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum NextCodeType {
@@ -103,7 +101,7 @@ impl NextCodeType {
     }
 }
 
-/// A sent confirmation code (pyrofork `types.SentCode`).
+/// A sent confirmation code.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SentCode {
     /// How it was sent.
@@ -128,12 +126,12 @@ impl SentCode {
     }
 }
 
-/// A date, `None` for 0 (pyrofork `utils.timestamp_to_datetime`).
+/// A date, `None` for 0.
 fn time(date: i32) -> Option<i32> {
     (date != 0).then_some(date)
 }
 
-/// A session logged in to the account (pyrofork `ActiveSession`).
+/// A session logged in to the account.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ActiveSession {
     /// Its id.
@@ -175,7 +173,7 @@ pub struct ActiveSession {
 }
 
 impl ActiveSession {
-    /// pyrofork `ActiveSession._parse`.
+    /// Parses a raw `Authorization`.
     pub fn from_raw(session: &enums::Authorization) -> ActiveSession {
         let enums::Authorization::Authorization(s) = session;
         ActiveSession {
@@ -201,7 +199,7 @@ impl ActiveSession {
     }
 }
 
-/// The sessions logged in to the account (pyrofork `ActiveSessions`).
+/// The sessions logged in to the account.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ActiveSessions {
     /// Days after which a session that isn't used is logged out.
@@ -211,7 +209,7 @@ pub struct ActiveSessions {
 }
 
 impl ActiveSessions {
-    /// pyrofork `ActiveSessions._parse`.
+    /// Parses a raw `Authorizations`.
     pub fn from_raw(authorizations: &enums::account::Authorizations) -> ActiveSessions {
         let enums::account::Authorizations::Authorizations(a) = authorizations;
         ActiveSessions {
@@ -225,8 +223,7 @@ impl ActiveSessions {
     }
 }
 
-/// A request to log in to a website or app with the account, from an OAuth
-/// link (pyrofork `OauthLinkInfo`, D149).
+/// A request to log in to a website or app with the account, from an OAuth link.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct OauthLinkInfo {
     /// The link, as `get_oauth_link_info` sent it.
@@ -261,7 +258,7 @@ pub struct OauthLinkInfo {
 }
 
 impl OauthLinkInfo {
-    /// pyrofork `OauthLinkInfo._parse`.
+    /// Parses a raw `UrlAuthResultRequest`.
     pub fn from_raw(request: &pyrorust_tl::types::UrlAuthResultRequest, url: &str) -> Self {
         OauthLinkInfo {
             url: url.to_string(),
@@ -282,8 +279,7 @@ impl OauthLinkInfo {
     }
 }
 
-/// Telegram's terms of service, to accept before signing up (pyrofork
-/// `TermsOfService`, D150).
+/// Telegram's terms of service, to accept before signing up.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct TermsOfService {
     /// Their id.
@@ -295,7 +291,7 @@ pub struct TermsOfService {
 }
 
 impl TermsOfService {
-    /// pyrofork `TermsOfService._parse`.
+    /// Parses a raw `TermsOfService`.
     pub fn from_raw(terms: &enums::help::TermsOfService) -> TermsOfService {
         let enums::help::TermsOfService::TermsOfService(t) = terms;
         let enums::DataJSON::DataJSON(id) = &t.id;
@@ -313,19 +309,18 @@ impl TermsOfService {
     }
 }
 
-/// What a login gives (pyrofork's `User`, `TermsOfService` or `False` of
-/// `finish_firebase_pnv_login` and `firebase_pnv_sign_up`, D150).
+/// What a login gives: the account, or the terms of service to accept before signing up
+/// (`finish_firebase_pnv_login` and `firebase_pnv_sign_up`).
 #[derive(Debug, Clone, PartialEq)]
 pub enum AuthorizationResult {
     /// Logged in: the account.
     Authorized(Box<crate::types::User>),
-    /// The number has no account yet: sign up, after accepting the terms of
-    /// service when there are some (pyrofork: the terms, or `False`).
+    /// The number has no account yet: sign up, after accepting the terms of service when there are
+    /// some.
     SignUpRequired(Option<TermsOfService>),
 }
 
-/// A login with Firebase phone number verification, begun (pyrofork
-/// `FirebasePnvIntent`, D150).
+/// A login with Firebase phone number verification, begun.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FirebasePnvIntent {
     /// The nonce, for the verification.
@@ -335,7 +330,7 @@ pub struct FirebasePnvIntent {
 }
 
 impl FirebasePnvIntent {
-    /// pyrofork `FirebasePnvIntent._parse`.
+    /// Parses a raw `FirebasePnvIntent`.
     pub fn from_raw(intent: &enums::auth::FirebasePnvIntent) -> FirebasePnvIntent {
         let enums::auth::FirebasePnvIntent::FirebasePnvIntent(i) = intent;
         FirebasePnvIntent {
@@ -345,8 +340,7 @@ impl FirebasePnvIntent {
     }
 }
 
-/// A token to log in by scanning a QR code with a logged-in app (pyrofork
-/// `LoginToken`, D151).
+/// A token to log in by scanning a QR code with a logged-in app.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct LoginToken {
     /// The token.
@@ -356,7 +350,7 @@ pub struct LoginToken {
 }
 
 impl LoginToken {
-    /// pyrofork `LoginToken._parse`.
+    /// Parses a raw `LoginToken`.
     pub fn from_raw(token: &pyrorust_tl::types::auth::LoginToken) -> LoginToken {
         LoginToken {
             token: token.token.clone(),
@@ -364,8 +358,7 @@ impl LoginToken {
         }
     }
 
-    /// The link to show as a QR code, `tg://login?token=…` with the token
-    /// in standard base64, as pyrofork's.
+    /// The link to show as a QR code, `tg://login?token=…` with the token in standard base64.
     pub fn url(&self) -> String {
         format!(
             "tg://login?token={}",
@@ -374,7 +367,7 @@ impl LoginToken {
     }
 }
 
-/// What `sign_in_qrcode` gives (pyrofork: a `LoginToken` or a `User`, D151).
+/// What `sign_in_qrcode` gives (a `LoginToken` or a `User`).
 #[derive(Debug, Clone, PartialEq)]
 pub enum QrCodeLogin {
     /// A token to show as a QR code ([`LoginToken::url`]) until a logged-in

@@ -1,6 +1,5 @@
-//! Workspace-wide policy checks: every crate must keep the safety and
-//! documentation attributes required by PORTING.md, and inherit the shared
-//! package metadata (license, MSRV) from the workspace.
+//! Workspace-wide policy checks: every crate must keep the safety and documentation attributes, and
+//! inherit the shared package metadata (license, MSRV) from the workspace.
 
 // Test-only code: panicking on a broken checkout is the desired failure mode.
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -44,7 +43,7 @@ fn workspace_msrv() -> String {
         .expect("workspace.package.rust-version")
 }
 
-/// The CI workflow: active location first, pending location second (see PORTING.md D9).
+/// The CI workflow: active location first, pending location second.
 fn ci_workflow() -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let active = root.join(".github/workflows/ci.yml");

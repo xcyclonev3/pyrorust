@@ -1,5 +1,4 @@
-//! Rich messages as received, against pyrofork's parses
-//! (`tests/vectors/gen_rich_vectors.py`): every block, text and button, as
+//! Rich messages as received, against pyrofork's parses: every block, text and button, as
 //! pyrofork's classes and attributes.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

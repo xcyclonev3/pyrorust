@@ -1,6 +1,4 @@
-//! Chat members and their changes (pyrofork `types.ChatMember`,
-//! `ChatPermissions`, `ChatInviteLink`, `ChatJoiner`,
-//! `ChatAdminWithInviteLinks`, `ChatMemberUpdated` and `ChatJoinRequest`).
+//! Chat members and their changes.
 
 use std::collections::HashMap;
 
@@ -9,13 +7,12 @@ use pyrorust_tl::{enums, types};
 use crate::types::{Chat, ChatPrivileges, ChatType, User};
 use crate::utils::{get_channel_id, raw_peer_id};
 
-/// pyrofork `utils.timestamp_to_datetime`: no time for 0.
+/// No time for 0.
 fn time(ts: Option<i32>) -> Option<i32> {
     ts.filter(|t| *t != 0)
 }
 
-/// The user of an id: the one that came along, or one with only its id
-/// (pyrofork `User._parse_id`).
+/// The user of an id: the one that came along, or one with only its id.
 fn user_of(users: &HashMap<i64, enums::User>, id: i64) -> User {
     users
         .get(&id)
@@ -26,8 +23,7 @@ fn user_of(users: &HashMap<i64, enums::User>, id: i64) -> User {
         })
 }
 
-/// A chat by raw id (pyrofork `Chat._parse_chat(client, chats[id])`); a chat
-/// with only its id when it didn't come along (pyrofork fails, D67).
+/// A chat by raw id; a chat with only its id when it didn't come along.
 fn chat_of(chats: &HashMap<i64, enums::Chat>, raw_id: i64, channel: bool) -> Chat {
     chats
         .get(&raw_id)
@@ -46,7 +42,7 @@ fn bare_chat(id: i64, kind: ChatType) -> Chat {
     Chat::new(id, kind)
 }
 
-/// A member's status (pyrofork `enums.ChatMemberStatus`).
+/// A member's status.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChatMemberStatus {
     /// The creator.
@@ -63,8 +59,7 @@ pub enum ChatMemberStatus {
     Banned,
 }
 
-/// What members may do (pyrofork `ChatPermissions`, parsed from the rights
-/// Telegram denies).
+/// What members may do (parsed from the rights Telegram denies).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[allow(missing_docs)]
 pub struct ChatPermissions {
@@ -95,11 +90,10 @@ pub struct ChatPermissions {
 }
 
 impl ChatPermissions {
-    /// pyrofork `ChatPermissions._parse`.
+    /// Parses a raw `ChatBannedRights`.
     pub fn from_raw(denied: &enums::ChatBannedRights) -> ChatPermissions {
         let enums::ChatBannedRights::ChatBannedRights(d) = denied;
-        // The rights pyrofork's all_perms looks at (not manage_topics nor
-        // manage_linked_peers).
+        // The rights all_perms looks at (not manage_topics nor manage_linked_peers).
         let counted = [
             d.send_messages,
             d.send_media,
@@ -157,7 +151,7 @@ impl ChatPermissions {
     }
 }
 
-/// A member of a chat (pyrofork `ChatMember`).
+/// A member of a chat.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatMember {
     /// Its status.
@@ -210,7 +204,7 @@ impl ChatMember {
         }
     }
 
-    /// pyrofork `ChatMember._parse` of a basic group participant.
+    /// A member from a basic group participant.
     pub fn from_chat_participant(
         member: &enums::ChatParticipant,
         users: &HashMap<i64, enums::User>,
@@ -257,7 +251,7 @@ impl ChatMember {
         }
     }
 
-    /// pyrofork `ChatMember._parse` of a supergroup or channel participant.
+    /// A member from a supergroup or channel participant.
     pub fn from_channel_participant(
         member: &enums::ChannelParticipant,
         users: &HashMap<i64, enums::User>,
@@ -328,7 +322,7 @@ impl ChatMember {
     }
 }
 
-/// An invite link of a chat (pyrofork `ChatInviteLink`).
+/// An invite link of a chat.
 #[derive(Debug, Clone, PartialEq)]
 #[allow(missing_docs)]
 pub struct ChatInviteLink {
@@ -351,7 +345,7 @@ pub struct ChatInviteLink {
 }
 
 impl ChatInviteLink {
-    /// pyrofork `ChatInviteLink._parse`: `None` for anything but a link.
+    /// `None` for anything but a link.
     pub fn from_raw(
         invite: &enums::ExportedChatInvite,
         users: &HashMap<i64, enums::User>,
@@ -383,7 +377,7 @@ impl ChatInviteLink {
     }
 }
 
-/// A user who joined by an invite link, or asks to (pyrofork `ChatJoiner`).
+/// A user who joined by an invite link, or asks to.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatJoiner {
     /// The user.
@@ -399,7 +393,7 @@ pub struct ChatJoiner {
 }
 
 impl ChatJoiner {
-    /// pyrofork `ChatJoiner._parse`.
+    /// Parses a raw `ChatInviteImporter`.
     pub fn from_raw(
         joiner: &enums::ChatInviteImporter,
         users: &HashMap<i64, enums::User>,
@@ -418,20 +412,17 @@ impl ChatJoiner {
     }
 }
 
-/// A user who joined by an invite link (pyrofork `InviteLinkImporter`;
-/// no method of pyrofork returns it, see [`ChatJoiner`]).
+/// A user who joined by an invite link.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InviteLinkImporter {
     /// When the user joined (unix time).
     pub date: i32,
-    /// The user (with only its id when it didn't come along, where
-    /// pyrofork fails).
+    /// The user.
     pub user: User,
 }
 
 impl InviteLinkImporter {
-    /// pyrofork `InviteLinkImporter._parse`: the users of
-    /// messages.chatInviteImporters.
+    /// The users of messages.chatInviteImporters.
     pub fn from_importers(importers: &enums::messages::ChatInviteImporters) -> Vec<Self> {
         let enums::messages::ChatInviteImporters::ChatInviteImporters(r) = importers;
         let users: HashMap<i64, enums::User> = r
@@ -454,8 +445,7 @@ impl InviteLinkImporter {
     }
 }
 
-/// An administrator and how many invite links it made (pyrofork
-/// `ChatAdminWithInviteLinks`).
+/// An administrator and how many invite links it made.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatAdminWithInviteLinks {
     /// The administrator.
@@ -467,7 +457,7 @@ pub struct ChatAdminWithInviteLinks {
 }
 
 impl ChatAdminWithInviteLinks {
-    /// pyrofork `ChatAdminWithInviteLinks._parse`.
+    /// Parses a raw `ChatAdminWithInvites`.
     pub fn from_raw(
         admin: &enums::ChatAdminWithInvites,
         users: &HashMap<i64, enums::User>,
@@ -481,8 +471,7 @@ impl ChatAdminWithInviteLinks {
     }
 }
 
-/// A change of a chat member (pyrofork `ChatMemberUpdated`), or of the
-/// private chat with a bot that the user stopped or restarted.
+/// A change of a chat member, or of the private chat with a bot that the user stopped or restarted.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatMemberUpdated {
     /// The chat.
@@ -504,8 +493,8 @@ pub struct ChatMemberUpdated {
 }
 
 impl ChatMemberUpdated {
-    /// pyrofork `ChatMemberUpdated._parse` of `updateBotStopped`: the
-    /// private chat goes from member to banned (stopped) or back.
+    /// The change of `updateBotStopped`: the private chat goes from member
+    /// to banned (stopped) or back.
     pub fn from_bot_stopped(
         u: &types::UpdateBotStopped,
         users: &HashMap<i64, enums::User>,
@@ -534,7 +523,7 @@ impl ChatMemberUpdated {
         }
     }
 
-    /// pyrofork `ChatMemberUpdated._parse` of `updateChatParticipant`.
+    /// The change of `updateChatParticipant`.
     pub fn from_chat_participant(
         u: &types::UpdateChatParticipant,
         users: &HashMap<i64, enums::User>,
@@ -556,7 +545,7 @@ impl ChatMemberUpdated {
         )
     }
 
-    /// pyrofork `ChatMemberUpdated._parse` of `updateChannelParticipant`.
+    /// The change of `updateChannelParticipant`.
     pub fn from_channel_participant(
         u: &types::UpdateChannelParticipant,
         users: &HashMap<i64, enums::User>,
@@ -605,7 +594,7 @@ impl ChatMemberUpdated {
     }
 }
 
-/// A request to join a chat (pyrofork `ChatJoinRequest`).
+/// A request to join a chat.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatJoinRequest {
     /// The chat.
@@ -623,7 +612,7 @@ pub struct ChatJoinRequest {
 }
 
 impl ChatJoinRequest {
-    /// pyrofork `ChatJoinRequest._parse`.
+    /// Parses a raw `UpdateBotChatInviteRequester`.
     pub fn from_raw(
         u: &types::UpdateBotChatInviteRequester,
         users: &HashMap<i64, enums::User>,
@@ -641,7 +630,7 @@ impl ChatJoinRequest {
     }
 }
 
-/// Which members get_chat_members lists (pyrofork `enums.ChatMembersFilter`).
+/// Which members get_chat_members lists.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ChatMembersFilter {
     /// Members whose name matches the query (all for an empty query).
@@ -660,7 +649,7 @@ pub enum ChatMembersFilter {
 }
 
 impl ChatMembersFilter {
-    /// The raw filter (pyrofork's `filter.value(q=query)` for the queryable ones).
+    /// The raw filter.
     pub fn to_raw(self, query: &str) -> enums::ChannelParticipantsFilter {
         use enums::ChannelParticipantsFilter as F;
         let q = query.to_string();

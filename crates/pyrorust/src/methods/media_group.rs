@@ -1,5 +1,4 @@
-//! Media groups of a chat (port of pyrofork `get_media_group`,
-//! `copy_media_group` and `forward_media_group`).
+//! Media groups of a chat.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -11,15 +10,13 @@ use crate::reply::ReplyParams;
 use crate::types::{Message, MessageEntity};
 use crate::{Client, ClientError, PeerRef, SendOptions};
 
-/// How many ids around the message are read in a channel (pyrofork
-/// `CHANNEL_WINDOW`).
+/// How many ids around the message are read in a channel.
 const CHANNEL_WINDOW: i32 = 9;
-/// ... and elsewhere, where the ids of all private chats and groups are
-/// shared (pyrofork `SHARED_IDS_WINDOW`).
+/// How many ids around the message are read elsewhere, where the ids of all private chats and
+/// groups are shared.
 const SHARED_IDS_WINDOW: i32 = 49;
 
-/// New captions of a copied media group (pyrofork's `captions`, a string or
-/// a list).
+/// New captions of a copied media group (a string or a list).
 #[derive(Debug, Clone, PartialEq)]
 pub enum GroupCaptions {
     /// The caption of the first media; the others lose theirs.
@@ -29,8 +26,7 @@ pub enum GroupCaptions {
     Each(Vec<Option<String>>),
 }
 
-/// Spoilers of a copied media group (pyrofork's `has_spoilers`, a bool or a
-/// list).
+/// Spoilers of a copied media group (a bool or a list).
 #[derive(Debug, Clone, PartialEq)]
 pub enum GroupSpoilers {
     /// Every media.
@@ -84,9 +80,8 @@ pub struct CopyMediaGroupOptions {
 }
 
 impl Client {
-    /// The messages of the media group `message_id` belongs to, in order
-    /// (pyrofork `get_media_group`). A message outside a media group is an
-    /// error.
+    /// The messages of the media group `message_id` belongs to, in order. A message outside a media
+    /// group is an error.
     pub async fn get_media_group(
         &self,
         chat: impl Into<PeerRef>,
@@ -129,8 +124,7 @@ impl Client {
         self.parse_messages(raw, 0, -1).await
     }
 
-    /// Copies a media group: sends its photos, videos, audios and documents
-    /// again as an album (pyrofork `copy_media_group`).
+    /// Copies a media group: sends its photos, videos, audios and documents again as an album.
     pub async fn copy_media_group(
         &self,
         chat: impl Into<PeerRef>,
@@ -180,9 +174,8 @@ impl Client {
             };
             let (text, entities) = match caption {
                 Some(caption) => self.parse_caption(caption, options.parse_mode, None)?,
-                // The original text isn't markup: its formatting comes from
-                // the entities, but the mentions of users this account can't
-                // reach (pyrofork `utils.reachable_entities`).
+                // The original text isn't markup: its formatting comes from the entities, but the
+                // mentions of users this account can't reach.
                 None => self.parse_text(
                     message.caption.as_deref().unwrap_or(""),
                     &SendOptions {
@@ -238,10 +231,9 @@ impl Client {
         self.send_multi_media(&request, None).await
     }
 
-    /// Forwards the media group `message_id` belongs to (pyrofork
-    /// `forward_media_group`; its `hide_sender_name` / `hide_captions` are
-    /// `drop_author` / `remove_caption`). Forward the messages of a group
-    /// read already with [`Client::forward_messages`].
+    /// Forwards the media group `message_id` belongs to (its `hide_sender_name` / `hide_captions`
+    /// are `drop_author` / `remove_caption`). Forward the messages of a group read already with
+    /// [`Client::forward_messages`].
     pub async fn forward_media_group(
         &self,
         chat: impl Into<PeerRef>,

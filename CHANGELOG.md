@@ -2,8 +2,7 @@
 
 All notable changes to pyrorust are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow the
-policy in [README.md](README.md#versioning). Every deviation from pyrofork is
-a numbered decision (D1, D2, ...) in [PORTING.md](PORTING.md).
+policy in [README.md](README.md#versioning).
 
 ## [Unreleased]
 
@@ -34,12 +33,11 @@ The first release will be 0.1.0. Nothing has been published yet.
 
 ### Not ported
 
-- pyrofork's MongoStorage: a MongoDB backend implements the `Storage` trait
-  (D187).
+- pyrofork's MongoStorage: a MongoDB backend implements the `Storage` trait.
+
 
 ### Fixed
 
 - HTML of entities whose length is `i32::MIN`, and peer ids out of range,
   no longer panic in debug builds.
-- File ids with more than 255 zero bytes in a row are encoded correctly
-  (D185).
+- File ids with more than 255 zero bytes in a row are encoded correctly.

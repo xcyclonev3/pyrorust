@@ -1,5 +1,5 @@
-//! TL objects pyrofork parses by hand (`pyrogram/raw/core`): they are
-//! commented out in `sys_msgs.tl` because their bodies are untyped.
+//! TL objects read by hand: they are commented out in
+//! `sys_msgs.tl` because their bodies are untyped.
 
 use std::io::Read;
 

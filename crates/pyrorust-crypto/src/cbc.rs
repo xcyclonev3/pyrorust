@@ -1,9 +1,7 @@
 //! AES-256 in cipher block chaining (CBC) mode with a resumable chain.
 //!
-//! Port of tgcrypto-pyrofork `tgcrypto/cbc256.c`. After each call the IV is
-//! left at the last ciphertext block, so a long input can be processed in
-//! chunks. pyrofork itself does not call CBC; it is ported for parity with
-//! tgcrypto's public API.
+//! After each call the IV is left at the last ciphertext block, so a long input can be processed in
+//! chunks. MTProto itself does not use CBC; it is provided for parity with tgcrypto's public API.
 
 use aes::cipher::consts::U16;
 use aes::cipher::{

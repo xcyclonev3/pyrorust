@@ -1,6 +1,4 @@
-//! Utility methods (port of pyrogram/methods/utilities: export_session_string,
-//! ping, restart, run, idle, compose; start/stop/add_handler/remove_handler
-//! live on the client itself).
+//! Utility methods.
 
 use std::future::Future;
 use std::pin::Pin;
@@ -13,13 +11,12 @@ use crate::types::User;
 use crate::{Client, ClientError};
 
 impl Client {
-    /// The session as a pyrofork-compatible session string (pyrofork
-    /// `export_session_string`). It grants full access to the account: keep it secret.
+    /// The session as a session string. It grants full access to the account: keep it secret.
     pub fn export_session_string(&self) -> Result<String, ClientError> {
         Ok(self.with_storage(|s| s.export_session_string())??)
     }
 
-    /// Round-trip time of a `ping` to the server (pyrofork `ping`, which returns milliseconds).
+    /// Round-trip time of a `ping` to the server (which returns milliseconds).
     pub async fn ping(&self) -> Result<Duration, ClientError> {
         let mut id = [0u8; 8];
         // Any id will do: a failure of the random source keeps zeros.
@@ -32,8 +29,7 @@ impl Client {
         Ok(started.elapsed())
     }
 
-    /// Starts, waits for a stop signal ([`idle`]) and stops (pyrofork `run`
-    /// without a coroutine; to run a future instead, await it).
+    /// Starts, waits for a stop signal ([`idle`]) and stops.
     pub async fn run(&self) -> Result<User, ClientError> {
         let me = self.start().await?;
         idle().await;
@@ -41,17 +37,16 @@ impl Client {
         Ok(me)
     }
 
-    /// Stops and starts again (pyrofork `restart`). As with [`Client::stop`],
-    /// the handlers are removed: add them again afterwards.
+    /// Stops and starts again. As with [`Client::stop`], the handlers are removed: add them again
+    /// afterwards.
     pub async fn restart(&self) -> Result<User, ClientError> {
         self.stop().await;
         self.start().await
     }
 }
 
-/// Waits for a stop signal: SIGINT (Ctrl+C), SIGTERM or SIGABRT (pyrofork
-/// `idle`; Ctrl+C only off Unix). As pyrofork's, the signals stay caught
-/// afterwards: they no longer end the process by themselves.
+/// Waits for a stop signal: SIGINT (Ctrl+C), SIGTERM or SIGABRT (Ctrl+C only off Unix). The
+/// signals stay caught afterwards: they no longer end the process by themselves.
 pub async fn idle() {
     let name = stop_signal().await;
     tracing::info!("Stop signal received ({name}). Exiting...");
@@ -92,12 +87,10 @@ async fn stop_signal() -> &'static str {
     "SIGINT"
 }
 
-/// Starts the clients, waits for a stop signal ([`idle`]) and stops them
-/// (pyrofork `compose`): one after the other when `sequential`, else all
-/// together. A client that fails to start ends it with its error, before
-/// the wait: when `sequential` the next ones aren't started; else the
-/// others start anyway (pyrofork's `gather`), and the error is the one of
-/// the first failing client in `clients`. As pyrofork's, the clients that
+/// Starts the clients, waits for a stop signal ([`idle`]) and stops them: one after the other when
+/// `sequential`, else all together. A client that fails to start ends it with its error, before the
+/// wait: when `sequential` the next ones aren't started; else the others start anyway, and the
+/// error is the one of the first failing client in `clients`. The clients that
 /// started stay started.
 pub async fn compose(clients: &[Client], sequential: bool) -> Result<(), ClientError> {
     if sequential {
@@ -121,8 +114,7 @@ pub async fn compose(clients: &[Client], sequential: bool) -> Result<(), ClientE
     Ok(())
 }
 
-/// Runs the futures together; their outputs in order (pyrofork's
-/// `asyncio.gather`).
+/// Runs the futures together; their outputs in order.
 async fn join_all<F: Future + Unpin>(futures: Vec<F>) -> Vec<F::Output> {
     let mut pending: Vec<Option<F>> = futures.into_iter().map(Some).collect();
     let mut outputs: Vec<Option<F::Output>> = pending.iter().map(|_| None).collect();

@@ -1,4 +1,4 @@
-//! SQLite storage with pyrofork's schema (FileStorage / MemoryStorage).
+//! SQLite storage, on disk or in memory, with the schema of Pyrogram and pyrofork session files.
 
 use std::path::Path;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -89,14 +89,14 @@ CREATE TABLE update_state
 );
 ";
 
-/// Schema version (pyrofork `SQLiteStorage.VERSION`).
+/// Schema version.
 pub const VERSION: i64 = 4;
-/// Usernames older than this are not trusted (pyrofork `USERNAME_TTL`).
+/// Usernames older than this are not trusted.
 const USERNAME_TTL: i64 = 8 * 60 * 60;
 /// Share of free pages above which opening a file compacts it.
 const VACUUM_FREE_RATIO: f64 = 0.25;
 
-/// pyrofork's `FileStorage` (a `.session` file) or `MemoryStorage` (in memory).
+/// A `.session` file, or a session in memory.
 pub struct SqliteStorage {
     conn: Connection,
     commit_delay: Duration,
@@ -148,7 +148,7 @@ impl SqliteStorage {
         Ok(storage)
     }
 
-    /// A new in-memory storage (pyrofork `MemoryStorage`).
+    /// A new in-memory storage.
     pub fn in_memory() -> Result<Self, StorageError> {
         let conn = Connection::open_in_memory()?;
         let mut storage = SqliteStorage {
@@ -160,7 +160,7 @@ impl SqliteStorage {
         Ok(storage)
     }
 
-    /// An in-memory storage loaded from a session string (any of pyrofork's formats).
+    /// An in-memory storage loaded from a session string.
     pub fn from_session_string(session_string: &str) -> Result<Self, StorageError> {
         let data = parse_session_string(session_string)?;
         let mut storage = Self::in_memory()?;
@@ -197,7 +197,7 @@ impl SqliteStorage {
         Ok(())
     }
 
-    /// pyrofork `FileStorage.update`: versions 1 to 4.
+    /// Versions 1 to 4.
     fn migrate(&mut self) -> Result<(), StorageError> {
         let mut version: i64 = self
             .conn
@@ -244,7 +244,7 @@ impl SqliteStorage {
             .query_row(&format!("SELECT {column} FROM sessions"), [], |r| r.get(0))?)
     }
 
-    /// Session values are written at once, with any pending change (pyrofork: `with conn`).
+    /// Session values are written at once, with any pending change.
     fn set<T: rusqlite::ToSql>(&mut self, column: &str, value: T) -> Result<(), StorageError> {
         self.conn
             .execute(&format!("UPDATE sessions SET {column} = ?1"), [value])?;
@@ -266,7 +266,7 @@ impl SqliteStorage {
 
 impl Drop for SqliteStorage {
     fn drop(&mut self) {
-        // pyrofork's close(): the last changes are saved if possible.
+        // Closing saves the last changes if possible.
         let _ = self.commit();
     }
 }

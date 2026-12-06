@@ -5,8 +5,7 @@ A pure Rust, async (tokio) Telegram MTProto client library: a port of
 [tgcrypto-pyrofork](https://github.com/xcyclonev3/tgcrypto-pyrofork).
 
 > **Status: pre-release.** Every part of pyrofork and tgcrypto-pyrofork is
-> ported and checked against pyrofork's own tests and golden vectors (see
-> [PORTING.md](PORTING.md)), but no version has been published yet, and the
+> ported and checked against pyrofork's own tests and golden vectors, but no version has been published yet, and the
 > API may still change before 0.1.0.
 
 ## Example

@@ -1,5 +1,4 @@
-//! Copying messages (port of pyrofork `copy_message`, `Message.copy` and
-//! `copied_reply_markup`).
+//! Copying messages.
 
 use crate::methods::media::SendMediaOptions;
 use crate::methods::media_misc::{ContactAttributes, LocationAttributes, VenueAttributes};
@@ -21,13 +20,11 @@ use crate::types::{
 use crate::{Client, ClientError, PeerRef, SendOptions};
 use crate::{SendGameOptions, SendPollOptions, SendRichMessageOptions};
 
-/// The keyboard of a copy (pyrofork's `reply_markup` of `copy_message`:
-/// not given, `None` or a markup).
+/// The keyboard of a copy.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub enum CopyReplyMarkup {
-    /// The original keyboard. Of a message this account didn't send, only
-    /// the buttons that don't act on behalf of another bot stay (pyrofork
-    /// `copied_reply_markup`).
+    /// The original keyboard. Of a message this account didn't send, only the buttons that don't
+    /// act on behalf of another bot stay.
     #[default]
     Keep,
     /// No keyboard.
@@ -75,8 +72,7 @@ pub struct CopyOptions {
 }
 
 impl Client {
-    /// Copies a message: sends its content again, without a link to the
-    /// original (pyrofork `copy_message`).
+    /// Copies a message: sends its content again, without a link to the original.
     pub async fn copy_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -98,8 +94,7 @@ impl Client {
         Box::pin(message.copy(self, chat, options)).await
     }
 
-    /// pyrofork `copied_reply_markup`: the keyboard of a message this account
-    /// didn't send, as it can be copied.
+    /// The keyboard of a message this account didn't send, as it can be copied.
     async fn copied_reply_markup(&self, markup: ReplyMarkup) -> ReplyMarkup {
         match markup {
             ReplyMarkup::InlineKeyboard(m) => {
@@ -140,9 +135,8 @@ impl Client {
         }
     }
 
-    /// pyrofork `copied_inline_button`: links, copy buttons and user profiles
-    /// stay, login buttons become links, the buttons acting on behalf of the
-    /// bot that sent them are disabled.
+    /// Links, copy buttons and user profiles stay, login buttons become links, the buttons acting
+    /// on behalf of the bot that sent them are disabled.
     async fn copied_inline_button(&self, button: InlineKeyboardButton) -> InlineKeyboardButton {
         let action = match button.action {
             InlineButtonAction::Buy => {
@@ -169,9 +163,8 @@ impl Client {
 }
 
 impl Message {
-    /// pyrofork `Message._sent_by_this_account`: the buttons of this message
-    /// were made by this account (it sent the message, not via another bot,
-    /// or the message was sent via this bot).
+    /// The buttons of this message were made by this account (it sent the message, not via another
+    /// bot, or the message was sent via this bot).
     fn sent_by_this_account(&self, client: &Client) -> bool {
         let me = client.me().map(|u| u.id);
         if let Some(bot) = &self.via_bot {
@@ -180,12 +173,10 @@ impl Message {
         self.outgoing || (me.is_some() && self.from_user.as_ref().map(|u| u.id) == me)
     }
 
-    /// Copies this message to `chat` (pyrofork `Message.copy`): text (its
-    /// link preview as the sender chose it), the media sent by file id
-    /// (photos, live photos, videos, ...), contacts, locations, venues,
-    /// dice, to-do lists, polls, games, link previews and stories (D184).
-    /// The mentions of users this account can't reach are left out. Service
-    /// and empty messages, and widgets, are errors.
+    /// Copies this message to `chat`: text (its link preview as the sender chose it), the media
+    /// sent by file id (photos, live photos, videos, ...), contacts, locations, venues, dice, to-do
+    /// lists, polls, games, link previews and stories. The mentions of users this account can't
+    /// reach are left out. Service and empty messages, and widgets, are errors.
     pub async fn copy(
         &self,
         client: &Client,
@@ -226,10 +217,9 @@ impl Message {
             // quote follows parse_mode.
             let entities = client.reachable_entities(&self.entities).await?;
             let preview = self.web_page_preview.as_deref();
-            // send_message can only show the preview of the text's first
-            // address, in the size Telegram chooses: a preview of another
-            // address or of a size the sender chose is sent as a link
-            // preview, as TDLib (pyrofork).
+            // `send_message` can only show the preview of the text's first address, in the size
+            // Telegram chooses: a preview of another address or of a size the sender chose is sent
+            // as a link preview, as TDLib.
             if let Some((preview, url)) = preview.and_then(|p| preview_url(p).map(|u| (p, u))) {
                 if preview.is_manual || preview.force_large_media || preview.force_small_media {
                     let send = SendWebPageOptions {
@@ -496,12 +486,10 @@ impl Message {
 }
 
 impl Message {
-    /// pyrofork `Message._copy_rich_message`: the rich message sent again
-    /// with its blocks, media, mentions and buttons, and the reply markup,
-    /// as TDLib copies it. If Telegram refuses what its blocks became, the
-    /// message is copied on the server instead, as a forward without the
-    /// author, which keeps the content but not its buttons: unless the
-    /// caller gave the reply markup, which the forward would lose.
+    /// The rich message sent again with its blocks, media, mentions and buttons, and the reply
+    /// markup, as TDLib copies it. If Telegram refuses what its blocks became, the message is
+    /// copied on the server instead, as a forward without the author, which keeps the content but
+    /// not its buttons: unless the caller gave the reply markup, which the forward would lose.
     async fn copy_rich_message(
         &self,
         client: &Client,
@@ -567,8 +555,7 @@ impl Message {
         self.forward_rich_message(client, chat, &options).await
     }
 
-    /// pyrofork `Message._read_rich_message`: the full rich message of this
-    /// message as Telegram has it now, or `None` if it can't be read.
+    /// The full rich message of this message as Telegram has it now, or `None` if it can't be read.
     async fn read_rich_message(
         &self,
         client: &Client,
@@ -596,8 +583,7 @@ impl Message {
             }))
     }
 
-    /// pyrofork `Message._forward_rich_message`: the rich message copied on
-    /// the server, as a forward without the author.
+    /// The rich message copied on the server, as a forward without the author.
     async fn forward_rich_message(
         &self,
         client: &Client,
@@ -664,7 +650,7 @@ impl Message {
 /// A message without its chat (not made by pyrorust's parser).
 const NO_CHAT: ClientError = ClientError::InvalidArgument("the message has no chat");
 
-/// The account is a bot (pyrofork `storage.is_bot()`; unknown is a user).
+/// The account is a bot (unknown is a user).
 fn is_bot(client: &Client) -> bool {
     matches!(client.with_storage(|s| s.is_bot()), Ok(Ok(Some(true))))
 }
@@ -672,7 +658,7 @@ fn is_bot(client: &Client) -> bool {
 /// A message whose media kind has no content (not made by pyrorust's
 /// parser).
 const NO_CONTENT: ClientError = ClientError::InvalidArgument("the message has no media content");
-/// Telegram's answer to the copy has no message (pyrofork gives `None`).
+/// Telegram's answer to the copy has no message.
 const NO_MESSAGE_SENT: ClientError = ClientError::UnexpectedAnswer("no message sent");
 
 /// The address of a link preview, ready or not.
@@ -684,8 +670,8 @@ fn preview_url(preview: &WebPagePreview) -> Option<String> {
     .filter(|url| !url.is_empty())
 }
 
-/// The size of the media of a link preview as send_web_page takes it
-/// (pyrofork `web_page_large_media`): large, small or Telegram's choice.
+/// The size of the media of a link preview as send_web_page takes it: large, small or Telegram's
+/// choice.
 fn large_media(preview: &WebPagePreview) -> Option<bool> {
     if preview.force_large_media {
         Some(true)
@@ -704,10 +690,9 @@ struct PollDescription {
 }
 
 impl Message {
-    /// pyrofork's poll branch of `Message.copy`: the poll sent again with
-    /// its texts (not parsed, but the mentions it can't reach) and settings,
-    /// a quiz whose correct options aren't known as a regular poll; a poll
-    /// with public voters a channel refuses as an anonymous one.
+    /// Copies a poll: the poll sent again with its texts (not parsed,
+    /// but the mentions it can't reach) and settings, a quiz whose correct options aren't known as
+    /// a regular poll; a poll with public voters a channel refuses as an anonymous one.
     async fn copy_poll(
         &self,
         client: &Client,
@@ -738,7 +723,7 @@ impl Message {
         let send = SendPollOptions {
             question_entities: Some(client.reachable_entities(&poll.question_entities).await?),
             question_parse_mode: Some(ParseMode::Disabled),
-            // pyrofork passes the poll's own, `not None` making voters public.
+            // The poll's own, making voters public.
             is_anonymous: poll.is_anonymous.unwrap_or(false),
             kind,
             allows_multiple_answers: poll.allows_multiple_answers.unwrap_or(false),
@@ -786,8 +771,7 @@ impl Message {
         }
     }
 
-    /// pyrofork `Message._copy_story`: the story of the message as the media
-    /// of a new message.
+    /// The story of the message as the media of a new message.
     async fn copy_story(
         &self,
         client: &Client,

@@ -1,7 +1,5 @@
-//! AI text composition (pyrofork `methods/messages/compose_text_with_ai.py`,
-//! `fix_text_with_ai.py`, `compose_rich_message_with_ai.py` and the
-//! `*_text_composition_style*.py` methods). The rich message translations and
-//! `create_rich_message_with_ai` / `fix_rich_message_with_ai` are in
+//! AI text composition: composing a rich message and the text composition styles. The rich message
+//! translations and `create_rich_message_with_ai` / `fix_rich_message_with_ai` are in
 //! `rich_messages`.
 
 use pyrorust_tl::{enums, functions, types};
@@ -14,8 +12,7 @@ use crate::types::{
 };
 use crate::{Client, ClientError, SendOptions};
 
-/// Options of [`Client::compose_text_with_ai`] (pyrofork's keyword
-/// arguments).
+/// Options of [`Client::compose_text_with_ai`].
 #[derive(Debug, Clone, Default)]
 pub struct ComposeTextOptions {
     /// Translate the text to this language.
@@ -30,8 +27,7 @@ pub struct ComposeTextOptions {
     pub entities: Option<Vec<MessageEntity>>,
 }
 
-/// Options of [`Client::compose_rich_message_with_ai`] (pyrofork's keyword
-/// arguments).
+/// Options of [`Client::compose_rich_message_with_ai`].
 #[derive(Debug, Clone, Default)]
 pub struct ComposeRichMessageOptions {
     /// Translate the rich message to this language.
@@ -57,17 +53,16 @@ pub struct EditTextCompositionStyleOptions {
     pub show_creator: Option<bool>,
 }
 
-/// pyrofork's `[\w-]+` (ASCII): a name that can be a slug.
+/// `[\w-]+` (ASCII): a name that can be a slug.
 fn is_slug(name: &str) -> bool {
     name.bytes()
         .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 
 impl Client {
-    /// pyrofork `TextCompositionStyle._get_input`: a custom prompt, else the
-    /// style; a name is looked for in the user's styles (Telegram's tone,
-    /// or the id of a custom one), else taken as a slug. No style is `None`
-    /// when `optional`, else `InvalidArgument`.
+    /// A custom prompt, else the style; a name is looked for in the user's styles (Telegram's tone,
+    /// or the id of a custom one), else taken as a slug. No style is `None` when `optional`, else
+    /// `InvalidArgument`.
     async fn composition_tone(
         &self,
         style: Option<&TextCompositionStyleRef>,
@@ -128,7 +123,7 @@ impl Client {
         ))
     }
 
-    /// pyrofork's `composition_tone` of a method that needs a style.
+    /// The `composition_tone` of a method that needs a style.
     async fn required_tone(
         &self,
         style: &TextCompositionStyleRef,
@@ -161,8 +156,7 @@ impl Client {
         .into())
     }
 
-    /// Rewrites a text with AI: translated, in a style, with emojis
-    /// (pyrofork `compose_text_with_ai`).
+    /// Rewrites a text with AI: translated, in a style, with emojis.
     pub async fn compose_text_with_ai(
         &self,
         text: &str,
@@ -182,8 +176,7 @@ impl Client {
         Ok(FormattedText::from_raw(&r.result_text))
     }
 
-    /// Fixes the spelling and grammar of a text with AI (pyrofork
-    /// `fix_text_with_ai`).
+    /// Fixes the spelling and grammar of a text with AI.
     pub async fn fix_text_with_ai(
         &self,
         text: &str,
@@ -203,8 +196,7 @@ impl Client {
         Ok(FixedText::from_raw(&r))
     }
 
-    /// Rewrites a rich message with AI: translated, in a style or as a
-    /// prompt asks, with emojis (pyrofork `compose_rich_message_with_ai`).
+    /// Rewrites a rich message with AI: translated, in a style or as a prompt asks, with emojis.
     pub async fn compose_rich_message_with_ai(
         &self,
         rich_message: &InputRichMessage,
@@ -226,8 +218,7 @@ impl Client {
         Ok(RichMessage::from_raw(&r.result))
     }
 
-    /// The user's styles of AI text composition, Telegram's and custom ones
-    /// (pyrofork `get_text_composition_styles`).
+    /// The user's styles of AI text composition, Telegram's and custom ones.
     pub async fn get_text_composition_styles(
         &self,
     ) -> Result<Vec<TextCompositionStyle>, ClientError> {
@@ -245,9 +236,7 @@ impl Client {
             .collect())
     }
 
-    /// A style, by name or link slug (pyrofork
-    /// `search_text_composition_style`); `None` unless Telegram gives
-    /// exactly one.
+    /// A style, by name or link slug; `None` unless Telegram gives exactly one.
     pub async fn search_text_composition_style(
         &self,
         style: impl Into<TextCompositionStyleRef>,
@@ -269,8 +258,7 @@ impl Client {
         )))
     }
 
-    /// Adds a custom style to the user's styles (pyrofork
-    /// `add_text_composition_style`).
+    /// Adds a custom style to the user's styles.
     pub async fn add_text_composition_style(
         &self,
         style: impl Into<TextCompositionStyleRef>,
@@ -283,8 +271,7 @@ impl Client {
         .await
     }
 
-    /// Removes a custom style from the user's styles (pyrofork
-    /// `remove_text_composition_style`).
+    /// Removes a custom style from the user's styles.
     pub async fn remove_text_composition_style(
         &self,
         style: impl Into<TextCompositionStyleRef>,
@@ -294,7 +281,7 @@ impl Client {
             .await
     }
 
-    /// Makes a custom style (pyrofork `create_text_composition_style`).
+    /// Makes a custom style.
     pub async fn create_text_composition_style(
         &self,
         title: &str,
@@ -318,8 +305,7 @@ impl Client {
         ))
     }
 
-    /// Changes a custom style the user made (pyrofork
-    /// `edit_text_composition_style`).
+    /// Changes a custom style the user made.
     pub async fn edit_text_composition_style(
         &self,
         style: impl Into<TextCompositionStyleRef>,
@@ -343,8 +329,7 @@ impl Client {
         ))
     }
 
-    /// Deletes a custom style the user made (pyrofork
-    /// `delete_text_composition_style`).
+    /// Deletes a custom style the user made.
     pub async fn delete_text_composition_style(
         &self,
         style: impl Into<TextCompositionStyleRef>,
@@ -354,8 +339,7 @@ impl Client {
             .await
     }
 
-    /// An example of a style (pyrofork
-    /// `get_text_composition_style_example`; 0 is the first one).
+    /// An example of a style (0 is the first one).
     pub async fn get_text_composition_style_example(
         &self,
         style: impl Into<TextCompositionStyleRef>,

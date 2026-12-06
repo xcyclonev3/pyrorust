@@ -1,6 +1,5 @@
 //! Paid media and the payment service messages, compared byte for byte
-//! with every request pyrofork makes and with what it reads
-//! (tests/vectors/gen_paid_media_vectors.py). The fake server gives
+//! with every request pyrofork makes and with what it reads. The fake server gives
 //! pyrofork's answers, in order. The client is a bot, as the generator's.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -405,7 +404,7 @@ fn messages_match_pyrofork() {
     }
 }
 
-/// What pyrofork fails on is read, or left out (D131).
+/// What pyrofork fails on is read, or left out.
 #[test]
 fn what_pyrofork_fails_on_is_read() {
     let vectors: Value =

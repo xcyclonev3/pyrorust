@@ -1,6 +1,5 @@
 //! The OAuth methods, compared byte for byte with every request pyrofork
-//! makes and field by field with what it gives, or its error
-//! (tests/vectors/gen_oauth_vectors.py): get_oauth_link_info with pyrofork's
+//! makes and field by field with what it gives, or its error: get_oauth_link_info with pyrofork's
 //! link normalization, accept_oauth_request, decline_oauth_request and
 //! check_oauth_request_match_code. The fake server gives pyrofork's answers,
 //! in order.

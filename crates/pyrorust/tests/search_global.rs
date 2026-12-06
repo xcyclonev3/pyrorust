@@ -1,7 +1,6 @@
 //! search_global, search_global_count, search_global_hashtag_messages and
 //! search_global_hashtag_messages_count, compared byte for byte with every
-//! request pyrofork makes and with what it gives
-//! (tests/vectors/gen_search_global_vectors.py). The fake server gives
+//! request pyrofork makes and with what it gives. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

@@ -1,9 +1,5 @@
-//! The messages of a chat, searches in it, reading and deleting its history
-//! and its scheduled messages (pyrofork `methods/messages/get_chat_history.py`,
-//! `get_chat_history_count.py`, `search_messages.py`,
-//! `search_messages_count.py`, `read_chat_history.py`,
-//! `delete_chat_history.py`, `get_scheduled_messages.py` and
-//! `delete_scheduled_messages.py`).
+//! The messages of a chat, searches in it, reading and deleting its history and its scheduled
+//! messages.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -11,14 +7,12 @@ use crate::methods::messages::{GetMessagesOptions, MessageIds, RawMessages};
 use crate::types::{Message, MessagesFilter};
 use crate::{Client, ClientError, PeerRef};
 
-/// Options of [`Client::get_chat_history`], as pyrofork's keyword
-/// arguments.
+/// Options of [`Client::get_chat_history`].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct GetChatHistoryOptions {
     /// At most this many messages; 0 for all of them.
     pub limit: usize,
-    /// Skips this many messages (negative to get newer ones); kept for
-    /// every page, as pyrofork.
+    /// Skips this many messages (negative to get newer ones); kept for every page.
     pub offset: i32,
     /// Starts from this message (0: the newest one).
     pub offset_id: i32,
@@ -28,12 +22,11 @@ pub struct GetChatHistoryOptions {
     pub min_id: i32,
     /// Only messages with a smaller id.
     pub max_id: i32,
-    /// Reverses each page (pyrofork `reverse`).
+    /// Reverses each page.
     pub reverse: bool,
 }
 
-/// Options of [`Client::search_messages`] and
-/// [`Client::search_messages_count`], as pyrofork's keyword arguments.
+/// Options of [`Client::search_messages`] and [`Client::search_messages_count`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SearchMessagesOptions {
     /// The text looked for (empty: any message of the filter's kind).
@@ -51,8 +44,7 @@ pub struct SearchMessagesOptions {
     pub thread_id: Option<i32>,
 }
 
-/// Options of [`Client::delete_chat_history`], as pyrofork's keyword
-/// arguments.
+/// Options of [`Client::delete_chat_history`].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct DeleteChatHistoryOptions {
     /// Only the messages up to this one (0: all of them).
@@ -69,15 +61,13 @@ pub struct DeleteChatHistoryOptions {
     pub max_date: Option<i32>,
 }
 
-/// pyrofork's `sleep_threshold` of each page of `get_chat_history` and
-/// `search_messages`.
+/// The `sleep_threshold` of each page of `get_chat_history` and `search_messages`.
 const HISTORY_SLEEP_THRESHOLD: i64 = 60;
 
 impl Client {
-    /// The messages of a chat, newest first, read by pages of 100 (pyrofork
-    /// `get_chat_history`, its generator collected as D70); a page is read
-    /// from the last message of the previous one, until a page is empty or
-    /// `limit` messages came. Replied messages aren't read.
+    /// The messages of a chat, newest first, read by pages of 100; a
+    /// page is read from the last message of the previous one, until a page is empty or `limit`
+    /// messages came. Replied messages aren't read.
     pub async fn get_chat_history(
         &self,
         chat: impl Into<PeerRef>,
@@ -127,8 +117,7 @@ impl Client {
         }
     }
 
-    /// How many messages a chat has (pyrofork `get_chat_history_count`):
-    /// the count Telegram gives with one message, or the number of
+    /// How many messages a chat has: the count Telegram gives with one message, or the number of
     /// messages when it gives them all.
     pub async fn get_chat_history_count(
         &self,
@@ -150,8 +139,7 @@ impl Client {
         Ok(messages_count(answer))
     }
 
-    /// pyrofork's messages.search of `search_messages` and
-    /// `search_messages_count`.
+    /// The messages.search of `search_messages` and `search_messages_count`.
     async fn search_request(
         &self,
         chat: PeerRef,
@@ -183,11 +171,9 @@ impl Client {
         })
     }
 
-    /// The messages of a chat with a text, of a kind or from a user,
-    /// newest first, read by pages of 100 (pyrofork `search_messages`, its
-    /// generator collected as D70); each page is read after the messages
-    /// already read, until a page is empty or `limit` messages came.
-    /// Replied messages aren't read.
+    /// The messages of a chat with a text, of a kind or from a user, newest first, read by pages of
+    /// 100; each page is read after the messages already read, until a
+    /// page is empty or `limit` messages came. Replied messages aren't read.
     pub async fn search_messages(
         &self,
         chat: impl Into<PeerRef>,
@@ -225,10 +211,8 @@ impl Client {
         }
     }
 
-    /// How many messages of a chat a search finds (pyrofork
-    /// `search_messages_count`; `offset` and `limit` aren't used): the
-    /// count Telegram gives with one message, or the number of messages
-    /// when it gives them all.
+    /// How many messages of a chat a search finds (`offset` and `limit` aren't used): the count
+    /// Telegram gives with one message, or the number of messages when it gives them all.
     pub async fn search_messages_count(
         &self,
         chat: impl Into<PeerRef>,
@@ -238,9 +222,8 @@ impl Client {
         Ok(messages_count(self.invoke(&request).await?))
     }
 
-    /// Marks the messages of a chat up to `max_id` (0: all of them) as read
-    /// (pyrofork `read_chat_history`): channels.readHistory in channels
-    /// and supergroups, messages.readHistory elsewhere.
+    /// Marks the messages of a chat up to `max_id` (0: all of them) as read: channels.readHistory
+    /// in channels and supergroups, messages.readHistory elsewhere.
     pub async fn read_chat_history(
         &self,
         chat: impl Into<PeerRef>,
@@ -266,10 +249,9 @@ impl Client {
         Ok(true)
     }
 
-    /// Deletes the history of a chat (pyrofork `delete_chat_history`):
-    /// channels.deleteHistory in channels and supergroups, giving how many
-    /// messages the first update of the answer deletes; messages.deleteHistory
-    /// elsewhere, giving its `pts_count`.
+    /// Deletes the history of a chat: channels.deleteHistory in channels and supergroups, giving
+    /// how many messages the first update of the answer deletes; messages.deleteHistory elsewhere,
+    /// giving its `pts_count`.
     pub async fn delete_chat_history(
         &self,
         chat: impl Into<PeerRef>,
@@ -316,10 +298,9 @@ impl Client {
         }
     }
 
-    /// Scheduled messages of a chat (pyrofork `get_scheduled_messages`,
-    /// flood waits all waited out). As pyrofork's `parse_messages` with
-    /// `is_scheduled`, the message each one replies to in its chat (not an
-    /// external reply) is read on its own, without its replies.
+    /// Scheduled messages of a chat (flood waits all waited out). As when messages are parsed,
+    /// with `is_scheduled`, the message each one replies to in its chat (not an external reply) is
+    /// read on its own, without its replies.
     pub async fn get_scheduled_messages(
         &self,
         chat: impl Into<PeerRef>,
@@ -368,9 +349,8 @@ impl Client {
         Ok(messages)
     }
 
-    /// Deletes scheduled messages of a chat; the ids the answer says were
-    /// deleted (pyrofork `delete_scheduled_messages`; none when Telegram
-    /// answers that there were too many updates).
+    /// Deletes scheduled messages of a chat; the ids the answer says were deleted (none when
+    /// Telegram answers that there were too many updates).
     pub async fn delete_scheduled_messages(
         &self,
         chat: impl Into<PeerRef>,
@@ -399,8 +379,7 @@ impl Client {
             .collect())
     }
 
-    /// The latest messages of a user's personal channel (pyrofork
-    /// `get_personal_chat_history`), replied messages not read. A limit that
+    /// The latest messages of a user's personal channel, replied messages not read. A limit that
     /// isn't positive, or something not a user, is `InvalidArgument`.
     pub async fn get_personal_chat_history(
         &self,
@@ -428,8 +407,8 @@ impl Client {
     }
 }
 
-/// pyrofork's count of a messages.Messages answer: its `count`, or the
-/// number of messages when it has none.
+/// The count of a messages.Messages answer: its `count`, or the number of messages when it
+/// has none.
 pub(crate) fn messages_count(answer: enums::messages::Messages) -> i32 {
     match answer {
         enums::messages::Messages::Messages(m) => {

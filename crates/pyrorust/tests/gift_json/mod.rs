@@ -1,5 +1,4 @@
-//! The gifts as JSON, field by field as the generators describe them
-//! (tests/vectors/gen_gift_vectors.py).
+//! The gifts as JSON, field by field as the generators describe them.
 
 #![allow(dead_code, clippy::unwrap_used, clippy::panic)]
 

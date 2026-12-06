@@ -1,6 +1,5 @@
 //! get_chat_history and get_chat_history_count, compared byte for byte with
-//! every request pyrofork makes and with what it gives
-//! (tests/vectors/gen_history_vectors.py). The fake server gives pyrofork's
+//! every request pyrofork makes and with what it gives. The fake server gives pyrofork's
 //! answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

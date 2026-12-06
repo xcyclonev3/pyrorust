@@ -1,7 +1,7 @@
 //! What sent messages reply to (pyrofork `utils.get_reply_to`): replies,
 //! quotes, threads, other chats, stories, monoforums and poll options, in
 //! send_message / send_photo / send_cached_media / send_media_group requests
-//! compared byte for byte with pyrofork's (tests/vectors/gen_reply_vectors.py).
+//! compared byte for byte with pyrofork's.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -44,7 +44,7 @@ fn serve() -> pyrorust_session::testing::Responder {
 }
 
 /// pyrofork sends an empty `quote_text` when there is no quote; pyrorust
-/// leaves it out (D50).
+/// leaves it out.
 fn without_empty_quote(reply_to: &mut Option<enums::InputReplyTo>) {
     if let Some(enums::InputReplyTo::InputReplyToMessage(r)) = reply_to {
         if r.quote_text.as_deref() == Some("") {

@@ -1,4 +1,4 @@
-//! Synchronous calls (pyrofork `pyrogram.sync`, D177): a client started and
+//! Synchronous calls (pyrofork `pyrogram.sync`): a client started and
 //! used from plain threads through `sync::block_on`, its tasks running on
 //! the process-wide runtime between calls; and `block_on` called from
 //! inside other runtimes.

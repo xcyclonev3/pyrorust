@@ -1,13 +1,11 @@
-//! Who read a message (pyrofork
-//! `types/messages_and_media/read_participant.py`).
+//! Who read a message.
 
 use crate::types::User;
 
-/// A user who read a message, and when (pyrofork `ReadParticipant`).
+/// A user who read a message, and when.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ReadParticipant {
-    /// The user, as pyrofork's `get_users` gives it (`None` for a user
-    /// Telegram gives as empty).
+    /// The user, as `get_users` gives it (`None` for a user Telegram gives as empty).
     pub user: Option<User>,
     /// When the message was read (Unix time).
     pub date: i32,

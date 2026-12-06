@@ -1,4 +1,4 @@
-//! pyrofork `Story`'s bound methods (D137): each request goes to the chat
+//! pyrofork `Story`'s bound methods: each request goes to the chat
 //! pyrofork sends it to. The fake server refuses every request; what was
 //! sent is checked field by field.
 

@@ -1,5 +1,4 @@
-//! The account's chat list (pyrofork `methods/chats/get_dialogs.py` and
-//! `get_dialogs_count.py`).
+//! The account's chat list.
 
 use std::collections::{HashMap, HashSet};
 
@@ -19,10 +18,9 @@ fn message_key(message: &enums::Message) -> Option<(i64, i32, i32)> {
 }
 
 impl Client {
-    /// pyrofork `utils.get_offset_peer`: the input peer of `peer` for the
-    /// offsets of a list, from the users and chats that came with it or,
-    /// for min peers, from the storage; InputPeerEmpty when it can't be
-    /// found, so the list goes on without it.
+    /// The input peer of `peer` for the offsets of a list, from the users and chats that came with
+    /// it or, for min peers, from the storage; InputPeerEmpty when it can't be found, so the list
+    /// goes on without it.
     pub(crate) async fn offset_peer(
         &self,
         peer: &enums::Peer,
@@ -64,9 +62,8 @@ impl Client {
             .unwrap_or(enums::InputPeer::InputPeerEmpty)
     }
 
-    /// The account's chats, most recent first, pinned ones on top (pyrofork
-    /// `get_dialogs`; its generator collected, D70): all of them for a
-    /// `limit` of 0. A dialog whose chat doesn't come along is left out.
+    /// The account's chats, most recent first, pinned ones on top: all of
+    /// them for a `limit` of 0. A dialog whose chat doesn't come along is left out.
     pub async fn get_dialogs(&self, limit: usize) -> Result<Vec<Dialog>, ClientError> {
         let total = if limit == 0 { (1 << 31) - 1 } else { limit };
         let page = i32::try_from(total.min(100)).unwrap_or(100);
@@ -173,8 +170,7 @@ impl Client {
         }
     }
 
-    /// How many chats the account has, or how many are pinned (pyrofork
-    /// `get_dialogs_count`).
+    /// How many chats the account has, or how many are pinned.
     pub async fn get_dialogs_count(&self, pinned_only: bool) -> Result<usize, ClientError> {
         if pinned_only {
             let enums::messages::PeerDialogs::PeerDialogs(r) = self

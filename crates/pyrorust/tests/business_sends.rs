@@ -1,7 +1,7 @@
 //! Sends and edits through a business connection (pyrofork's
 //! `business_connection_id` of send_message, send_photo, ..., send_media_group,
 //! edit_message_text / caption / media), compared byte for byte with every
-//! request pyrofork makes (tests/vectors/gen_business_vectors.py): the
+//! request pyrofork makes: the
 //! uploads of `utils.get_business_media` and of live videos, then the
 //! invokeWithBusinessConnection around the send or edit.
 
@@ -219,7 +219,7 @@ fn fixed_media(media: &mut enums::InputMedia) {
     }
 }
 
-/// pyrofork replies with an empty `quote_text`; pyrorust leaves it out (D50).
+/// pyrofork replies with an empty `quote_text`; pyrorust leaves it out.
 fn without_empty_quote(reply_to: &mut Option<enums::InputReplyTo>) {
     if let Some(enums::InputReplyTo::InputReplyToMessage(r)) = reply_to {
         if r.quote_text.as_deref() == Some("") {

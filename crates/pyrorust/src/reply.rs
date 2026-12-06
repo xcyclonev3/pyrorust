@@ -1,5 +1,4 @@
-//! What a sent message replies to (port of pyrofork `utils.get_reply_to` and
-//! `types.InputReplyToMessage.write`).
+//! What a sent message replies to.
 
 use pyrorust_tl::{enums, types};
 
@@ -42,10 +41,8 @@ impl<'a> From<&'a SendOptions> for ReplyParams<'a> {
 }
 
 impl Client {
-    /// pyrofork `utils.get_reply_to`: a monoforum reply first, then a reply
-    /// to a message and/or in a thread, then a reply to a story of `chat`.
-    /// A message id of 0 counts as none, as in pyrofork. An empty quote is
-    /// left out (D50).
+    /// A monoforum reply first, then a reply to a message and/or in a thread, then a reply to a
+    /// story of `chat`. A message id of 0 counts as none. An empty quote is left out.
     pub(crate) async fn reply_to(
         &self,
         chat: &enums::InputPeer,
@@ -74,8 +71,7 @@ impl Client {
                 Some(chat) => Some(self.resolve_peer(chat.clone()).await?),
                 None => None,
             };
-            // pyrofork InputReplyToMessage.write: a thread alone replies to
-            // its first message.
+            // A thread alone replies to its first message.
             let reply_to_msg_id = message_id.or(thread_id).unwrap_or_default();
             return Ok(Some(
                 types::InputReplyToMessage {

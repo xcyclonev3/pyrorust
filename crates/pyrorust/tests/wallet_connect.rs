@@ -1,6 +1,5 @@
 //! TON Connect and on-ramp payments, compared byte for byte with every
-//! request pyrofork makes and field by field with what it gives
-//! (tests/vectors/gen_wallet_connect_vectors.py). The fake server gives
+//! request pyrofork makes and field by field with what it gives. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

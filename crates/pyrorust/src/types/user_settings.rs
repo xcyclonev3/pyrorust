@@ -1,10 +1,8 @@
-//! Emoji statuses and web browser settings of the user (pyrofork
-//! `types/user_and_chats/emoji_status.py`, `web_browser_settings.py` and
-//! `web_domain_exception.py`).
+//! Emoji statuses and web browser settings of the user.
 
 use pyrorust_tl::{enums, types};
 
-/// An emoji status, or a collectible one (pyrofork `EmojiStatus`).
+/// An emoji status, or a collectible one.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct EmojiStatus {
     /// The custom emoji.
@@ -30,7 +28,7 @@ pub struct EmojiStatus {
 }
 
 impl EmojiStatus {
-    /// pyrofork `EmojiStatus._parse`: `None` for no status.
+    /// `None` for no status.
     pub fn from_raw(status: &enums::EmojiStatus) -> Option<EmojiStatus> {
         match status {
             enums::EmojiStatus::EmojiStatus(s) => Some(EmojiStatus {
@@ -54,8 +52,7 @@ impl EmojiStatus {
         }
     }
 
-    /// pyrofork `EmojiStatus.write`: a collectible by its gift, else the
-    /// custom emoji (0 without one).
+    /// A collectible by its gift, else the custom emoji (0 without one).
     pub fn to_raw(&self) -> enums::EmojiStatus {
         match self.gift_id.filter(|id| *id != 0) {
             Some(collectible_id) => types::InputEmojiStatusCollectible {
@@ -72,7 +69,7 @@ impl EmojiStatus {
     }
 }
 
-/// A site with its own browser setting (pyrofork `WebDomainException`).
+/// A site with its own browser setting.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct WebDomainException {
     /// The address the exception was made for.
@@ -86,7 +83,7 @@ pub struct WebDomainException {
 }
 
 impl WebDomainException {
-    /// pyrofork `WebDomainException._parse`.
+    /// Parses a raw `WebDomainException`.
     pub fn from_raw(exception: &enums::WebDomainException) -> WebDomainException {
         let enums::WebDomainException::WebDomainException(e) = exception;
         WebDomainException {
@@ -98,7 +95,7 @@ impl WebDomainException {
     }
 }
 
-/// How links are opened (pyrofork `WebBrowserSettings`).
+/// How links are opened.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct WebBrowserSettings {
     /// Links open in an external browser by default.
@@ -112,8 +109,7 @@ pub struct WebBrowserSettings {
 }
 
 impl WebBrowserSettings {
-    /// pyrofork `WebBrowserSettings._parse`: `None` for
-    /// account.webBrowserSettingsNotModified.
+    /// `None` for account.webBrowserSettingsNotModified.
     pub fn from_raw(settings: &enums::account::WebBrowserSettings) -> Option<WebBrowserSettings> {
         let enums::account::WebBrowserSettings::WebBrowserSettings(s) = settings else {
             return None;

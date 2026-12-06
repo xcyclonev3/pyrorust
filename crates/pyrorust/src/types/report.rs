@@ -1,9 +1,8 @@
-//! Results of reports (pyrofork `types/messages_and_media/report_result.py`,
-//! `report_option.py` and `enums/report_result_type.py`).
+//! Results of reports.
 
 use pyrorust_tl::enums;
 
-/// What a report needs next (pyrofork `enums.ReportResultType`).
+/// What a report needs next.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReportResultType {
     /// The report was sent.
@@ -14,7 +13,7 @@ pub enum ReportResultType {
     TextRequired,
 }
 
-/// An option of a report (pyrofork `ReportOption`).
+/// An option of a report.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReportOption {
     /// What to report again with.
@@ -23,7 +22,7 @@ pub struct ReportOption {
     pub text: String,
 }
 
-/// The result of a report (pyrofork `ReportResult`).
+/// The result of a report.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReportResult {
     /// What the report needs next.
@@ -39,7 +38,7 @@ pub struct ReportResult {
 }
 
 impl ReportResult {
-    /// pyrofork `ReportResult._parse`.
+    /// Parses a raw `ReportResult`.
     pub fn from_raw(result: &enums::ReportResult) -> Self {
         let reported = ReportResult {
             kind: ReportResultType::Reported,

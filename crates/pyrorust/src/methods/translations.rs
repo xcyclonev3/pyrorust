@@ -1,6 +1,4 @@
-//! Translations, transcriptions, summaries and listened music (pyrofork
-//! `methods/messages/translate_text.py`, `transcribe_audio.py`,
-//! `summarize_message.py` and `listen_to_audio.py`).
+//! Translations, transcriptions, summaries and listened music.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -10,11 +8,11 @@ use crate::parser::ParseMode;
 use crate::types::{FormattedText, MessageEntity, TranscribedAudio, TranslatedText};
 use crate::{Client, ClientError, PeerRef, SendOptions};
 
-/// pyrofork `MIN_LISTENED_DURATION`: shorter listens aren't reported.
+/// Shorter listens aren't reported.
 pub const MIN_LISTENED_DURATION: i32 = 3;
 
-/// What [`Client::translate_message_text`] translates (pyrofork's keyword
-/// arguments): `text`, else the messages `message_ids` of `chat_id`.
+/// What [`Client::translate_message_text`] translates: `text`, else the messages `message_ids` of
+/// `chat_id`.
 #[derive(Debug, Clone, Default)]
 pub struct TranslateTextOptions {
     /// The chat of the messages.
@@ -31,14 +29,13 @@ pub struct TranslateTextOptions {
     pub tone: Option<String>,
 }
 
-/// pyrofork's tone: the neutral one is the default and isn't sent, as TDLib.
+/// The tone: the neutral one is the default and isn't sent, as TDLib.
 fn sent_tone(tone: Option<String>) -> Option<String> {
     tone.filter(|t| !t.is_empty() && t != "neutral")
 }
 
 impl Client {
-    /// Translates a text or messages (pyrofork `translate_message_text`;
-    /// its single translation for a single result is a list of one).
+    /// Translates a text or messages (always a list).
     /// Neither a text nor a chat with messages is `InvalidArgument`.
     pub async fn translate_message_text(
         &self,
@@ -84,7 +81,7 @@ impl Client {
         Ok(r.result.iter().map(TranslatedText::from_raw).collect())
     }
 
-    /// Transcribes a voice or video message (pyrofork `transcribe_audio`).
+    /// Transcribes a voice or video message.
     pub async fn transcribe_audio(
         &self,
         chat: impl Into<PeerRef>,
@@ -99,8 +96,7 @@ impl Client {
         Ok(TranscribedAudio::from_raw(&r))
     }
 
-    /// Summarizes a message, translated to a language if given (pyrofork
-    /// `summarize_message`); the tone is sent unless neutral.
+    /// Summarizes a message, translated to a language if given; the tone is sent unless neutral.
     pub async fn summarize_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -121,10 +117,9 @@ impl Client {
         Ok(FormattedText::from_raw(&text))
     }
 
-    /// Reports that the user listened to an audio for `duration` seconds
-    /// (pyrofork `listen_to_audio`): a listen shorter than
-    /// [`MIN_LISTENED_DURATION`] isn't reported (true). A negative duration,
-    /// or a file id that isn't an audio's, is `InvalidArgument`.
+    /// Reports that the user listened to an audio for `duration` seconds: a listen shorter than
+    /// [`MIN_LISTENED_DURATION`] isn't reported (true). A negative duration, or a file id that
+    /// isn't an audio's, is `InvalidArgument`.
     pub async fn listen_to_audio(
         &self,
         audio_file_id: &str,

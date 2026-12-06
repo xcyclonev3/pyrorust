@@ -1,7 +1,6 @@
-//! Byte-exact differential test against pyrofork's serializer: every
-//! combinator of the schema, built by pyrofork in three modes (see
-//! vectors/gen_pyrofork_tl_vectors.py), must be read completely and written
-//! back identically (port of tests/test_tl_serialization.py).
+//! Byte-exact differential test against pyrofork's serializer: every combinator of the schema,
+//! built by pyrofork in three modes, must be read completely and written back identically (port of
+//! tests/test_tl_serialization.py).
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 

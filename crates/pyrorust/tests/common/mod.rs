@@ -221,7 +221,7 @@ pub async fn next<T>(rx: &mut tokio::sync::mpsc::UnboundedReceiver<T>) -> T {
 
 /// pyrofork puts `resolve_peer`'s inputPeerUser in the InputUser of text
 /// mentions, profile buttons and business Stars transfers; pyrorust sends the inputUser the schema
-/// wants (D47, D57). Both have the same fields, so only the constructor id
+/// wants. Both have the same fields, so only the constructor id
 /// changes.
 pub fn input_users(body: &[u8]) -> Vec<u8> {
     const INPUT_PEER_USER: [u8; 4] = 0xdde8_a54c_u32.to_le_bytes();
@@ -248,7 +248,7 @@ pub fn input_users(body: &[u8]) -> Vec<u8> {
 
 /// pyrofork puts `resolve_peer`'s inputPeerChannel in the InputChannel of
 /// channels.* requests whose first field is the channel; pyrorust sends the
-/// inputChannel the schema wants (D57). Same fields, other constructor id.
+/// inputChannel the schema wants. Same fields, other constructor id.
 pub fn input_channel(body: &[u8]) -> Vec<u8> {
     const INPUT_PEER_CHANNEL: [u8; 4] = 0x27bc_bbfc_u32.to_le_bytes();
     const INPUT_CHANNEL: [u8; 4] = 0xf35a_ec28_u32.to_le_bytes();

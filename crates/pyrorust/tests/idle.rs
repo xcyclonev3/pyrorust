@@ -1,5 +1,5 @@
 //! pyrofork's `idle`, `run` and `compose`: they wait for SIGINT, SIGTERM or
-//! SIGABRT (D147). A test binary of its own: the signals stay caught.
+//! SIGABRT. A test binary of its own: the signals stay caught.
 
 #![cfg(unix)]
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

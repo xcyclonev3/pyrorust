@@ -1,6 +1,4 @@
-//! Drafts (pyrofork `methods/messages/set_chat_draft_message.py`,
-//! `send_text_message_draft.py` and `stop_pending_message.py`). Drafts of rich messages are in
-//! `rich_messages`.
+//! Drafts. Drafts of rich messages are in `rich_messages`.
 
 use pyrorust_tl::{functions, types};
 
@@ -9,8 +7,7 @@ use crate::reply::ReplyParams;
 use crate::types::{InputRichMessage, MessageEntity};
 use crate::{Client, ClientError, PeerRef, SendOptions};
 
-/// Options of [`Client::set_chat_draft_message`] (pyrofork's keyword
-/// arguments).
+/// Options of [`Client::set_chat_draft_message`].
 #[derive(Debug, Clone, Default)]
 pub struct SetChatDraftOptions {
     /// The text of the draft (none or empty: no text).
@@ -33,8 +30,7 @@ pub struct SetChatDraftOptions {
     pub message_effect_id: Option<i64>,
 }
 
-/// Options of [`Client::send_text_message_draft`] (pyrofork's keyword
-/// arguments).
+/// Options of [`Client::send_text_message_draft`].
 #[derive(Debug, Clone, Default)]
 pub struct SendTextMessageDraftOptions {
     /// Parse mode of the text (the client's when `None`).
@@ -50,9 +46,8 @@ pub struct SendTextMessageDraftOptions {
 }
 
 impl Client {
-    /// Sets the draft of a chat, or clears it without text and rich message
-    /// (pyrofork `set_chat_draft_message`). A text with a rich message is
-    /// `InvalidArgument`.
+    /// Sets the draft of a chat, or clears it without text and rich message. A text with a rich
+    /// message is `InvalidArgument`.
     pub async fn set_chat_draft_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -103,9 +98,8 @@ impl Client {
         .await
     }
 
-    /// Sends a draft of a text being generated, shown to the user as a
-    /// pending message (pyrofork `send_text_message_draft`). Drafts with the
-    /// same `draft_id` update the pending message.
+    /// Sends a draft of a text being generated, shown to the user as a pending message. Drafts with
+    /// the same `draft_id` update the pending message.
     pub async fn send_text_message_draft(
         &self,
         chat: impl Into<PeerRef>,
@@ -139,8 +133,7 @@ impl Client {
         .await
     }
 
-    /// Stops the pending message of a draft (pyrofork
-    /// `stop_pending_message`).
+    /// Stops the pending message of a draft.
     pub async fn stop_pending_message(
         &self,
         chat: impl Into<PeerRef>,

@@ -1,5 +1,4 @@
-//! Pagination of inline keyboards (pyrofork `pyrogram.nav`, from
-//! pyromod, D175).
+//! Pagination of inline keyboards (from pyromod).
 
 use crate::helpers::{array_chunk, ButtonSpec};
 use crate::ClientError;
@@ -7,8 +6,7 @@ use crate::ClientError;
 type PageData = Box<dyn Fn(i64) -> String + Send + Sync>;
 type ItemData<T> = Box<dyn Fn(&T, i64) -> String + Send + Sync>;
 
-/// Pages of buttons for `objects` with a navigation row (pyrofork
-/// `Pagination`).
+/// Pages of buttons for `objects` with a navigation row.
 pub struct Pagination<T> {
     objects: Vec<T>,
     page_data: PageData,
@@ -25,8 +23,8 @@ impl<T> std::fmt::Debug for Pagination<T> {
 }
 
 impl<T: std::fmt::Display + 'static> Pagination<T> {
-    /// pyrofork's defaults: a page's data is its number, an item's data and
-    /// title are `"[<page>] <item>"`.
+    /// The defaults: a page's data is its number, an item's data and title are `"[<page>]
+    /// <item>"`.
     pub fn new(objects: Vec<T>) -> Pagination<T> {
         Pagination {
             objects,
@@ -38,31 +36,27 @@ impl<T: std::fmt::Display + 'static> Pagination<T> {
 }
 
 impl<T> Pagination<T> {
-    /// Each page's callback data (pyrofork `page_data`).
-    /// (Near the last page, pyrofork's arithmetic can give it 0 or a
-    /// negative number.)
+    /// Each page's callback data.
     pub fn page_data(mut self, f: impl Fn(i64) -> String + Send + Sync + 'static) -> Self {
         self.page_data = Box::new(f);
         self
     }
 
-    /// Each item's callback data, with the page (pyrofork `item_data`).
+    /// Each item's callback data, with the page.
     pub fn item_data(mut self, f: impl Fn(&T, i64) -> String + Send + Sync + 'static) -> Self {
         self.item_data = Box::new(f);
         self
     }
 
-    /// Each item's text, with the page (pyrofork `item_title`).
+    /// Each item's text, with the page.
     pub fn item_title(mut self, f: impl Fn(&T, i64) -> String + Send + Sync + 'static) -> Self {
         self.item_title = Box::new(f);
         self
     }
 
-    /// The rows of the page (pyrofork `Pagination.create`): its items,
-    /// `columns` per row and `lines * columns` per page, then the
-    /// navigation row when there is more than one page, for
-    /// [`crate::helpers::ikb`]. A page of 0 or less is the first. `lines`
-    /// or `columns` of 0 is `InvalidArgument` (pyrofork: ZeroDivisionError).
+    /// The rows of the page: its items, `columns` per row and `lines * columns` per page, then the
+    /// navigation row when there is more than one page, for [`crate::helpers::ikb`]. A page of 0 or
+    /// less is the first. `lines` or `columns` of 0 is `InvalidArgument`.
     pub fn create(
         &self,
         page: i64,

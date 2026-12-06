@@ -1,5 +1,4 @@
-//! Inline queries and chosen inline results (pyrofork `types.InlineQuery`
-//! and `types.ChosenInlineResult`).
+//! Inline queries and chosen inline results.
 
 use std::collections::HashMap;
 
@@ -7,8 +6,7 @@ use pyrorust_tl::{enums, types};
 
 use crate::types::{pack_inline_message_id, ChatType, Location, User};
 
-/// The user of an update: the one that came along, or one with only its id
-/// (pyrofork `User._parse_id`).
+/// The user of an update: the one that came along, or one with only its id.
 fn user_of(users: &HashMap<i64, enums::User>, id: i64) -> User {
     users
         .get(&id)
@@ -19,7 +17,7 @@ fn user_of(users: &HashMap<i64, enums::User>, id: i64) -> User {
         })
 }
 
-/// The point of an inline query: longitude and latitude only (pyrofork).
+/// The point of an inline query: longitude and latitude only.
 fn point(geo: Option<&enums::GeoPoint>) -> Option<Location> {
     match geo {
         Some(enums::GeoPoint::GeoPoint(g)) => Some(Location {
@@ -34,10 +32,10 @@ fn point(geo: Option<&enums::GeoPoint>) -> Option<Location> {
     }
 }
 
-/// A query to the bot in inline mode (pyrofork `types.InlineQuery`).
+/// A query to the bot in inline mode.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InlineQuery {
-    /// Its id, for [`crate::Client::answer_inline_query`] (pyrofork: a string).
+    /// Its id, for [`crate::Client::answer_inline_query`] (a string).
     pub id: i64,
     /// Who sent it.
     pub from_user: User,
@@ -52,7 +50,7 @@ pub struct InlineQuery {
 }
 
 impl InlineQuery {
-    /// pyrofork `InlineQuery._parse`.
+    /// Parses a raw `UpdateBotInlineQuery`.
     pub fn from_raw(
         q: &types::UpdateBotInlineQuery,
         users: &HashMap<i64, enums::User>,
@@ -77,8 +75,7 @@ impl InlineQuery {
     }
 }
 
-/// An inline result a user chose and sent (pyrofork
-/// `types.ChosenInlineResult`).
+/// An inline result a user chose and sent.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChosenInlineResult {
     /// The id of the result.
@@ -89,13 +86,12 @@ pub struct ChosenInlineResult {
     pub query: String,
     /// Where the user is, for bots asking for it.
     pub location: Option<Location>,
-    /// The id of the sent inline message, when the result has a keyboard
-    /// (64-bit ids too: D65).
+    /// The id of the sent inline message, when the result has a keyboard (64-bit ids too).
     pub inline_message_id: Option<String>,
 }
 
 impl ChosenInlineResult {
-    /// pyrofork `ChosenInlineResult._parse`.
+    /// Parses a raw `UpdateBotInlineSend`.
     pub fn from_raw(
         r: &types::UpdateBotInlineSend,
         users: &HashMap<i64, enums::User>,

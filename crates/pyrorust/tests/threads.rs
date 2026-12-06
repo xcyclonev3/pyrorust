@@ -1,7 +1,7 @@
 //! get_discussion_message, get_discussion_replies(_count),
 //! get_message_read_participants, get_users, retract_vote and start_bot,
 //! compared byte for byte with every request pyrofork makes and with what it
-//! gives or raises (tests/vectors/gen_thread_vectors.py). The fake server
+//! gives or raises. The fake server
 //! gives pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -48,8 +48,8 @@ fn channel(id: i64, access_hash: i64) -> enums::Chat {
 }
 
 /// The generator's random ids of 0; pyrofork's inputPeerUser in the
-/// InputUsers of users.getUsers and of the bot of messages.startBot (D47);
-/// its inputPeerChannel in channels.getMessages (D57).
+/// InputUsers of users.getUsers and of the bot of messages.startBot;
+/// its inputPeerChannel in channels.getMessages.
 fn normalise(body: &[u8]) -> Vec<u8> {
     const INPUT_PEER_USER: [u8; 4] = 0xdde8_a54c_u32.to_le_bytes();
     const INPUT_USER: [u8; 4] = 0xf211_58c6_u32.to_le_bytes();

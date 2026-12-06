@@ -1,12 +1,10 @@
-//! A bot's name and descriptions, its menu button, and who may use a
-//! managed bot (pyrofork `types/bots_and_keyboards/bot_info.py`,
-//! `menu_button*.py`, `web_app_info.py` and `bot_access_settings.py`).
+//! A bot's name and descriptions, its menu button, and who may use a managed bot.
 
 use pyrorust_tl::{enums, types};
 
 use crate::types::{pack_inline_message_id, User};
 
-/// The name and descriptions of a bot in a language (pyrofork `BotInfo`).
+/// The name and descriptions of a bot in a language.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BotInfo {
     /// Its name.
@@ -15,13 +13,12 @@ pub struct BotInfo {
     pub about: String,
     /// Its description, in empty chats with it.
     pub description: String,
-    /// The URL of its privacy policy (pyrofork reads one that
-    /// `bots.getBotInfo` doesn't give: always `None` there).
+    /// The URL of its privacy policy.
     pub privacy_policy_url: Option<String>,
 }
 
 impl BotInfo {
-    /// pyrofork `BotInfo._parse`.
+    /// Parses a raw `BotInfo`.
     pub fn from_raw(info: &enums::bots::BotInfo) -> Self {
         let enums::bots::BotInfo::BotInfo(i) = info;
         BotInfo {
@@ -33,15 +30,14 @@ impl BotInfo {
     }
 }
 
-/// A web app (pyrofork `WebAppInfo`).
+/// A web app.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WebAppInfo {
     /// Its HTTPS URL.
     pub url: String,
 }
 
-/// The menu button of a bot in a private chat (pyrofork's `MenuButton`
-/// classes).
+/// The menu button of a bot in a private chat.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum MenuButton {
     /// The list of the bot's commands (`MenuButtonCommands`).
@@ -59,7 +55,7 @@ pub enum MenuButton {
 }
 
 impl MenuButton {
-    /// pyrofork `MenuButton.write`.
+    /// The raw `BotMenuButton` to send.
     pub fn to_raw(&self) -> enums::BotMenuButton {
         match self {
             MenuButton::Commands => enums::BotMenuButton::BotMenuButtonCommands,
@@ -72,7 +68,7 @@ impl MenuButton {
         }
     }
 
-    /// The menu button of a raw one, as pyrofork's `get_chat_menu_button`.
+    /// The menu button of a raw one.
     pub fn from_raw(button: &enums::BotMenuButton) -> Self {
         match button {
             enums::BotMenuButton::BotMenuButtonCommands => MenuButton::Commands,
@@ -85,7 +81,7 @@ impl MenuButton {
     }
 }
 
-/// Who may use a bot the user manages (pyrofork `BotAccessSettings`).
+/// Who may use a bot the user manages.
 #[derive(Debug, Clone, PartialEq)]
 pub struct BotAccessSettings {
     /// Only the added users may use it.
@@ -95,7 +91,7 @@ pub struct BotAccessSettings {
 }
 
 impl BotAccessSettings {
-    /// pyrofork `BotAccessSettings._parse` (deleted users left out).
+    /// The access settings (deleted users left out).
     pub fn from_raw(settings: &enums::bots::AccessSettings) -> Self {
         let enums::bots::AccessSettings::AccessSettings(s) = settings;
         let added: Vec<User> = s
@@ -111,7 +107,7 @@ impl BotAccessSettings {
     }
 }
 
-/// The message a web app sent for its user (pyrofork `SentWebAppMessage`).
+/// The message a web app sent for its user.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SentWebAppMessage {
     /// The id of the inline message sent, if Telegram gives it.
@@ -119,7 +115,7 @@ pub struct SentWebAppMessage {
 }
 
 impl SentWebAppMessage {
-    /// pyrofork `SentWebAppMessage._parse`.
+    /// Parses a raw `WebViewMessageSent`.
     pub fn from_raw(sent: &enums::WebViewMessageSent) -> Self {
         let enums::WebViewMessageSent::WebViewMessageSent(s) = sent;
         SentWebAppMessage {
@@ -128,8 +124,7 @@ impl SentWebAppMessage {
     }
 }
 
-/// How a bot answers a request to join a chat it guards (pyrofork
-/// `enums.ChatJoinResultType`).
+/// How a bot answers a request to join a chat it guards.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChatJoinResultType {
     /// The user may join.
@@ -142,8 +137,7 @@ pub enum ChatJoinResultType {
     WebApp,
 }
 
-/// What a collectible username or phone number was bought for on Fragment
-/// (pyrofork `CollectibleItemInfo`).
+/// What a collectible username or phone number was bought for on Fragment.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CollectibleItemInfo {
     /// When it was bought (unix time).
@@ -161,7 +155,7 @@ pub struct CollectibleItemInfo {
 }
 
 impl CollectibleItemInfo {
-    /// pyrofork `CollectibleItemInfo._parse`.
+    /// Parses a raw `CollectibleInfo`.
     pub fn from_raw(info: &enums::fragment::CollectibleInfo) -> Self {
         let enums::fragment::CollectibleInfo::CollectibleInfo(i) = info;
         CollectibleItemInfo {
@@ -175,11 +169,11 @@ impl CollectibleItemInfo {
     }
 }
 
-/// What to do with a login button or an external link (pyrofork
-/// `LoginUrlInfo`: `LoginUrlInfoOpen` or `LoginUrlInfoRequestConfirmation`).
+/// What to do with a login button or an external link (`LoginUrlInfoOpen` or
+/// `LoginUrlInfoRequestConfirmation`).
 #[derive(Debug, Clone, PartialEq)]
 pub enum LoginUrlInfo {
-    /// An HTTP URL needs to be opened (pyrofork `LoginUrlInfoOpen`).
+    /// An HTTP URL needs to be opened.
     Open {
         /// The URL to open; `None` when the user is already logged in and
         /// only a notification about it has to be shown.
@@ -187,17 +181,14 @@ pub enum LoginUrlInfo {
         /// No ordinary open URL confirmation is needed.
         skip_confirmation: bool,
     },
-    /// The user needs to confirm the authorization; if they agree,
-    /// `get_login_url` or `get_external_link` gives the URL to open,
-    /// otherwise `url` is opened as an ordinary link (pyrofork
-    /// `LoginUrlInfoRequestConfirmation`).
+    /// The user needs to confirm the authorization; if they agree, `get_login_url` or
+    /// `get_external_link` gives the URL to open, otherwise `url` is opened as an ordinary link.
     RequestConfirmation {
         /// The URL to open.
         url: String,
         /// The domain of the URL.
         domain: String,
-        /// The bot that authorizes the user (`None` for an empty one, as
-        /// pyrofork's `User._parse`).
+        /// The bot that authorizes the user.
         bot: Option<Box<User>>,
         /// Ask for the permission to the bot to message the user.
         request_write_access: bool,
@@ -207,8 +198,7 @@ pub enum LoginUrlInfo {
 }
 
 impl LoginUrlInfo {
-    /// pyrofork `LoginUrlInfo._parse`: what `messages.requestUrlAuth`
-    /// answered for `url`.
+    /// What `messages.requestUrlAuth` answered for `url`.
     pub fn from_raw(result: &enums::UrlAuthResult, url: &str) -> Self {
         match result {
             enums::UrlAuthResult::UrlAuthResultRequest(r) => LoginUrlInfo::RequestConfirmation {
@@ -230,8 +220,7 @@ impl LoginUrlInfo {
     }
 }
 
-/// An inline message a bot prepared for a Mini App to send (pyrofork
-/// `PreparedInlineMessage`).
+/// An inline message a bot prepared for a Mini App to send.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PreparedInlineMessage {
     /// Its id.
@@ -241,7 +230,7 @@ pub struct PreparedInlineMessage {
 }
 
 impl PreparedInlineMessage {
-    /// pyrofork `PreparedInlineMessage._parse`.
+    /// Parses a raw `BotPreparedInlineMessage`.
     pub fn from_raw(prepared: &enums::messages::BotPreparedInlineMessage) -> Self {
         let enums::messages::BotPreparedInlineMessage::BotPreparedInlineMessage(p) = prepared;
         PreparedInlineMessage {

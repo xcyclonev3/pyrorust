@@ -1,6 +1,4 @@
-//! AI text composition (pyrofork
-//! `types/messages_and_media/text_composition_style.py`,
-//! `text_composition_style_example.py` and `fixed_text.py`).
+//! AI text composition.
 
 use std::collections::HashMap;
 
@@ -8,9 +6,8 @@ use pyrorust_tl::{enums, types};
 
 use crate::types::{FormattedText, User};
 
-/// A style of AI text composition (pyrofork `TextCompositionStyle`): one of
-/// Telegram's (`is_custom` false, `name` its tone) or one made by a user
-/// (`name` its slug).
+/// A style of AI text composition: one of Telegram's (`is_custom` false, `name` its tone) or one
+/// made by a user (`name` its slug).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct TextCompositionStyle {
     /// The tone of Telegram's styles, the slug of the custom ones.
@@ -34,8 +31,7 @@ pub struct TextCompositionStyle {
 }
 
 impl TextCompositionStyle {
-    /// pyrofork `TextCompositionStyle._parse`; a creator not among `users`
-    /// is `me` when it's the account (the styles given when creating or
+    /// A creator not among `users` is `me` when it's the account (the styles given when creating or
     /// editing one come without users).
     pub fn from_raw(
         tone: &enums::AiComposeTone,
@@ -72,13 +68,13 @@ impl TextCompositionStyle {
         }
     }
 
-    /// The link that adds a custom style (pyrofork `link`).
+    /// The link that adds a custom style.
     pub fn link(&self) -> Option<String> {
         self.is_custom
             .then(|| format!("https://t.me/addstyle/{}", self.name))
     }
 
-    /// pyrofork `TextCompositionStyle.write`.
+    /// The raw `InputAiComposeTone` to send.
     pub fn to_raw(&self) -> enums::InputAiComposeTone {
         if self.is_custom {
             types::InputAiComposeToneSlug {
@@ -94,9 +90,8 @@ impl TextCompositionStyle {
     }
 }
 
-/// A style given by name (a tone of Telegram's, or the slug of a custom
-/// one) or as a [`TextCompositionStyle`] (pyrofork's `str` or
-/// `TextCompositionStyle`).
+/// A style given by name (a tone of Telegram's, or the slug of a custom one) or as a
+/// [`TextCompositionStyle`].
 #[derive(Debug, Clone, PartialEq)]
 pub enum TextCompositionStyleRef {
     /// A tone or a slug, looked for in the user's styles.
@@ -123,7 +118,7 @@ impl From<TextCompositionStyle> for TextCompositionStyleRef {
     }
 }
 
-/// An example of a style (pyrofork `TextCompositionStyleExample`).
+/// An example of a style.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct TextCompositionStyleExample {
     /// The text before.
@@ -133,7 +128,7 @@ pub struct TextCompositionStyleExample {
 }
 
 impl TextCompositionStyleExample {
-    /// pyrofork `TextCompositionStyleExample._parse`.
+    /// Parses a raw `AiComposeToneExample`.
     pub fn from_raw(example: &enums::AiComposeToneExample) -> Self {
         let enums::AiComposeToneExample::AiComposeToneExample(e) = example;
         TextCompositionStyleExample {
@@ -143,7 +138,7 @@ impl TextCompositionStyleExample {
     }
 }
 
-/// A text fixed by AI (pyrofork `FixedText`).
+/// A text fixed by AI.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct FixedText {
     /// The fixed text.
@@ -153,7 +148,7 @@ pub struct FixedText {
 }
 
 impl FixedText {
-    /// pyrofork `FixedText._parse`.
+    /// Parses a raw `ComposedMessageWithAI`.
     pub fn from_raw(composed: &types::messages::ComposedMessageWithAI) -> Self {
         FixedText {
             text: FormattedText::from_raw(&composed.result_text),

@@ -1,7 +1,5 @@
-//! Updates of the decisions of guard bots and of subscriptions to bots
-//! (pyrofork `ChatJoinResult` and `UserSubscriptionUpdated`, D144), and of
-//! managed bots (`ManagedBotUpdated`, D145) and guest queries (`GuestQuery`,
-//! D146).
+//! Updates of the decisions of guard bots and of subscriptions to bots, and of managed bots
+//! (`ManagedBotUpdated`) and guest queries (`GuestQuery`).
 
 use std::collections::HashMap;
 
@@ -9,9 +7,8 @@ use pyrorust_tl::{enums, types};
 
 use crate::types::{Chat, ChatJoinResultType, Message, User};
 
-/// The decision of a guard bot about joining a chat (pyrofork
-/// `ChatJoinResult`, of updateJoinChatWebViewDecision): it follows a
-/// [`crate::ClientError::GuardBotApprovalRequired`] of `join_chat`.
+/// The decision of a guard bot about joining a chat (of updateJoinChatWebViewDecision): it follows
+/// a [`crate::ClientError::GuardBotApprovalRequired`] of `join_chat`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatJoinResult {
     /// The chat the user asked to join.
@@ -25,8 +22,7 @@ pub struct ChatJoinResult {
 }
 
 impl ChatJoinResult {
-    /// pyrofork `ChatJoinResult._parse`: the chat, or one with only its id
-    /// when it didn't come along.
+    /// The chat, or one with only its id when it didn't come along.
     pub fn from_raw(
         update: &types::UpdateJoinChatWebViewDecision,
         users: &HashMap<i64, enums::User>,
@@ -54,16 +50,15 @@ impl ChatJoinResult {
     }
 }
 
-/// A user's subscription to the bot changed (pyrofork
-/// `UserSubscriptionUpdated`, of updateBotStarsSubscription): exactly one of
+/// A user's subscription to the bot changed (of updateBotStarsSubscription): exactly one of
 /// `is_canceled`, `is_restored` and `is_payment_failed` is true.
 #[derive(Debug, Clone, PartialEq)]
 pub struct UserSubscriptionUpdated {
     /// The subscribed user (one with only its id when it didn't come along
     /// or was deleted).
     pub user: User,
-    /// The payload of the subscription's invoice (pyrofork: text when it is
-    /// UTF-8; see [`Self::payload_str`]).
+    /// The payload of the subscription's invoice (text when it is UTF-8; see
+    /// [`Self::payload_str`]).
     pub payload: Vec<u8>,
     /// The subscription was canceled.
     pub is_canceled: bool,
@@ -74,7 +69,7 @@ pub struct UserSubscriptionUpdated {
 }
 
 impl UserSubscriptionUpdated {
-    /// pyrofork `UserSubscriptionUpdated._parse`.
+    /// Parses a raw `UpdateBotStarsSubscription`.
     pub fn from_raw(
         update: &types::UpdateBotStarsSubscription,
         users: &HashMap<i64, enums::User>,
@@ -88,16 +83,14 @@ impl UserSubscriptionUpdated {
         }
     }
 
-    /// The payload as text, when it is UTF-8 (pyrofork decodes it when it
-    /// can).
+    /// The payload as text, when it is UTF-8.
     pub fn payload_str(&self) -> Option<&str> {
         std::str::from_utf8(&self.payload).ok()
     }
 }
 
-/// A bot managed by the bot was created or changed (pyrofork
-/// `ManagedBotUpdated`, of updateManagedBot); `get_managed_bot_token` gives
-/// its token.
+/// A bot managed by the bot was created or changed (of updateManagedBot); `get_managed_bot_token`
+/// gives its token.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ManagedBotUpdated {
     /// The user who created and owns the bot (one with only its id when it
@@ -108,7 +101,7 @@ pub struct ManagedBotUpdated {
 }
 
 impl ManagedBotUpdated {
-    /// pyrofork `ManagedBotUpdated._parse`.
+    /// Parses a raw `UpdateManagedBot`.
     pub fn from_raw(
         update: &types::UpdateManagedBot,
         users: &HashMap<i64, enums::User>,
@@ -120,8 +113,7 @@ impl ManagedBotUpdated {
     }
 }
 
-/// The user, or one with only its id when it didn't come along or was
-/// deleted (pyrofork `User._parse(...) or User(id=...)`).
+/// The user, or one with only its id when it didn't come along or was deleted.
 fn user_or_id(users: &HashMap<i64, enums::User>, id: i64) -> User {
     users
         .get(&id)
@@ -132,13 +124,11 @@ fn user_or_id(users: &HashMap<i64, enums::User>, id: i64) -> User {
         })
 }
 
-/// A query of a bot in guest mode (pyrofork `GuestQuery`, of
-/// updateBotGuestChatQuery): it was mentioned in a chat it may not be a
-/// member of, and answers with a message posted there (D146).
+/// A query of a bot in guest mode (of updateBotGuestChatQuery): it was mentioned in a chat it may
+/// not be a member of, and answers with a message posted there.
 #[derive(Debug, Clone, PartialEq)]
 pub struct GuestQuery {
-    /// Its id, for [`crate::Client::answer_guest_query`] (pyrofork: a
-    /// string).
+    /// Its id, for [`crate::Client::answer_guest_query`] (a string).
     pub id: i64,
     /// The message that mentioned the bot.
     pub message: Message,
@@ -148,8 +138,7 @@ pub struct GuestQuery {
 }
 
 impl GuestQuery {
-    /// pyrofork `GuestQuery._parse`: the messages as they came, without
-    /// requests (their replies aren't read).
+    /// The messages as they came, without requests (their replies aren't read).
     pub fn from_raw(
         update: &types::UpdateBotGuestChatQuery,
         users: &HashMap<i64, enums::User>,
@@ -168,9 +157,8 @@ impl GuestQuery {
         }
     }
 
-    /// Answers the query with the message to post, described as an inline
-    /// query result; gives the id of the posted inline message (pyrofork
-    /// `GuestQuery.answer`).
+    /// Answers the query with the message to post, described as an inline query result; gives the
+    /// id of the posted inline message.
     pub async fn answer(
         &self,
         client: &crate::Client,

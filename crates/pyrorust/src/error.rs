@@ -29,13 +29,11 @@ pub enum ClientError {
     /// The client is already connected.
     #[error("client is already connected")]
     AlreadyConnected,
-    /// The client is already initialized: `initialize` was called twice, or
-    /// `disconnect` before `terminate` (pyrofork's "Client is already
-    /// initialized" / "Can't disconnect an initialized client").
+    /// The client is already initialized: `initialize` was called twice, or `disconnect` before
+    /// `terminate`.
     #[error("client is already initialized")]
     AlreadyInitialized,
-    /// The client is not initialized: `terminate` without `initialize`
-    /// (pyrofork's "Client is already terminated").
+    /// The client is not initialized: `terminate` without `initialize`.
     #[error("client is not initialized")]
     NotInitialized,
     /// The peer is not in the cache and could not be resolved.
@@ -44,30 +42,28 @@ pub enum ClientError {
     /// The session is not logged in, or a login needs an answer that was not given.
     #[error("login required: {0}")]
     LoginRequired(&'static str),
-    /// A method was called with arguments it cannot use (pyrofork's `ValueError`).
+    /// A method was called with arguments it cannot use.
     #[error("invalid argument: {0}")]
     InvalidArgument(&'static str),
     /// A local file could not be read or written.
     #[error("I/O error: {0}")]
     Io(String),
-    /// A transfer's progress callback stopped it (pyrofork `StopTransmission`).
+    /// A transfer's progress callback stopped it.
     #[error("transmission stopped")]
     TransmissionStopped,
-    /// Nothing came in time (pyrofork's `asyncio.TimeoutError` of
-    /// `wait_for_message` and `wait_for_callback_query`).
+    /// Nothing came in time.
     #[error("timed out")]
     Timeout,
-    /// A pyromod listener got nothing in time (pyrofork `ListenerTimeout`).
+    /// A pyromod listener got nothing in time.
     #[error("the listener timed out after {0:?}")]
     ListenerTimeout(std::time::Duration),
-    /// A pyromod listener was stopped (pyrofork `ListenerStopped`).
+    /// A pyromod listener was stopped.
     #[error("the listener was stopped")]
     ListenerStopped,
     /// Telegram answered with something this version does not handle.
     #[error("unexpected answer: {0}")]
     UnexpectedAnswer(&'static str),
-    /// join_chat: a guard bot of the chat must approve the join in its Web
-    /// App first (pyrofork `GuardBotApprovalRequired`).
+    /// `join_chat`: a guard bot of the chat must approve the join in its Web App first.
     #[error("the guard bot {bot_id} must approve the join request {query_id} in its Web App")]
     GuardBotApprovalRequired {
         /// The guard bot's id.

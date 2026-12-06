@@ -1,4 +1,4 @@
-//! Invite links and join requests (pyrofork `methods/invite_links`).
+//! Invite links and join requests.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -7,7 +7,7 @@ use crate::types::{ChatAdminWithInviteLinks, ChatInviteLink, ChatJoinRequest, Ch
 use crate::utils::input_user;
 use crate::{Client, ClientError, PeerRef};
 
-/// Options of [`Client::create_chat_invite_link`] (pyrofork's defaults).
+/// Options of [`Client::create_chat_invite_link`].
 #[derive(Debug, Clone, Default)]
 pub struct CreateChatInviteLinkOptions {
     /// The link's name.
@@ -41,8 +41,7 @@ fn not_a_user() -> ClientError {
     ClientError::InvalidArgument("the peer is not a user")
 }
 
-/// pyrofork's limit of a listing generator: `limit` (0: all) and the size of
-/// one request.
+/// The limit of a listing: `limit` (0: all) and the size of one request.
 fn page(limit: i32) -> (usize, i32) {
     let total = match limit.unsigned_abs() {
         0 => i32::MAX as usize,
@@ -68,8 +67,7 @@ fn no_link() -> ClientError {
 }
 
 impl Client {
-    /// Makes an invite link of a chat (pyrofork `create_chat_invite_link`);
-    /// pyrofork parses it without its creator.
+    /// Makes an invite link of a chat (without its creator).
     pub async fn create_chat_invite_link(
         &self,
         chat: impl Into<PeerRef>,
@@ -100,7 +98,7 @@ impl Client {
         })
     }
 
-    /// Changes an invite link of a chat (pyrofork `edit_chat_invite_link`).
+    /// Changes an invite link of a chat.
     pub async fn edit_chat_invite_link(
         &self,
         chat: impl Into<PeerRef>,
@@ -122,8 +120,8 @@ impl Client {
         exported(answer, false).ok_or_else(no_link)
     }
 
-    /// Revokes an invite link of a chat (pyrofork `revoke_chat_invite_link`):
-    /// the new primary link when it was the primary one, else the revoked one.
+    /// Revokes an invite link of a chat: the new primary link when it was the primary one, else the
+    /// revoked one.
     pub async fn revoke_chat_invite_link(
         &self,
         chat: impl Into<PeerRef>,
@@ -144,8 +142,7 @@ impl Client {
         exported(answer, true).ok_or_else(no_link)
     }
 
-    /// A new primary invite link of a chat, the old one revoked (pyrofork
-    /// `export_chat_invite_link`).
+    /// A new primary invite link of a chat, the old one revoked.
     pub async fn export_chat_invite_link(
         &self,
         chat: impl Into<PeerRef>,
@@ -168,7 +165,7 @@ impl Client {
         }
     }
 
-    /// An invite link of a chat (pyrofork `get_chat_invite_link`).
+    /// An invite link of a chat.
     pub async fn get_chat_invite_link(
         &self,
         chat: impl Into<PeerRef>,
@@ -184,7 +181,7 @@ impl Client {
         exported(answer, false).ok_or_else(no_link)
     }
 
-    /// Deletes a revoked invite link (pyrofork `delete_chat_invite_link`).
+    /// Deletes a revoked invite link.
     pub async fn delete_chat_invite_link(
         &self,
         chat: impl Into<PeerRef>,
@@ -198,8 +195,7 @@ impl Client {
         .await
     }
 
-    /// Deletes the revoked invite links of an administrator (pyrofork
-    /// `delete_chat_admin_invite_links`).
+    /// Deletes the revoked invite links of an administrator.
     pub async fn delete_chat_admin_invite_links(
         &self,
         chat: impl Into<PeerRef>,
@@ -214,9 +210,8 @@ impl Client {
         .await
     }
 
-    /// The invite links an administrator made, the revoked ones with
-    /// `revoked`, at most `limit` (0: all), 100 a request (pyrofork's
-    /// generator `get_chat_admin_invite_links`, collected, D70).
+    /// The invite links an administrator made, the revoked ones with `revoked`, at most `limit` (0:
+    /// all), 100 a request.
     pub async fn get_chat_admin_invite_links(
         &self,
         chat: impl Into<PeerRef>,
@@ -241,8 +236,7 @@ impl Client {
                     limit,
                 })
                 .await?;
-            // The next page starts after the last link (pyrofork fails on
-            // an answer that ends with something else, D71).
+            // The next page starts after the last link.
             match r.invites.last() {
                 Some(enums::ExportedChatInvite::ChatInviteExported(last)) => {
                     offset_date = Some(last.date);
@@ -261,8 +255,7 @@ impl Client {
         }
     }
 
-    /// How many invite links an administrator made, the revoked ones with
-    /// `revoked` (pyrofork `get_chat_admin_invite_links_count`).
+    /// How many invite links an administrator made, the revoked ones with `revoked`.
     pub async fn get_chat_admin_invite_links_count(
         &self,
         chat: impl Into<PeerRef>,
@@ -284,8 +277,7 @@ impl Client {
         Ok(r.count)
     }
 
-    /// The administrators of a chat that made invite links (pyrofork
-    /// `get_chat_admins_with_invite_links`).
+    /// The administrators of a chat that made invite links.
     pub async fn get_chat_admins_with_invite_links(
         &self,
         chat: impl Into<PeerRef>,
@@ -301,9 +293,8 @@ impl Client {
             .collect())
     }
 
-    /// The users who joined by an invite link, or (`requested`) ask to join
-    /// by any link with a name matching `query`: pyrofork's
-    /// get_chat_invite_link_joiners and get_chat_join_requests.
+    /// The users who joined by an invite link, or (`requested`) ask to join by any link with a name
+    /// matching `query`: get_chat_invite_link_joiners and get_chat_join_requests.
     async fn importers(
         &self,
         chat: impl Into<PeerRef>,
@@ -346,9 +337,7 @@ impl Client {
         }
     }
 
-    /// The users who joined by an invite link, at most `limit` (0: all), 100
-    /// a request (pyrofork's generator `get_chat_invite_link_joiners`,
-    /// collected, D70).
+    /// The users who joined by an invite link, at most `limit` (0: all), 100 a request.
     pub async fn get_chat_invite_link_joiners(
         &self,
         chat: impl Into<PeerRef>,
@@ -358,8 +347,7 @@ impl Client {
         self.importers(chat, Some(invite_link), None, limit).await
     }
 
-    /// How many users joined by an invite link (pyrofork
-    /// `get_chat_invite_link_joiners_count`).
+    /// How many users joined by an invite link.
     pub async fn get_chat_invite_link_joiners_count(
         &self,
         chat: impl Into<PeerRef>,
@@ -381,9 +369,8 @@ impl Client {
         Ok(r.count)
     }
 
-    /// The users who ask to join a chat, those whose name matches `query`,
-    /// at most `limit` (0: all), 100 a request (pyrofork's generator
-    /// `get_chat_join_requests`, collected, D70).
+    /// The users who ask to join a chat, those whose name matches `query`, at most `limit` (0:
+    /// all), 100 a request.
     pub async fn get_chat_join_requests(
         &self,
         chat: impl Into<PeerRef>,
@@ -426,8 +413,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Lets a user who asks join a chat (pyrofork
-    /// `approve_chat_join_request`).
+    /// Lets a user who asks join a chat.
     pub async fn approve_chat_join_request(
         &self,
         chat: impl Into<PeerRef>,
@@ -436,8 +422,7 @@ impl Client {
         self.hide_join_request(chat, user, true).await
     }
 
-    /// Turns down a user who asks to join a chat (pyrofork
-    /// `decline_chat_join_request`).
+    /// Turns down a user who asks to join a chat.
     pub async fn decline_chat_join_request(
         &self,
         chat: impl Into<PeerRef>,
@@ -446,8 +431,7 @@ impl Client {
         self.hide_join_request(chat, user, false).await
     }
 
-    /// Lets every user who asks join a chat, those of one invite link with
-    /// `invite_link` (pyrofork `approve_all_chat_join_requests`).
+    /// Lets every user who asks join a chat, those of one invite link with `invite_link`.
     pub async fn approve_all_chat_join_requests(
         &self,
         chat: impl Into<PeerRef>,
@@ -456,8 +440,7 @@ impl Client {
         self.hide_all_join_requests(chat, invite_link, true).await
     }
 
-    /// Turns down every user who asks to join a chat, those of one invite
-    /// link with `invite_link` (pyrofork `decline_all_chat_join_requests`).
+    /// Turns down every user who asks to join a chat, those of one invite link with `invite_link`.
     pub async fn decline_all_chat_join_requests(
         &self,
         chat: impl Into<PeerRef>,
@@ -468,14 +451,14 @@ impl Client {
 }
 
 impl ChatJoinRequest {
-    /// Lets the user join the chat (pyrofork's bound `ChatJoinRequest.approve`).
+    /// Lets the user join the chat.
     pub async fn approve(&self, client: &Client) -> Result<bool, ClientError> {
         client
             .approve_chat_join_request(self.chat.id, self.from_user.id)
             .await
     }
 
-    /// Turns the user down (pyrofork's bound `ChatJoinRequest.decline`).
+    /// Turns the user down.
     pub async fn decline(&self, client: &Client) -> Result<bool, ClientError> {
         client
             .decline_chat_join_request(self.chat.id, self.from_user.id)

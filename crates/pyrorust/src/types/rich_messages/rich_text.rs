@@ -1,5 +1,4 @@
-//! Rich texts and the buttons of rich messages (pyrofork
-//! `types/rich_messages/rich_text.py` and `inline_button.py`).
+//! Rich texts and the buttons of rich messages.
 
 use std::collections::HashMap;
 
@@ -7,8 +6,7 @@ use pyrorust_tl::{enums, types};
 
 use crate::types::{ButtonStyle, Document, InlineButtonAction, LoginUrl};
 
-/// The media and anchors of a rich message, shared by its blocks and texts
-/// while they are parsed (pyrofork `RichMessageParseContext`).
+/// The media and anchors of a rich message, shared by its blocks and texts while they are parsed.
 #[derive(Default)]
 pub(crate) struct ParseContext<'a> {
     pub(crate) photos: HashMap<i64, &'a enums::Photo>,
@@ -17,9 +15,7 @@ pub(crate) struct ParseContext<'a> {
     pub(crate) anchors: HashMap<String, bool>,
 }
 
-/// A formatted text of a rich message (pyrofork `RichText` and its
-/// subclasses, one variant each, named without the `RichText` prefix;
-/// `RichTexts` is [`RichText::Texts`]).
+/// A formatted text of a rich message.
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum RichText {
@@ -194,7 +190,7 @@ pub enum RichText {
         /// The URL as received.
         url: Option<String>,
     },
-    /// Texts one after the other (pyrofork `RichTexts`).
+    /// Texts one after the other.
     Texts(Vec<RichText>),
 }
 
@@ -210,7 +206,7 @@ impl From<String> for RichText {
     }
 }
 
-/// pyrofork `is_empty_raw_rich_text` (TDLib's `RichText::empty()`).
+/// Whether a raw rich text is empty (TDLib's `RichText::empty`).
 pub(crate) fn is_empty_raw(text: &enums::RichText) -> bool {
     match text {
         enums::RichText::TextEmpty => true,
@@ -253,7 +249,7 @@ fn inner(text: &enums::RichText) -> Option<&enums::RichText> {
     })
 }
 
-/// pyrofork `get_raw_full_text` (TDLib's `RichText::get_full_text()`).
+/// The full text of a raw rich text (TDLib's `RichText::get_full_text`).
 pub(crate) fn raw_full_text(text: &enums::RichText) -> String {
     use enums::RichText as R;
     match text {
@@ -266,8 +262,7 @@ pub(crate) fn raw_full_text(text: &enums::RichText) -> String {
     }
 }
 
-/// pyrofork `collect_anchors` for a rich text: its anchors in the order
-/// pyrofork walks the raw objects (the first one of a name wins).
+/// The anchors of a rich text, in the order of the raw objects (the first one of a name wins).
 pub(crate) fn collect_text_anchors(text: &enums::RichText, anchors: &mut HashMap<String, bool>) {
     use enums::RichText as R;
     match text {
@@ -301,13 +296,11 @@ fn trim_first(text: String, c: char) -> String {
 }
 
 impl RichText {
-    /// pyrofork `RichText._parse` with an empty context (no media, no
-    /// anchors).
+    /// Parses with an empty context (no media, no anchors).
     pub fn from_raw(text: &enums::RichText) -> RichText {
         Self::parse(text, &ParseContext::default())
     }
 
-    /// pyrofork `RichText._parse`.
     pub(crate) fn parse(text: &enums::RichText, cx: &ParseContext<'_>) -> RichText {
         use enums::RichText as R;
         let p = |t: &enums::RichText| Box::new(Self::parse(t, cx));
@@ -450,25 +443,24 @@ impl RichText {
     }
 }
 
-/// pyrofork `parse_optional_rich_text`: `None` for an empty text.
+/// `None` for an empty text.
 pub(crate) fn parse_optional(text: &enums::RichText, cx: &ParseContext<'_>) -> Option<RichText> {
     (!is_empty_raw(text)).then(|| RichText::parse(text, cx))
 }
 
-/// A button inside a rich message (pyrofork `InlineButton`).
+/// A button inside a rich message.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InlineButton {
     /// Its text: plain texts, custom emoji or texts of them.
     pub text: RichText,
     /// Its look.
     pub style: Option<ButtonStyle>,
-    /// What it does; `None` for a received button whose action pyrofork
-    /// doesn't read (games, payments, input-only types).
+    /// What it does; `None` for a received button whose action isn't read (games,
+    /// payments, input-only types).
     pub action: Option<InlineButtonAction>,
 }
 
 impl InlineButton {
-    /// pyrofork `InlineButton._parse`.
     pub(crate) fn parse(
         text: &enums::RichText,
         kind: &enums::InlineButtonType,
@@ -508,7 +500,6 @@ impl InlineButton {
     }
 }
 
-/// pyrofork `parse_rich_button_style`.
 fn parse_style(style: &enums::RichButtonStyle) -> ButtonStyle {
     let enums::RichButtonStyle::RichButtonStyle(s) = style;
     if s.bg_primary {

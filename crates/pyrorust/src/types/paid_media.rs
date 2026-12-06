@@ -1,7 +1,4 @@
-//! Paid media and the payment service messages (pyrofork
-//! `types/payments/paid_media.py`, `extended_media_preview.py`,
-//! `successful_payment.py`, `payment_info.py`, `shipping_address.py`,
-//! `payment_refunded.py`, `paid_message_price_changed.py`).
+//! Paid media and the payment service messages.
 
 use std::collections::HashMap;
 
@@ -17,16 +14,14 @@ pub struct ExtendedMediaPreview {
     pub width: Option<i32>,
     /// The media's height.
     pub height: Option<i32>,
-    /// The bytes of its stripped (blurred) thumbnail (pyrofork
-    /// `StrippedThumbnail.data`).
+    /// The bytes of its stripped (blurred) thumbnail.
     pub thumb: Option<Vec<u8>>,
     /// The video's duration, for videos.
     pub video_duration: Option<i32>,
 }
 
 impl ExtendedMediaPreview {
-    /// pyrofork `ExtendedMediaPreview._parse`; a thumbnail that is not a
-    /// stripped one is `None` (pyrofork reads its `bytes` and fails).
+    /// A thumbnail that is not a stripped one is `None`.
     pub fn from_raw(m: &types::MessageExtendedMediaPreview) -> ExtendedMediaPreview {
         ExtendedMediaPreview {
             width: m.w,
@@ -51,9 +46,8 @@ pub struct PaidMedia {
 }
 
 impl PaidMedia {
-    /// pyrofork `PaidMedia._parse`. What pyrofork can't read is left out:
-    /// an empty photo (pyrofork: `None` in the list) and a document neither
-    /// animated nor with a video attribute (pyrofork: KeyError).
+    /// What can't be read is left out: an empty photo (`None` in the list) and a document
+    /// neither animated nor with a video attribute.
     pub fn from_raw(media: &types::MessageMediaPaidMedia) -> PaidMedia {
         use enums::DocumentAttribute as D;
         let extended_media = media
@@ -75,7 +69,7 @@ impl PaidMedia {
                         let Some(enums::Document::Document(doc)) = &d.document else {
                             return None;
                         };
-                        // pyrofork keeps the last attribute of each type.
+                        // The last attribute of each type is kept.
                         let file_name = super::media::document_file_name(doc);
                         let video = doc.attributes.iter().rev().find_map(|a| match a {
                             D::DocumentAttributeVideo(v) => Some(v.as_ref()),
@@ -139,8 +133,7 @@ pub struct PaymentInfo {
 }
 
 impl ShippingAddress {
-    /// pyrofork `ShippingAddress._parse` (its country is `country_iso2`:
-    /// pyrofork reads a `country_code` Telegram doesn't send and fails).
+    /// Parses a raw `PostAddress`; its country is `country_iso2`.
     pub fn from_raw(address: &enums::PostAddress) -> ShippingAddress {
         let enums::PostAddress::PostAddress(a) = address;
         ShippingAddress {
@@ -155,7 +148,7 @@ impl ShippingAddress {
 }
 
 impl PaymentInfo {
-    /// pyrofork's `PaymentInfo` of a payment or a pre-checkout query.
+    /// The payment information of a payment or a pre-checkout query.
     pub fn from_raw(info: &enums::PaymentRequestedInfo) -> PaymentInfo {
         let enums::PaymentRequestedInfo::PaymentRequestedInfo(i) = info;
         PaymentInfo {
@@ -174,8 +167,7 @@ pub struct SuccessfulPayment {
     pub currency: String,
     /// The price, in the smallest units of the currency.
     pub total_amount: i64,
-    /// The bot's invoice payload, for the bot paid (pyrofork decodes it to
-    /// a string when it is UTF-8, else keeps the bytes).
+    /// The bot's invoice payload, for the bot paid.
     pub payload: Option<Vec<u8>>,
     /// Telegram's payment id, for the bot paid.
     pub telegram_payment_charge_id: Option<String>,
@@ -188,8 +180,7 @@ pub struct SuccessfulPayment {
 }
 
 impl SuccessfulPayment {
-    /// pyrofork `SuccessfulPayment._parse` of the payer's action: the
-    /// currency and amount only.
+    /// The payment of the payer's action: the currency and amount only.
     pub fn from_sent(action: &types::MessageActionPaymentSent) -> SuccessfulPayment {
         SuccessfulPayment {
             currency: action.currency.clone(),
@@ -198,9 +189,8 @@ impl SuccessfulPayment {
         }
     }
 
-    /// pyrofork `SuccessfulPayment._parse` of the bot's action. Info
-    /// without an address has no `shipping_address` (pyrofork reads the
-    /// address and fails).
+    /// The payment of the bot's action. Info without an address has no
+    /// `shipping_address`.
     pub fn from_sent_me(action: &types::MessageActionPaymentSentMe) -> SuccessfulPayment {
         let enums::PaymentCharge::PaymentCharge(charge) = &action.charge;
         SuccessfulPayment {
@@ -228,15 +218,12 @@ pub struct PaymentRefunded {
     pub telegram_payment_charge_id: Option<String>,
     /// The provider's payment id.
     pub provider_payment_charge_id: Option<String>,
-    /// The bot's invoice payload (pyrofork decodes it to a string when it
-    /// is UTF-8, else keeps the bytes).
+    /// The bot's invoice payload.
     pub payload: Option<Vec<u8>>,
 }
 
 impl PaymentRefunded {
-    /// pyrofork `PaymentRefunded._parse`. The user is read from the
-    /// message's users (pyrofork asks Telegram with `get_users`); an empty
-    /// charge id is `None`.
+    /// The user is read from the message's users; an empty charge id is `None`.
     pub fn from_raw(
         action: &types::MessageActionPaymentRefunded,
         users: &HashMap<i64, enums::User>,

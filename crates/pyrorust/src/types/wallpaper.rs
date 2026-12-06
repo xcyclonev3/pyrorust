@@ -1,12 +1,11 @@
-//! Chat wallpapers (pyrofork `ChatWallpaper`, `Wallpaper` and
-//! `WallpaperSettings`, D161).
+//! Chat wallpapers.
 
 use pyrorust_tl::{enums, types};
 
 use super::media::document_file_name;
 use crate::types::Document;
 
-/// The settings of a wallpaper (pyrofork `WallpaperSettings`).
+/// The settings of a wallpaper.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct WallpaperSettings {
     /// It is blurred.
@@ -30,7 +29,7 @@ pub struct WallpaperSettings {
 }
 
 impl WallpaperSettings {
-    /// pyrofork `WallpaperSettings._parse`.
+    /// Parses a raw `WallPaperSettings`.
     pub fn from_raw(settings: &enums::WallPaperSettings) -> WallpaperSettings {
         let enums::WallPaperSettings::WallPaperSettings(s) = settings;
         WallpaperSettings {
@@ -47,12 +46,12 @@ impl WallpaperSettings {
     }
 }
 
-/// A wallpaper (pyrofork `Wallpaper`).
+/// A wallpaper.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Wallpaper {
     /// Its id.
     pub id: i64,
-    /// Its name in links; none for a wallpaper without a file (D161).
+    /// Its name in links; none for a wallpaper without a file.
     pub slug: Option<String>,
     /// Its file.
     pub document: Option<Document>,
@@ -69,8 +68,7 @@ pub struct Wallpaper {
 }
 
 impl Wallpaper {
-    /// pyrofork `Wallpaper._parse`; a wallpaper without a file (pyrofork
-    /// fails on it) has no slug and no document (D161).
+    /// A wallpaper without a file has no slug and no document.
     pub fn from_raw(wallpaper: &enums::WallPaper) -> Wallpaper {
         match wallpaper {
             enums::WallPaper::WallPaper(w) => Wallpaper {
@@ -102,7 +100,7 @@ impl Wallpaper {
     }
 }
 
-/// The chat's wallpaper changed (pyrofork `ChatWallpaper`).
+/// The chat's wallpaper changed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChatWallpaper {
     /// The wallpaper.
@@ -114,8 +112,8 @@ pub struct ChatWallpaper {
 }
 
 impl ChatWallpaper {
-    /// pyrofork `ChatWallpaper._parse`, with the flags it means to read (it
-    /// asks the action for `is_same` and `is_both`, which it hasn't: D161).
+    /// With the flags it means to read (it asks the action for `is_same` and `is_both`, which it
+    /// hasn't).
     pub fn from_raw(action: &types::MessageActionSetChatWallPaper) -> ChatWallpaper {
         ChatWallpaper {
             wallpaper: Wallpaper::from_raw(&action.wallpaper),

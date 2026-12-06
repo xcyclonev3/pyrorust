@@ -1,8 +1,7 @@
-//! AES-256 IGE/CTR/CBC, hashes, RSA, prime and SRP helpers for MTProto (port of tgcrypto and pyrogram/crypto).
+//! AES-256 IGE/CTR/CBC, hashes, RSA, prime and SRP helpers for MTProto.
 //!
-//! The AES modes mirror tgcrypto-pyrofork function by function
-//! (`ige256_encrypt`, `ige256_decrypt`, ...). Key and IV sizes are part of
-//! the types, so the size checks tgcrypto does at runtime are compile-time
+//! The AES modes have the functions of tgcrypto (`ige256_encrypt`, `ige256_decrypt`, ...). Key and
+//! IV sizes are part of the types, so the size checks tgcrypto does at runtime are compile-time
 //! guarantees here; checks that depend on the data return [`CryptoError`].
 
 #![forbid(unsafe_code)]

@@ -1,4 +1,4 @@
-//! HTML and Markdown parsers against pyrofork's (vectors/gen_pyrofork_parser_vectors.py):
+//! HTML and Markdown parsers against pyrofork's:
 //! a hand-written corpus with the cases of tests/parser, 1500 random markup strings in
 //! three modes, and 800 random unparse cases.
 
@@ -188,7 +188,7 @@ fn unparse_matches_pyrofork() {
         let Some(expected) = v.get("output").and_then(Value::as_str) else {
             continue; // pyrofork failed (an entity splits a surrogate pair): only "no panic" is required.
         };
-        // pyrofork writes every blockquote as expandable in HTML (D32): compare without the attribute
+        // pyrofork writes every blockquote as expandable in HTML: compare without the attribute
         // (blockquote_tags_follow_collapsed checks it separately).
         let normalize = |s: &str| s.replace("<blockquote expandable>", "<blockquote>");
         let (expected, got) = if html_mode {

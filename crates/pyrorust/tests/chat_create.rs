@@ -3,8 +3,7 @@
 //! set_send_as_chat, delete_user_history, get_chat_online_count,
 //! transfer_chat_ownership, set_chat_member_tag,
 //! get_chat_owner_after_leaving), compared byte for byte with every request
-//! pyrofork makes and with what it returns
-//! (tests/vectors/gen_chat_create_vectors.py). The fake server gives
+//! pyrofork makes and with what it returns. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -194,7 +193,7 @@ async fn requests_match_pyrofork() {
         let got = match name {
             "create group" => {
                 // pyrofork reads the chat where messages.invitedUsers doesn't
-                // have it (AttributeError); pyrorust reads its updates (D75).
+                // have it (AttributeError); pyrorust reads its updates.
                 assert_eq!(want, json!({"error": "AttributeError"}));
                 want = json!({"chat": [GROUP, "GROUP", "Group"]});
                 made(client.create_group("Group", [7, 8]).await)

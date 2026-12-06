@@ -1,8 +1,4 @@
-//! Gift service messages, gift crafting results, Premium gift codes and
-//! gifted Premium (pyrofork `Gift._parse_action`,
-//! `types/payments/craft_gift_result.py`, `gift_code.py`,
-//! `checked_gift_code.py`, `gifted_premium.py` and
-//! `enums/craft_gift_result_type.py`, `gift_for_resale_order.py`).
+//! Gift service messages, gift crafting results, Premium gift codes and gifted Premium.
 
 use std::collections::HashMap;
 
@@ -11,8 +7,8 @@ use pyrorust_tl::{enums, types};
 use crate::types::{Chat, Gift, MessageEntity, User};
 use crate::utils::raw_peer_id;
 
-/// pyrofork `utils.get_premium_duration_month_count` (TDLib's): the months
-/// of a Premium duration in days, 0 when it isn't a whole number of months.
+/// The months of a Premium duration in days, as TDLib counts them: 0 when it isn't a whole number
+/// of months.
 pub fn premium_month_count(day_count: i32) -> i32 {
     let months = (day_count / 30).max(1);
     if months * 30 + months / 3 + months / 12 == day_count || day_count % 30 == 0 {
@@ -22,7 +18,7 @@ pub fn premium_month_count(day_count: i32) -> i32 {
     }
 }
 
-/// pyrofork `utils.parse_text_with_entities`: an empty text is none.
+/// An empty text is none.
 fn text(message: Option<&enums::TextWithEntities>) -> (Option<String>, Vec<MessageEntity>) {
     match message {
         Some(enums::TextWithEntities::TextWithEntities(t)) => (
@@ -34,15 +30,14 @@ fn text(message: Option<&enums::TextWithEntities>) -> (Option<String>, Vec<Messa
 }
 
 impl Gift {
-    /// pyrofork `Gift._parse_action`: the gift of a messageActionStarGift
-    /// or messageActionStarGiftUnique service message (`None` for other
-    /// actions).
+    /// The gift of a messageActionStarGift or messageActionStarGiftUnique service message (`None`
+    /// for other actions).
     pub fn from_action(
         message: &types::MessageService,
         users: &HashMap<i64, enums::User>,
         chats: &HashMap<i64, enums::Chat>,
     ) -> Option<Gift> {
-        // pyrofork reads the action's saved_id (an attribute every action has).
+        // The action's saved_id (an attribute every action has).
         let saved = |id: Option<i64>| id.and_then(|id| i32::try_from(id).ok());
         let mut gift = match &message.action {
             enums::MessageAction::MessageActionStarGift(a) => {
@@ -85,7 +80,7 @@ impl Gift {
     }
 }
 
-/// How a gift crafting ended (pyrofork `CraftGiftResultType`).
+/// How a gift crafting ended.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CraftGiftResultType {
     /// A new gift was crafted.
@@ -98,7 +93,7 @@ pub enum CraftGiftResultType {
     Fail,
 }
 
-/// The result of [`crate::Client::craft_gift`] (pyrofork `CraftGiftResult`).
+/// The result of [`crate::Client::craft_gift`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct CraftGiftResult {
     /// How it ended.
@@ -121,8 +116,7 @@ impl CraftGiftResult {
         }
     }
 
-    /// pyrofork `CraftGiftResult._parse`: a failure update, else the
-    /// service message of the crafted gift; `None` without either.
+    /// A failure update, else the service message of the crafted gift; `None` without either.
     pub fn from_updates(updates: &enums::Updates) -> Option<Self> {
         use enums::Updates as U;
         let (list, users, chats): (Vec<&enums::Update>, &[enums::User], &[enums::Chat]) =
@@ -172,7 +166,7 @@ impl CraftGiftResult {
         })
     }
 
-    /// pyrofork `CraftGiftResult._parse_error`: the errors that are results.
+    /// The errors that are results.
     pub fn from_error(error: &pyrorust_errors::RpcError) -> Option<Self> {
         match error.id.as_str() {
             "STARGIFT_CRAFT_TOO_EARLY_X" => Some(CraftGiftResult {
@@ -187,8 +181,7 @@ impl CraftGiftResult {
     }
 }
 
-/// The order of [`crate::Client::search_gifts_for_resale`] (pyrofork
-/// `GiftForResaleOrder`).
+/// The order of [`crate::Client::search_gifts_for_resale`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum GiftForResaleOrder {
     /// The cheapest first.
@@ -200,8 +193,7 @@ pub enum GiftForResaleOrder {
     Number,
 }
 
-/// An attribute of the upgraded gifts to look for (the raw
-/// `StarGiftAttributeId`; pyrofork names a type it doesn't have, D130).
+/// An attribute of the upgraded gifts to look for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UpgradedGiftAttributeId {
     /// A model, by its sticker's id.
@@ -224,7 +216,7 @@ impl UpgradedGiftAttributeId {
     }
 }
 
-/// A Premium gift code of a service message (pyrofork `GiftCode`).
+/// A Premium gift code of a service message.
 #[derive(Debug, Clone, PartialEq)]
 pub struct GiftCode {
     /// The months of Premium (0 when not a whole number of months).
@@ -250,7 +242,7 @@ pub struct GiftCode {
 }
 
 impl GiftCode {
-    /// pyrofork `GiftCode._parse`.
+    /// Parses a raw `MessageActionGiftCode`.
     pub fn from_raw(
         action: &types::MessageActionGiftCode,
         chats: &HashMap<i64, enums::Chat>,
@@ -275,8 +267,7 @@ impl GiftCode {
     }
 }
 
-/// What [`crate::Client::check_gift_code`] tells of a Premium gift code
-/// (pyrofork `CheckedGiftCode`).
+/// What [`crate::Client::check_gift_code`] tells of a Premium gift code.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CheckedGiftCode {
     /// When it was made.
@@ -298,7 +289,7 @@ pub struct CheckedGiftCode {
 }
 
 impl CheckedGiftCode {
-    /// pyrofork `CheckedGiftCode._parse`.
+    /// Parses a raw `CheckedGiftCode`.
     pub fn from_raw(
         code: &types::payments::CheckedGiftCode,
         users: &HashMap<i64, enums::User>,
@@ -325,8 +316,7 @@ impl CheckedGiftCode {
     }
 }
 
-/// Premium given to the other user of a private chat, from a service
-/// message (pyrofork `GiftedPremium`).
+/// Premium given to the other user of a private chat, from a service message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GiftedPremium {
     /// Who gave it (the message's sender).
@@ -346,7 +336,7 @@ pub struct GiftedPremium {
 }
 
 impl GiftedPremium {
-    /// pyrofork `GiftedPremium._parse`.
+    /// Parses a raw `MessageActionGiftPremium`.
     pub fn from_raw(action: &types::MessageActionGiftPremium, gifter_user_id: i64) -> Self {
         GiftedPremium {
             gifter_user_id,

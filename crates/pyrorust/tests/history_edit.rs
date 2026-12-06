@@ -1,7 +1,6 @@
 //! read_chat_history, delete_chat_history, get_scheduled_messages and
 //! delete_scheduled_messages, compared byte for byte with every request
-//! pyrofork makes and with what it gives
-//! (tests/vectors/gen_history_edit_vectors.py). The fake server gives
+//! pyrofork makes and with what it gives. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -46,8 +45,8 @@ fn channel(id: i64, access_hash: i64) -> enums::Chat {
     enums::Chat::Channel(c)
 }
 
-/// pyrofork's inputPeerChannel in channels.readHistory's InputChannel (D47,
-/// same fields, other constructor id).
+/// pyrofork's inputPeerChannel in channels.readHistory's InputChannel (/// same fields, other
+/// constructor id).
 fn normalise(body: &[u8]) -> Vec<u8> {
     let mut out = body.to_vec();
     if body[..4] == functions::channels::ReadHistory::CONSTRUCTOR_ID.to_le_bytes()

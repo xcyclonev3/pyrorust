@@ -1,4 +1,4 @@
-//! Giveaways (pyrofork `Giveaway` and `GiveawayResult`, D158).
+//! Giveaways.
 
 use std::collections::HashMap;
 
@@ -6,11 +6,10 @@ use pyrorust_tl::{enums, types};
 
 use crate::types::{Chat, Message, User};
 
-/// A giveaway (pyrofork `Giveaway`, of messageMediaGiveaway).
+/// A giveaway (of messageMediaGiveaway).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Giveaway {
-    /// The channels the users must follow (those that came along: pyrofork
-    /// gives None for the others).
+    /// The channels the users must follow.
     pub chats: Vec<Chat>,
     /// How many winners.
     pub quantity: i32,
@@ -31,7 +30,7 @@ pub struct Giveaway {
 }
 
 impl Giveaway {
-    /// pyrofork `Giveaway._parse`.
+    /// Parses a raw `MessageMediaGiveaway`.
     pub fn from_raw(
         giveaway: &types::MessageMediaGiveaway,
         chats: &HashMap<i64, enums::Chat>,
@@ -54,9 +53,8 @@ impl Giveaway {
     }
 }
 
-/// The result of a giveaway (pyrofork `GiveawayResult`): the message with
-/// its winners (messageMediaGiveawayResults), or the service message that
-/// tells the channel (messageActionGiveawayResults, without them).
+/// The result of a giveaway: the message with its winners (messageMediaGiveawayResults), or the
+/// service message that tells the channel (messageActionGiveawayResults, without them).
 #[derive(Debug, Clone, PartialEq)]
 pub struct GiveawayResult {
     /// The channel that held it (none when it didn't come along).
@@ -67,7 +65,7 @@ pub struct GiveawayResult {
     pub quantity: i32,
     /// How many prizes weren't claimed.
     pub unclaimed_quantity: i32,
-    /// The winners (those that came along: pyrofork gives None for the others).
+    /// The winners.
     pub winners: Option<Vec<User>>,
     /// The months of Premium each winner got.
     pub months: Option<i32>,
@@ -86,8 +84,8 @@ pub struct GiveawayResult {
 }
 
 impl GiveawayResult {
-    /// pyrofork `GiveawayResult._parse` of the message with the winners; the
-    /// client reads `giveaway_message`.
+    /// The result in the message with the winners; the client reads
+    /// `giveaway_message`.
     pub fn from_media(
         result: &types::MessageMediaGiveawayResults,
         users: &HashMap<i64, enums::User>,
@@ -118,7 +116,7 @@ impl GiveawayResult {
         }
     }
 
-    /// pyrofork `GiveawayResult._parse` of the service message (winners hidden).
+    /// The result in the service message (winners hidden).
     pub fn from_action(action: &types::MessageActionGiveawayResults) -> Self {
         GiveawayResult {
             chat: None,

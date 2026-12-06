@@ -1,9 +1,9 @@
-//! Parser for Telegram `.tl` schema files (port of pyrofork compiler/api/compiler.py).
+//! Parser for Telegram `.tl` schema files.
 //!
-//! [`parse_tl_file`] yields one [`Definition`] per combinator (constructor or
-//! function). Unlike pyrofork's regular expressions, malformed lines are
-//! reported as [`ParseError`]s instead of being skipped, and constructor ids
-//! can be checked against the crc32 of their definition ([`infer_id`]).
+//! [`parse_tl_file`] yields one [`Definition`] per combinator (constructor or function). Unlike
+//! the schema's line format, malformed lines are reported as [`ParseError`]s instead of being
+//! skipped, and constructor ids can be checked against the crc32 of their definition
+//! ([`infer_id`]).
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]

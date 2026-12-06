@@ -1,5 +1,5 @@
-//! The stories of tests/stories.rs and tests/story_posts.rs as JSON, the
-//! way gen_story_vectors.py describes pyrofork's.
+//! The stories of tests/stories.rs and tests/story_posts.rs as JSON, the way the vectors describe
+//! pyrofork's.
 
 #![allow(dead_code, clippy::unwrap_used, clippy::panic)]
 
@@ -196,7 +196,7 @@ pub fn is_get_me(r: &ReceivedRequest) -> bool {
 }
 
 /// pyrofork sends an InputPeer where the schema wants an InputUser or an
-/// InputChannel (D47): the same fields.
+/// InputChannel: the same fields.
 pub fn normalise(body: &[u8]) -> Vec<u8> {
     let mut body = body.to_vec();
     let id = u32::from_le_bytes(body[..4].try_into().unwrap());

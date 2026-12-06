@@ -1,8 +1,7 @@
 //! The chat member methods (pyrofork ban_chat_member, unban_chat_member,
 //! promote_chat_member, set_administrator_title, get_chat_member,
 //! get_chat_members, get_chat_members_count), compared byte for byte with
-//! every request pyrofork makes and with what it returns
-//! (tests/vectors/gen_chat_member_method_vectors.py). The fake server gives
+//! every request pyrofork makes and with what it returns. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

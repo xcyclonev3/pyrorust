@@ -1,7 +1,6 @@
-//! What the account shows it is doing in a chat (pyrofork
-//! `enums/chat_action.py`).
+//! What the account shows it is doing in a chat.
 
-/// What [`Client::send_chat_action`] shows (pyrofork `enums.ChatAction`).
+/// What [`Client::send_chat_action`] shows.
 ///
 /// [`Client::send_chat_action`]: crate::Client::send_chat_action
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

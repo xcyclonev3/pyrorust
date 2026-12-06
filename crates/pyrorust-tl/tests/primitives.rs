@@ -1,7 +1,7 @@
 //! TL primitives (port of pyrofork tests/test_tl_primitives.py, in Rust terms).
 //!
 //! pyrofork reads short data leniently (an int from 1 byte, bytes cut short);
-//! pyrorust rejects it with UnexpectedEof instead (PORTING.md decisions log).
+//! pyrorust rejects it with UnexpectedEof instead.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 

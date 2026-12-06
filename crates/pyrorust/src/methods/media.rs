@@ -1,7 +1,4 @@
-//! Sending media (port of pyrogram/methods/messages send_photo, send_document,
-//! send_video, send_audio, send_voice, send_animation, send_video_note,
-//! send_sticker and send_cached_media): from a file to upload, a URL, or a
-//! file id.
+//! Sending media: from a file to upload, a URL, or a file id.
 
 use std::path::PathBuf;
 
@@ -17,10 +14,10 @@ use crate::reply::ReplyParams;
 use crate::types::{Message, MessageEntity, ReplyMarkup};
 use crate::{Client, ClientError, PeerRef, SendOptions};
 
-/// The `ttl_seconds` of view-once media (pyrofork `(1 << 31) - 1`).
+/// The `ttl_seconds` of view-once media.
 pub const VIEW_ONCE_TTL: i32 = i32::MAX;
 
-/// A media to send (pyrofork accepts a path, a URL, a file id or a file object).
+/// A media to send.
 #[derive(Debug, Clone, PartialEq)]
 pub enum InputFile {
     /// A file on disk, uploaded.
@@ -72,8 +69,7 @@ pub struct SendMediaOptions {
     pub disable_notification: bool,
     /// Reply to this message.
     pub reply_to_message_id: Option<i32>,
-    /// Reply in this forum topic / thread (pyrofork `message_thread_id`);
-    /// alone, it replies to the thread's first message.
+    /// Reply in this forum topic / thread; alone, it replies to the thread's first message.
     pub message_thread_id: Option<i32>,
     /// Reply to this story of the chat.
     pub reply_to_story_id: Option<i32>,
@@ -106,11 +102,10 @@ pub struct SendMediaOptions {
     pub ttl_seconds: Option<i32>,
     /// Viewable once (photos, videos): `ttl_seconds` becomes [`VIEW_ONCE_TTL`].
     pub view_once: bool,
-    /// Where a video starts playing, in seconds (videos sent from a file or
-    /// a URL, as pyrofork).
+    /// Where a video starts playing, in seconds.
     pub start_timestamp: Option<i32>,
-    /// A cover of a video sent from a file or a URL (a path, bytes, a URL or
-    /// a photo file id), uploaded first as pyrofork does.
+    /// A cover of a video sent from a file or a URL (a path, bytes, a URL or a photo file id),
+    /// uploaded first.
     pub cover: Option<InputFile>,
     /// File name of uploads (the path's or the bytes' name by default).
     pub file_name: Option<String>,
@@ -125,8 +120,7 @@ pub struct SendMediaOptions {
     /// (photos and cached photos; a path, bytes, a URL or a video file id).
     pub live_video: Option<InputFile>,
     /// Send on behalf of the business account of this connection (bots;
-    /// [`Client::invoke_with_business_connection`]): uploads are made files
-    /// first, as pyrofork's `utils.get_business_media`.
+    /// [`Client::invoke_with_business_connection`]): uploads are made files first.
     pub business_connection_id: Option<String>,
 }
 
@@ -139,14 +133,14 @@ impl std::fmt::Debug for SendMediaOptions {
     }
 }
 
-/// Attributes of a general file (pyrofork `send_document`'s own parameters).
+/// Attributes of a general file.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct DocumentAttributes {
     /// Send as a file even if Telegram could show it as media.
     pub force_document: bool,
 }
 
-/// Attributes of a video (pyrofork `send_video`'s own parameters).
+/// Attributes of a video.
 #[derive(Debug, Clone, PartialEq)]
 pub struct VideoAttributes {
     /// Duration in seconds.
@@ -155,7 +149,7 @@ pub struct VideoAttributes {
     pub width: i32,
     /// Height.
     pub height: i32,
-    /// Can be streamed (pyrofork's default: yes).
+    /// Can be streamed.
     pub supports_streaming: bool,
 }
 
@@ -170,7 +164,7 @@ impl Default for VideoAttributes {
     }
 }
 
-/// Attributes of a music file (pyrofork `send_audio`'s own parameters).
+/// Attributes of a music file.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct AudioAttributes {
     /// Duration in seconds.
@@ -181,14 +175,14 @@ pub struct AudioAttributes {
     pub title: Option<String>,
 }
 
-/// Attributes of a voice note (pyrofork `send_voice`'s own parameters).
+/// Attributes of a voice note.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct VoiceAttributes {
     /// Duration in seconds.
     pub duration: i32,
 }
 
-/// Attributes of an animation (pyrofork `send_animation`'s own parameters).
+/// Attributes of an animation.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct AnimationAttributes {
     /// Duration in seconds.
@@ -199,13 +193,12 @@ pub struct AnimationAttributes {
     pub height: i32,
 }
 
-/// Attributes of a round video note (pyrofork `send_video_note`'s own
-/// parameters).
+/// Attributes of a round video note.
 #[derive(Debug, Clone, PartialEq)]
 pub struct VideoNoteAttributes {
     /// Duration in seconds.
     pub duration: f64,
-    /// Diameter (pyrofork's default: 1).
+    /// Diameter.
     pub length: i32,
 }
 
@@ -218,7 +211,7 @@ impl Default for VideoNoteAttributes {
     }
 }
 
-/// Attributes of a sticker (pyrofork `send_sticker`'s own parameters).
+/// Attributes of a sticker.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct StickerAttributes {
     /// The emoji of an uploaded sticker.
@@ -247,7 +240,7 @@ pub enum MediaKind {
 }
 
 impl MediaKind {
-    /// The file type a file id must have for this kind (pyrofork checks it).
+    /// The file type a file id must have for this kind.
     pub fn file_type(&self) -> FileType {
         match self {
             MediaKind::Photo => FileType::Photo,
@@ -307,8 +300,7 @@ impl MediaKind {
     }
 }
 
-/// pyrofork `utils.get_input_media_from_file_id`: the media of a file id,
-/// which must be of `expected` type when given. Thumbnails and chat photos
+/// The media of a file id, which must be of `expected` type when given. Thumbnails and chat photos
 /// can only be downloaded.
 pub fn input_media_from_file_id(
     file_id: &str,
@@ -378,7 +370,7 @@ pub fn input_media_from_file_id(
     })
 }
 
-/// The document attributes pyrofork sends for an uploaded file of this kind.
+/// The document attributes sent for an uploaded file of this kind.
 fn attributes(kind: &MediaKind, file_name: &str) -> Vec<enums::DocumentAttribute> {
     let name: enums::DocumentAttribute = types::DocumentAttributeFilename {
         file_name: file_name.to_string(),
@@ -442,7 +434,7 @@ fn attributes(kind: &MediaKind, file_name: &str) -> Vec<enums::DocumentAttribute
 }
 
 impl Client {
-    /// Sends a photo (pyrofork `send_photo`).
+    /// Sends a photo.
     pub async fn send_photo(
         &self,
         chat: impl Into<PeerRef>,
@@ -453,7 +445,7 @@ impl Client {
             .await
     }
 
-    /// Sends a general file (pyrofork `send_document`).
+    /// Sends a general file.
     pub async fn send_document(
         &self,
         chat: impl Into<PeerRef>,
@@ -465,7 +457,7 @@ impl Client {
         self.send_media(chat, document, kind, options).await
     }
 
-    /// Sends a video (pyrofork `send_video`).
+    /// Sends a video.
     pub async fn send_video(
         &self,
         chat: impl Into<PeerRef>,
@@ -477,7 +469,7 @@ impl Client {
             .await
     }
 
-    /// Sends a music file (pyrofork `send_audio`).
+    /// Sends a music file.
     pub async fn send_audio(
         &self,
         chat: impl Into<PeerRef>,
@@ -489,7 +481,7 @@ impl Client {
             .await
     }
 
-    /// Sends a voice note (pyrofork `send_voice`).
+    /// Sends a voice note.
     pub async fn send_voice(
         &self,
         chat: impl Into<PeerRef>,
@@ -501,7 +493,7 @@ impl Client {
             .await
     }
 
-    /// Sends an animation (pyrofork `send_animation`).
+    /// Sends an animation.
     pub async fn send_animation(
         &self,
         chat: impl Into<PeerRef>,
@@ -513,7 +505,7 @@ impl Client {
         self.send_media(chat, animation, kind, options).await
     }
 
-    /// Sends a round video note (pyrofork `send_video_note`).
+    /// Sends a round video note.
     pub async fn send_video_note(
         &self,
         chat: impl Into<PeerRef>,
@@ -525,7 +517,7 @@ impl Client {
         self.send_media(chat, video_note, kind, options).await
     }
 
-    /// Sends a sticker (pyrofork `send_sticker`).
+    /// Sends a sticker.
     pub async fn send_sticker(
         &self,
         chat: impl Into<PeerRef>,
@@ -537,8 +529,7 @@ impl Client {
         self.send_media(chat, sticker, kind, options).await
     }
 
-    /// Sends a file already on Telegram, of any kind (pyrofork
-    /// `send_cached_media`).
+    /// Sends a file already on Telegram, of any kind.
     pub async fn send_cached_media(
         &self,
         chat: impl Into<PeerRef>,
@@ -561,10 +552,9 @@ impl Client {
         self.send_media_request(peer, media, None, &options).await
     }
 
-    /// Sends a media of the given kind (what send_photo, send_video,
-    /// send_audio, send_voice, send_animation, send_video_note, send_sticker
-    /// and send_document do). Uploads go through [`Client::save_file`]; a
-    /// FILE_PART_X_MISSING answer uploads that part again, as pyrofork.
+    /// Sends a media of the given kind (what send_photo, send_video, send_audio, send_voice,
+    /// send_animation, send_video_note, send_sticker and send_document do). Uploads go through
+    /// [`Client::save_file`]; a FILE_PART_X_MISSING answer uploads that part again.
     pub async fn send_media(
         &self,
         chat: impl Into<PeerRef>,
@@ -575,8 +565,7 @@ impl Client {
         let peer = self.resolve_peer(chat).await?;
         let spoiler = kind.spoiler(&options);
         let ttl_seconds = kind.ttl(&options);
-        // pyrofork uploads the cover of a file id video too, then leaves it
-        // out; it is not uploaded here (D55).
+        // The cover of a file id video is not uploaded: it would be left out.
         let cover = match (&kind, &options.cover, &file) {
             (MediaKind::Video(_), Some(_), InputFile::FileId(_)) => None,
             (MediaKind::Video(_), Some(cover), _) => Some(self.video_cover(&peer, cover).await?),
@@ -655,8 +644,8 @@ impl Client {
             .clone()
             .or_else(|| file.file_name())
             .unwrap_or_else(|| "file".into());
-        // pyrofork guesses from the path of a file on disk, from the custom
-        // name or the object's name otherwise.
+        // Guessed from the path of a file on disk, from the custom name or the object's
+        // name otherwise.
         let guess_from = match file {
             InputFile::Path(_) => file.file_name().unwrap_or_default(),
             _ => name.clone(),
@@ -737,7 +726,7 @@ impl Client {
         let media = request.media.clone();
         loop {
             let answer = match business {
-                // pyrofork asks for the file again at each try.
+                // The file is asked for again at each try.
                 Some(id) => match self.business_media(&request.peer, media.clone(), id).await {
                     Ok(media) => {
                         request.media = media;
@@ -773,7 +762,7 @@ impl Client {
         }
     }
 
-    /// pyrofork `save_file(..., file_id=..., file_part=...)`: one part again.
+    /// One part again.
     async fn upload_part_again(
         &self,
         source: &UploadSource,

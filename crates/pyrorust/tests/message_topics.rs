@@ -1,4 +1,4 @@
-//! `Message.topic` against pyrofork (`gen_message_topic_vectors.py`): the
+//! `Message.topic` against pyrofork: the
 //! topics of the answers of the methods that read messages, and the topic
 //! the client reads once for the messages of a topic from updates (kept
 //! until a "topic edited" message, read again after a deleted message, a
@@ -26,7 +26,7 @@ fn read<T: Deserializable>(hex_data: &str) -> T {
     T::from_bytes(&hex::decode(hex_data).unwrap()).unwrap()
 }
 
-/// pyrofork's requests, with the inputChannel pyrorust sends (D58).
+/// pyrofork's requests, with the inputChannel pyrorust sends.
 fn requests(case: &Value) -> Value {
     json!(case["requests"]
         .as_array()

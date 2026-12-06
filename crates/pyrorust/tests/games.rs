@@ -1,6 +1,6 @@
 //! send_game, set_game_score and get_game_high_scores, compared byte for
 //! byte with every request pyrofork makes and with what it gives, Game and
-//! GameHighScore included (tests/vectors/gen_game_vectors.py). The fake
+//! GameHighScore included. The fake
 //! server gives pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -44,7 +44,7 @@ fn channel(id: i64, access_hash: i64) -> enums::Chat {
 }
 
 /// The generator's random_id of 0; pyrofork's inputPeerUser in the
-/// player's InputUser (D47, same fields, other constructor id).
+/// player's InputUser (same fields, other constructor id).
 fn normalise(body: &[u8]) -> Vec<u8> {
     const INPUT_PEER_USER: [u8; 4] = 0xdde8_a54c_u32.to_le_bytes();
     const INPUT_USER: [u8; 4] = 0xf211_58c6_u32.to_le_bytes();

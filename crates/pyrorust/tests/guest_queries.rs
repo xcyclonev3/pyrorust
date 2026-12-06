@@ -1,5 +1,4 @@
-//! Guest queries, compared field by field with pyrofork's
-//! (tests/vectors/gen_guest_query_vectors.py): updateBotGuestChatQuery as
+//! Guest queries, compared field by field with pyrofork's: updateBotGuestChatQuery as
 //! its dispatcher parses it, with its handler, and the request and result
 //! of its `answer`.
 

@@ -1,7 +1,7 @@
 //! Sending media against the fake server: pyrofork's send_photo,
 //! send_document, send_video, send_audio, send_voice, send_animation,
 //! send_video_note, send_sticker and send_cached_media requests compared
-//! byte for byte (tests/vectors/gen_media_send_vectors.py), plus uploads,
+//! byte for byte, plus uploads,
 //! FILE_PART_X_MISSING and the file id checks.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -104,7 +104,7 @@ fn normalise(mut q: functions::messages::SendMedia) -> Vec<u8> {
 }
 
 /// pyrofork replies with an empty `quote_text` (its parser's answer for no
-/// quote); pyrorust leaves the quote out (decision D50).
+/// quote); pyrorust leaves the quote out.
 fn without_empty_quote(bytes: Vec<u8>) -> Vec<u8> {
     let mut q = functions::messages::SendMedia::from_bytes(&bytes).unwrap();
     if let Some(enums::InputReplyTo::InputReplyToMessage(r)) = &mut q.reply_to {

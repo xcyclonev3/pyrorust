@@ -1,5 +1,5 @@
 //! send_web_page, compared byte for byte with every request pyrofork makes
-//! and with what it gives or raises (tests/vectors/gen_web_page_vectors.py).
+//! and with what it gives or raises.
 //! The fake server gives pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -42,7 +42,7 @@ fn supergroup() -> enums::Chat {
 }
 
 /// The random id of 0 (in messages.sendMedia, wrapped or not) and
-/// pyrofork's empty quote (D50).
+/// pyrofork's empty quote.
 fn normalise(body: &[u8]) -> Vec<u8> {
     let send = functions::messages::SendMedia::CONSTRUCTOR_ID.to_le_bytes();
     let at = body.windows(4).position(|w| w == send).unwrap();
@@ -115,7 +115,7 @@ async fn requests_match_pyrofork() {
     let serve = responder(move |r: &ReceivedRequest| {
         let id = r.constructor_id();
         if id == READ {
-            // The business connection's data center (D60's routing, which
+            // The business connection's data center (a routing
             // pyrofork doesn't do): the client's own.
             let connection = types::BotBusinessConnection {
                 disabled: false,

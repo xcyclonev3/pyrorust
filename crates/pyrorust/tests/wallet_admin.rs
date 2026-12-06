@@ -1,6 +1,5 @@
 //! The TON wallet methods that change it or send, compared byte for byte
-//! with every request pyrofork makes and field by field with what it gives
-//! (tests/vectors/gen_wallet_admin_vectors.py). The fake server gives
+//! with every request pyrofork makes and field by field with what it gives. The fake server gives
 //! pyrofork's answers, in order. The SRP proof of a password and the random
 //! id of a transfer are zeroed, as the generator's.
 

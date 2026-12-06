@@ -1,6 +1,5 @@
 //! Invoices and payment forms, compared byte for byte with every request
-//! pyrofork makes and with what it gives
-//! (tests/vectors/gen_invoice_vectors.py). The fake server gives pyrofork's
+//! pyrofork makes and with what it gives. The fake server gives pyrofork's
 //! answers, in order. The client is a bot, as the generator's.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -30,7 +29,7 @@ const REQUESTS: [u32; 4] = [
 ];
 
 /// The random id of a sent message is 0, and pyrofork's empty quote is
-/// left out (D50).
+/// left out.
 fn normalise(body: &[u8]) -> Vec<u8> {
     let id = u32::from_le_bytes(body[..4].try_into().unwrap());
     if id != functions::messages::SendMedia::CONSTRUCTOR_ID {
@@ -69,7 +68,7 @@ fn message(m: Option<Message>) -> Value {
     let Some(m) = m else {
         return json!({"none": true});
     };
-    // pyrofork reports no media type for invoices (D42).
+    // pyrofork reports no media type for invoices.
     assert_eq!(m.media, Some(MessageMediaType::Invoice));
     let i = m.invoice.as_ref();
     json!({"message": [m.id, null, i.map(|i| json!([

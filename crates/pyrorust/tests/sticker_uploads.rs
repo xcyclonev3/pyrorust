@@ -1,8 +1,7 @@
 //! The sticker methods that upload files (upload_sticker_file,
 //! replace_sticker_in_set, set_sticker_set_thumbnail, add_sticker_to_set,
 //! create_sticker_set), compared byte for byte with every request pyrofork
-//! makes and with what it gives or raises
-//! (tests/vectors/gen_sticker_upload_vectors.py). The fake server gives
+//! makes and with what it gives or raises. The fake server gives
 //! pyrofork's answers, in order. The client is a user, as the generator's,
 //! but in the "bot" cases.
 
@@ -52,7 +51,7 @@ fn fixed_file(file: &mut enums::InputMedia) {
 
 /// The generator's fixed uploads and pyrofork's random ids, and pyrofork's
 /// inputPeerSelf / inputPeerUser in the InputUser of
-/// stickers.createStickerSet (D47).
+/// stickers.createStickerSet.
 fn normalise(body: &[u8]) -> Vec<u8> {
     let id = u32::from_le_bytes(body[..4].try_into().unwrap());
     if id == functions::messages::UploadMedia::CONSTRUCTOR_ID {

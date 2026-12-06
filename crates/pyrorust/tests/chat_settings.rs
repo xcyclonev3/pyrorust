@@ -4,8 +4,7 @@
 //! set_chat_protected_content, mark_chat_unread, set_chat_username,
 //! archive_chats, unarchive_chats, delete_channel, delete_supergroup,
 //! set_chat_join_by_request), compared byte for byte with every request
-//! pyrofork makes and with what it returns
-//! (tests/vectors/gen_chat_setting_vectors.py). The fake server gives
+//! pyrofork makes and with what it returns. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -55,7 +54,7 @@ const REQUESTS: [u32; 21] = [
 
 /// pyrofork sends `resolve_peer`'s InputPeerChannel / InputPeerUser where the
 /// schema wants an InputChannel / InputUser, and an InputPeer where
-/// messages.markDialogUnread wants an InputDialogPeer (D74); pyrorust sends
+/// messages.markDialogUnread wants an InputDialogPeer; pyrorust sends
 /// what the schema wants.
 fn normalise(body: &[u8]) -> Vec<u8> {
     const INPUT_PEER_CHANNEL: [u8; 4] = 0x27bc_bbfc_u32.to_le_bytes();

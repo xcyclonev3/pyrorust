@@ -155,7 +155,7 @@ fn inline_keyboard_writes_layer_230_buttons() {
                 ("https://example.org/login", Some("fwd"))
             );
             assert!(l.request_write_access);
-            // pyrofork sends an InputPeerSelf here, which the schema does not allow (D47).
+            // pyrofork sends an InputPeerSelf here, which the schema does not allow.
             assert_eq!(l.bot, Some(enums::InputUser::InputUserSelf));
         }
         other => panic!("{other:?}"),

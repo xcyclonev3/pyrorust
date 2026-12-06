@@ -1,5 +1,4 @@
-//! Chat folders (pyrofork `methods/chats/get_folders.py`,
-//! `update_folder.py`, `delete_folder.py` and `export_folder_link.py`).
+//! Chat folders.
 
 use std::collections::HashMap;
 
@@ -11,8 +10,7 @@ use crate::utils::{get_channel_id, input_peer_id};
 use crate::SendOptions;
 use crate::{Client, ClientError, PeerRef};
 
-/// What [`Client::update_folder`] sets besides the title (the arguments of
-/// pyrofork's `update_folder`).
+/// What [`Client::update_folder`] sets besides the title.
 #[derive(Debug, Clone, Default)]
 pub struct UpdateFolderOptions {
     /// The entities of the title, instead of parsing it.
@@ -47,8 +45,7 @@ pub struct UpdateFolderOptions {
     pub parse_mode: Option<ParseMode>,
 }
 
-/// pyrofork `folder_peer_id`: the id of a folder's chat, Saved Messages
-/// included.
+/// The id of a folder's chat, Saved Messages included.
 fn folder_peer_id(peer: &enums::InputPeer, me: Option<i64>) -> Option<i64> {
     match peer {
         enums::InputPeer::InputPeerSelf => me,
@@ -82,9 +79,8 @@ fn filter_id(filter: &enums::DialogFilter) -> Option<i32> {
 }
 
 impl Client {
-    /// pyrofork `read_peer_dialogs`: the users and chats of `peers`. A chat
-    /// that can't be opened anymore makes Telegram refuse them all: they
-    /// are then asked for in halves, and only those it refuses left out.
+    /// The users and chats of `peers`. A chat that can't be opened anymore makes Telegram refuse
+    /// them all: they are then asked for in halves, and only those it refuses left out.
     async fn read_peer_dialogs(
         &self,
         peers: &[enums::InputPeer],
@@ -164,9 +160,7 @@ impl Client {
             .collect())
     }
 
-    /// The account's folders with these ids, or all of them (pyrofork
-    /// `get_folders` with a list of ids or none; empty where pyrofork
-    /// gives `None`).
+    /// The account's folders with these ids, or all of them.
     pub async fn get_folders(
         &self,
         folder_ids: Option<&[i32]>,
@@ -174,8 +168,7 @@ impl Client {
         self.folders(folder_ids).await
     }
 
-    /// One folder of the account (pyrofork `get_folders` with one id: the
-    /// chats of all folders are read).
+    /// One folder of the account.
     pub async fn get_folder(&self, folder_id: i32) -> Result<Option<Folder>, ClientError> {
         Ok(self
             .folders(None)
@@ -184,7 +177,7 @@ impl Client {
             .find(|f| f.id == folder_id))
     }
 
-    /// Makes or changes a folder (pyrofork `update_folder`).
+    /// Makes or changes a folder.
     pub async fn update_folder(
         &self,
         folder_id: i32,
@@ -245,7 +238,7 @@ impl Client {
         .await
     }
 
-    /// Deletes a folder (pyrofork `delete_folder`).
+    /// Deletes a folder.
     pub async fn delete_folder(&self, folder_id: i32) -> Result<bool, ClientError> {
         self.invoke(&functions::messages::UpdateDialogFilter {
             id: folder_id,
@@ -254,8 +247,7 @@ impl Client {
         .await
     }
 
-    /// An invite link to a folder, sharing its included chats (pyrofork
-    /// `export_folder_link`); `None` without the folder.
+    /// An invite link to a folder, sharing its included chats; `None` without the folder.
     pub async fn export_folder_link(
         &self,
         folder_id: i32,
@@ -263,7 +255,7 @@ impl Client {
         let Some(folder) = self.get_folder(folder_id).await? else {
             return Ok(None);
         };
-        // As pyrofork: the included chats again for excluded or pinned ones.
+        // The included chats again for excluded or pinned ones.
         let mut chats = folder.included_chats.clone();
         if !folder.excluded_chats.is_empty() {
             chats.extend(folder.included_chats.iter().cloned());

@@ -1,9 +1,7 @@
-//! Bot methods (port of pyrogram/methods/bots): answering callback and
-//! inline queries, bot commands, the bot's info, menu button and default
-//! administrator rights, bot usernames, verifications and emoji statuses,
-//! the bots a user manages, answers to web app, guest and join request
-//! queries, callback answers, inline bot results, games, chats and users
-//! shared with bots, collectibles.
+//! Bot methods: answering callback and inline queries, bot commands, the bot's info, menu button
+//! and default administrator rights, bot usernames, verifications and emoji statuses, the bots a
+//! user manages, answers to web app, guest and join request queries, callback answers, inline bot
+//! results, games, chats and users shared with bots, collectibles.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -24,8 +22,7 @@ use crate::utils::input_user;
 use crate::{Client, ClientError, PeerRef, SendOptions};
 use pyrorust_errors::RpcErrorKind;
 
-/// Options of [`Client::send_inline_bot_result`], as pyrofork's keyword
-/// arguments.
+/// Options of [`Client::send_inline_bot_result`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SendInlineBotResultOptions {
     /// Send silently.
@@ -50,7 +47,7 @@ pub struct SendInlineBotResultOptions {
     pub schedule_date: Option<i32>,
 }
 
-/// Options of [`Client::send_game`], as pyrofork's keyword arguments.
+/// Options of [`Client::send_game`].
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SendGameOptions {
     /// Send silently.
@@ -81,8 +78,7 @@ pub struct SendGameOptions {
     pub schedule_date: Option<i32>,
 }
 
-/// What [`Client::set_bot_info`] changes, as pyrofork's keyword
-/// arguments: what is `None` stays.
+/// What [`Client::set_bot_info`] changes: what is `None` stays.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SetBotInfoOptions {
     /// A bot the user owns, instead of this bot.
@@ -95,8 +91,8 @@ pub struct SetBotInfoOptions {
     pub description: Option<String>,
 }
 
-/// The settings [`Client::set_my_settings`] changes, as pyrofork's keyword
-/// arguments: what is `None` stays as it is.
+/// The settings [`Client::set_my_settings`] changes: what is `None` stays as it
+/// is.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SetMySettingsOptions {
     /// Enables or disables inline mode.
@@ -136,8 +132,7 @@ pub struct SetMySettingsOptions {
     pub bot: Option<PeerRef>,
 }
 
-/// What [`Client::verify_chat`] and [`Client::verify_user`] say of the
-/// verification, as pyrofork's keyword arguments.
+/// What [`Client::verify_chat`] and [`Client::verify_user`] say of the verification.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct VerifyOptions {
     /// Why it's verified (text links only: the other entities are left
@@ -149,8 +144,7 @@ pub struct VerifyOptions {
     pub custom_description_entities: Option<Vec<MessageEntity>>,
 }
 
-/// The bot of `bot` as an InputUser (pyrofork sends `resolve_peer`'s
-/// InputPeer).
+/// The bot of `bot` as an InputUser.
 async fn input_bot(client: &Client, bot: PeerRef) -> Result<enums::InputUser, ClientError> {
     let peer = client.resolve_peer(bot).await?;
     input_user(&peer).ok_or(ClientError::InvalidArgument(
@@ -167,13 +161,12 @@ pub struct AnswerCallbackOptions {
     pub show_alert: bool,
     /// A URL to open (game URLs, or t.me/your_bot?start=...).
     pub url: Option<String>,
-    /// Seconds clients may cache the answer (pyrofork default 0).
+    /// Seconds clients may cache the answer.
     pub cache_time: i32,
 }
 
 impl Client {
-    /// Answers a callback query (pyrofork `answer_callback_query`); the
-    /// button stops showing progress.
+    /// Answers a callback query; the button stops showing progress.
     pub async fn answer_callback_query(
         &self,
         query_id: i64,
@@ -190,10 +183,10 @@ impl Client {
     }
 }
 
-/// Options of [`Client::answer_inline_query`] (pyrofork's defaults).
+/// Options of [`Client::answer_inline_query`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AnswerInlineQueryOptions {
-    /// Seconds Telegram may cache the results (pyrofork default 300).
+    /// Seconds Telegram may cache the results.
     pub cache_time: i32,
     /// Show the results as a gallery (media results).
     pub is_gallery: bool,
@@ -221,7 +214,7 @@ impl Default for AnswerInlineQueryOptions {
     }
 }
 
-/// A random UUID (pyrofork's `str(uuid4())`, the id of results without one).
+/// A random UUID (the id of results without one).
 fn uuid4() -> String {
     let mut b = [0u8; 16];
     let _ = pyrorust_mtproto::encryption::random_bytes(&mut b);
@@ -238,7 +231,7 @@ fn uuid4() -> String {
     )
 }
 
-/// pyrofork's `InputWebDocument` of a URL (size 0).
+/// The `InputWebDocument` of a URL (size 0).
 fn web_document(
     url: &str,
     mime_type: &str,
@@ -267,7 +260,7 @@ fn sized_thumb(
     url.map(|u| web_document(u, mime_type, vec![image_size(w, h)]))
 }
 
-/// What a result sends by itself (pyrofork's `send_message` default).
+/// What a result sends by itself.
 enum OwnMessage<'a> {
     /// `inputBotInlineMessageMediaAuto` with a caption.
     Caption(&'a str, Option<ParseMode>, Option<&'a [MessageEntity]>),
@@ -277,8 +270,7 @@ enum OwnMessage<'a> {
     Content(InputMessageContent),
 }
 
-/// The raw document of a file id (pyrofork: `FileId.decode(...)`'s media id,
-/// access hash and file reference).
+/// The raw document of a file id (the decoded file id's media id, access hash and file reference).
 fn file_id_parts(file_id: &str) -> Result<(i64, i64, Vec<u8>), ClientError> {
     let decoded =
         FileId::decode(file_id).map_err(|_| ClientError::InvalidArgument("invalid file id"))?;
@@ -299,7 +291,7 @@ fn file_id_parts(file_id: &str) -> Result<(i64, i64, Vec<u8>), ClientError> {
 }
 
 impl Client {
-    /// Answers an inline query (pyrofork `answer_inline_query`).
+    /// Answers an inline query.
     pub async fn answer_inline_query(
         &self,
         inline_query_id: i64,
@@ -338,7 +330,6 @@ impl Client {
         self.reply_markup_to_raw(markup.as_ref()).await
     }
 
-    /// pyrofork `InputMessageContent.write(client, reply_markup)`.
     async fn message_content_to_raw(
         &self,
         content: &InputMessageContent,
@@ -402,7 +393,7 @@ impl Client {
                 let photo = match &i.photo_url {
                     None => None,
                     Some(url) => {
-                        // pyrofork fails without them.
+                        // Required.
                         let (Some(size), Some(w), Some(h)) =
                             (i.photo_size, i.photo_width, i.photo_height)
                         else {
@@ -441,7 +432,7 @@ impl Client {
                             .iter()
                             .map(crate::types::LabeledPrice::to_raw)
                             .collect(),
-                        // pyrofork doesn't send the tips.
+                        // The tips aren't sent.
                         max_tip_amount: None,
                         suggested_tip_amounts: None,
                         terms_url: None,
@@ -498,7 +489,6 @@ impl Client {
         }
     }
 
-    /// pyrofork `InlineQueryResult*.write(client)`.
     async fn inline_result_to_raw(
         &self,
         result: &InlineQueryResult,
@@ -546,7 +536,7 @@ impl Client {
                         self.message_content_to_raw(c, r.reply_markup.as_ref())
                             .await?
                     }
-                    // pyrofork writes None's (missing) content.
+                    // The missing content.
                     None => {
                         return Err(ClientError::InvalidArgument(
                             "an article needs input_message_content",
@@ -745,7 +735,7 @@ impl Client {
                             .await?
                     }
                     None => {
-                        // The venue result names its provider, its content doesn't (pyrofork).
+                        // The venue result names its provider, its content doesn't.
                         let foursquare = r.foursquare_id.is_some() || r.foursquare_type.is_some();
                         let google = r.google_place_id.is_some() || r.google_place_type.is_some();
                         let provider = if foursquare {
@@ -837,7 +827,7 @@ impl Client {
     }
 }
 
-/// pyrofork's `DocumentAttributeVideo(duration, w, h)` of web videos.
+/// The `DocumentAttributeVideo(duration, w, h)` of web videos.
 fn video_attribute(duration: i32, w: i32, h: i32) -> enums::DocumentAttribute {
     types::DocumentAttributeVideo {
         round_message: false,
@@ -853,7 +843,6 @@ fn video_attribute(duration: i32, w: i32, h: i32) -> enums::DocumentAttribute {
     .into()
 }
 
-/// pyrofork's `DocumentAttributeAudio(duration, title, performer)`.
 fn audio_attribute(
     duration: i32,
     title: Option<&str>,
@@ -870,7 +859,7 @@ fn audio_attribute(
 }
 
 impl Client {
-    /// pyrofork `BotCommandScope.write`: the raw scope, its chats resolved.
+    /// The raw scope, its chats resolved.
     async fn raw_bot_command_scope(
         &self,
         scope: &BotCommandScope,
@@ -904,9 +893,8 @@ impl Client {
         })
     }
 
-    /// Sets the commands of the bot for a scope and a language (pyrofork
-    /// `set_bot_commands`; `BotCommandScope::Default` and `""` for every
-    /// language by default there).
+    /// Sets the commands of the bot for a scope and a language (`BotCommandScope::Default` and `""`
+    /// for every language by default there).
     pub async fn set_bot_commands(
         &self,
         commands: &[BotCommand],
@@ -921,8 +909,7 @@ impl Client {
         .await
     }
 
-    /// The commands of the bot for a scope and a language (pyrofork
-    /// `get_bot_commands`).
+    /// The commands of the bot for a scope and a language.
     pub async fn get_bot_commands(
         &self,
         scope: &BotCommandScope,
@@ -937,8 +924,7 @@ impl Client {
         Ok(commands.iter().map(BotCommand::from_raw).collect())
     }
 
-    /// Deletes the commands of the bot for a scope and a language, back to
-    /// those of wider scopes (pyrofork `delete_bot_commands`).
+    /// Deletes the commands of the bot for a scope and a language, back to those of wider scopes.
     pub async fn delete_bot_commands(
         &self,
         scope: &BotCommandScope,
@@ -951,8 +937,7 @@ impl Client {
         .await
     }
 
-    /// The name and descriptions of this bot, or of a bot the user owns, in
-    /// a language (pyrofork `get_bot_info`).
+    /// The name and descriptions of this bot, or of a bot the user owns, in a language.
     pub async fn get_bot_info(
         &self,
         lang_code: &str,
@@ -971,8 +956,7 @@ impl Client {
         Ok(BotInfo::from_raw(&info))
     }
 
-    /// Changes the name and descriptions of this bot, or of a bot the user
-    /// owns, in a language (pyrofork `set_bot_info`).
+    /// Changes the name and descriptions of this bot, or of a bot the user owns, in a language.
     pub async fn set_bot_info(
         &self,
         lang_code: &str,
@@ -992,9 +976,8 @@ impl Client {
         .await
     }
 
-    /// The administrator rights the bot asks for when added to groups, or
-    /// with `for_channels` to channels; `None` when it asks for none
-    /// (pyrofork `get_bot_default_privileges`).
+    /// The administrator rights the bot asks for when added to groups, or with `for_channels` to
+    /// channels; `None` when it asks for none.
     pub async fn get_bot_default_privileges(
         &self,
         for_channels: bool,
@@ -1014,10 +997,8 @@ impl Client {
         Ok(rights.as_ref().map(ChatPrivileges::from_raw))
     }
 
-    /// Sets the administrator rights the bot asks for when added to groups,
-    /// or with `for_channels` to channels; `None` for none (pyrofork
-    /// `set_bot_default_privileges`, which leaves out the rights of topics
-    /// and stories).
+    /// Sets the administrator rights the bot asks for when added to groups, or with `for_channels`
+    /// to channels; `None` for none (which leaves out the rights of topics and stories).
     pub async fn set_bot_default_privileges(
         &self,
         privileges: Option<&ChatPrivileges>,
@@ -1056,9 +1037,8 @@ impl Client {
         }
     }
 
-    /// The menu button of the bot in a private chat, or by default with
-    /// `None` (pyrofork `get_chat_menu_button`); `None` when Telegram gives
-    /// none.
+    /// The menu button of the bot in a private chat, or by default with `None`; `None` when
+    /// Telegram gives none.
     pub async fn get_chat_menu_button(
         &self,
         chat: Option<PeerRef>,
@@ -1089,9 +1069,8 @@ impl Client {
         Ok(button.as_ref().map(MenuButton::from_raw))
     }
 
-    /// Sets the menu button of the bot in a private chat, or by default with
-    /// `None`; `MenuButton::Default` without a button (pyrofork
-    /// `set_chat_menu_button`, which returns True whatever Telegram says).
+    /// Sets the menu button of the bot in a private chat, or by default with `None`;
+    /// `MenuButton::Default` without a button (which returns true whatever Telegram says).
     pub async fn set_chat_menu_button(
         &self,
         chat: Option<PeerRef>,
@@ -1111,8 +1090,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Adds a username to a bot the user owns (pyrofork
-    /// `add_bot_secondary_username`).
+    /// Adds a username to a bot the user owns.
     pub async fn add_bot_secondary_username(
         &self,
         bot_id: impl Into<PeerRef>,
@@ -1126,8 +1104,8 @@ impl Client {
         .await
     }
 
-    /// Deletes the username Telegram marks as deletable from a bot the user
-    /// owns; True when it has none (pyrofork `delete_bot_secondary_username`).
+    /// Deletes the username Telegram marks as deletable from a bot the user owns; True when it has
+    /// none.
     pub async fn delete_bot_secondary_username(
         &self,
         bot_id: impl Into<PeerRef>,
@@ -1152,8 +1130,7 @@ impl Client {
             .await
     }
 
-    /// Shows or hides a username of a bot the user owns (pyrofork
-    /// `toggle_bot_username_is_active`).
+    /// Shows or hides a username of a bot the user owns.
     pub async fn toggle_bot_username_is_active(
         &self,
         bot_id: impl Into<PeerRef>,
@@ -1169,9 +1146,9 @@ impl Client {
         .await
     }
 
-    /// Whether a username is free for a new bot, or with `is_secondary` as
-    /// another username of a bot; an occupied username or one for sale is
-    /// False, as TDLib and pyrofork (`check_bot_username`).
+    /// Whether a username is free for a new bot, or with `is_secondary` as another username of a
+    /// bot; an occupied username or one for sale is false, as in TDLib
+    /// (`check_bot_username`).
     pub async fn check_bot_username(
         &self,
         username: &str,
@@ -1196,8 +1173,7 @@ impl Client {
         }
     }
 
-    /// pyrofork `set_custom_verification`: verifies a chat or user on behalf
-    /// of the bot, or removes the verification.
+    /// Verifies a chat or user on behalf of the bot, or removes the verification.
     async fn set_custom_verification(
         &self,
         peer: PeerRef,
@@ -1205,7 +1181,7 @@ impl Client {
         options: VerifyOptions,
     ) -> Result<bool, ClientError> {
         let mut custom_description = None;
-        // An empty description parses to an empty text: none, as pyrofork.
+        // An empty description parses to an empty text: none.
         if let Some(description) = options.custom_description {
             let parse = SendOptions {
                 parse_mode: options.parse_mode,
@@ -1232,7 +1208,7 @@ impl Client {
         .await
     }
 
-    /// Verifies a chat on behalf of the bot (pyrofork `verify_chat`).
+    /// Verifies a chat on behalf of the bot.
     pub async fn verify_chat(
         &self,
         chat_id: impl Into<PeerRef>,
@@ -1242,7 +1218,7 @@ impl Client {
             .await
     }
 
-    /// Verifies a user on behalf of the bot (pyrofork `verify_user`).
+    /// Verifies a user on behalf of the bot.
     pub async fn verify_user(
         &self,
         user_id: impl Into<PeerRef>,
@@ -1252,8 +1228,7 @@ impl Client {
             .await
     }
 
-    /// Removes the bot's verification of a chat (pyrofork
-    /// `remove_chat_verification`).
+    /// Removes the bot's verification of a chat.
     pub async fn remove_chat_verification(
         &self,
         chat_id: impl Into<PeerRef>,
@@ -1262,8 +1237,7 @@ impl Client {
             .await
     }
 
-    /// Removes the bot's verification of a user (pyrofork
-    /// `remove_user_verification`).
+    /// Removes the bot's verification of a user.
     pub async fn remove_user_verification(
         &self,
         user_id: impl Into<PeerRef>,
@@ -1272,10 +1246,8 @@ impl Client {
             .await
     }
 
-    /// Sets the emoji status of a user who allowed the bot to, until a time
-    /// (unix time) if given; no emoji clears it (pyrofork
-    /// `set_user_emoji_status`). An expiration without an emoji is
-    /// `InvalidArgument`, as pyrofork's ValueError.
+    /// Sets the emoji status of a user who allowed the bot to, until a time (unix time) if given;
+    /// no emoji clears it. An expiration without an emoji is `InvalidArgument`.
     pub async fn set_user_emoji_status(
         &self,
         user_id: impl Into<PeerRef>,
@@ -1304,15 +1276,13 @@ impl Client {
         .await
     }
 
-    /// The bots the user owns (pyrofork `get_owned_bots`; deleted ones are
-    /// left out).
+    /// The bots the user owns (deleted ones are left out).
     pub async fn get_owned_bots(&self) -> Result<Vec<User>, ClientError> {
         let bots = self.invoke(&functions::bots::GetAdminedBots {}).await?;
         Ok(bots.iter().filter_map(User::from_raw).collect())
     }
 
-    /// The bots Telegram recommends with a bot (pyrofork `get_similar_bots`;
-    /// deleted ones are left out).
+    /// The bots Telegram recommends with a bot (deleted ones are left out).
     pub async fn get_similar_bots(
         &self,
         bot: impl Into<PeerRef>,
@@ -1328,8 +1298,7 @@ impl Client {
         Ok(users.iter().filter_map(User::from_raw).collect())
     }
 
-    /// The token of a bot the user manages, a new one with `revoke`
-    /// (pyrofork `get_managed_bot_token`).
+    /// The token of a bot the user manages, a new one with `revoke`.
     pub async fn get_managed_bot_token(
         &self,
         bot_id: impl Into<PeerRef>,
@@ -1342,8 +1311,7 @@ impl Client {
         Ok(r.token)
     }
 
-    /// Who may use a bot the user manages (pyrofork
-    /// `get_managed_bot_access_settings`).
+    /// Who may use a bot the user manages.
     pub async fn get_managed_bot_access_settings(
         &self,
         bot_id: impl Into<PeerRef>,
@@ -1355,8 +1323,7 @@ impl Client {
         Ok(BotAccessSettings::from_raw(&settings))
     }
 
-    /// Sets who may use a bot the user manages: with `is_restricted`, only
-    /// the users added (pyrofork `set_managed_bot_access_settings`).
+    /// Sets who may use a bot the user manages: with `is_restricted`, only the users added.
     pub async fn set_managed_bot_access_settings<P: Into<PeerRef>>(
         &self,
         bot_id: impl Into<PeerRef>,
@@ -1376,9 +1343,8 @@ impl Client {
         .await
     }
 
-    /// Creates a bot managed by another bot, which the user owns (pyrofork
-    /// `create_bot`); the new bot is cached, to be used right away. `None`
-    /// for a deleted user.
+    /// Creates a bot managed by another bot, which the user owns; the new bot is cached, to be used
+    /// right away. `None` for a deleted user.
     pub async fn create_bot(
         &self,
         manager_bot_id: impl Into<PeerRef>,
@@ -1399,7 +1365,7 @@ impl Client {
         Ok(User::from_raw(&user))
     }
 
-    /// Invites users to a bot (pyrofork `invite_users_to_bot`).
+    /// Invites users to a bot.
     pub async fn invite_users_to_bot<P: Into<PeerRef>>(
         &self,
         bot_id: impl Into<PeerRef>,
@@ -1414,8 +1380,7 @@ impl Client {
             .await
     }
 
-    /// Answers a web app query with a message the app's user sends (pyrofork
-    /// `answer_web_app_query`).
+    /// Answers a web app query with a message the app's user sends.
     pub async fn answer_web_app_query(
         &self,
         web_app_query_id: &str,
@@ -1431,8 +1396,7 @@ impl Client {
         Ok(SentWebAppMessage::from_raw(&sent))
     }
 
-    /// Answers a guest query with a message; the id of the inline message
-    /// sent (pyrofork `answer_guest_query`).
+    /// Answers a guest query with a message; the id of the inline message sent.
     pub async fn answer_guest_query(
         &self,
         guest_query_id: i64,
@@ -1448,10 +1412,8 @@ impl Client {
         Ok(pack_inline_message_id(&id))
     }
 
-    /// Answers a request to join a chat the bot guards (pyrofork
-    /// `answer_chat_join_request_query`): a web app needs its URL, the
-    /// other answers take none (`InvalidArgument`, as pyrofork's
-    /// ValueError).
+    /// Answers a request to join a chat the bot guards: a web app needs its URL, the other answers
+    /// take none.
     pub async fn answer_chat_join_request_query(
         &self,
         query_id: i64,
@@ -1487,11 +1449,8 @@ impl Client {
             .await
     }
 
-    /// Presses an inline button of a bot's message: the bot's answer, as
-    /// pyrofork returns it (`request_callback_answer`); a button asking for
-    /// the two-step verification password gets its SRP proof. Sent once,
-    /// waiting at most `timeout` ([`REQUEST_CALLBACK_ANSWER_TIMEOUT`] in
-    /// pyrofork).
+    /// Presses an inline button of a bot's message: the bot's answer; a button asking for the
+    /// two-step verification password gets its SRP proof. Sent once, waiting at most `timeout`.
     pub async fn request_callback_answer(
         &self,
         chat: impl Into<PeerRef>,
@@ -1518,11 +1477,9 @@ impl Client {
         .await
     }
 
-    /// The results of an inline bot for a query, as Telegram gives them
-    /// (pyrofork `get_inline_bot_results`, which returns the raw type too);
-    /// the location only with both coordinates. A bot that doesn't answer
-    /// in time is the RPC error Timeout (-503), retried as a 503 first, as
-    /// pyrofork (its TimeoutError for it is never raised).
+    /// The results of an inline bot for a query, as Telegram gives them; the location only with
+    /// both coordinates. A bot that doesn't answer in time is the RPC error Timeout (-503), retried
+    /// as a 503 first.
     pub async fn get_inline_bot_results(
         &self,
         bot: impl Into<PeerRef>,
@@ -1553,9 +1510,8 @@ impl Client {
         .await
     }
 
-    /// Sends a result of an inline bot's answer as a message (pyrofork
-    /// `send_inline_bot_result`): the message sent, `None` when the answer
-    /// has none.
+    /// Sends a result of an inline bot's answer as a message: the message sent, `None` when the
+    /// answer has none.
     pub async fn send_inline_bot_result(
         &self,
         chat: impl Into<PeerRef>,
@@ -1596,8 +1552,7 @@ impl Client {
         Ok(self.new_messages(&answer, false).await.into_iter().next())
     }
 
-    /// Sends a game of the bot (pyrofork `send_game`): the message sent,
-    /// `None` when the answer has none.
+    /// Sends a game of the bot: the message sent, `None` when the answer has none.
     pub async fn send_game(
         &self,
         chat: impl Into<PeerRef>,
@@ -1658,10 +1613,8 @@ impl Client {
         }))
     }
 
-    /// Sets the score of a user in a game message (pyrofork
-    /// `set_game_score`): the edited message, or `None` (pyrofork: True)
-    /// when it isn't edited. `force` lowers a score; `disable_edit_message`
-    /// leaves the message as it is.
+    /// Sets the score of a user in a game message: the edited message, or `None` when it
+    /// isn't edited. `force` lowers a score; `disable_edit_message` leaves the message as it is.
     pub async fn set_game_score(
         &self,
         user_id: impl Into<PeerRef>,
@@ -1686,8 +1639,7 @@ impl Client {
         self.message_from_updates(&answer, true).await
     }
 
-    /// The high scores of a game message around a user (pyrofork
-    /// `get_game_high_scores`).
+    /// The high scores of a game message around a user.
     pub async fn get_game_high_scores(
         &self,
         user_id: impl Into<PeerRef>,
@@ -1710,8 +1662,8 @@ impl Client {
             .collect())
     }
 
-    /// pyrofork `send_bot_requested_peers`: shares peers with a bot through
-    /// a button of a bot's message, or one the bot prepared for a Mini App.
+    /// Shares peers with a bot through a button of a bot's message, or one the bot prepared for a
+    /// Mini App.
     async fn send_bot_requested_peers(
         &self,
         chat: PeerRef,
@@ -1741,10 +1693,8 @@ impl Client {
         Ok(true)
     }
 
-    /// Shares a chat with a bot through a button asking for one, of a bot's
-    /// message (`message_id`) or prepared by the bot for a Mini App
-    /// (`prepared_button_id`): exactly one of them (pyrofork
-    /// `share_chat_with_bot`).
+    /// Shares a chat with a bot through a button asking for one, of a bot's message (`message_id`)
+    /// or prepared by the bot for a Mini App (`prepared_button_id`): exactly one of them.
     pub async fn share_chat_with_bot(
         &self,
         chat: impl Into<PeerRef>,
@@ -1764,7 +1714,7 @@ impl Client {
     }
 
     /// Shares users with a bot through a button asking for them, as
-    /// [`Client::share_chat_with_bot`] (pyrofork `share_users_with_bot`).
+    /// [`Client::share_chat_with_bot`].
     pub async fn share_users_with_bot<P: Into<PeerRef>>(
         &self,
         chat: impl Into<PeerRef>,
@@ -1784,9 +1734,8 @@ impl Client {
         .await
     }
 
-    /// What a collectible username, or else phone number, was bought for
-    /// (pyrofork `get_collectible_item_info`); neither is
-    /// `InvalidArgument`, as pyrofork's ValueError.
+    /// What a collectible username, or else phone number, was bought for; neither is
+    /// `InvalidArgument`.
     pub async fn get_collectible_item_info(
         &self,
         username: Option<&str>,
@@ -1816,9 +1765,8 @@ impl Client {
         Ok(CollectibleItemInfo::from_raw(&info))
     }
 
-    /// pyrofork `get_login_button_url`: the URL of the login button
-    /// `button_id` of a message (read without replies), which is opened as
-    /// an ordinary link when the user can't be logged in with it.
+    /// The URL of the login button `button_id` of a message (read without replies), which is opened
+    /// as an ordinary link when the user can't be logged in with it.
     async fn login_button_url(
         &self,
         chat: PeerRef,
@@ -1857,11 +1805,10 @@ impl Client {
             ))
     }
 
-    /// What to do with the login button `button_id` of a message the user
-    /// pressed (pyrofork `get_login_url_info`): a confirmation to ask for,
-    /// then [`Client::get_login_url`], or a URL to open. A button that
-    /// can't log the user in is an ordinary link to open, as in the
-    /// official apps; `URL_EXPIRED` and `URL_INVALID` are errors.
+    /// What to do with the login button `button_id` of a message the user pressed: a confirmation
+    /// to ask for, then [`Client::get_login_url`], or a URL to open. A button that can't log the
+    /// user in is an ordinary link to open, as in the official apps; `URL_EXPIRED` and
+    /// `URL_INVALID` are errors.
     pub async fn get_login_url_info(
         &self,
         chat: impl Into<PeerRef>,
@@ -1883,11 +1830,9 @@ impl Client {
         url_auth_info(self.invoke(&request).await, url)
     }
 
-    /// The URL that logs the user in on the website of the login button
-    /// `button_id` of a message, `None` when only a notification about the
-    /// login has to be shown (pyrofork `get_login_url`; see
-    /// [`Client::get_login_url_info`] first). On an error the button is
-    /// an ordinary link.
+    /// The URL that logs the user in on the website of the login button `button_id` of a message,
+    /// `None` when only a notification about the login has to be shown (see
+    /// [`Client::get_login_url_info`] first). On an error the button is an ordinary link.
     pub async fn get_login_url(
         &self,
         chat: impl Into<PeerRef>,
@@ -1916,9 +1861,8 @@ impl Client {
         accepted_url(result, url)
     }
 
-    /// Saves an inline message for a Mini App of the bot to send for
-    /// `user`, to chats of the allowed types: at least one, else
-    /// `InvalidArgument` (pyrofork `save_prepared_inline_message`).
+    /// Saves an inline message for a Mini App of the bot to send for `user`, to chats of the
+    /// allowed types: at least one, else `InvalidArgument`.
     pub async fn save_prepared_inline_message(
         &self,
         user: impl Into<PeerRef>,
@@ -1960,8 +1904,7 @@ impl Client {
         Ok(PreparedInlineMessage::from_raw(&prepared))
     }
 
-    /// Saves a keyboard button for a Mini App of the bot to show `user`;
-    /// its id, for the Mini App (pyrofork `save_prepared_keyboard_button`).
+    /// Saves a keyboard button for a Mini App of the bot to show `user`; its id, for the Mini App.
     pub async fn save_prepared_keyboard_button(
         &self,
         user: impl Into<PeerRef>,
@@ -1977,9 +1920,7 @@ impl Client {
         Ok(r.webapp_req_id)
     }
 
-    /// The keyboard button a bot prepared with
-    /// [`Client::save_prepared_keyboard_button`] (pyrofork
-    /// `get_prepared_keyboard_button`).
+    /// The keyboard button a bot prepared with [`Client::save_prepared_keyboard_button`].
     pub async fn get_prepared_keyboard_button(
         &self,
         bot: impl Into<PeerRef>,
@@ -1995,12 +1936,10 @@ impl Client {
         Ok(KeyboardButton::from_raw(&button))
     }
 
-    /// Changes the settings of this bot, or of a bot the user owns; what
-    /// isn't given stays (pyrofork `set_my_settings`). An unknown
-    /// denominator or callback query mode is `InvalidArgument`; with
-    /// nothing to change no request is made. The bot comes along in the
-    /// answer: it's cached, and is the new [`Client::me`] when it's this
-    /// account.
+    /// Changes the settings of this bot, or of a bot the user owns; what isn't given stays. An
+    /// unknown denominator or callback query mode is `InvalidArgument`; with nothing to change no
+    /// request is made. The bot comes along in the answer: it's cached, and is the new
+    /// [`Client::me`] when it's this account.
     pub async fn set_my_settings(
         &self,
         options: SetMySettingsOptions,
@@ -2078,12 +2017,12 @@ impl Client {
     }
 }
 
-/// pyrofork's default `timeout` of `request_callback_answer`.
+/// The default `timeout` of `request_callback_answer`.
 pub const REQUEST_CALLBACK_ANSWER_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 
-/// pyrofork's `messages.requestUrlAuth` answer of `get_login_url_info` and
-/// `get_external_link_info`: a URL Telegram can't log the user in with
-/// (another bad request or forbidden) is opened as an ordinary link.
+/// The `messages.requestUrlAuth` answer of `get_login_url_info` and
+/// `get_external_link_info`: a URL Telegram can't log the user in with (another bad request or
+/// forbidden) is opened as an ordinary link.
 pub(crate) fn url_auth_info(
     result: Result<enums::UrlAuthResult, ClientError>,
     url: String,
@@ -2106,8 +2045,7 @@ pub(crate) fn url_auth_info(
     }
 }
 
-/// pyrofork `LoginUrlInfo._parse_url`: the URL to open after
-/// `messages.acceptUrlAuth`, as TDLib gives it.
+/// The URL to open after `messages.acceptUrlAuth`, as TDLib gives it.
 pub(crate) fn accepted_url(
     result: enums::UrlAuthResult,
     url: String,

@@ -1,7 +1,4 @@
-//! More chat methods (pyrofork `methods/chats/set_chat_photo.py`,
-//! `get_guard_bot_web_app_url.py`,
-//! `process_chat_protected_content_disable_request.py` and
-//! `get_chat_share_theme_backdrops.py` and `get_chat_event_log.py`).
+//! More chat methods.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -12,8 +9,8 @@ use crate::types::{ChatEvent, ChatEventFilter, ChatShareThemeBackdrop, Message};
 use crate::utils::{input_channel, input_user, py_json_dumps};
 use crate::{Client, ClientError, PeerRef};
 
-/// What [`Client::set_chat_photo`] sets: a photo, a video or an emoji (in
-/// this order of precedence), as pyrofork's keyword arguments.
+/// What [`Client::set_chat_photo`] sets: a photo, a video or an emoji (in this order of
+/// precedence).
 #[derive(Debug, Clone, Default)]
 pub struct SetChatPhotoOptions {
     /// A photo to upload, or the file id of a photo.
@@ -29,8 +26,7 @@ pub struct SetChatPhotoOptions {
     pub video_start_ts: Option<f64>,
 }
 
-/// What [`Client::get_chat_event_log`] reads, as pyrofork's keyword
-/// arguments.
+/// What [`Client::get_chat_event_log`] reads.
 #[derive(Debug, Clone, Default)]
 pub struct GetChatEventLogOptions {
     /// Only the events with this text.
@@ -41,7 +37,7 @@ pub struct GetChatEventLogOptions {
     pub limit: i32,
     /// Only the events of these kinds.
     pub filters: Option<ChatEventFilter>,
-    /// Only the events of these users (empty: every user's, as pyrofork).
+    /// Only the events of these users.
     pub user_ids: Option<Vec<PeerRef>>,
 }
 
@@ -50,15 +46,14 @@ fn not_a_channel() -> ClientError {
     ClientError::InvalidArgument("the chat id belongs to a user or chat")
 }
 
-/// pyrofork's ValueError of set_chat_photo for a user.
+/// The error of set_chat_photo for a user.
 fn belongs_to_a_user() -> ClientError {
     ClientError::InvalidArgument("the chat belongs to a user")
 }
 
 impl Client {
-    /// Sets the photo of a group, supergroup or channel (pyrofork
-    /// `set_chat_photo`): the service message announcing it, or `None` when
-    /// the answer has no new message (pyrofork: True).
+    /// Sets the photo of a group, supergroup or channel: the service message announcing it, or
+    /// `None` when the answer has no new message.
     pub async fn set_chat_photo(
         &self,
         chat: impl Into<PeerRef>,
@@ -137,11 +132,8 @@ impl Client {
         Ok(self.new_messages(&answer, false).await.into_iter().next())
     }
 
-    /// The URL of the web app of a guard bot, for a join request it handles
-    /// (pyrofork `get_guard_bot_web_app_url`). `platform` is pyrofork's
-    /// "unknown" by default; `theme_params` (name and color pairs, in
-    /// pyrofork's dict order) are sent as Python's `json.dumps` writes them
-    /// (D86).
+    /// The URL of the web app of a guard bot, for a join request it handles. `platform` is
+    /// "unknown" by default; `theme_params` are sent as JSON.
     pub async fn get_guard_bot_web_app_url(
         &self,
         query_id: i64,
@@ -151,7 +143,7 @@ impl Client {
         let result = self
             .invoke(&functions::messages::RequestChatJoinWebView {
                 query_id,
-                // pyrofork sends no theme for an empty one.
+                // No theme for an empty one.
                 theme_params: theme_params.filter(|t| !t.is_empty()).map(|t| {
                     types::DataJSON {
                         data: py_json_dumps(t),
@@ -165,8 +157,7 @@ impl Client {
         Ok(r.url)
     }
 
-    /// Approves or declines a request to let a chat's content be forwarded
-    /// and saved (pyrofork `process_chat_protected_content_disable_request`).
+    /// Approves or declines a request to let a chat's content be forwarded and saved.
     pub async fn process_chat_protected_content_disable_request(
         &self,
         chat: impl Into<PeerRef>,
@@ -183,8 +174,7 @@ impl Client {
         Ok(true)
     }
 
-    /// The backdrops of the share themes of chats (pyrofork
-    /// `get_chat_share_theme_backdrops`).
+    /// The backdrops of the share themes of chats.
     pub async fn get_chat_share_theme_backdrops(
         &self,
     ) -> Result<Vec<ChatShareThemeBackdrop>, ClientError> {
@@ -201,17 +191,15 @@ impl Client {
         })
     }
 
-    /// The actions of the members and administrators of a supergroup or
-    /// channel in the last 48 hours, newest first (pyrofork's generator
-    /// `get_chat_event_log`, collected, D87): at most `limit` (0: all),
-    /// 100 a request.
+    /// The actions of the members and administrators of a supergroup or channel in the last 48
+    /// hours, newest first: at most `limit` (0: all), 100 a request.
     pub async fn get_chat_event_log(
         &self,
         chat: impl Into<PeerRef>,
         options: GetChatEventLogOptions,
     ) -> Result<Vec<ChatEvent>, ClientError> {
         let channel = input_channel(&self.resolve_peer(chat).await?).ok_or_else(not_a_channel)?;
-        // pyrofork's empty list leaves the flag unset: every user's events.
+        // An empty list leaves the flag unset: every user's events.
         let admins = match options.user_ids.filter(|ids| !ids.is_empty()) {
             None => None,
             Some(ids) => {

@@ -1,4 +1,4 @@
-//! pyromod's listeners (pyrofork `types/pyromod`, `enums.ListenerTypes`).
+//! Pyromod's listeners.
 
 use std::sync::{Arc, Mutex};
 
@@ -10,7 +10,7 @@ use crate::filters::Filter;
 use crate::types::{CallbackQuery, Message};
 use crate::{Client, ClientError, PeerRef};
 
-/// What a listener listens for (pyrofork `ListenerTypes`).
+/// What a listener listens for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ListenerType {
     /// A message.
@@ -19,12 +19,11 @@ pub enum ListenerType {
     CallbackQuery,
 }
 
-/// What listeners and updates are matched on (pyrofork `Identifier`): a
-/// field that is `None` in the pattern matches anything; any other must
-/// share a value with the same field of the matched identifier.
+/// What listeners and updates are matched on: a field that is `None` in the pattern matches
+/// anything; any other must share a value with the same field of the matched identifier.
 ///
-/// pyrofork's fields are one value or a list of them; here they are lists.
-/// An update's chats and users have their id and username (without `@`).
+/// Each field is a list. An update's chats and
+/// users have their id and username (without `@`).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Identifier {
     /// Inline message ids.
@@ -45,7 +44,7 @@ fn shares<T: PartialEq>(pattern: Option<&Vec<T>>, value: Option<&Vec<T>>) -> boo
 }
 
 impl Identifier {
-    /// Whether `update` matches this pattern (pyrofork `Identifier.matches`).
+    /// Whether `update` matches this pattern.
     pub fn matches(&self, update: &Identifier) -> bool {
         shares(
             self.inline_message_id.as_ref(),
@@ -55,7 +54,7 @@ impl Identifier {
             && shares(self.from_user_id.as_ref(), update.from_user_id.as_ref())
     }
 
-    /// How many of its fields are set (pyrofork `count_populated`).
+    /// How many of its fields are set.
     pub fn count_populated(&self) -> usize {
         [
             self.inline_message_id.is_some(),
@@ -76,7 +75,7 @@ impl Identifier {
             .collect()
     }
 
-    /// The identifier of a message (pyrofork `MessageHandler`'s).
+    /// The identifier of a message.
     pub fn from_message(message: &Message) -> Identifier {
         let chat = message.chat.as_deref();
         let user = message.from_user.as_ref();
@@ -94,8 +93,7 @@ impl Identifier {
         }
     }
 
-    /// The identifier of a callback query (pyrofork
-    /// `CallbackQueryHandler.compose_data_identifier`).
+    /// The identifier of a callback query.
     pub fn from_callback_query(query: &CallbackQuery) -> Identifier {
         let message = query.message.as_deref();
         let user = query.from_user.as_ref();
@@ -113,22 +111,19 @@ impl Identifier {
     }
 }
 
-/// The alert a listener of callback queries shows to a press its filter
-/// refuses (pyrofork's `unallowed_click_alert`, `bool` or `str`).
+/// The alert a listener of callback queries shows to a press its filter refuses.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum ClickAlert {
-    /// No alert (pyrofork `False`).
+    /// No alert.
     Off,
-    /// The client's [`PyromodConfig::unallowed_click_alert_text`](crate::PyromodConfig::unallowed_click_alert_text)
-    /// (pyrofork `True`).
+    /// The client's [`PyromodConfig::unallowed_click_alert_text`](crate::PyromodConfig::unallowed_click_alert_text).
     #[default]
     Default,
-    /// This text (an empty one is no alert, as in pyrofork).
+    /// This text.
     Text(String),
 }
 
-/// What every listener has, whatever it listens for (pyrofork `Listener`'s
-/// fields but the filter, future and callback).
+/// What every listener has, whatever it listens for.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ListenerInfo {
     /// What it listens for.
@@ -144,16 +139,16 @@ pub(crate) type ListenerCallback<T> =
     Arc<dyn Fn(Client, T) -> BoxFuture<Result<(), HandlerError>> + Send + Sync>;
 pub(crate) type ListenerFuture<T> = oneshot::Sender<Result<T, ClientError>>;
 
-/// A listener (pyrofork `Listener`): of messages (`Listener<Message>`) or
-/// of callback queries (`Listener<CallbackQuery>`). Clones are the same
-/// listener; two listeners are equal when they are the same.
+/// A listener: of messages (`Listener<Message>`) or of callback queries
+/// (`Listener<CallbackQuery>`). Clones are the same listener; two listeners are equal when they are
+/// the same.
 pub struct Listener<T> {
     pub(crate) id: u64,
     pub(crate) info: Arc<ListenerInfo>,
     pub(crate) filter: Option<Filter<T>>,
-    /// The waiting `listen` (pyrofork `future`): taken when it is answered.
+    /// The waiting `listen`: taken when it is answered.
     pub(crate) future: Option<Arc<Mutex<Option<ListenerFuture<T>>>>>,
-    /// pyrofork `callback` (`register_next_step_handler`).
+    /// The callback of `register_next_step_handler`.
     pub(crate) callback: Option<ListenerCallback<T>>,
 }
 
@@ -214,13 +209,12 @@ impl<T> Listener<T> {
         self.filter.as_ref()
     }
 
-    /// Whether a `listen` waits for it (pyrofork: it has a future).
+    /// Whether a `listen` waits for it (it has a future).
     pub fn has_future(&self) -> bool {
         self.future.is_some()
     }
 
-    /// Whether a `listen` still waits for its answer (pyrofork: its future
-    /// isn't done).
+    /// Whether a `listen` still waits for its answer (its future isn't done).
     pub fn is_waiting(&self) -> bool {
         self.future
             .as_ref()

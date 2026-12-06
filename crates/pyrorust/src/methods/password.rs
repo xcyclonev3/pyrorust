@@ -1,4 +1,4 @@
-//! The two-step verification password (pyrofork `methods/password`).
+//! The two-step verification password.
 
 use pyrorust_crypto::{dh_mod_pow, password_hash};
 use pyrorust_mtproto::encryption::random_bytes;
@@ -7,9 +7,8 @@ use pyrorust_tl::{enums, functions, types};
 use crate::methods::auth::srp_check;
 use crate::{Client, ClientError};
 
-/// The new password's algorithm (the answer's with 32 random bytes more in
-/// `salt1`) and its verifier `g ^ x mod p` (pyrofork's `new_algo` and
-/// `new_password_hash`).
+/// The new password's algorithm (the answer's with 32 random bytes more in `salt1`) and its
+/// verifier `g ^ x mod p`.
 fn new_algo_and_hash(
     algo: &enums::PasswordKdfAlgo,
     password: &str,
@@ -43,9 +42,8 @@ impl Client {
         Ok(*p)
     }
 
-    /// Sets a two-step verification password, with a hint and a recovery
-    /// email (pyrofork `enable_cloud_password`). An account with a password
-    /// already is `InvalidArgument`.
+    /// Sets a two-step verification password, with a hint and a recovery email. An account with a
+    /// password already is `InvalidArgument`.
     pub async fn enable_cloud_password(
         &self,
         password: &str,
@@ -74,8 +72,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Changes the two-step verification password (pyrofork
-    /// `change_cloud_password`). An account without a password is
+    /// Changes the two-step verification password. An account without a password is
     /// `InvalidArgument`.
     pub async fn change_cloud_password(
         &self,
@@ -105,8 +102,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Removes the two-step verification password (pyrofork
-    /// `remove_cloud_password`). An account without a password is
+    /// Removes the two-step verification password. An account without a password is
     /// `InvalidArgument`.
     pub async fn remove_cloud_password(&self, password: &str) -> Result<bool, ClientError> {
         let p = self.password_settings().await?;

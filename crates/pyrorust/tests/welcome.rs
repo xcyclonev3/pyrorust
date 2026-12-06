@@ -2,7 +2,7 @@
 //! edit_chat_welcome_message, delete_chat_welcome_message,
 //! delete_all_chat_welcome_messages and get_chat_welcome_messages),
 //! compared byte for byte with every request pyrofork makes, uploads
-//! included, and with what it gives (tests/vectors/gen_welcome_vectors.py).
+//! included, and with what it gives.
 //! The fake server gives pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

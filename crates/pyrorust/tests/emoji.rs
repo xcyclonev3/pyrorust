@@ -1,5 +1,5 @@
-//! pyrofork's emoji constants (D176): every name and emoji, in pyrofork's
-//! order, against the digest of pyrogram/emoji.py (tools/gen_emoji.py).
+//! pyrofork's emoji constants: every name and emoji, in pyrofork's
+//! order, against the digest of pyrogram/emoji.py.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 

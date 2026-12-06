@@ -1,7 +1,5 @@
-//! pyrofork's set filters (`user`, `chat`, `topic`: ids, usernames, "me",
-//! changed while in use) and its regex on inline and pre-checkout queries
-//! (D179), against pyrofork's answers
-//! (tests/vectors/gen_filter_set_vectors.py).
+//! pyrofork's set filters (`user`, `chat`, `topic`: ids, usernames, "me", changed while in use) and
+//! its regex on inline and pre-checkout queries, against pyrofork's answers.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 

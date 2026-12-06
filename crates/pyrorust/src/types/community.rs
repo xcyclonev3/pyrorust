@@ -1,5 +1,4 @@
-//! Communities (pyrofork `types/user_and_chats/community_chat_request.py`
-//! and `community_member_chats.py`).
+//! Communities.
 
 use std::collections::HashMap;
 
@@ -8,8 +7,7 @@ use pyrorust_tl::enums;
 use crate::client::{raw_chat_id, user_id};
 use crate::types::{Chat, User};
 
-/// A chat's request to join a community (pyrofork
-/// `CommunityChatRequest`).
+/// A chat's request to join a community.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CommunityChatRequest {
     /// The chat.
@@ -23,8 +21,7 @@ pub struct CommunityChatRequest {
 }
 
 impl CommunityChatRequest {
-    /// pyrofork `CommunityChatRequest._parse`: `None` when the answer
-    /// lacks the chat.
+    /// `None` when the answer lacks the chat.
     pub fn from_raw(
         request: &enums::CommunityPeerRequest,
         users: &HashMap<i64, enums::User>,
@@ -40,8 +37,7 @@ impl CommunityChatRequest {
     }
 }
 
-/// The chats of a community a user owns and has joined (pyrofork
-/// `CommunityMemberChats`).
+/// The chats of a community a user owns and has joined.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CommunityMemberChats {
     /// The chats the user made.
@@ -51,8 +47,7 @@ pub struct CommunityMemberChats {
 }
 
 impl CommunityMemberChats {
-    /// pyrofork `CommunityMemberChats._parse`: the chats the answer has,
-    /// in its order.
+    /// The chats the answer has, in its order.
     pub fn from_raw(r: &enums::communities::ParticipantJoinedChats) -> CommunityMemberChats {
         let enums::communities::ParticipantJoinedChats::ParticipantJoinedChats(r) = r;
         let chats: HashMap<i64, &enums::Chat> = r

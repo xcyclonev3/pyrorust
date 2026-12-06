@@ -1,18 +1,18 @@
-//! Callback queries (pyrofork `types.CallbackQuery`).
+//! Callback queries.
 
 use pyrorust_tl::enums;
 
 use crate::file_id::b64_encode;
 use crate::types::{EphemeralMessage, Message, User};
 
-/// A press of an inline keyboard button (pyrofork `types.CallbackQuery`).
+/// A press of an inline keyboard button.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct CallbackQuery {
-    /// Its id, for [`crate::Client::answer_callback_query`] (pyrofork: a string).
+    /// Its id, for [`crate::Client::answer_callback_query`] (a string).
     pub id: i64,
     /// Who pressed the button.
     pub from_user: Option<User>,
-    /// Identifies the chat of the message (pyrofork: a string).
+    /// Identifies the chat of the message (a string).
     pub chat_instance: Option<i64>,
     /// The message of the button, for buttons of messages the bot sent; an
     /// empty one (with its id and chat) when it cannot be read.
@@ -29,7 +29,7 @@ pub struct CallbackQuery {
 }
 
 impl CallbackQuery {
-    /// The data as text, when it is UTF-8 (pyrofork decodes it when it can).
+    /// The data as text, when it is UTF-8.
     pub fn data_str(&self) -> Option<&str> {
         self.data
             .as_deref()
@@ -37,7 +37,7 @@ impl CallbackQuery {
     }
 }
 
-/// pyrofork `utils.pack_inline_message_id`: url-safe base64 without padding.
+/// Url-safe base64 without padding.
 pub fn pack_inline_message_id(id: &enums::InputBotInlineMessageID) -> String {
     let mut out = Vec::with_capacity(24);
     match id {
@@ -56,7 +56,7 @@ pub fn pack_inline_message_id(id: &enums::InputBotInlineMessageID) -> String {
     b64_encode(&out)
 }
 
-/// pyrofork `utils.unpack_inline_message_id`; `None` for a malformed id.
+/// `None` for a malformed id.
 pub fn unpack_inline_message_id(text: &str) -> Option<enums::InputBotInlineMessageID> {
     use pyrorust_tl::types;
     let data = crate::file_id::b64_decode(text).ok()?;

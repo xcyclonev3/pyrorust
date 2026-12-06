@@ -1,5 +1,4 @@
-//! Business connections of bots (port of pyrofork `BotBusinessConnection`
-//! and `BusinessBotRights`).
+//! Business connections of bots.
 
 use std::collections::HashMap;
 
@@ -7,8 +6,7 @@ use pyrorust_tl::enums;
 
 use crate::types::User;
 
-/// What a business bot may do in the business account it is connected to
-/// (pyrofork `BusinessBotRights`).
+/// What a business bot may do in the business account it is connected to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[allow(missing_docs)]
 pub struct BusinessBotRights {
@@ -29,7 +27,7 @@ pub struct BusinessBotRights {
 }
 
 impl BusinessBotRights {
-    /// pyrofork `BusinessBotRights._parse`.
+    /// Parses a raw `BusinessBotRights`.
     pub fn from_raw(raw: &enums::BusinessBotRights) -> BusinessBotRights {
         let enums::BusinessBotRights::BusinessBotRights(r) = raw;
         BusinessBotRights {
@@ -51,9 +49,8 @@ impl BusinessBotRights {
     }
 }
 
-/// A bot's connection to a business account (pyrofork
-/// `BotBusinessConnection`): queries through it act on that account and go
-/// to its data center.
+/// A bot's connection to a business account: queries through it act on that account and go to its
+/// data center.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BotBusinessConnection {
     /// The connection's id (`business_connection_id` of the methods).
@@ -73,9 +70,7 @@ pub struct BotBusinessConnection {
 }
 
 impl BotBusinessConnection {
-    /// pyrofork `BotBusinessConnection._parse`, with the user taken from
-    /// `users` (pyrofork asks Telegram for a missing one: here it has only
-    /// its id, D60).
+    /// With the user taken from `users`.
     pub fn from_raw(
         raw: &enums::BotBusinessConnection,
         users: &HashMap<i64, enums::User>,
@@ -102,8 +97,7 @@ impl BotBusinessConnection {
     }
 }
 
-/// The gifts an account accepts (pyrofork `AcceptedGiftTypes`): all by
-/// default.
+/// The gifts an account accepts: all by default.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AcceptedGiftTypes {
     /// Unlimited regular gifts.
@@ -131,7 +125,7 @@ impl Default for AcceptedGiftTypes {
 }
 
 impl AcceptedGiftTypes {
-    /// pyrofork `AcceptedGiftTypes._parse`: every gift without settings.
+    /// Every gift without settings.
     pub fn from_raw(disallowed: Option<&enums::DisallowedGiftsSettings>) -> AcceptedGiftTypes {
         let Some(enums::DisallowedGiftsSettings::DisallowedGiftsSettings(d)) = disallowed else {
             return AcceptedGiftTypes::default();
@@ -145,8 +139,7 @@ impl AcceptedGiftTypes {
         }
     }
 
-    /// pyrofork `AcceptedGiftTypes.write`: no settings when every gift is
-    /// accepted.
+    /// No settings when every gift is accepted.
     pub(crate) fn to_raw(self) -> Option<enums::DisallowedGiftsSettings> {
         if self == AcceptedGiftTypes::default() {
             return None;

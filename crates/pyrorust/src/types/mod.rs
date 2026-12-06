@@ -1,4 +1,4 @@
-//! High-level types (port of pyrofork `pyrogram/types`, the core subset).
+//! High-level types.
 
 mod auth;
 mod bot_command;

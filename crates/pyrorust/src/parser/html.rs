@@ -1,11 +1,9 @@
-//! HTML parse and unparse (port of pyrogram/parser/html.py).
+//! HTML parse and unparse.
 //!
-//! The tokenizer follows Python 3.11's `html.parser.HTMLParser` (which
-//! pyrofork subclasses) for everything that reaches pyrofork's handlers:
-//! start/end tags and their attributes, comments, declarations and
-//! processing instructions (skipped), `<` that starts nothing (text),
-//! incomplete constructs at the end (dropped), and character references
-//! (Python's `html.unescape`, with the full HTML5 table).
+//! The tokenizer follows Python 3.11's `html.parser.HTMLParser` for everything that reaches
+//! the handlers: start/end tags and their attributes, comments, declarations and processing
+//! instructions (skipped), `<` that starts nothing (text), incomplete constructs at the end
+//! (dropped), and character references (Python's `html.unescape`, with the full HTML5 table).
 
 use super::utils::{
     custom_emoji_id, date_flags, date_format, html_escape, html_unescape, py_isspace,
@@ -18,7 +16,7 @@ fn is_tag_ws(c: char) -> bool {
     matches!(c, '\t' | '\n' | '\r' | '\u{c}' | ' ')
 }
 
-/// pyrofork's handler state (`html.Parser`).
+/// The handler state.
 #[derive(Default)]
 struct Handler {
     text: String,
@@ -284,7 +282,7 @@ fn find_from(c: &[char], from: usize, needle: &str) -> Option<usize> {
     (from..=c.len().saturating_sub(pat.len())).find(|&k| c[k..].starts_with(&pat))
 }
 
-/// Python's `HTMLParser.goahead(end=True)`, feeding pyrofork's handler.
+/// Tokenises like Python's `HTMLParser.goahead(end=True)`, feeding the handler.
 fn tokenize(c: &[char], h: &mut Handler) {
     let n = c.len();
     let mut i = 0;
@@ -370,7 +368,8 @@ fn tokenize(c: &[char], h: &mut Handler) {
         i = match k {
             Some(k) => k,
             None => {
-                // Incomplete at the end of the text: "</" alone is text, everything else is dropped.
+                // Incomplete at the end of the text: "</" alone is text, everything else is
+                // dropped.
                 if !starttag && starts("</") && i + 2 == n {
                     h.data("</");
                 }
@@ -437,7 +436,7 @@ pub(crate) fn strip_leading(text: &str) -> String {
     group + &rest
 }
 
-/// pyrofork `HTML.parse` (without a client: mentions keep their user ids).
+/// Parses HTML (mentions keep their user ids).
 pub fn parse(text: &str) -> Result<ParsedText, ParseError> {
     if !text.contains('<') && !text.contains('&') {
         return Ok(ParsedText {
@@ -487,7 +486,7 @@ fn tags(e: &MessageEntity) -> Option<(String, String)> {
                 (format!("<pre language=\"{language}\">"), "</pre>".into())
             }
         }
-        // pyrofork writes every blockquote as expandable (an enum alias); only collapsed ones are here.
+        // Only collapsed blockquotes are expandable here.
         T::Blockquote if e.collapsed == Some(true) => {
             ("<blockquote expandable>".into(), "</blockquote>".into())
         }
@@ -556,7 +555,7 @@ fn escape16(units: &[u16]) -> Vec<u16> {
     out
 }
 
-/// pyrofork `HTML.unparse`: text and entities to HTML.
+/// Text and entities to HTML.
 pub fn unparse(text: &str, entities: &[MessageEntity]) -> String {
     let units: Vec<u16> = text.encode_utf16().collect();
     let mut sorted: Vec<&MessageEntity> = entities.iter().collect();
@@ -587,8 +586,8 @@ pub fn unparse(text: &str, entities: &[MessageEntity]) -> String {
     while i < sorted.len() {
         i += recursive(i, &sorted, &mut offsets);
     }
-    // Python slicing: indices are clamped, and a later end before an earlier
-    // start repeats the text in between (overlapping entities), as pyrofork does.
+    // Python slicing: indices are clamped, and a later end before an earlier start repeats the text
+    // in between (overlapping entities).
     let mut text16 = units;
     let mut last = text16.len();
     for (tag, offset) in offsets.iter().rev() {

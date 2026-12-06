@@ -1,10 +1,9 @@
 //! AES-256 in counter (CTR) mode with a resumable keystream position.
 //!
-//! Port of tgcrypto-pyrofork `tgcrypto/ctr256.c`. The keystream is
-//! `AES(iv), AES(iv + 1), ...` with the IV read as a 128-bit big-endian
-//! counter that wraps around. `state` is the offset (0..=15) already used in
-//! the current keystream block. Both are updated in place, so a stream can be
-//! processed in chunks of any size (used by the obfuscated transports).
+//! AES-256-CTR. The keystream is `AES(iv), AES(iv + 1), ...` with the IV read as a 128-bit
+//! big-endian counter that wraps around. `state` is the offset (0..=15) already used in the current
+//! keystream block. Both are updated in place, so a stream can be processed in chunks of any size
+//! (used by the obfuscated transports).
 
 use aes::cipher::{Array, BlockCipherEncrypt, KeyInit};
 use aes::{Aes256Enc, Block};

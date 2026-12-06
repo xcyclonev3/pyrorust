@@ -1,6 +1,5 @@
-//! pyrofork `Message.click` (D174), compared with what pyrofork's finds,
-//! gives, raises and sends (refused) for each argument
-//! (tests/vectors/gen_message_click_vectors.py), on a client whose
+//! pyrofork `Message.click`, compared with what pyrofork's finds,
+//! gives, raises and sends (refused) for each argument, on a client whose
 //! platform is Android.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -43,7 +42,7 @@ fn supergroup() -> enums::Chat {
 }
 
 /// The random id of messages.sendMessage of 0, without pyrofork's empty
-/// quote (D50).
+/// quote.
 fn normalise(body: &[u8]) -> Vec<u8> {
     if body[..4] != SEND_MESSAGE.to_le_bytes() {
         return body.to_vec();
@@ -270,7 +269,7 @@ async fn clicks_match_pyrofork() {
     }
 }
 
-/// Where pyrofork fails, pyrorust does what its code means (D174): a user
+/// Where pyrofork fails, pyrorust does what its code means: a user
 /// profile button reads the user's chat (pyrofork's `get_chat(user_id,
 /// force_full=False)` is a TypeError), a reply keyboard's button is found
 /// by its text (pyrofork reads plain buttons as strings, whose `.text` is

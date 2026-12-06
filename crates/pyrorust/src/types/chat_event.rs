@@ -1,5 +1,4 @@
-//! The event log of a chat (pyrofork `types/user_and_chats/chat_event.py`,
-//! `chat_event_filter.py` and `enums/chat_event_action.py`).
+//! The event log of a chat.
 
 use std::collections::HashMap;
 
@@ -9,7 +8,7 @@ use crate::types::{
     Chat, ChatInviteLink, ChatMember, ChatPermissions, ForumTopic, Message, Photo, User,
 };
 
-/// What a chat event is about (pyrofork `enums.ChatEventAction`).
+/// What a chat event is about.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ChatEventAction {
     /// The description changed.
@@ -68,14 +67,12 @@ pub enum ChatEventAction {
     DeletedForumTopic,
     /// A member's tag changed.
     MemberTagChanged,
-    /// An action pyrofork doesn't read: pyrofork's
-    /// `"ChatEventAction.UNKNOWN-types.<constructor>"`, here the constructor
-    /// (`"ChannelAdminLogEventActionChangeStickerSet"`, ...).
+    /// An action not read into a type: `"ChatEventAction.UNKNOWN-types.<constructor>"`,
+    /// here the constructor (`"ChannelAdminLogEventActionChangeStickerSet"`, ...).
     Unknown(String),
 }
 
-/// An event of a chat's event log (pyrofork `ChatEvent`): its action and
-/// the fields of that action.
+/// An event of a chat's event log: its action and the fields of that action.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatEvent {
     /// Its id.
@@ -154,13 +151,13 @@ pub struct ChatEvent {
     pub revoked_invite_link: Option<ChatInviteLink>,
     /// The deleted invite link.
     pub deleted_invite_link: Option<ChatInviteLink>,
-    /// The created forum topic (also the deleted one, as pyrofork).
+    /// The created forum topic.
     pub created_forum_topic: Option<ForumTopic>,
     /// The forum topic before the edit.
     pub old_forum_topic: Option<ForumTopic>,
     /// The forum topic after the edit.
     pub new_forum_topic: Option<ForumTopic>,
-    /// The deleted forum topic (pyrofork never sets it).
+    /// The deleted forum topic.
     pub deleted_forum_topic: Option<ForumTopic>,
     /// The member whose tag changed.
     pub member_tag_user: Option<User>,
@@ -170,8 +167,8 @@ pub struct ChatEvent {
     pub new_member_tag: Option<String>,
 }
 
-/// The messages of an event, which pyrofork reads with `Message._parse`
-/// (completed by the method, with the replied message and the like).
+/// The messages of an event, read as messages (completed by the method,
+/// with the replied message and the like).
 pub(crate) enum EventMessage {
     Deleted,
     Old,
@@ -233,9 +230,8 @@ impl ChatEvent {
         }
     }
 
-    /// pyrofork `ChatEvent._parse`, with the messages of the event parsed
-    /// without the other messages they refer to; the raw messages are
-    /// returned with where they go, for the method to complete them.
+    /// With the messages of the event parsed without the other messages they refer to; the raw
+    /// messages are returned with where they go, for the method to complete them.
     pub(crate) fn from_raw<'a>(
         event: &'a enums::ChannelAdminLogEvent,
         users: &HashMap<i64, enums::User>,
@@ -244,7 +240,6 @@ impl ChatEvent {
         use enums::ChannelAdminLogEventAction as A;
         use ChatEventAction as E;
         let enums::ChannelAdminLogEvent::ChannelAdminLogEvent(event) = event;
-        // pyrofork `User._parse_id`.
         let user = match users.get(&event.user_id) {
             None => Some(User {
                 id: event.user_id,
@@ -344,8 +339,7 @@ impl ChatEvent {
                 E::SlowModeChanged
             }
             A::ChannelAdminLogEventActionUpdatePinned(a) => {
-                // Only regular messages can be pinned (pyrofork reads
-                // `message.pinned`).
+                // Only regular messages can be pinned.
                 if matches!(&a.message, enums::Message::Message(m) if m.pinned) {
                     messages.push((EventMessage::Pinned, &a.message));
                     E::MessagePinned
@@ -377,7 +371,7 @@ impl ChatEvent {
                 E::EditedForumTopic
             }
             A::ChannelAdminLogEventActionDeleteTopic(a) => {
-                // pyrofork sets created_forum_topic here.
+                // created_forum_topic is set here.
                 out.created_forum_topic = Some(ForumTopic::from_raw(&a.topic));
                 E::DeletedForumTopic
             }
@@ -416,8 +410,7 @@ fn constructor_name(action: &enums::ChannelAdminLogEventAction) -> String {
         .to_string()
 }
 
-/// The kinds of events to read (pyrofork `ChatEventFilter`); none set means
-/// every kind.
+/// The kinds of events to read; none set means every kind.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct ChatEventFilter {
     /// Restrictions, bans and their removal.
@@ -447,7 +440,7 @@ pub struct ChatEventFilter {
 }
 
 impl ChatEventFilter {
-    /// pyrofork `ChatEventFilter.write`.
+    /// The raw `ChannelAdminLogEventsFilter` to send.
     pub fn to_raw(self) -> enums::ChannelAdminLogEventsFilter {
         types::ChannelAdminLogEventsFilter {
             join: self.new_members,

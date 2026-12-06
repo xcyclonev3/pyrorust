@@ -1,6 +1,5 @@
-//! Bound methods of chats, users, gifts and queries (D182), compared byte
-//! for byte with the first request each of pyrofork's makes, refused
-//! (tests/vectors/gen_object_bound_vectors.py); and pyrofork's
+//! Bound methods of chats, users, gifts and queries, compared byte
+//! for byte with the first request each of pyrofork's makes, refused; and pyrofork's
 //! `Chat.full_name` and `User.mention`.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -40,10 +39,10 @@ fn constructor(hex_str: &str) -> u32 {
 }
 
 /// pyrofork sends `resolve_peer`'s InputPeer* where the schema wants an
-/// InputChannel / InputUser; pyrorust sends those (D57). Same fields, other
+/// InputChannel / InputUser; pyrorust sends those. Same fields, other
 /// constructor ids: both sides are compared with the InputPeer* ids. And
 /// pyrofork's bare InputPeer of messages.markDialogUnread, whose
-/// InputDialogPeer pyrorust sends (D74).
+/// InputDialogPeer pyrorust sends.
 fn normalise(body: &[u8]) -> String {
     const INPUT_DIALOG_PEER: [u8; 4] = 0xfcaa_feb7_u32.to_le_bytes();
     const SWAPS: [(u32, u32); 3] = [
@@ -143,7 +142,7 @@ async fn bound_requests_match_pyrofork() {
     let serve = responder(move |r: &ReceivedRequest| {
         let id = r.constructor_id();
         if id == READ {
-            // The business connection's data center (D60): the client's own.
+            // The business connection's data center: the client's own.
             let read = functions::account::GetBotBusinessConnection::from_bytes(&r.body).unwrap();
             let connection = types::BotBusinessConnection {
                 disabled: false,

@@ -1,6 +1,4 @@
-//! Albums and media edits (port of pyrofork `send_media_group`,
-//! `edit_message_media` and `edit_message_caption`, with
-//! `utils.add_live_photo_video`).
+//! Albums and media edits.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -18,7 +16,7 @@ use crate::types::{
 };
 use crate::{Client, ClientError, PeerRef, SendOptions};
 
-/// pyrofork sends albums with this flood-wait threshold.
+/// Albums are sent with this flood-wait threshold.
 const GROUP_SLEEP_THRESHOLD: i64 = 60;
 
 /// Options of [`Client::send_media_group`].
@@ -28,8 +26,7 @@ pub struct SendMediaGroupOptions {
     pub disable_notification: bool,
     /// Reply to this message.
     pub reply_to_message_id: Option<i32>,
-    /// Reply in this forum topic / thread (pyrofork `message_thread_id`);
-    /// alone, it replies to the thread's first message.
+    /// Reply in this forum topic / thread; alone, it replies to the thread's first message.
     pub message_thread_id: Option<i32>,
     /// Reply to this story of the chat.
     pub reply_to_story_id: Option<i32>,
@@ -42,8 +39,7 @@ pub struct SendMediaGroupOptions {
     pub quote_text: Option<String>,
     /// Entities of the quote instead of parsing.
     pub quote_entities: Option<Vec<MessageEntity>>,
-    /// Parse mode of the quote (pyrofork `send_media_group`'s `parse_mode`;
-    /// each caption has its own).
+    /// Parse mode of the quote.
     pub parse_mode: Option<ParseMode>,
     /// Schedule for this unix time.
     pub schedule_date: Option<i32>,
@@ -55,7 +51,7 @@ pub struct SendMediaGroupOptions {
     pub message_effect_id: Option<i64>,
     /// Show the captions above the media.
     pub invert_media: bool,
-    /// Progress of each upload (not of thumbnails), as pyrofork.
+    /// Progress of each upload (not of thumbnails).
     pub progress: Option<Progress>,
     /// Send on behalf of the business account of this connection (bots).
     pub business_connection_id: Option<String>,
@@ -101,10 +97,9 @@ pub struct EditMessageMediaOptions {
     pub business_connection_id: Option<String>,
 }
 
-/// Where the media goes: albums upload everything first, edits send URLs as
-/// they are. Inline edits (pyrofork `edit_inline_media`) upload for the
-/// account itself, send animations without sound, documents as files, and
-/// don't guess the MIME type of bytes.
+/// Where the media goes: albums upload everything first, edits send URLs as they are. Inline edits
+/// upload for the account itself, send animations without sound, documents as files, and don't
+/// guess the MIME type of bytes.
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Target {
     Album,
@@ -216,9 +211,8 @@ fn document_external(url: &str, spoiler: bool) -> enums::InputMedia {
 }
 
 impl Client {
-    /// Sends photos, videos, audios or documents as an album (pyrofork
-    /// `send_media_group`); returns the sent messages. Each media is uploaded
-    /// first with messages.uploadMedia, URLs too.
+    /// Sends photos, videos, audios or documents as an album; returns the sent messages. Each media
+    /// is uploaded first with messages.uploadMedia, URLs too.
     pub async fn send_media_group(
         &self,
         chat: impl Into<PeerRef>,
@@ -280,8 +274,7 @@ impl Client {
         Ok(messages)
     }
 
-    /// Sends an album and parses its new messages (pyrofork's
-    /// `utils.parse_messages(..., replies=0)` of the answer).
+    /// Sends an album and parses its new messages.
     pub(crate) async fn send_multi_media(
         &self,
         request: &functions::messages::SendMultiMedia,
@@ -293,8 +286,7 @@ impl Client {
         self.parse_new_messages(answer).await
     }
 
-    /// The new messages of an answer, parsed (pyrofork's
-    /// `utils.parse_messages(..., replies=0)` of its new message updates).
+    /// The new messages of an answer, parsed.
     pub(crate) async fn parse_new_messages(
         &self,
         answer: enums::Updates,
@@ -323,9 +315,8 @@ impl Client {
         self.parse_messages(raw, 0, 0).await
     }
 
-    /// Replaces the media of a message, or the text of a text message with
-    /// a media (pyrofork `edit_message_media`). A caption of `None` keeps the
-    /// current one.
+    /// Replaces the media of a message, or the text of a text message with a media. A caption of
+    /// `None` keeps the current one.
     pub async fn edit_message_media(
         &self,
         chat: impl Into<PeerRef>,
@@ -377,8 +368,7 @@ impl Client {
             ))
     }
 
-    /// Edits the caption of a media message (pyrofork
-    /// `edit_message_caption`, which is `edit_message_text` with the caption):
+    /// Edits the caption of a media message (which is `edit_message_text` with the caption):
     /// `options.entities` are the caption's entities.
     pub async fn edit_message_caption(
         &self,
@@ -419,7 +409,7 @@ impl Client {
         .await
     }
 
-    /// The raw media of an album item or an edit, as pyrofork builds it.
+    /// The raw media of an album item or an edit.
     pub(crate) async fn raw_input_media(
         &self,
         peer: &enums::InputPeer,
@@ -427,7 +417,7 @@ impl Client {
         target: Target,
         file_name: Option<String>,
         progress: Option<Progress>,
-        // Only for the video of a live photo, as pyrofork.
+        // Only for the video of a live photo.
         business_connection_id: Option<&str>,
     ) -> Result<enums::InputMedia, ClientError> {
         let (kind, thumb, spoiler, item_name, file_type) = match item {
@@ -474,7 +464,7 @@ impl Client {
                 &None,
                 FileType::Animation,
             ),
-            // pyrofork sends no spoiler for audios and documents.
+            // No spoiler for audios and documents.
             InputMedia::Audio(a) => (
                 DocumentKind::Audio(a),
                 &a.thumb,
@@ -493,8 +483,8 @@ impl Client {
         let file = item.media();
         let source = match file {
             InputFile::FileId(id) => {
-                // pyrofork's albums take video file ids for animations (and
-                // refuse animation ones); both are taken here.
+                // Albums take video file ids for animations (and refuse animation ones);
+                // both are taken here.
                 let expected = match (target, file_type) {
                     (Target::Album, FileType::Animation) => FileId::decode(id)
                         .ok()
@@ -541,8 +531,8 @@ impl Client {
                 supports_streaming,
                 animation,
             } => {
-                // pyrofork's inline edits name the file after the animated
-                // attribute, the other methods before it.
+                // Inline edits name the file after the animated attribute, the other
+                // methods before it.
                 let animated =
                     animation.then_some(enums::DocumentAttribute::DocumentAttributeAnimated);
                 let mut attributes =
@@ -596,9 +586,8 @@ impl Client {
         Ok(document_media(input_document(answer)?, spoiler))
     }
 
-    /// An uploaded photo of an inline edit (pyrofork `edit_inline_media`):
-    /// its live video is attached before the photo goes through
-    /// messages.uploadMedia, and kept in the media sent.
+    /// An uploaded photo of an inline edit: its live video is attached before the photo goes
+    /// through messages.uploadMedia, and kept in the media sent.
     async fn inline_uploaded_photo(
         &self,
         peer: &enums::InputPeer,
@@ -678,8 +667,8 @@ impl Client {
         Ok(photo_media(input_photo(uploaded)?, spoiler))
     }
 
-    /// The cover of a video (pyrofork `send_video`'s `cover`): an upload or
-    /// a URL goes through messages.uploadMedia, a photo file id is used as is.
+    /// The cover of a video: an upload or a URL goes through messages.uploadMedia, a photo file id
+    /// is used as is.
     pub(crate) async fn video_cover(
         &self,
         peer: &enums::InputPeer,
@@ -716,10 +705,8 @@ impl Client {
         Ok(input_photo(self.upload_media(peer, media, None).await?)?.into())
     }
 
-    /// pyrofork `utils.add_live_photo_video`: makes a photo a live photo.
-    /// The video is uploaded on its own first (a file id is used as is); a
-    /// photo given by URL is uploaded too, since an external photo cannot
-    /// carry the video.
+    /// Makes a photo a live photo. The video is uploaded on its own first (a file id is used as
+    /// is); a photo given by URL is uploaded too, since an external photo cannot carry the video.
     pub(crate) async fn add_live_photo_video(
         &self,
         peer: &enums::InputPeer,
@@ -801,10 +788,9 @@ impl Client {
 }
 
 impl Client {
-    /// pyrofork `utils.get_input_poll_media`: the media of a poll, of one of
-    /// its options or of a quiz explanation. File ids and URLs are sent as
-    /// they are; files are uploaded to the chat with messages.uploadMedia
-    /// first. Photos keep their live video.
+    /// The media of a poll, of one of its options or of a quiz explanation. File ids and URLs are
+    /// sent as they are; files are uploaded to the chat with messages.uploadMedia first. Photos
+    /// keep their live video.
     pub(crate) async fn poll_input_media(
         &self,
         peer: &enums::InputPeer,
@@ -866,8 +852,7 @@ impl Client {
         }
     }
 
-    /// The uploaded document of a poll media (pyrofork's attributes, name
-    /// and MIME type).
+    /// The uploaded document of a poll media.
     async fn poll_uploaded_document(
         &self,
         item: &InputMedia,

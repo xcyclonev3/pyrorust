@@ -1,5 +1,5 @@
 //! Chat join results and user subscription updates, compared field by field
-//! with pyrofork's (tests/vectors/gen_join_subscription_vectors.py):
+//! with pyrofork's:
 //! updateJoinChatWebViewDecision and updateBotStarsSubscription as its
 //! dispatcher parses them, with their handler.
 

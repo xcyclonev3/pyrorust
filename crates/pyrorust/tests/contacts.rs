@@ -1,6 +1,6 @@
 //! add_contact, delete_contacts, get_contacts, get_contacts_count and
 //! import_contacts, compared byte for byte with every request pyrofork makes
-//! and with what it gives (tests/vectors/gen_contact_vectors.py). The fake
+//! and with what it gives. The fake
 //! server gives pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -27,7 +27,7 @@ const REQUESTS: [u32; 4] = [
 ];
 
 /// pyrofork's inputPeerUser in the InputUser of contacts.addContact and
-/// contacts.deleteContacts (D47); the random client ids of
+/// contacts.deleteContacts; the random client ids of
 /// contacts.importContacts of 0.
 fn normalise(body: &[u8]) -> Vec<u8> {
     const INPUT_PEER_USER: [u8; 4] = 0xdde8_a54c_u32.to_le_bytes();

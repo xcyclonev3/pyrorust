@@ -1,9 +1,4 @@
-//! The payloads of service messages (pyrofork `VideoChatScheduled`,
-//! `VideoChatEnded`, `VideoChatMembersInvited`, `WebAppData`, `ChatTheme`,
-//! `BotAllowed`, `BotApp`, `GiveawayLaunched`, `ManagedBotCreated`,
-//! `ChatOwnerLeft`, `ChatOwnerChanged`, `ChatHasProtectedContentToggled`
-//! and `ChatHasProtectedContentDisableRequested`, D156; `RequestedChats`,
-//! `RequestedChat` and `RequestedUser`, D157).
+//! The payloads of service messages (`RequestedChats`, `RequestedChat` and `RequestedUser`).
 
 use std::collections::HashMap;
 
@@ -12,21 +7,21 @@ use pyrorust_tl::{enums, types};
 use crate::types::{ChatType, Document, Photo, User};
 use crate::utils::{get_channel_id, raw_peer_id};
 
-/// A video chat was scheduled (pyrofork `VideoChatScheduled`).
+/// A video chat was scheduled.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct VideoChatScheduled {
     /// When it starts (Unix time).
     pub start_date: i32,
 }
 
-/// A video chat ended (pyrofork `VideoChatEnded`).
+/// A video chat ended.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct VideoChatEnded {
     /// How long it lasted, in seconds.
     pub duration: i32,
 }
 
-/// Users were invited to a video chat (pyrofork `VideoChatMembersInvited`).
+/// Users were invited to a video chat.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VideoChatMembersInvited {
     /// The users (a user with only its id when it didn't come along; deleted
@@ -34,7 +29,7 @@ pub struct VideoChatMembersInvited {
     pub users: Vec<User>,
 }
 
-/// Data a web app sent to the bot (pyrofork `WebAppData`).
+/// Data a web app sent to the bot.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WebAppData {
     /// The data.
@@ -43,14 +38,14 @@ pub struct WebAppData {
     pub button_text: String,
 }
 
-/// The chat's theme changed (pyrofork `ChatTheme`).
+/// The chat's theme changed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChatTheme {
-    /// The emoji of the theme; none for a gift's theme (D156).
+    /// The emoji of the theme; none for a gift's theme.
     pub emoticon: Option<String>,
 }
 
-/// A web app of a bot (pyrofork `BotApp`).
+/// A web app of a bot.
 #[derive(Debug, Clone, PartialEq)]
 pub struct BotApp {
     /// Its id.
@@ -68,15 +63,14 @@ pub struct BotApp {
 }
 
 impl BotApp {
-    /// pyrofork `BotApp._parse`; `None` for `botAppNotModified` (pyrofork
-    /// fails on it).
+    /// `None` for `botAppNotModified`.
     pub fn from_raw(app: &enums::BotApp) -> Option<BotApp> {
         let enums::BotApp::BotApp(app) = app else {
             return None;
         };
         let document = match &app.document {
             Some(enums::Document::Document(doc)) => {
-                // pyrofork: the last file name attribute.
+                // The last file name attribute.
                 let file_name = doc.attributes.iter().rev().find_map(|a| match a {
                     enums::DocumentAttribute::DocumentAttributeFilename(f) => {
                         Some(f.file_name.clone())
@@ -98,7 +92,7 @@ impl BotApp {
     }
 }
 
-/// The user allowed the bot to message them (pyrofork `BotAllowed`).
+/// The user allowed the bot to message them.
 #[derive(Debug, Clone, PartialEq)]
 pub struct BotAllowed {
     /// Through the bot's attachment menu.
@@ -114,7 +108,7 @@ pub struct BotAllowed {
 }
 
 impl BotAllowed {
-    /// pyrofork `BotAllowed._parse`.
+    /// Parses a raw `MessageActionBotAllowed`.
     pub fn from_raw(action: &types::MessageActionBotAllowed) -> BotAllowed {
         BotAllowed {
             attach_menu: action.attach_menu,
@@ -126,15 +120,14 @@ impl BotAllowed {
     }
 }
 
-/// A giveaway was launched (pyrofork `GiveawayLaunched`).
+/// A giveaway was launched.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GiveawayLaunched {
     /// The Telegram Stars given away, for a Stars giveaway.
     pub stars: Option<i64>,
 }
 
-/// A bot was created for the user by a manager bot (pyrofork
-/// `ManagedBotCreated`).
+/// A bot was created for the user by a manager bot.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ManagedBotCreated {
     /// The created bot (none when it didn't come along).
@@ -157,22 +150,21 @@ impl ManagedBotCreated {
     }
 }
 
-/// The chat's owner left; a new one will take over (pyrofork `ChatOwnerLeft`).
+/// The chat's owner left; a new one will take over.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChatOwnerLeft {
     /// The next owner, if any.
     pub new_owner: Option<User>,
 }
 
-/// The chat's owner changed (pyrofork `ChatOwnerChanged`).
+/// The chat's owner changed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChatOwnerChanged {
     /// The new owner (none when it didn't come along).
     pub new_owner: Option<User>,
 }
 
-/// The chat's content protection was turned on or off (pyrofork
-/// `ChatHasProtectedContentToggled`).
+/// The chat's content protection was turned on or off.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ChatHasProtectedContentToggled {
     /// The request it answers, if any.
@@ -183,8 +175,7 @@ pub struct ChatHasProtectedContentToggled {
     pub new_has_protected_content: bool,
 }
 
-/// A member asked to turn off the chat's content protection (pyrofork
-/// `ChatHasProtectedContentDisableRequested`).
+/// A member asked to turn off the chat's content protection.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ChatHasProtectedContentDisableRequested {
     /// The request expired.
@@ -192,7 +183,7 @@ pub struct ChatHasProtectedContentDisableRequested {
 }
 
 impl ChatHasProtectedContentDisableRequested {
-    /// pyrofork `_parse`: only requests to turn the protection off, as TDLib.
+    /// Only requests to turn the protection off, as TDLib.
     pub fn from_raw(action: &types::MessageActionNoForwardsRequest) -> Option<Self> {
         (action.prev_value && !action.new_value).then_some(Self {
             is_expired: action.expired,
@@ -200,8 +191,7 @@ impl ChatHasProtectedContentDisableRequested {
     }
 }
 
-/// Chats and users shared with the bot through a request button (pyrofork
-/// `RequestedChats`).
+/// Chats and users shared with the bot through a request button.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RequestedChats {
     /// The id of the button.
@@ -212,12 +202,12 @@ pub struct RequestedChats {
     pub users: Option<Vec<RequestedUser>>,
 }
 
-/// A chat shared with the bot (pyrofork `RequestedChat`).
+/// A chat shared with the bot.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RequestedChat {
-    /// Its id (pyrofork's `get_channel_id` of the raw id, a basic group's too).
+    /// Its id.
     pub chat_id: i64,
-    /// `Channel` for a supergroup or channel, else `Group` (as pyrofork).
+    /// `Channel` for a supergroup or channel, else `Group`.
     pub chat_type: ChatType,
     /// Its title, when the bot asked for it.
     pub name: Option<String>,
@@ -227,7 +217,7 @@ pub struct RequestedChat {
     pub photo: Option<Photo>,
 }
 
-/// A user shared with the bot (pyrofork `RequestedUser`).
+/// A user shared with the bot.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RequestedUser {
     /// Their id.
@@ -243,7 +233,7 @@ pub struct RequestedUser {
 }
 
 impl RequestedUser {
-    /// The first and last names (pyrofork `full_name`).
+    /// The first and last names.
     pub fn full_name(&self) -> Option<String> {
         let name = [&self.first_name, &self.last_name]
             .into_iter()
@@ -257,8 +247,7 @@ impl RequestedUser {
 }
 
 impl RequestedChats {
-    /// pyrofork `RequestedChats._parse` of messageActionRequestedPeer (what
-    /// the user sent).
+    /// The chats of messageActionRequestedPeer (what the user sent).
     pub fn from_peers(button_id: i32, peers: &[enums::Peer]) -> Self {
         let mut chats = Vec::new();
         let mut users = Vec::new();
@@ -287,10 +276,10 @@ impl RequestedChats {
         Self::new(button_id, chats, users)
     }
 
-    /// pyrofork `RequestedChats._parse` of messageActionRequestedPeerSentMe
-    /// (what the bot received).
+    /// The chats of messageActionRequestedPeerSentMe (what the bot
+    /// received).
     pub fn from_requested(button_id: i32, peers: &[enums::RequestedPeer]) -> Self {
-        // pyrofork: Photo._parse(photo, 0), for a photo that is truthy.
+        // The photo, when there is one.
         let photo = |p: &Option<enums::Photo>| p.as_ref().and_then(|p| Photo::from_raw(p, Some(0)));
         let mut chats = Vec::new();
         let mut users = Vec::new();

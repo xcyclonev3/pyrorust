@@ -1,8 +1,4 @@
-//! Ephemeral messages: messages of a chat only one of its members sees
-//! (pyrofork `methods/messages/send_ephemeral_message.py`,
-//! `edit_ephemeral_message.py`, `edit_ephemeral_message_caption.py`,
-//! `delete_ephemeral_message.py`, `report_ephemeral_message.py`,
-//! `request_ephemeral_callback_answer.py`, and the bound methods of
+//! Ephemeral messages: messages of a chat only one of its members sees (and the bound methods of
 //! `EphemeralMessage`).
 
 use std::collections::HashMap;
@@ -20,12 +16,11 @@ use crate::types::{
 };
 use crate::{Client, ClientError, PeerRef};
 
-/// pyrofork's default timeout of `request_ephemeral_callback_answer`.
+/// The default timeout of `request_ephemeral_callback_answer`.
 pub const EPHEMERAL_CALLBACK_ANSWER_TIMEOUT: Duration = Duration::from_secs(10);
 
-/// What [`Client::send_ephemeral_message`] takes besides the chat and the
-/// receiver (the arguments of pyrofork's `send_ephemeral_message`): exactly
-/// one of `text`, `media` and `rich_message`.
+/// What [`Client::send_ephemeral_message`] takes besides the chat and the receiver: exactly one of
+/// `text`, `media` and `rich_message`.
 #[derive(Debug, Clone, Default)]
 pub struct SendEphemeralMessageOptions {
     /// Text of the message.
@@ -56,8 +51,7 @@ pub struct SendEphemeralMessageOptions {
     pub invert_media: bool,
 }
 
-/// What [`Client::edit_ephemeral_message`] takes besides the message (the
-/// arguments of pyrofork's `edit_ephemeral_message`): at most one of `text`,
+/// What [`Client::edit_ephemeral_message`] takes besides the message: at most one of `text`,
 /// `media` and `rich_message`.
 #[derive(Debug, Clone, Default)]
 pub struct EditEphemeralMessageOptions {
@@ -91,8 +85,7 @@ pub struct EditEphemeralMessageCaptionOptions {
     pub invert_media: bool,
 }
 
-/// pyrofork `utils.parse_ephemeral_message_updates`: the ephemeral message
-/// of the first new (or, `edited`, edited) ephemeral message update.
+/// The ephemeral message of the first new (or, `edited`, edited) ephemeral message update.
 fn ephemeral_from_updates(updates: &enums::Updates, edited: bool) -> Option<EphemeralMessage> {
     let (list, users, chats) = match updates {
         enums::Updates::Updates(u) => (&u.updates, &u.users, &u.chats),
@@ -127,9 +120,8 @@ impl Client {
         self.reply_markup_to_raw(markup.as_ref()).await
     }
 
-    /// Sends a message of `chat` only `receiver` sees (pyrofork
-    /// `send_ephemeral_message`); `None` when the answer has no new
-    /// ephemeral message.
+    /// Sends a message of `chat` only `receiver` sees; `None` when the answer has no new ephemeral
+    /// message.
     pub async fn send_ephemeral_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -192,8 +184,7 @@ impl Client {
         Ok(ephemeral_from_updates(&updates, false))
     }
 
-    /// Edits an ephemeral message (pyrofork `edit_ephemeral_message`);
-    /// `None` when the answer has no edited ephemeral message.
+    /// Edits an ephemeral message; `None` when the answer has no edited ephemeral message.
     pub async fn edit_ephemeral_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -232,8 +223,7 @@ impl Client {
         Ok(ephemeral_from_updates(&updates, true))
     }
 
-    /// Edits the caption of an ephemeral message (pyrofork
-    /// `edit_ephemeral_message_caption`).
+    /// Edits the caption of an ephemeral message.
     pub async fn edit_ephemeral_message_caption(
         &self,
         chat: impl Into<PeerRef>,
@@ -267,7 +257,7 @@ impl Client {
         Ok(ephemeral_from_updates(&updates, true))
     }
 
-    /// Deletes an ephemeral message (pyrofork `delete_ephemeral_message`).
+    /// Deletes an ephemeral message.
     pub async fn delete_ephemeral_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -284,8 +274,8 @@ impl Client {
         .await
     }
 
-    /// Reports an ephemeral message (pyrofork `report_ephemeral_message`):
-    /// report with an empty option first, then with what the result asks.
+    /// Reports an ephemeral message: report with an empty option first, then with what the result
+    /// asks.
     pub async fn report_ephemeral_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -305,10 +295,8 @@ impl Client {
         Ok(ReportResult::from_raw(&result))
     }
 
-    /// Presses a callback button of an ephemeral message (pyrofork
-    /// `request_ephemeral_callback_answer`): sent once, failing after
-    /// `timeout` ([`EPHEMERAL_CALLBACK_ANSWER_TIMEOUT`] in pyrofork). The
-    /// raw answer, as pyrofork returns it.
+    /// Presses a callback button of an ephemeral message: sent once, failing after `timeout`. The
+    /// raw answer.
     pub async fn request_ephemeral_callback_answer(
         &self,
         chat: impl Into<PeerRef>,
@@ -340,8 +328,7 @@ impl EphemeralMessage {
             ))
     }
 
-    /// Replies to the sender with an ephemeral message (pyrofork
-    /// `EphemeralMessage.reply`): in its topic, replying to it.
+    /// Replies to the sender with an ephemeral message: in its topic, replying to it.
     pub async fn reply(
         &self,
         client: &Client,
@@ -365,7 +352,7 @@ impl EphemeralMessage {
             .await
     }
 
-    /// Edits the message (pyrofork `EphemeralMessage.edit`).
+    /// Edits the message.
     pub async fn edit(
         &self,
         client: &Client,
@@ -376,7 +363,7 @@ impl EphemeralMessage {
             .await
     }
 
-    /// Deletes the message (pyrofork `EphemeralMessage.delete`).
+    /// Deletes the message.
     pub async fn delete(&self, client: &Client) -> Result<bool, ClientError> {
         client
             .delete_ephemeral_message(self.chat.id, self.receiver_id()?, self.id)
@@ -385,9 +372,8 @@ impl EphemeralMessage {
 }
 
 impl CallbackQuery {
-    /// Answers the query with an ephemeral message only the user who pressed
-    /// the button sees (pyrofork `CallbackQuery.reply_with_ephemeral_message`):
-    /// in the chat and topic of the button's message, answering this query.
+    /// Answers the query with an ephemeral message only the user who pressed the button sees: in
+    /// the chat and topic of the button's message, answering this query.
     /// `replace_callback_query_message` shows it in place of that message.
     pub async fn reply_with_ephemeral_message(
         &self,

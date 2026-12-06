@@ -1,7 +1,4 @@
-//! Message effects, custom emoji stickers and the stake dice (pyrofork
-//! `methods/messages/get_available_effects.py`,
-//! `get_custom_emoji_stickers.py`, `send_stake_dice.py` and
-//! `get_stake_dice_state.py`).
+//! Message effects, custom emoji stickers and the stake dice.
 
 use std::collections::HashMap;
 
@@ -13,7 +10,7 @@ use crate::reply::ReplyParams;
 use crate::types::{AvailableEffect, Message, MessageEntity, StakeDiceState, Sticker};
 use crate::{Client, ClientError, PeerRef};
 
-/// Options of [`Client::send_stake_dice`] (pyrofork's keyword arguments).
+/// Options of [`Client::send_stake_dice`].
 #[derive(Debug, Clone, Default)]
 pub struct SendStakeDiceOptions {
     /// Send silently.
@@ -39,8 +36,7 @@ pub struct SendStakeDiceOptions {
 }
 
 impl Client {
-    /// The message effects (pyrofork `get_available_effects`), each with its
-    /// sticker when Telegram gave it.
+    /// The message effects, each with its sticker when Telegram gave it.
     pub async fn get_available_effects(&self) -> Result<Vec<AvailableEffect>, ClientError> {
         let enums::messages::AvailableEffects::AvailableEffects(r) = self
             .invoke(&functions::messages::GetAvailableEffects { hash: 0 })
@@ -69,9 +65,8 @@ impl Client {
         Ok(effects)
     }
 
-    /// The stickers of custom emojis (pyrofork `get_custom_emoji_stickers`;
-    /// its single sticker for a single id is a list of one). A document
-    /// that isn't a sticker is `UnexpectedAnswer` (pyrofork: KeyError).
+    /// The stickers of custom emojis (always a list). A
+    /// document that isn't a sticker is `UnexpectedAnswer`.
     pub async fn get_custom_emoji_stickers(
         &self,
         custom_emoji_ids: &[i64],
@@ -97,7 +92,7 @@ impl Client {
         Ok(stickers)
     }
 
-    /// The state of the stake dice game (pyrofork `get_stake_dice_state`).
+    /// The state of the stake dice game.
     pub async fn get_stake_dice_state(&self) -> Result<StakeDiceState, ClientError> {
         let info = self
             .invoke(&functions::messages::GetEmojiGameInfo {})
@@ -105,9 +100,8 @@ impl Client {
         Ok(StakeDiceState::from_raw(&info))
     }
 
-    /// Sends a stake dice, staking nanograms (pyrofork `send_stake_dice`),
-    /// with 32 random bytes as the client's seed, as TDLib's. The new
-    /// message is read as pyrofork's `Message._parse`; `None` without one.
+    /// Sends a stake dice, staking nanograms, with 32 random bytes as the client's seed, as
+    /// TDLib's. The new message is parsed; `None` without one.
     pub async fn send_stake_dice(
         &self,
         chat: impl Into<PeerRef>,

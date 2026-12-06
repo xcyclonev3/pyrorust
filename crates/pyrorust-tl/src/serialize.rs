@@ -67,7 +67,7 @@ impl Serializable for [u8] {
             1
         } else {
             buf.push(254);
-            // TL limits bytes to 2^24 - 1; longer input is a caller bug, truncated like pyrofork.
+            // TL limits bytes to 2^24 - 1; longer input is a caller bug, truncated.
             buf.extend_from_slice(&(len as u32).to_le_bytes()[..3]);
             4
         };

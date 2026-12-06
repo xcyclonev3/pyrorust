@@ -1,8 +1,7 @@
 //! Albums, media edits and live photos against the fake server: pyrofork's
 //! send_media_group, edit_message_media, edit_message_caption, and send_photo /
 //! send_cached_media with a live video and send_video with a cover, uploads
-//! included, compared byte for byte
-//! (tests/vectors/gen_input_media_vectors.py), plus the deviations of D54.
+//! included, compared byte for byte, plus where pyrorust differs.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -191,7 +190,7 @@ fn normalise_upload(mut q: functions::messages::UploadMedia) -> Vec<u8> {
     q.to_bytes()
 }
 
-/// pyrofork replies with an empty `quote_text`; pyrorust leaves it out (D50).
+/// pyrofork replies with an empty `quote_text`; pyrorust leaves it out.
 fn without_empty_quote(reply_to: &mut Option<enums::InputReplyTo>) {
     if let Some(enums::InputReplyTo::InputReplyToMessage(r)) = reply_to {
         if r.quote_text.as_deref() == Some("") {
@@ -956,7 +955,7 @@ fn single_media(q: &functions::messages::SendMultiMedia, i: usize) -> &enums::In
     &s.media
 }
 
-/// D54: where pyrofork crashes or drops what was asked.
+/// Where pyrofork crashes or drops what was asked.
 #[tokio::test]
 async fn deviations_from_pyrofork() {
     let (client, server, dir, _) = setup("input-media-deviations").await;
@@ -1161,7 +1160,7 @@ async fn live_videos_must_be_videos_of_photos() {
     client.stop().await;
 }
 
-/// D55: pyrofork uploads the cover of a video sent by file id, then leaves it
+/// pyrofork uploads the cover of a video sent by file id, then leaves it
 /// out of the request; nothing is uploaded here, and the request is the same.
 #[tokio::test]
 async fn covers_of_file_id_videos_are_not_uploaded() {

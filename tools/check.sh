@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pre-commit gate (PORTING.md session protocol): fails on the first red step.
+# Pre-commit gate: fails on the first red step.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # Incremental artifacts of the generated TL crate fill disks fast (tens of GB

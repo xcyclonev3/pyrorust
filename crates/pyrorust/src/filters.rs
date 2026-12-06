@@ -1,9 +1,7 @@
-//! Update filters (port of pyrogram/filters.py, message filters).
+//! Update filters.
 //!
-//! Filters combine with `&`, `|` and `!`. Unlike pyrofork's, they are
-//! synchronous; a handler can do any async check itself. Each filter tests
-//! what pyrofork's tests, through the matching Message field, media type
-//! or service type.
+//! Filters combine with `&`, `|` and `!`. They are synchronous; a handler can do any async check
+//! itself. Each filter tests the matching `Message` field, media type or service type.
 
 use std::sync::Arc;
 
@@ -62,8 +60,7 @@ impl<T: 'static> std::ops::Not for Filter<T> {
     }
 }
 
-/// One item of a [`PeerSet`], as pyrofork's `user` and `chat` filters keep
-/// it: an id, or a name (a username without its `@`s, in lowercase; `"me"`
+/// One item of a [`PeerSet`]: an id, or a name (a username without its `@`s, in lowercase; `"me"`
 /// and `"self"` are `"me"`, the account).
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum PeerKey {
@@ -86,7 +83,6 @@ impl From<i32> for PeerKey {
 }
 
 impl From<&str> for PeerKey {
-    /// pyrofork's `"me" if u in ["me", "self"] else u.lower().strip("@")`.
     fn from(name: &str) -> PeerKey {
         if name == "me" || name == "self" {
             return PeerKey::Name("me".into());
@@ -101,9 +97,8 @@ impl From<String> for PeerKey {
     }
 }
 
-/// A set shared by the filters made from it and changeable while they run
-/// (pyrofork's `user`, `chat` and `topic` filters are sets: "use set bound
-/// methods to manipulate the container").
+/// A set shared by the filters made from it, which can be changed while they run (the `user`,
+/// `chat` and `topic` filters take one).
 #[derive(Debug)]
 pub struct SharedSet<T>(Arc<std::sync::RwLock<std::collections::HashSet<T>>>);
 
@@ -151,7 +146,7 @@ impl<T: Eq + std::hash::Hash> SharedSet<T> {
         self.write().insert(item.into())
     }
 
-    /// Removes an item; false when it wasn't there (pyrofork's `discard`).
+    /// Removes an item; false when it wasn't there.
     pub fn remove(&self, item: impl Into<T>) -> bool {
         self.write().remove(&item.into())
     }
@@ -161,7 +156,7 @@ impl<T: Eq + std::hash::Hash> SharedSet<T> {
         self.write().clear();
     }
 
-    /// Whether the item is there (pyrofork's `in`).
+    /// Whether the item is there.
     pub fn contains(&self, item: impl Into<T>) -> bool {
         self.read().contains(&item.into())
     }
@@ -182,18 +177,17 @@ impl PeerSet {
         self.read().contains(&PeerKey::Id(id))
     }
 
-    /// pyrofork's `name in self`: the name as it is.
+    /// The name as it is.
     fn has_name(&self, name: &str) -> bool {
         self.read().contains(&PeerKey::Name(name.to_string()))
     }
 
-    /// pyrofork's `name in self or name.lower() in self`.
     fn has_name_or_lower(&self, name: &str) -> bool {
         self.has_name(name) || self.has_name(&name.to_lowercase())
     }
 
-    /// pyrofork's `user` check of a sender: its id, username, `"me"` for the
-    /// account, or one of its usernames.
+    /// The `user` check of a sender: its id, username, `"me"` for the account, or one of its
+    /// usernames.
     fn has_user(&self, user: Option<&crate::types::User>) -> bool {
         let Some(user) = user else {
             return false;
@@ -210,7 +204,7 @@ impl PeerSet {
                 .any(|u| self.has_name_or_lower(&u.username))
     }
 
-    /// pyrofork's check of a chat's id and username.
+    /// The check of a chat's id and username.
     fn has_chat(&self, chat: &crate::types::Chat) -> bool {
         self.has_id(chat.id)
             || chat
@@ -219,7 +213,7 @@ impl PeerSet {
                 .is_some_and(|u| !u.is_empty() && self.has_name(&u.to_lowercase()))
     }
 
-    /// pyrofork's check of one of a chat's usernames.
+    /// The check of one of a chat's usernames.
     fn has_chat_usernames(&self, chat: &crate::types::Chat) -> bool {
         chat.usernames
             .iter()
@@ -252,13 +246,12 @@ pub mod ephemeral {
     }
 }
 
-/// Filters of callback queries (pyrofork's `regex`, `user` and `chat`
-/// filters, which also take callback queries).
+/// Filters of callback queries (`user` and `chat` filters, which also take callback queries).
 pub mod callback {
     use super::{Filter, PeerKey, PeerSet};
     use crate::types::CallbackQuery;
 
-    /// Queries whose data (as text) matches `pattern` (pyrofork `regex`).
+    /// Queries whose data (as text) matches `pattern`.
     pub fn regex(pattern: &str) -> Result<Filter<CallbackQuery>, regex::Error> {
         let re = regex::Regex::new(pattern)?;
         Ok(Filter::new(move |q: &CallbackQuery| {
@@ -272,7 +265,7 @@ pub mod callback {
         Filter::new(move |q: &CallbackQuery| q.data.as_deref() == Some(&data[..]))
     }
 
-    /// Queries of these users (ids, usernames or `"me"`; pyrofork `user`).
+    /// Queries of these users.
     pub fn user<I: Into<PeerKey>>(users: impl IntoIterator<Item = I>) -> Filter<CallbackQuery> {
         user_in(&PeerSet::new(users))
     }
@@ -283,8 +276,7 @@ pub mod callback {
         Filter::new(move |q: &CallbackQuery| set.has_user(q.from_user.as_ref()))
     }
 
-    /// Queries of buttons in these chats (ids or usernames; pyrofork's
-    /// `chat` filter fails on callback queries, which have no chat).
+    /// Queries of buttons in these chats.
     pub fn chat<I: Into<PeerKey>>(chats: impl IntoIterator<Item = I>) -> Filter<CallbackQuery> {
         chat_in(&PeerSet::new(chats))
     }
@@ -301,14 +293,12 @@ pub mod callback {
     }
 }
 
-/// Filters of inline queries (pyrofork's `regex` and `user` filters, which
-/// also take inline queries).
+/// Filters of inline queries.
 pub mod inline_query {
     use super::{Filter, PeerKey, PeerSet};
     use crate::types::InlineQuery;
 
-    /// Queries whose text matches `pattern` (pyrofork `regex`: an empty
-    /// query never matches).
+    /// Queries whose text matches `pattern` (an empty query never matches).
     pub fn regex(pattern: &str) -> Result<Filter<InlineQuery>, regex::Error> {
         let re = regex::Regex::new(pattern)?;
         Ok(Filter::new(move |q: &InlineQuery| {
@@ -316,7 +306,7 @@ pub mod inline_query {
         }))
     }
 
-    /// Queries of these users (ids, usernames or `"me"`; pyrofork `user`).
+    /// Queries of these users.
     pub fn user<I: Into<PeerKey>>(users: impl IntoIterator<Item = I>) -> Filter<InlineQuery> {
         user_in(&PeerSet::new(users))
     }
@@ -328,14 +318,12 @@ pub mod inline_query {
     }
 }
 
-/// Filters of pre-checkout queries (pyrofork's `regex`, which also takes
-/// them).
+/// Filters of pre-checkout queries.
 pub mod pre_checkout {
     use super::Filter;
     use crate::types::PreCheckoutQuery;
 
-    /// Queries whose payload (as text) matches `pattern` (pyrofork `regex`:
-    /// an empty payload never matches).
+    /// Queries whose payload (as text) matches `pattern` (an empty payload never matches).
     pub fn regex(pattern: &str) -> Result<Filter<PreCheckoutQuery>, regex::Error> {
         let re = regex::Regex::new(pattern)?;
         Ok(Filter::new(move |q: &PreCheckoutQuery| {
@@ -344,8 +332,7 @@ pub mod pre_checkout {
     }
 }
 
-/// Filters of stories (pyrofork's `user` and `chat` filters, which also
-/// take stories).
+/// Filters of stories.
 pub mod story {
     use super::{Filter, PeerKey, PeerSet};
     use crate::types::{Chat, StoryItem, User};
@@ -358,7 +345,7 @@ pub mod story {
         }
     }
 
-    /// Stories of these users (ids, usernames or `"me"`; pyrofork `user`).
+    /// Stories of these users.
     pub fn user<I: Into<PeerKey>>(users: impl IntoIterator<Item = I>) -> Filter<StoryItem> {
         user_in(&PeerSet::new(users))
     }
@@ -369,8 +356,7 @@ pub mod story {
         Filter::new(move |s: &StoryItem| set.has_user(poster(s).0))
     }
 
-    /// Stories of these chats or users (ids or usernames; pyrofork `chat`:
-    /// the sender chat, else the user).
+    /// Stories of these chats or users.
     pub fn chat<I: Into<PeerKey>>(chats: impl IntoIterator<Item = I>) -> Filter<StoryItem> {
         chat_in(&PeerSet::new(chats))
     }
@@ -457,7 +443,7 @@ fn service_is(kind: MessageServiceType) -> Filter {
     Filter::new(move |m: &Message| m.service == Some(kind))
 }
 
-/// Messages sent by the account (pyrofork `me`).
+/// Messages sent by the account.
 pub fn me() -> Filter {
     Filter::new(|m: &Message| m.from_user.as_ref().is_some_and(|u| u.is_self) || m.outgoing)
 }
@@ -467,7 +453,7 @@ pub fn bot() -> Filter {
     Filter::new(|m: &Message| m.from_user.as_ref().is_some_and(|u| u.is_bot))
 }
 
-/// Messages edited silently, e.g. by a reaction (pyrofork `react`: `edit_hide`).
+/// Messages edited silently, e.g. by a reaction (`edit_hide`).
 pub fn react() -> Filter {
     Filter::new(|m: &Message| m.edit_hide)
 }
@@ -567,8 +553,7 @@ pub fn venue() -> Filter {
     media_is(MessageMediaType::Venue)
 }
 
-/// Messages with a link preview (pyrofork's `web_page` reads a field that no
-/// longer exists; this is its intent, see D42).
+/// Messages with a link preview.
 pub fn web_page() -> Filter {
     media_is(MessageMediaType::WebPagePreview)
 }
@@ -618,7 +603,7 @@ pub fn group_chat_created() -> Filter {
     service_is(MessageServiceType::GroupChatCreated)
 }
 
-/// A supergroup was created (pyrofork never sets this one, see D42).
+/// A supergroup was created.
 pub fn supergroup_chat_created() -> Filter {
     service_is(MessageServiceType::ChannelChatCreated)
         & Filter::new(|m: &Message| {
@@ -628,7 +613,7 @@ pub fn supergroup_chat_created() -> Filter {
         })
 }
 
-/// A channel (or supergroup, as in pyrofork) was created.
+/// A channel was created.
 pub fn channel_chat_created() -> Filter {
     service_is(MessageServiceType::ChannelChatCreated)
 }
@@ -744,12 +729,9 @@ pub fn general_forum_topic_unhidden() -> Filter {
     service_is(MessageServiceType::GeneralTopicUnhidden)
 }
 
-/// Messages whose text or caption matches `pattern` (pyrofork `regex`).
+/// Messages whose text or caption matches `pattern`.
 ///
-/// The syntax is the `regex` crate's (no look-around or backreferences;
-/// flags inline, e.g. `(?i)` for pyrofork's `re.IGNORECASE`). pyrofork
-/// stores the matches in `message.matches`; here, run the pattern again in
-/// the handler to get them.
+/// The syntax is the `regex` crate's. To read the matches, run the pattern again in the handler.
 pub fn regex(pattern: &str) -> Result<Filter, regex::Error> {
     let re = regex::Regex::new(pattern)?;
     Ok(Filter::new(move |m: &Message| {
@@ -757,29 +739,26 @@ pub fn regex(pattern: &str) -> Result<Filter, regex::Error> {
     }))
 }
 
-/// Messages from these users: ids, usernames (with or without `@`, any
-/// case) or `"me"` / `"self"` for the account (pyrofork `user`).
+/// Messages from these users: ids, usernames (with or without `@`, any case) or `"me"` / `"self"`
+/// for the account.
 pub fn user<I: Into<PeerKey>>(users: impl IntoIterator<Item = I>) -> Filter {
     user_in(&PeerSet::new(users))
 }
 
-/// Messages from the users of `set`, as it is when they come (pyrofork's
-/// `user` filter is the set itself).
+/// Messages from the users of `set`, as it is when they come.
 pub fn user_in(set: &PeerSet) -> Filter {
     let set = set.clone();
     Filter::new(move |m: &Message| set.has_user(m.from_user.as_ref()))
 }
 
-/// Messages in these chats: ids, usernames or `"me"` / `"self"` for Saved
-/// Messages (pyrofork `chat`).
+/// Messages in these chats: ids, usernames or `"me"` / `"self"` for Saved Messages.
 pub fn chat<I: Into<PeerKey>>(chats: impl IntoIterator<Item = I>) -> Filter {
     chat_in(&PeerSet::new(chats))
 }
 
-/// Messages in the chats of `set`, as it is when they come (pyrofork's
-/// `chat` filter is the set itself). As pyrofork's: `"me"` takes the
-/// account's messages that aren't outgoing, and a chat's other usernames
-/// only messages that aren't outgoing.
+/// Messages in the chats of `set`, as it is when they come. `"me"` takes the
+/// account's messages that aren't outgoing, and a chat's other usernames only messages that aren't
+/// outgoing.
 pub fn chat_in(set: &PeerSet) -> Filter {
     let set = set.clone();
     Filter::new(move |m: &Message| {
@@ -794,15 +773,13 @@ pub fn chat_in(set: &PeerSet) -> Filter {
     })
 }
 
-/// Messages in these forum topics (ids; 1 is the general topic; pyrofork
-/// `topic`).
+/// Messages in these forum topics.
 pub fn topic(topics: impl IntoIterator<Item = i32>) -> Filter {
     topic_in(&TopicSet::new(topics))
 }
 
-/// Messages in the topics of `set`, as it is when they come (pyrofork's
-/// `topic` filter is the set itself): the message's thread, when it is in
-/// a topic.
+/// Messages in the topics of `set`, as it is when they come: the message's thread, when it is in a
+/// topic.
 pub fn topic_in(set: &TopicSet) -> Filter {
     let set = set.clone();
     Filter::new(move |m: &Message| {
@@ -813,7 +790,7 @@ pub fn topic_in(set: &TopicSet) -> Filter {
 /// Options of [`command`].
 #[derive(Debug, Clone)]
 pub struct CommandOptions {
-    /// Prefixes (pyrofork default `/`).
+    /// Prefixes.
     pub prefixes: Vec<String>,
     /// Match command names case-sensitively.
     pub case_sensitive: bool,
@@ -834,13 +811,13 @@ impl Default for CommandOptions {
 /// A parsed command: name and arguments.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Command {
-    /// The command, as declared in the filter (pyrofork `message.command[0]`).
+    /// The command, as declared in the filter.
     pub name: String,
     /// The arguments, split on whitespace; quoted parts stay together.
     pub args: Vec<String>,
 }
 
-/// pyrofork's argument split: whitespace separated, double or single quotes group.
+/// The argument split: whitespace separated, double or single quotes group.
 fn split_args(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut current = String::new();
@@ -869,7 +846,7 @@ fn split_args(text: &str) -> Vec<String> {
     out
 }
 
-/// Parses `text` as one of `commands` (the part of pyrofork's `filters.command` that matches).
+/// Parses `text` as one of `commands`.
 pub fn parse_command(text: &str, commands: &[&str], options: &CommandOptions) -> Option<Command> {
     for prefix in &options.prefixes {
         let Some(rest) = text.strip_prefix(prefix.as_str()) else {
@@ -900,7 +877,7 @@ pub fn parse_command(text: &str, commands: &[&str], options: &CommandOptions) ->
             }
         });
         if let Some(command) = matched.filter(|_| !name.is_empty()) {
-            // pyrofork puts the declared command first, whatever case was written.
+            // The declared command comes first, whatever case was written.
             return Some(Command {
                 name: command.to_string(),
                 args: split_args(args),

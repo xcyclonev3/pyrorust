@@ -1,5 +1,4 @@
-//! Posting stories (pyrofork `methods/users`: send_story, edit_story,
-//! forward_story).
+//! Posting stories (send_story, edit_story, forward_story).
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -20,7 +19,7 @@ use crate::types::{
 use crate::utils::{input_channel, input_user};
 use crate::{Client, ClientError, PeerRef};
 
-/// Options of [`Client::send_story`] (pyrofork's keyword arguments).
+/// Options of [`Client::send_story`].
 #[derive(Debug, Clone, Default)]
 pub struct SendStoryOptions {
     /// Who can see it (everyone when `None`).
@@ -116,8 +115,7 @@ enum Kind {
 }
 
 impl MediaAreaCoordinates {
-    /// pyrofork `MediaAreaCoordinates.write`: 0 is the official Android
-    /// app's value.
+    /// 0 is the official Android app's value.
     pub(crate) fn to_raw(self) -> enums::MediaAreaCoordinates {
         let or = |v: f64, default: f64| if v == 0.0 { default } else { v };
         types::MediaAreaCoordinates {
@@ -133,8 +131,7 @@ impl MediaAreaCoordinates {
 }
 
 impl Client {
-    /// The media of a story: uploaded (a video with no size, streamable, as
-    /// pyrofork), an external URL or a file id of `kind`.
+    /// The media of a story: uploaded, an external URL or a file id of `kind`.
     async fn story_media(
         &self,
         file: &InputFile,
@@ -217,8 +214,7 @@ impl Client {
         })
     }
 
-    /// The users of a privacy rule, as InputUsers (pyrofork sends their
-    /// InputPeers, D47).
+    /// The users of a privacy rule, as InputUsers.
     async fn story_users(&self, users: &[PeerRef]) -> Result<Vec<enums::InputUser>, ClientError> {
         let mut out = Vec::with_capacity(users.len());
         for user in users {
@@ -230,7 +226,7 @@ impl Client {
         Ok(out)
     }
 
-    /// The privacy rules of users added to `rules`, as pyrofork.
+    /// The privacy rules of users added to `rules`.
     async fn add_story_users(
         &self,
         rules: &mut Vec<enums::InputPrivacyRule>,
@@ -248,8 +244,7 @@ impl Client {
         Ok(())
     }
 
-    /// pyrofork `InputMediaArea.write` of each area; none for an empty list,
-    /// as pyrofork.
+    /// Writes each area; none for an empty list.
     async fn story_areas(
         &self,
         areas: Option<&[InputMediaArea]>,
@@ -291,8 +286,7 @@ impl Client {
         }
     }
 
-    /// The story of the answer's first updateStory (pyrofork reads the
-    /// answer's first update).
+    /// The story of the answer's first updateStory.
     async fn posted_story(&self, answer: enums::Updates) -> Result<StoryItem, ClientError> {
         let updates = match answer {
             enums::Updates::Updates(u) => u.updates,
@@ -308,8 +302,8 @@ impl Client {
         Err(ClientError::UnexpectedAnswer("no story in the answer"))
     }
 
-    /// The caption and its entities, as pyrofork's `parse_text_entities`:
-    /// given entities keep the caption as it is, even none.
+    /// The caption and its entities: given entities keep the caption as it
+    /// is, even none.
     fn story_caption(
         &self,
         caption: Option<&str>,
@@ -322,8 +316,8 @@ impl Client {
         Ok(((!given).then_some(text), entities))
     }
 
-    /// Posts a story to a chat, the account's without one (pyrofork
-    /// `send_story`): a photo, a video or a repost of another story.
+    /// Posts a story to a chat, the account's without one: a photo, a video or a repost of another
+    /// story.
     pub async fn send_story(
         &self,
         chat: Option<PeerRef>,
@@ -397,9 +391,8 @@ impl Client {
         self.posted_story(answer).await
     }
 
-    /// Edits a story of a chat, the account's without one (pyrofork
-    /// `edit_story`). Users allowed or denied without a privacy are the
-    /// only rules sent (pyrofork fails, D135).
+    /// Edits a story of a chat, the account's without one. Users allowed or denied without a
+    /// privacy are the only rules sent.
     pub async fn edit_story(
         &self,
         story_id: i32,
@@ -446,8 +439,7 @@ impl Client {
         self.posted_story(answer).await
     }
 
-    /// Reposts a story to a chat, the account's without one (pyrofork
-    /// `forward_story`).
+    /// Reposts a story to a chat, the account's without one.
     pub async fn forward_story(
         &self,
         from_chat: impl Into<PeerRef>,
@@ -481,7 +473,7 @@ fn upload_source(file: &InputFile) -> Result<crate::methods::files::UploadSource
         .ok_or(ClientError::InvalidArgument("not a file to upload"))
 }
 
-/// pyrofork `download_media` of a story: its photo, animation or video.
+/// The file of a story to download: its photo, animation or video.
 impl crate::types::Downloadable for Story {
     fn media_file(&self) -> Option<crate::types::MediaFile> {
         use crate::types::Downloadable;
@@ -494,10 +486,9 @@ impl crate::types::Downloadable for Story {
     }
 }
 
-/// pyrofork `Story`'s bound methods (D137): replies go to the poster (the
-/// user, else the channel) as replies to the story unless `options` replies
-/// to another one; edits and deletion are of the channel's story, else the
-/// account's, as pyrofork.
+/// The methods of `Story`: replies go to the poster (the user, else the channel) as
+/// replies to the story unless `options` replies to another one; edits and deletion are of the
+/// channel's story, else the account's.
 impl Story {
     /// The chat replies, links and reposts are of: the poster.
     fn poster(&self) -> Result<PeerRef, ClientError> {
@@ -514,7 +505,7 @@ impl Story {
         self.sender_chat.as_ref().map(|c| PeerRef::Id(c.id))
     }
 
-    /// Replies with a text (pyrofork `Story.reply_text`, alias `reply`).
+    /// Replies with a text (alias `reply`).
     pub async fn reply_text(
         &self,
         client: &Client,
@@ -525,7 +516,7 @@ impl Story {
         client.send_message(self.poster()?, text, options).await
     }
 
-    /// pyrofork `Story.reply`: [`Story::reply_text`].
+    /// [`Story::reply_text`].
     pub async fn reply(
         &self,
         client: &Client,
@@ -535,7 +526,7 @@ impl Story {
         self.reply_text(client, text, options).await
     }
 
-    /// Replies with an animation (pyrofork `Story.reply_animation`).
+    /// Replies with an animation.
     pub async fn reply_animation(
         &self,
         client: &Client,
@@ -549,7 +540,7 @@ impl Story {
             .await
     }
 
-    /// Replies with an audio file (pyrofork `Story.reply_audio`).
+    /// Replies with an audio file.
     pub async fn reply_audio(
         &self,
         client: &Client,
@@ -563,8 +554,7 @@ impl Story {
             .await
     }
 
-    /// Replies with a file already on Telegram (pyrofork
-    /// `Story.reply_cached_media`).
+    /// Replies with a file already on Telegram.
     pub async fn reply_cached_media(
         &self,
         client: &Client,
@@ -577,7 +567,7 @@ impl Story {
             .await
     }
 
-    /// Replies with an album (pyrofork `Story.reply_media_group`).
+    /// Replies with an album.
     pub async fn reply_media_group(
         &self,
         client: &Client,
@@ -590,7 +580,7 @@ impl Story {
             .await
     }
 
-    /// Replies with a photo (pyrofork `Story.reply_photo`).
+    /// Replies with a photo.
     pub async fn reply_photo(
         &self,
         client: &Client,
@@ -601,7 +591,7 @@ impl Story {
         client.send_photo(self.poster()?, photo, options).await
     }
 
-    /// Replies with a sticker (pyrofork `Story.reply_sticker`).
+    /// Replies with a sticker.
     pub async fn reply_sticker(
         &self,
         client: &Client,
@@ -615,7 +605,7 @@ impl Story {
             .await
     }
 
-    /// Replies with a video (pyrofork `Story.reply_video`).
+    /// Replies with a video.
     pub async fn reply_video(
         &self,
         client: &Client,
@@ -629,7 +619,7 @@ impl Story {
             .await
     }
 
-    /// Replies with a video note (pyrofork `Story.reply_video_note`).
+    /// Replies with a video note.
     pub async fn reply_video_note(
         &self,
         client: &Client,
@@ -643,7 +633,7 @@ impl Story {
             .await
     }
 
-    /// Replies with a voice note (pyrofork `Story.reply_voice`).
+    /// Replies with a voice note.
     pub async fn reply_voice(
         &self,
         client: &Client,
@@ -657,12 +647,12 @@ impl Story {
             .await
     }
 
-    /// Deletes the story (pyrofork `Story.delete`).
+    /// Deletes the story.
     pub async fn delete(&self, client: &Client) -> Result<bool, ClientError> {
         client.delete_stories(&[self.id], self.own_chat()).await
     }
 
-    /// Edits the story (pyrofork `Story.edit`).
+    /// Edits the story.
     pub async fn edit(
         &self,
         client: &Client,
@@ -671,7 +661,7 @@ impl Story {
         client.edit_story(self.id, self.own_chat(), options).await
     }
 
-    /// Replaces its media with an animation (pyrofork `Story.edit_animation`).
+    /// Replaces its media with an animation.
     pub async fn edit_animation(
         &self,
         client: &Client,
@@ -684,7 +674,7 @@ impl Story {
         self.edit(client, options).await
     }
 
-    /// Replaces its caption (pyrofork `Story.edit_caption`).
+    /// Replaces its caption.
     pub async fn edit_caption(
         &self,
         client: &Client,
@@ -701,7 +691,7 @@ impl Story {
         self.edit(client, options).await
     }
 
-    /// Replaces its media with a photo (pyrofork `Story.edit_photo`).
+    /// Replaces its media with a photo.
     pub async fn edit_photo(
         &self,
         client: &Client,
@@ -714,7 +704,7 @@ impl Story {
         self.edit(client, options).await
     }
 
-    /// Changes who can see it (pyrofork `Story.edit_privacy`).
+    /// Changes who can see it.
     pub async fn edit_privacy(
         &self,
         client: &Client,
@@ -731,7 +721,7 @@ impl Story {
         self.edit(client, options).await
     }
 
-    /// Replaces its media with a video (pyrofork `Story.edit_video`).
+    /// Replaces its media with a video.
     pub async fn edit_video(
         &self,
         client: &Client,
@@ -744,13 +734,12 @@ impl Story {
         self.edit(client, options).await
     }
 
-    /// A link to it (pyrofork `Story.export_link`).
+    /// A link to it.
     pub async fn export_link(&self, client: &Client) -> Result<ExportedStoryLink, ClientError> {
         client.export_story_link(self.poster()?, self.id).await
     }
 
-    /// Reposts it to a chat, the account's without one (pyrofork
-    /// `Story.forward`).
+    /// Reposts it to a chat, the account's without one.
     pub async fn forward(
         &self,
         client: &Client,
@@ -762,7 +751,7 @@ impl Story {
             .await
     }
 
-    /// Downloads its media (pyrofork `Story.download`).
+    /// Downloads its media.
     pub async fn download(
         &self,
         client: &Client,

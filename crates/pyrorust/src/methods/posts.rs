@@ -1,6 +1,4 @@
-//! Suggested posts and view metrics (pyrofork
-//! `methods/messages/approve_suggested_post.py`, `decline_suggested_post.py`
-//! and `send_message_view_metrics.py`).
+//! Suggested posts and view metrics.
 
 use pyrorust_tl::{functions, types};
 
@@ -21,8 +19,7 @@ pub struct MessageViewMetrics {
 }
 
 impl Client {
-    /// Approves a post suggested to a channel, published now or at
-    /// `send_date` (pyrofork `approve_suggested_post`).
+    /// Approves a post suggested to a channel, published now or at `send_date`.
     pub async fn approve_suggested_post(
         &self,
         chat: impl Into<PeerRef>,
@@ -40,8 +37,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Declines a post suggested to a channel, with a comment (pyrofork
-    /// `decline_suggested_post`).
+    /// Declines a post suggested to a channel, with a comment.
     pub async fn decline_suggested_post(
         &self,
         chat: impl Into<PeerRef>,
@@ -59,9 +55,8 @@ impl Client {
         Ok(true)
     }
 
-    /// Tells Telegram how a message was seen (pyrofork
-    /// `send_message_view_metrics`), as one view with a random non-zero id.
-    /// Metrics out of range are `InvalidArgument`.
+    /// Tells Telegram how a message was seen, as one view with a random non-zero id. Metrics out of
+    /// range are `InvalidArgument`.
     pub async fn send_message_view_metrics(
         &self,
         chat: impl Into<PeerRef>,

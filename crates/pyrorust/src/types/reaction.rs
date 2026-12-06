@@ -1,6 +1,4 @@
-//! Reactions to messages (pyrofork `types/messages_and_media/reaction.py`,
-//! `message_reactions.py`, `message_reactor.py` and
-//! `enums/reaction_type.py`).
+//! Reactions to messages.
 
 use std::collections::HashMap;
 
@@ -8,7 +6,7 @@ use pyrorust_tl::{enums, types};
 
 use crate::types::{Chat, User};
 
-/// The kind of a reaction (pyrofork `enums.ReactionType`).
+/// The kind of a reaction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ReactionType {
@@ -20,8 +18,7 @@ pub enum ReactionType {
     Paid,
 }
 
-/// A reaction, with how many reacted so when it is counted (pyrofork
-/// `Reaction`).
+/// A reaction, with how many reacted so when it is counted.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Reaction {
     /// Its kind.
@@ -38,7 +35,7 @@ pub struct Reaction {
 }
 
 impl Reaction {
-    /// pyrofork `Reaction._parse`: `None` for no reaction.
+    /// `None` for no reaction.
     pub fn from_raw(reaction: &enums::Reaction) -> Option<Reaction> {
         let (kind, emoji, custom_emoji_id) = match reaction {
             enums::Reaction::ReactionEmoji(r) => {
@@ -59,8 +56,7 @@ impl Reaction {
         })
     }
 
-    /// pyrofork `Reaction._parse_count`: the reaction with its count
-    /// (`None` for no reaction, where pyrofork fails).
+    /// The reaction with its count.
     pub fn from_count(count: &enums::ReactionCount) -> Option<Reaction> {
         let enums::ReactionCount::ReactionCount(c) = count;
         Reaction::from_raw(&c.reaction).map(|r| Reaction {
@@ -71,8 +67,7 @@ impl Reaction {
     }
 }
 
-/// One of the top senders of paid reactions to a message (pyrofork
-/// `MessageReactor`).
+/// One of the top senders of paid reactions to a message.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MessageReactor {
     /// How many stars it sent.
@@ -90,7 +85,7 @@ pub struct MessageReactor {
 }
 
 impl MessageReactor {
-    /// pyrofork `MessageReactor._parse`.
+    /// Parses a raw `MessageReactor`.
     pub fn from_raw(
         reactor: &enums::MessageReactor,
         users: &HashMap<i64, enums::User>,
@@ -120,7 +115,7 @@ impl MessageReactor {
     }
 }
 
-/// The reactions to a message (pyrofork `MessageReactions`).
+/// The reactions to a message.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MessageReactions {
     /// The reactions, with their counts.
@@ -130,7 +125,7 @@ pub struct MessageReactions {
 }
 
 impl MessageReactions {
-    /// pyrofork `MessageReactions._parse`.
+    /// Parses a raw `MessageReactions`.
     pub fn from_raw(
         reactions: &enums::MessageReactions,
         users: &HashMap<i64, enums::User>,
@@ -149,8 +144,7 @@ impl MessageReactions {
     }
 }
 
-/// A reaction to send (pyrofork's `emoji` of `send_reaction`: a str or an
-/// int).
+/// A reaction to send.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ReactionEmoji {
     /// An emoji.
@@ -187,13 +181,12 @@ impl From<i64> for ReactionEmoji {
     }
 }
 
-/// A date, `None` for 0 (pyrofork `utils.timestamp_to_datetime`).
+/// A date, `None` for 0.
 fn time(date: i32) -> Option<i32> {
     (date != 0).then_some(date)
 }
 
-/// A user changed its reactions to a message (pyrofork
-/// `MessageReactionUpdated`, of updateBotMessageReaction).
+/// A user changed its reactions to a message (of updateBotMessageReaction).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MessageReactionUpdated {
     /// The message's id.
@@ -206,19 +199,15 @@ pub struct MessageReactionUpdated {
     pub date: Option<i32>,
     /// The chat of the message.
     pub chat: Chat,
-    /// The reactions before (pyrorust leaves out empty reactions, which
-    /// pyrofork keeps as `None`, D143).
+    /// The reactions before.
     pub old_reaction: Vec<Reaction>,
     /// The reactions now.
     pub new_reaction: Vec<Reaction>,
 }
 
 impl MessageReactionUpdated {
-    /// pyrofork `MessageReactionUpdated._parse`: `None` when the chat of the
-    /// message or the acting chat didn't come along (pyrofork's parser
-    /// fails and its dispatcher drops the update); a user who didn't come
-    /// along has only its id. Each chat is read by its kind (pyrofork reads
-    /// them all as channels, D143).
+    /// `None` when the chat of the message or the acting chat didn't come along; a user who didn't
+    /// come along has only its id. Each chat is read by its kind.
     pub fn from_raw(
         update: &types::UpdateBotMessageReaction,
         users: &HashMap<i64, enums::User>,
@@ -258,8 +247,7 @@ impl MessageReactionUpdated {
     }
 }
 
-/// The anonymous reactions to a message changed (pyrofork
-/// `MessageReactionCountUpdated`, of updateBotMessageReactions).
+/// The anonymous reactions to a message changed (of updateBotMessageReactions).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MessageReactionCountUpdated {
     /// The chat of the message.
@@ -273,10 +261,8 @@ pub struct MessageReactionCountUpdated {
 }
 
 impl MessageReactionCountUpdated {
-    /// pyrofork `MessageReactionCountUpdated._parse`: `None` when the chat
-    /// didn't come along or a counted reaction is empty (pyrofork's parser
-    /// fails and its dispatcher drops the update). The chat is read by its
-    /// kind (pyrofork reads it as a basic group, D143).
+    /// `None` when the chat didn't come along or a counted reaction is empty. The chat is read by
+    /// its kind.
     pub fn from_raw(
         update: &types::UpdateBotMessageReactions,
         users: &HashMap<i64, enums::User>,

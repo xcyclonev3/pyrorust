@@ -1,5 +1,4 @@
-//! Keyboard helpers (pyrofork `pyrogram.helpers`, from pyromod, D175):
-//! `ikb`, `btn`, `bki`, `ntb`, `kb`, `kbtn`, `force_reply` and
+//! Keyboard helpers (from pyromod): `ikb`, `btn`, `bki`, `ntb`, `kb`, `kbtn`, `force_reply` and
 //! `array_chunk`.
 
 use crate::types::{
@@ -7,8 +6,7 @@ use crate::types::{
     ReplyKeyboardMarkup, ReplyMarkup,
 };
 
-/// What a button made by [`btn`] does (pyrofork's `type`, the name of an
-/// `InlineKeyboardButton` argument).
+/// What a button made by [`btn`] does (the name of an `InlineKeyboardButton` argument).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum ButtonType {
     /// `callback_data` (the default).
@@ -32,9 +30,8 @@ pub enum ButtonType {
     CopyText,
 }
 
-/// A button as pyrofork's helpers write it: its text, value and type
-/// (pyrofork's `"text"`, `("text", "value")` or `("text", "value",
-/// "type")`; `ntb`'s `[text, value]` or `[text, value, type]`).
+/// A button as the helpers write it: its text, value and type (`ntb`'s `[text, value]` or `[text,
+/// value, type]`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ButtonSpec {
     /// Its text.
@@ -46,8 +43,7 @@ pub struct ButtonSpec {
 }
 
 impl From<&str> for ButtonSpec {
-    /// A callback button whose data is its text (pyrofork's `btn(button,
-    /// button)` of a string).
+    /// A callback button whose data is its text.
     fn from(text: &str) -> ButtonSpec {
         ButtonSpec {
             text: text.to_string(),
@@ -87,8 +83,7 @@ impl From<(&str, &str, ButtonType)> for ButtonSpec {
     }
 }
 
-/// An inline keyboard button (pyrofork `btn(text, value, type)`). A user
-/// id that isn't a number is 0.
+/// An inline keyboard button. A user id that isn't a number is 0.
 pub fn btn(text: &str, value: &str, kind: ButtonType) -> InlineKeyboardButton {
     let value = value.to_string();
     let action = match kind {
@@ -113,7 +108,7 @@ pub fn btn(text: &str, value: &str, kind: ButtonType) -> InlineKeyboardButton {
     InlineKeyboardButton::new(text, action)
 }
 
-/// An inline keyboard from rows of buttons (pyrofork `ikb`).
+/// An inline keyboard from rows of buttons.
 pub fn ikb<R, B>(rows: impl IntoIterator<Item = R>) -> InlineKeyboardMarkup
 where
     R: IntoIterator<Item = B>,
@@ -135,10 +130,9 @@ where
     }
 }
 
-/// A button as [`btn`] takes it (pyrofork `ntb`): the first of its callback
-/// data, URL, switch inline query, switch inline query for the current chat
-/// and game that it has; a button with none of them is a game button
-/// without a value, as pyrofork's.
+/// A button as [`btn`] takes it: the first of its callback data, URL, switch inline query, switch
+/// inline query for the current chat and game that it has; a button with none of them is a game
+/// button without a value.
 pub fn ntb(button: &InlineKeyboardButton) -> ButtonSpec {
     let (value, kind) = match &button.action {
         InlineButtonAction::Callback { data, .. } if !data.is_empty() => (
@@ -161,7 +155,7 @@ pub fn ntb(button: &InlineKeyboardButton) -> ButtonSpec {
     }
 }
 
-/// The rows of an inline keyboard as [`ikb`] takes them (pyrofork `bki`).
+/// The rows of an inline keyboard as [`ikb`] takes them.
 pub fn bki(keyboard: &InlineKeyboardMarkup) -> Vec<Vec<ButtonSpec>> {
     keyboard
         .inline_keyboard
@@ -170,8 +164,7 @@ pub fn bki(keyboard: &InlineKeyboardMarkup) -> Vec<Vec<ButtonSpec>> {
         .collect()
 }
 
-/// A reply keyboard from rows of buttons (pyrofork `kb`); `options` gives
-/// the other fields.
+/// A reply keyboard from rows of buttons; `options` gives the other fields.
 pub fn kb<R, B>(rows: impl IntoIterator<Item = R>, options: ReplyKeyboardMarkup) -> ReplyMarkup
 where
     R: IntoIterator<Item = B>,
@@ -186,14 +179,12 @@ where
     })
 }
 
-/// A reply keyboard button with this text (pyrofork `kbtn`, its
-/// `KeyboardButton`).
+/// A reply keyboard button with this text (its `KeyboardButton`).
 pub fn kbtn(text: &str) -> KeyboardButton {
     KeyboardButton::from(text)
 }
 
-/// A forced reply (pyrofork `force_reply`; pyrofork's default is
-/// `selective=True`).
+/// A forced reply.
 pub fn force_reply(selective: bool) -> ReplyMarkup {
     ReplyMarkup::ForceReply {
         selective,
@@ -201,8 +192,7 @@ pub fn force_reply(selective: bool) -> ReplyMarkup {
     }
 }
 
-/// `input` in chunks of `size` (pyrofork `array_chunk`; a size of 0 is no
-/// chunk, where pyrofork's range raises).
+/// `input` in chunks of `size`.
 pub fn array_chunk<T: Clone>(input: &[T], size: usize) -> Vec<Vec<T>> {
     if size == 0 {
         return Vec::new();

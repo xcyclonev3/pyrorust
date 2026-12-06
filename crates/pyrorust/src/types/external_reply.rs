@@ -1,5 +1,4 @@
-//! A reply to a message of another chat (pyrofork `ExternalReplyInfo`,
-//! D160).
+//! A reply to a message of another chat.
 
 use std::collections::HashMap;
 
@@ -13,8 +12,7 @@ use crate::types::{
 };
 use crate::utils::raw_peer_id;
 
-/// The message a message replies to when it is in another chat, or is a
-/// forward (pyrofork `ExternalReplyInfo`).
+/// The message a message replies to when it is in another chat, or is a forward.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct ExternalReplyInfo {
     /// Where the replied message comes from.
@@ -37,7 +35,7 @@ pub struct ExternalReplyInfo {
     pub photo: Option<Photo>,
     /// Its sticker.
     pub sticker: Option<Sticker>,
-    /// Its story (only the story that came with it, D160).
+    /// Its story (only the story that came with it).
     pub story: Option<Box<Story>>,
     /// Its video.
     pub video: Option<Video>,
@@ -68,8 +66,7 @@ pub struct ExternalReplyInfo {
 }
 
 impl ExternalReplyInfo {
-    /// pyrofork `ExternalReplyInfo._parse`: none without the header of the
-    /// replied message.
+    /// None without the header of the replied message.
     pub fn from_header(
         header: &types::MessageReplyHeader,
         users: &HashMap<i64, enums::User>,
@@ -79,7 +76,7 @@ impl ExternalReplyInfo {
         let origin = header.reply_from.as_ref()?;
         let mut info = ExternalReplyInfo {
             origin: MessageOrigin::from_raw(origin, users, chats),
-            // pyrofork: the chat of that raw id, of any peer kind.
+            // The chat of that raw id, of any peer kind.
             chat: header
                 .reply_to_peer_id
                 .as_ref()
@@ -92,14 +89,14 @@ impl ExternalReplyInfo {
             return Some(info);
         };
         let kind = match media {
-            // pyrofork has no link previews, to-do lists or widgets here.
+            // No link previews, to-do lists or widgets here.
             M::MessageMediaWebPage(_) | M::MessageMediaToDo(_) | M::MessageMediaWidget(_) => None,
             other => media_type(other).0,
         };
         info.media = kind;
         info.has_media_spoiler = media_spoiler(media, kind);
         if let M::MessageMediaStory(s) = media {
-            // pyrofork parses the media as a story item and fails (D160).
+            // The media would be a story item, which has none.
             info.story = match &s.story {
                 Some(enums::StoryItem::StoryItem(item)) => Some(Box::new(Story::from_item(item))),
                 _ => None,

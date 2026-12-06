@@ -1,4 +1,4 @@
-//! Group calls (pyrofork `methods/phone`).
+//! Group calls.
 
 use std::collections::HashMap;
 
@@ -9,10 +9,8 @@ use crate::types::GroupCallMember;
 use crate::{Client, ClientError, PeerRef};
 
 impl Client {
-    /// The members of a group's active call, `limit` of them (0: all;
-    /// pyrofork `get_call_members`), in pages of up to 20. Something not
-    /// a group or channel, or a chat without an active call, is
-    /// `InvalidArgument` with pyrofork's message.
+    /// The members of a group's active call, `limit` of them, in pages of up to 20. Something not a
+    /// group or channel, or a chat without an active call, is `InvalidArgument`.
     pub async fn get_call_members(
         &self,
         chat: impl Into<PeerRef>,

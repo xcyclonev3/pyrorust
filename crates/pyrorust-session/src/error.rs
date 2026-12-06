@@ -39,7 +39,7 @@ pub enum InvocationError {
 }
 
 impl InvocationError {
-    /// Whether retrying may help (pyrofork retries OSError, 500 and 503).
+    /// Whether retrying may help.
     pub fn is_retryable(&self) -> bool {
         match self {
             InvocationError::Timeout
@@ -63,7 +63,7 @@ impl InvocationError {
     }
 }
 
-/// pyrofork's `BadMsgNotification.descriptions`.
+/// The description of a `bad_msg_notification` error code.
 pub fn bad_msg_description(code: i32) -> &'static str {
     match code {
         16 => "The msg_id is too low, the client time has to be synchronized.",

@@ -1,7 +1,7 @@
 //! edit_message_reply_markup, edit_message_live_location,
 //! stop_message_live_location and their inline message variants, compared
 //! byte for byte with every request pyrofork makes and with what it gives
-//! or raises (tests/vectors/gen_message_edit_vectors.py). The fake server
+//! or raises. The fake server
 //! gives pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -82,7 +82,7 @@ async fn requests_match_pyrofork() {
     let serve = responder(move |r: &ReceivedRequest| {
         let id = r.constructor_id();
         if id == READ {
-            // The business connection's data center (D60's routing, which
+            // The business connection's data center (a routing
             // pyrofork doesn't do): the client's own.
             let connection = types::BotBusinessConnection {
                 disabled: false,

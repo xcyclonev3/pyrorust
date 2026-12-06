@@ -1,6 +1,5 @@
-//! Where download_media writes: pyrofork's paths for 462 combinations of
-//! file name argument, file type, media file name and MIME type
-//! (tests/vectors/gen_download_paths.py), plus the deviations of D53.
+//! Where download_media writes: pyrofork's paths for 462 combinations of file name argument, file
+//! type, media file name and MIME type, plus where pyrorust differs.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -54,7 +53,7 @@ fn document(name: Option<&str>, date: Option<i32>) -> MediaFile {
 fn backslashes_stay_in_the_directory() {
     // pyrofork keeps the backslashes of a name, then turns them into slashes:
     // "..\\..\\x" would leave the download directory. Here they separate
-    // components before the name is cleaned (D53).
+    // components before the name is cleaned.
     for (name, want) in [
         ("..\\..\\evil.sh", "dir/evil.sh"),
         ("a\\b.txt", "dir/b.txt"),

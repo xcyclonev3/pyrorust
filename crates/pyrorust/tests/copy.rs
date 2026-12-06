@@ -1,7 +1,7 @@
 //! Copying messages (pyrofork `copy_message` / `Message.copy`): the send
 //! requests of copied texts and their link previews, media, contacts,
 //! locations, venues, dice, polls, games, stories and keyboards, compared
-//! byte for byte with pyrofork's (tests/vectors/gen_copy_vectors.py).
+//! byte for byte with pyrofork's.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -88,7 +88,7 @@ fn sends(server: &FakeServer) -> Vec<ReceivedRequest> {
 }
 
 /// pyrofork sends an empty `quote_text` when there is no quote; pyrorust
-/// leaves it out (D50).
+/// leaves it out.
 fn without_empty_quote(reply_to: &mut Option<enums::InputReplyTo>) {
     if let Some(enums::InputReplyTo::InputReplyToMessage(r)) = reply_to {
         if r.quote_text.as_deref() == Some("") {
@@ -97,7 +97,7 @@ fn without_empty_quote(reply_to: &mut Option<enums::InputReplyTo>) {
     }
 }
 
-/// The request with its random ids 0, and D47 / D50 applied to pyrofork's.
+/// The request with its random ids 0, and pyrorust's differences applied to pyrofork's.
 fn normalized(body: &[u8], pyrofork: bool) -> Vec<u8> {
     let body = &if pyrofork {
         common::input_users(body)

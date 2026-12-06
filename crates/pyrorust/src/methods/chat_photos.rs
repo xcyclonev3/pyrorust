@@ -1,6 +1,4 @@
-//! Profile photos of chats and users (pyrofork
-//! `methods/users/get_chat_photos.py`, `get_chat_photos_count.py` and
-//! `set_profile_photo.py`).
+//! Profile photos of chats and users.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -10,8 +8,7 @@ use crate::types::{Animation, Photo};
 use crate::utils::input_user;
 use crate::{Client, ClientError, PeerRef};
 
-/// A profile photo, or the video of one (what pyrofork's
-/// `get_chat_photos` yields).
+/// A profile photo, or the video of one.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ChatPhotoMedia {
     /// A photo.
@@ -20,7 +17,7 @@ pub enum ChatPhotoMedia {
     Animation(Animation),
 }
 
-/// What [`Client::set_profile_photo`] sets (pyrofork's keyword arguments).
+/// What [`Client::set_profile_photo`] sets.
 #[derive(Debug, Clone, Default)]
 pub struct SetProfilePhotoOptions {
     /// A photo to upload.
@@ -33,7 +30,7 @@ pub struct SetProfilePhotoOptions {
     pub video: Option<UploadSource>,
 }
 
-/// The photo and its video, as pyrofork lists them.
+/// The photo and its video.
 fn with_animation(photo: &enums::Photo) -> Vec<ChatPhotoMedia> {
     let mut out: Vec<ChatPhotoMedia> = Photo::from_raw(photo, None)
         .map(ChatPhotoMedia::Photo)
@@ -44,15 +41,12 @@ fn with_animation(photo: &enums::Photo) -> Vec<ChatPhotoMedia> {
 }
 
 impl Client {
-    /// The profile photos of a chat or user, newest first (pyrofork
-    /// `get_chat_photos`), with each photo's video after it.
+    /// The profile photos of a chat or user, newest first, with each photo's video after it.
     ///
-    /// A channel or supergroup: its current photo, then (users only) the
-    /// photos of its "new photo" service messages, `limit` of them; the
-    /// current photo is left out when it is the first of those. As
-    /// pyrofork's, `limit` 0 gives one item there. A user: pages of up to 100 photos, until
-    /// `limit` items (0: all). Something else is `InvalidArgument`
-    /// (pyrofork sends its InputPeer).
+    /// A channel or supergroup: its current photo, then (users only) the photos of its "new photo"
+    /// service messages, `limit` of them; the current photo is left out when it is the first of
+    /// those. `limit` 0 gives one item there. A user: pages of up to 100 photos,
+    /// until `limit` items (0: all). Something else is `InvalidArgument`.
     pub async fn get_chat_photos(
         &self,
         chat: impl Into<PeerRef>,
@@ -141,7 +135,7 @@ impl Client {
             if photos.is_empty() {
                 return Ok(out);
             }
-            // pyrofork moves on by the items it read, videos included.
+            // Moves on by the items read, videos included.
             offset += i32::try_from(photos.len()).unwrap_or(i32::MAX);
             for photo in photos {
                 out.push(photo);
@@ -152,10 +146,8 @@ impl Client {
         }
     }
 
-    /// How many profile photos a chat or user has (pyrofork
-    /// `get_chat_photos_count`): a channel's "new photo" service messages,
-    /// or a user's photos. Something else is `InvalidArgument` (pyrofork
-    /// sends its InputPeer).
+    /// How many profile photos a chat or user has: a channel's "new photo" service messages, or a
+    /// user's photos. Something else is `InvalidArgument`.
     pub async fn get_chat_photos_count(
         &self,
         chat: impl Into<PeerRef>,
@@ -192,8 +184,8 @@ impl Client {
         })
     }
 
-    /// Sets the user's profile photo: an uploaded photo or video, or a
-    /// custom emoji on a background (pyrofork `set_profile_photo`).
+    /// Sets the user's profile photo: an uploaded photo or video, or a custom emoji on a
+    /// background.
     pub async fn set_profile_photo(&self, o: SetProfilePhotoOptions) -> Result<bool, ClientError> {
         let video_emoji_markup = o.emoji.filter(|e| *e != 0).map(|emoji_id| {
             types::VideoSizeEmojiMarkup {

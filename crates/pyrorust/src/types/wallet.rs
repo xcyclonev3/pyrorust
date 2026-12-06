@@ -1,6 +1,4 @@
-//! The TON wallet, TON Connect and on-ramp payments (pyrofork
-//! `types/wallet`): every type as pyrofork's `_parse` reads it; dates are
-//! unix times, `None` for 0 as pyrofork's `timestamp_to_datetime`.
+//! The TON wallet, TON Connect and on-ramp payments. Dates are unix times, `None` for 0.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -18,8 +16,7 @@ fn text(s: &str) -> Option<String> {
     (!s.is_empty()).then(|| s.to_string())
 }
 
-/// A file on the web (pyrofork `WebDocument`): its size and, from its
-/// attributes, its dimensions and name.
+/// A file on the web: its size and, from its attributes, its dimensions and name.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct WebDocument {
     /// Its address.
@@ -39,7 +36,7 @@ pub struct WebDocument {
 }
 
 impl WebDocument {
-    /// pyrofork `WebDocument._parse`: the last size and name attributes win.
+    /// The last size and name attributes win.
     pub fn from_raw(document: &enums::WebDocument) -> WebDocument {
         let (url, size, mime_type, access_hash, attributes) = match document {
             enums::WebDocument::WebDocument(d) => (
@@ -78,7 +75,7 @@ impl WebDocument {
     }
 }
 
-/// A trait of an NFT (pyrofork `TonNftAttribute`).
+/// A trait of an NFT.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonNftAttribute {
     /// The trait.
@@ -87,7 +84,7 @@ pub struct TonNftAttribute {
     pub value: String,
 }
 
-/// An NFT on TON (pyrofork `TonNft`).
+/// An NFT on TON.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonNft {
     /// Its address.
@@ -112,12 +109,12 @@ pub struct TonNft {
     pub sticker: Option<WebDocument>,
     /// Its traits; `None` without any.
     pub attributes: Option<Vec<TonNftAttribute>>,
-    /// Its extra data, the JSON text as given (pyrofork parses it, D138).
+    /// Its extra data, the JSON text as given.
     pub extra: Option<String>,
 }
 
 impl TonNft {
-    /// pyrofork `TonNft._parse`.
+    /// Parses a raw `NftItem`.
     pub fn from_raw(nft: &enums::wallet::NftItem) -> TonNft {
         let enums::wallet::NftItem::NftItem(n) = nft;
         let doc = |d: &Option<enums::WebDocument>| d.as_ref().map(WebDocument::from_raw);
@@ -150,7 +147,7 @@ impl TonNft {
     }
 }
 
-/// An NFT placed on a wallet card (pyrofork `TonWalletCardSticker`).
+/// An NFT placed on a wallet card.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TonWalletCardSticker {
     /// Where it is.
@@ -159,7 +156,7 @@ pub struct TonWalletCardSticker {
     pub nft: TonNft,
 }
 
-/// The card of a user's TON wallet (pyrofork `TonWalletCard`).
+/// The card of a user's TON wallet.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct TonWalletCard {
     /// The wallet's address.
@@ -173,7 +170,7 @@ pub struct TonWalletCard {
 }
 
 impl TonWalletCard {
-    /// pyrofork `TonWalletCard._parse`.
+    /// Parses a raw `Card`.
     pub fn from_raw(card: &enums::wallet::Card) -> TonWalletCard {
         let enums::wallet::Card::Card(c) = card;
         TonWalletCard {
@@ -198,7 +195,7 @@ impl TonWalletCard {
     }
 }
 
-/// The account's TON wallet (pyrofork `TonWalletState`).
+/// The account's TON wallet.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonWalletState {
     /// There is no wallet yet, and one is being created.
@@ -218,7 +215,7 @@ pub struct TonWalletState {
 }
 
 impl TonWalletState {
-    /// pyrofork `TonWalletState._parse`.
+    /// Parses a raw `WalletState`.
     pub fn from_raw(state: &enums::WalletState) -> TonWalletState {
         match state {
             enums::WalletState::WalletStateEmpty(s) => TonWalletState {
@@ -238,7 +235,7 @@ impl TonWalletState {
     }
 }
 
-/// What a wallet transaction did (pyrofork `enums.TonWalletTransactionType`).
+/// What a wallet transaction did.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub enum TonWalletTransactionType {
     /// Toncoins sent or received.
@@ -252,7 +249,7 @@ pub enum TonWalletTransactionType {
     KeyChange,
 }
 
-/// A transaction of the TON wallet (pyrofork `TonWalletTransaction`).
+/// A transaction of the TON wallet.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonWalletTransaction {
     /// Its id.
@@ -290,7 +287,7 @@ pub struct TonWalletTransaction {
 }
 
 impl TonWalletTransaction {
-    /// pyrofork `TonWalletTransaction._parse`, the users of the answer by id.
+    /// The users of the answer by id.
     pub fn from_raw(
         transaction: &enums::WalletTransaction,
         users: &HashMap<i64, &enums::User>,
@@ -343,8 +340,7 @@ impl TonWalletTransaction {
     }
 }
 
-/// The gasless transfers the wallet can make (pyrofork
-/// `TonWalletGaslessTransfersInfo`).
+/// The gasless transfers the wallet can make.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonWalletGaslessTransfersInfo {
     /// Gasless transfers can be made.
@@ -360,7 +356,7 @@ pub struct TonWalletGaslessTransfersInfo {
 }
 
 impl TonWalletGaslessTransfersInfo {
-    /// pyrofork `TonWalletGaslessTransfersInfo._parse`.
+    /// Parses a raw `UpdateWalletGaslessInfo`.
     pub fn from_raw(info: &types::UpdateWalletGaslessInfo) -> TonWalletGaslessTransfersInfo {
         TonWalletGaslessTransfersInfo {
             is_available: info.available,
@@ -376,8 +372,7 @@ impl TonWalletGaslessTransfersInfo {
     }
 }
 
-/// Whether the wallet bot holds a balance for the account (pyrofork
-/// `WalletBotBalance`).
+/// Whether the wallet bot holds a balance for the account.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct WalletBotBalance {
     /// It does.
@@ -387,7 +382,7 @@ pub struct WalletBotBalance {
 }
 
 impl WalletBotBalance {
-    /// pyrofork `WalletBotBalance._parse`.
+    /// Parses a raw `ExistingBalance`.
     pub fn from_raw(balance: &enums::wallet::ExistingBalance) -> WalletBotBalance {
         let enums::wallet::ExistingBalance::ExistingBalance(b) = balance;
         WalletBotBalance {
@@ -397,7 +392,7 @@ impl WalletBotBalance {
     }
 }
 
-/// The TON wallet of a user (pyrofork `UserTonWalletAddress`).
+/// The TON wallet of a user.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct UserTonWalletAddress {
     /// The wallet's address.
@@ -409,8 +404,7 @@ pub struct UserTonWalletAddress {
 }
 
 impl UserTonWalletAddress {
-    /// pyrofork `UserTonWalletAddress._parse`: the user of the address, else
-    /// `user_id`, from the users of the answer.
+    /// The user of the address, else `user_id`, from the users of the answer.
     pub fn from_raw(
         address: &enums::WalletUserAddress,
         users: &HashMap<i64, &enums::User>,
@@ -429,7 +423,7 @@ impl UserTonWalletAddress {
     }
 }
 
-/// A transfer sent from the wallet (pyrofork `TonWalletTransferResult`).
+/// A transfer sent from the wallet.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonWalletTransferResult {
     /// The hash of its message.
@@ -441,7 +435,7 @@ pub struct TonWalletTransferResult {
 }
 
 impl TonWalletTransferResult {
-    /// pyrofork `TonWalletTransferResult._parse`.
+    /// Parses a raw `UpdateSentWalletTransaction`.
     pub fn from_raw(
         update: &types::UpdateSentWalletTransaction,
         users: &HashMap<i64, &enums::User>,
@@ -457,8 +451,7 @@ impl TonWalletTransferResult {
     }
 }
 
-/// A proof that the account owns a wallet (pyrofork
-/// `TonWalletOwnershipProof`).
+/// A proof that the account owns a wallet.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonWalletOwnershipProof {
     /// The wallet's public key: 32 bytes.
@@ -470,8 +463,7 @@ pub struct TonWalletOwnershipProof {
 }
 
 impl TonWalletOwnershipProof {
-    /// pyrofork `TonWalletOwnershipProof.write`: `InvalidArgument` for a
-    /// key that isn't 32 bytes or a signature that isn't 64.
+    /// `InvalidArgument` for a key that isn't 32 bytes or a signature that isn't 64.
     pub fn to_raw(&self) -> Result<enums::WalletOwnershipProof, ClientError> {
         if self.public_key.len() != 32 {
             return Err(ClientError::InvalidArgument(
@@ -491,8 +483,7 @@ impl TonWalletOwnershipProof {
     }
 }
 
-/// What to sign to prove a wallet is the account's (pyrofork
-/// `TonWalletOwnershipProofChallenge`).
+/// What to sign to prove a wallet is the account's.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonWalletOwnershipProofChallenge {
     /// The payload to sign.
@@ -504,7 +495,7 @@ pub struct TonWalletOwnershipProofChallenge {
 }
 
 impl TonWalletOwnershipProofChallenge {
-    /// pyrofork `TonWalletOwnershipProofChallenge._parse`.
+    /// Parses a raw `ProofChallenge`.
     pub fn from_raw(challenge: &enums::wallet::ProofChallenge) -> TonWalletOwnershipProofChallenge {
         let enums::wallet::ProofChallenge::ProofChallenge(c) = challenge;
         TonWalletOwnershipProofChallenge {
@@ -515,8 +506,7 @@ impl TonWalletOwnershipProofChallenge {
     }
 }
 
-/// A data center holding a part of the wallet's backup (pyrofork
-/// `TonWalletBackupHolderDc`).
+/// A data center holding a part of the wallet's backup.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonWalletBackupHolderDc {
     /// The data center.
@@ -526,7 +516,7 @@ pub struct TonWalletBackupHolderDc {
 }
 
 impl TonWalletBackupHolderDc {
-    /// pyrofork `TonWalletBackupHolderDc._parse`.
+    /// Parses a raw `HolderDc`.
     pub fn from_raw(holder: &enums::wallet::HolderDc) -> TonWalletBackupHolderDc {
         let enums::wallet::HolderDc::HolderDc(h) = holder;
         TonWalletBackupHolderDc {
@@ -536,9 +526,8 @@ impl TonWalletBackupHolderDc {
     }
 }
 
-/// Where the parts of the wallet's secret phrase are (pyrofork
-/// `TonWalletSecretPhraseParts`). Its `Debug` hides the token, as
-/// pyrofork's `MASKED_ATTRIBUTES`.
+/// Where the parts of the wallet's secret phrase are. Its `Debug` hides the token's
+/// `MASKED_ATTRIBUTES`.
 #[derive(Clone, Default, PartialEq, Eq)]
 pub struct TonWalletSecretPhraseParts {
     /// The token to fetch them with.
@@ -557,7 +546,7 @@ impl fmt::Debug for TonWalletSecretPhraseParts {
 }
 
 impl TonWalletSecretPhraseParts {
-    /// pyrofork `TonWalletSecretPhraseParts._parse`.
+    /// Parses a raw `SecretPhraseParts`.
     pub fn from_raw(parts: &enums::wallet::SecretPhraseParts) -> TonWalletSecretPhraseParts {
         let enums::wallet::SecretPhraseParts::SecretPhraseParts(p) = parts;
         TonWalletSecretPhraseParts {
@@ -567,7 +556,7 @@ impl TonWalletSecretPhraseParts {
     }
 }
 
-/// A transfer of toncoins in a service message (pyrofork `TonWalletTransfer`).
+/// A transfer of toncoins in a service message.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonWalletTransfer {
     /// Its amount in nanotoncoins.
@@ -583,7 +572,7 @@ pub struct TonWalletTransfer {
 }
 
 impl TonWalletTransfer {
-    /// pyrofork `TonWalletTransfer._parse`.
+    /// Parses a raw `MessageActionGramTransfer`.
     pub fn from_raw(action: &types::MessageActionGramTransfer) -> TonWalletTransfer {
         TonWalletTransfer {
             amount: action.amount,
@@ -595,7 +584,7 @@ impl TonWalletTransfer {
     }
 }
 
-/// The URL of the TON Center streaming API (pyrofork `TonCenterStreamingApiUrl`).
+/// The URL of the TON Center streaming API.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonCenterStreamingApiUrl {
     /// The URL.
@@ -605,7 +594,7 @@ pub struct TonCenterStreamingApiUrl {
 }
 
 impl TonCenterStreamingApiUrl {
-    /// pyrofork `TonCenterStreamingApiUrl._parse`.
+    /// Parses a raw `StreamingUrl`.
     pub fn from_raw(url: &enums::toncenter::StreamingUrl) -> TonCenterStreamingApiUrl {
         let enums::toncenter::StreamingUrl::StreamingUrl(u) = url;
         TonCenterStreamingApiUrl {
@@ -615,7 +604,7 @@ impl TonCenterStreamingApiUrl {
     }
 }
 
-/// The state of a TON Connect session (pyrofork `enums.TonConnectSessionState`).
+/// The state of a TON Connect session.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub enum TonConnectSessionState {
     /// It waits to be connected.
@@ -629,7 +618,7 @@ pub enum TonConnectSessionState {
     Closed,
 }
 
-/// The manifest of a TON Connect app (pyrofork `TonConnectManifest`).
+/// The manifest of a TON Connect app.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonConnectManifest {
     /// The app's address.
@@ -641,7 +630,7 @@ pub struct TonConnectManifest {
 }
 
 impl TonConnectManifest {
-    /// pyrofork `TonConnectManifest._parse`.
+    /// Parses a raw `TonConnectManifest`.
     pub fn from_raw(manifest: &enums::TonConnectManifest) -> TonConnectManifest {
         let enums::TonConnectManifest::TonConnectManifest(m) = manifest;
         TonConnectManifest {
@@ -652,7 +641,7 @@ impl TonConnectManifest {
     }
 }
 
-/// A TON Connect session with an app (pyrofork `TonConnectSession`).
+/// A TON Connect session with an app.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonConnectSession {
     /// Its id.
@@ -674,8 +663,7 @@ pub struct TonConnectSession {
 }
 
 impl TonConnectSession {
-    /// pyrofork `TonConnectSession._parse`: pending, else closing, else
-    /// closed, else ready.
+    /// Pending, else closing, else closed, else ready.
     pub fn from_raw(session: &enums::TonConnectSession) -> TonConnectSession {
         let enums::TonConnectSession::TonConnectSession(s) = session;
         let state = if s.pending {
@@ -700,8 +688,7 @@ impl TonConnectSession {
     }
 }
 
-/// A request of a TON Connect app (pyrofork `TonConnectRequest`): pending,
-/// or of a service message.
+/// A request of a TON Connect app: pending, or of a service message.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonConnectRequest {
     /// Its session.
@@ -725,7 +712,7 @@ pub struct TonConnectRequest {
 }
 
 impl TonConnectRequest {
-    /// pyrofork `TonConnectRequest._parse`.
+    /// Parses a raw `TonConnectRequest`.
     pub fn from_raw(request: &enums::TonConnectRequest) -> TonConnectRequest {
         let enums::TonConnectRequest::TonConnectRequest(r) = request;
         TonConnectRequest {
@@ -739,8 +726,7 @@ impl TonConnectRequest {
         }
     }
 
-    /// pyrofork `TonConnectRequest._parse_action`: the request of a service
-    /// message.
+    /// The request of a service message.
     pub fn from_action(
         action: &types::MessageActionWalletTonConnectRequest,
         message_id: Option<i32>,
@@ -759,7 +745,7 @@ impl TonConnectRequest {
     }
 }
 
-/// The pending requests of a TON Connect session (pyrofork `TonConnectRequests`).
+/// The pending requests of a TON Connect session.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonConnectRequests {
     /// The session.
@@ -769,7 +755,7 @@ pub struct TonConnectRequests {
 }
 
 impl TonConnectRequests {
-    /// pyrofork `TonConnectRequests._parse`.
+    /// Parses a raw `TonConnectPending`.
     pub fn from_raw(pending: &enums::wallet::TonConnectPending) -> TonConnectRequests {
         let enums::wallet::TonConnectPending::TonConnectPending(p) = pending;
         TonConnectRequests {
@@ -779,7 +765,7 @@ impl TonConnectRequests {
     }
 }
 
-/// The challenge of a TON Connect session (pyrofork `TonConnectChallenge`).
+/// The challenge of a TON Connect session.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonConnectChallenge {
     /// The challenge.
@@ -789,7 +775,7 @@ pub struct TonConnectChallenge {
 }
 
 impl TonConnectChallenge {
-    /// pyrofork `TonConnectChallenge._parse`.
+    /// Parses a raw `TonConnectChallenge`.
     pub fn from_raw(challenge: &enums::wallet::TonConnectChallenge) -> TonConnectChallenge {
         let enums::wallet::TonConnectChallenge::TonConnectChallenge(c) = challenge;
         TonConnectChallenge {
@@ -799,15 +785,14 @@ impl TonConnectChallenge {
     }
 }
 
-/// TON Connect sessions about to be closed (pyrofork
-/// `TonConnectPendingDisconnect`).
+/// TON Connect sessions about to be closed.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TonConnectPendingDisconnect {
     /// Their ids.
     pub session_ids: Vec<i64>,
 }
 
-/// A provider of toncoins bought with money (pyrofork `OnRampProvider`).
+/// A provider of toncoins bought with money.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct OnRampProvider {
     /// Its id.
@@ -825,7 +810,7 @@ pub struct OnRampProvider {
 }
 
 impl OnRampProvider {
-    /// pyrofork `OnRampProvider._parse`.
+    /// Parses a raw `OnrampProviderInfo`.
     pub fn from_raw(provider: &enums::OnrampProviderInfo) -> OnRampProvider {
         let enums::OnrampProviderInfo::OnrampProviderInfo(p) = provider;
         OnRampProvider {
@@ -839,7 +824,7 @@ impl OnRampProvider {
     }
 }
 
-/// A way to pay an on-ramp provider (pyrofork `OnRampPaymentMethod`).
+/// A way to pay an on-ramp provider.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct OnRampPaymentMethod {
     /// Its name.
@@ -848,7 +833,7 @@ pub struct OnRampPaymentMethod {
     pub is_available: bool,
 }
 
-/// Whether toncoins can be bought (pyrofork `OnRampPaymentAvailability`).
+/// Whether toncoins can be bought.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct OnRampPaymentAvailability {
     /// The provider can be used.
@@ -864,7 +849,7 @@ pub struct OnRampPaymentAvailability {
 }
 
 impl OnRampPaymentAvailability {
-    /// pyrofork `OnRampPaymentAvailability._parse`.
+    /// Parses a raw `OnrampAvailability`.
     pub fn from_raw(availability: &enums::OnrampAvailability) -> OnRampPaymentAvailability {
         let enums::OnrampAvailability::OnrampAvailability(a) = availability;
         OnRampPaymentAvailability {
@@ -888,7 +873,7 @@ impl OnRampPaymentAvailability {
     }
 }
 
-/// How much can be bought (pyrofork `OnRampPaymentLimits`).
+/// How much can be bought.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct OnRampPaymentLimits {
     /// The way to pay.
@@ -906,7 +891,7 @@ pub struct OnRampPaymentLimits {
 }
 
 impl OnRampPaymentLimits {
-    /// pyrofork `OnRampPaymentLimits._parse`.
+    /// Parses a raw `OnrampLimits`.
     pub fn from_raw(limits: &enums::OnrampLimits) -> OnRampPaymentLimits {
         let enums::OnrampLimits::OnrampLimits(l) = limits;
         OnRampPaymentLimits {
@@ -920,7 +905,7 @@ impl OnRampPaymentLimits {
     }
 }
 
-/// The price of toncoins (pyrofork `OnRampPaymentQuote`).
+/// The price of toncoins.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct OnRampPaymentQuote {
     /// The way to pay.
@@ -948,7 +933,7 @@ pub struct OnRampPaymentQuote {
 }
 
 impl OnRampPaymentQuote {
-    /// pyrofork `OnRampPaymentQuote._parse`.
+    /// Parses a raw `OnrampQuote`.
     pub fn from_raw(quote: &enums::OnrampQuote) -> OnRampPaymentQuote {
         let enums::OnrampQuote::OnrampQuote(q) = quote;
         OnRampPaymentQuote {
@@ -967,7 +952,7 @@ impl OnRampPaymentQuote {
     }
 }
 
-/// A session to buy toncoins (pyrofork `OnRampPaymentSession`).
+/// A session to buy toncoins.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct OnRampPaymentSession {
     /// The provider.
@@ -981,7 +966,7 @@ pub struct OnRampPaymentSession {
 }
 
 impl OnRampPaymentSession {
-    /// pyrofork `OnRampPaymentSession._parse`.
+    /// Parses a raw `OnrampSession`.
     pub fn from_raw(session: &enums::OnrampSession) -> OnRampPaymentSession {
         let enums::OnrampSession::OnrampSession(s) = session;
         OnRampPaymentSession {

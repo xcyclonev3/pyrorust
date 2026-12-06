@@ -1,6 +1,5 @@
 //! get_chat_event_log, compared byte for byte with every request pyrofork
-//! makes and with the events it yields
-//! (tests/vectors/gen_chat_event_vectors.py). The fake server gives
+//! makes and with the events it yields. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -45,7 +44,7 @@ const REQUESTS: [u32; 2] = [
 
 /// pyrofork puts `resolve_peer`'s inputPeerChannel in the InputChannel and
 /// its inputPeerUsers in the admins' InputUsers; pyrorust sends what the
-/// schema wants (D57). Same fields, other constructor ids.
+/// schema wants. Same fields, other constructor ids.
 fn schema_peers(body: &[u8]) -> Vec<u8> {
     if body[..4] != functions::channels::GetAdminLog::CONSTRUCTOR_ID.to_le_bytes() {
         return input_channel(body);

@@ -1,6 +1,6 @@
 //! The Telegram Stars methods, paid reactions, currency rates and boosts,
 //! compared byte for byte with every request pyrofork makes and with what it
-//! gives (tests/vectors/gen_stars_vectors.py). The fake server gives
+//! gives. The fake server gives
 //! pyrofork's answers, in order. The client is a bot, as the generator's.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -47,7 +47,7 @@ fn channel(id: i64, access_hash: i64) -> enums::Chat {
     enums::Chat::Channel(c)
 }
 
-/// pyrofork's inputPeerUser where the schema wants an InputUser (D47), and
+/// pyrofork's inputPeerUser where the schema wants an InputUser, and
 /// the random id of a paid reaction of 0.
 fn normalise(body: &[u8]) -> Vec<u8> {
     const INPUT_PEER_USER: [u8; 4] = 0xdde8_a54c_u32.to_le_bytes();
@@ -231,7 +231,7 @@ async fn requests_match_pyrofork() {
             "paid reaction nothing" => {
                 reactions(client.send_paid_reaction(8, 5, 1, None).await.unwrap())
             }
-            // pyrofork can't send a bool as the PaidReactionPrivacy (D127).
+            // pyrofork can't send a bool as the PaidReactionPrivacy.
             "paid reaction anonymous" | "paid reaction not anonymous" => json!({
                 "error": "AttributeError: 'bool' object has no attribute 'write'"
             }),

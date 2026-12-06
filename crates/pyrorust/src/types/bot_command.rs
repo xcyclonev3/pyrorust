@@ -1,11 +1,10 @@
-//! Bot commands and their scopes (pyrofork `types/bots_and_keyboards/bot_command.py`
-//! and `bot_command_scope*.py`).
+//! Bot commands and their scopes.
 
 use pyrorust_tl::{enums, types};
 
 use crate::PeerRef;
 
-/// A command of a bot (pyrofork `BotCommand`).
+/// A command of a bot.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BotCommand {
     /// The command, without the slash (1-32 characters: a-z, 0-9 and
@@ -27,7 +26,7 @@ impl BotCommand {
         }
     }
 
-    /// pyrofork `BotCommand.write`.
+    /// The raw `BotCommand` to send.
     pub fn to_raw(&self) -> enums::BotCommand {
         types::BotCommand {
             ephemeral: self.is_ephemeral,
@@ -37,7 +36,7 @@ impl BotCommand {
         .into()
     }
 
-    /// pyrofork `BotCommand.read`.
+    /// Parses a raw `BotCommand`.
     pub fn from_raw(command: &enums::BotCommand) -> Self {
         let enums::BotCommand::BotCommand(c) = command;
         BotCommand {
@@ -48,8 +47,7 @@ impl BotCommand {
     }
 }
 
-/// Where the commands of a bot are shown (pyrofork's `BotCommandScope`
-/// classes).
+/// Where the commands of a bot are shown.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum BotCommandScope {
     /// Everywhere no narrower scope applies (`BotCommandScopeDefault`).

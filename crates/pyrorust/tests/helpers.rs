@@ -1,5 +1,5 @@
-//! pyrofork's keyboard helpers and pagination (D175), compared with their
-//! outputs (tests/vectors/gen_helper_vectors.py).
+//! pyrofork's keyboard helpers and pagination, compared with their
+//! outputs.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 

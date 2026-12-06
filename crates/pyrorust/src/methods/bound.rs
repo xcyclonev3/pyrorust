@@ -1,9 +1,4 @@
-//! Bound methods of chats, users, gifts and queries (pyrofork's
-//! `Chat.archive` ... `Chat.unpin_all_messages`, `Chat.full_name`,
-//! `User.archive` / `unarchive` / `block` / `unblock` / `get_common_chats` /
-//! `mention`, `Gift.show` / `hide` / `convert` / `upgrade` / `transfer` /
-//! `wear`, `InlineQuery.answer`, `CallbackQuery.answer` and its
-//! `edit_message_*`; D182): shortcuts that give the client's methods the
+//! Bound methods of chats, users, gifts and queries: shortcuts that give the client's methods the
 //! object's own id.
 
 use crate::methods::bots::{AnswerCallbackOptions, AnswerInlineQueryOptions};
@@ -19,8 +14,7 @@ use crate::types::{
 use crate::{Client, ClientError, InputChatPermissions, PeerRef, SendOptions};
 
 impl Chat {
-    /// The names of a user, or the title (pyrofork `Chat.full_name`): none
-    /// without either.
+    /// The names of a user, or the title: none without either.
     pub fn full_name(&self) -> Option<String> {
         let names: Vec<&str> = [&self.first_name, &self.last_name]
             .into_iter()
@@ -33,22 +27,22 @@ impl Chat {
         self.title.clone().filter(|t| !t.is_empty())
     }
 
-    /// pyrofork `Chat.archive`.
+    /// Moves the chat to the archive.
     pub async fn archive(&self, client: &Client) -> Result<bool, ClientError> {
         client.archive_chats([self.id]).await
     }
 
-    /// pyrofork `Chat.unarchive`.
+    /// Moves the chat out of the archive.
     pub async fn unarchive(&self, client: &Client) -> Result<bool, ClientError> {
         client.unarchive_chats([self.id]).await
     }
 
-    /// pyrofork `Chat.set_title`.
+    /// Changes the title of the chat.
     pub async fn set_title(&self, client: &Client, title: &str) -> Result<bool, ClientError> {
         client.set_chat_title(self.id, title).await
     }
 
-    /// pyrofork `Chat.set_description`.
+    /// Changes the description of the chat.
     pub async fn set_description(
         &self,
         client: &Client,
@@ -57,7 +51,7 @@ impl Chat {
         client.set_chat_description(self.id, description).await
     }
 
-    /// pyrofork `Chat.set_photo`.
+    /// Sets the photo of the chat.
     pub async fn set_photo(
         &self,
         client: &Client,
@@ -66,7 +60,7 @@ impl Chat {
         client.set_chat_photo(self.id, options).await
     }
 
-    /// pyrofork `Chat.ban_member` (`until_date` 0: forever).
+    /// Bans a member (`until_date` 0: forever).
     pub async fn ban_member(
         &self,
         client: &Client,
@@ -79,7 +73,7 @@ impl Chat {
             .await
     }
 
-    /// pyrofork `Chat.unban_member`.
+    /// Lifts a user's ban in the chat.
     pub async fn unban_member(
         &self,
         client: &Client,
@@ -88,7 +82,7 @@ impl Chat {
         client.unban_chat_member(self.id, user).await
     }
 
-    /// pyrofork `Chat.restrict_member` (`until_date` 0: forever).
+    /// Restricts a member (`until_date` 0: forever).
     pub async fn restrict_member(
         &self,
         client: &Client,
@@ -101,7 +95,7 @@ impl Chat {
             .await
     }
 
-    /// pyrofork `Chat.promote_member` (its `title` default `""`: none).
+    /// Promotes a member (`title` `""`: none).
     pub async fn promote_member(
         &self,
         client: &Client,
@@ -114,7 +108,7 @@ impl Chat {
             .await
     }
 
-    /// pyrofork `Chat.join`: by its username, else its id.
+    /// Joins the chat: by its username, else its id.
     pub async fn join(&self, client: &Client) -> Result<Chat, ClientError> {
         match &self.username {
             Some(username) if !username.is_empty() => client.join_chat(username.as_str()).await,
@@ -122,17 +116,17 @@ impl Chat {
         }
     }
 
-    /// pyrofork `Chat.leave`.
+    /// Leaves the chat.
     pub async fn leave(&self, client: &Client) -> Result<(), ClientError> {
         client.leave_chat(self.id, false).await
     }
 
-    /// pyrofork `Chat.export_invite_link`.
+    /// A new primary invite link of the chat.
     pub async fn export_invite_link(&self, client: &Client) -> Result<String, ClientError> {
         client.export_chat_invite_link(self.id).await
     }
 
-    /// pyrofork `Chat.get_member`.
+    /// A member of the chat.
     pub async fn get_member(
         &self,
         client: &Client,
@@ -141,7 +135,7 @@ impl Chat {
         client.get_chat_member(self.id, user).await
     }
 
-    /// pyrofork `Chat.get_members`.
+    /// The members of the chat.
     pub async fn get_members(
         &self,
         client: &Client,
@@ -150,7 +144,7 @@ impl Chat {
         client.get_chat_members(self.id, options).await
     }
 
-    /// pyrofork `Chat.add_members` (its `forward_limit` default 100).
+    /// Adds members (`forward_limit` 100 by default).
     pub async fn add_members<P: Into<PeerRef>>(
         &self,
         client: &Client,
@@ -160,12 +154,12 @@ impl Chat {
         client.add_chat_members(self.id, users, forward_limit).await
     }
 
-    /// pyrofork `Chat.mark_unread`.
+    /// Marks the chat unread.
     pub async fn mark_unread(&self, client: &Client) -> Result<bool, ClientError> {
         client.mark_chat_unread(self.id).await
     }
 
-    /// pyrofork `Chat.set_protected_content`.
+    /// Turns content protection of the chat on or off.
     pub async fn set_protected_content(
         &self,
         client: &Client,
@@ -174,14 +168,13 @@ impl Chat {
         client.set_chat_protected_content(self.id, enabled).await
     }
 
-    /// pyrofork `Chat.unpin_all_messages`.
+    /// Unpins every message of the chat.
     pub async fn unpin_all_messages(&self, client: &Client) -> Result<i32, ClientError> {
         client.unpin_all_chat_messages(self.id, None).await
     }
 }
 
-/// pyrofork `Link.format`: Markdown for its Markdown style, else HTML, the
-/// text escaped as HTML.
+/// Markdown for its Markdown style, else HTML, the text escaped as HTML.
 fn link(url: &str, text: &str, style: ParseMode) -> String {
     let text = text
         .replace('&', "&amp;")
@@ -196,8 +189,8 @@ fn link(url: &str, text: &str, style: ParseMode) -> String {
 }
 
 impl User {
-    /// A link to the user with its first name, "Deleted Account" without one,
-    /// in this style (pyrofork `User.mention`, in the client's parse mode).
+    /// A link to the user with its first name, "Deleted Account" without one, in this style (in the
+    /// client's parse mode).
     pub fn mention(&self, style: ParseMode) -> String {
         self.mention_as(
             self.first_name
@@ -208,32 +201,32 @@ impl User {
         )
     }
 
-    /// A link to the user with this text (pyrofork `user.mention("text")`).
+    /// A link to the user with this text.
     pub fn mention_as(&self, text: &str, style: ParseMode) -> String {
         link(&format!("tg://user?id={}", self.id), text, style)
     }
 
-    /// pyrofork `User.archive`.
+    /// Moves the user's chat to the archive.
     pub async fn archive(&self, client: &Client) -> Result<bool, ClientError> {
         client.archive_chats([self.id]).await
     }
 
-    /// pyrofork `User.unarchive`.
+    /// Moves the user's chat out of the archive.
     pub async fn unarchive(&self, client: &Client) -> Result<bool, ClientError> {
         client.unarchive_chats([self.id]).await
     }
 
-    /// pyrofork `User.block`.
+    /// Blocks the user.
     pub async fn block(&self, client: &Client) -> Result<bool, ClientError> {
         client.block_user(self.id).await
     }
 
-    /// pyrofork `User.unblock`.
+    /// Unblocks the user.
     pub async fn unblock(&self, client: &Client) -> Result<bool, ClientError> {
         client.unblock_user(self.id).await
     }
 
-    /// pyrofork `User.get_common_chats`.
+    /// The chats in common with the user.
     pub async fn get_common_chats(&self, client: &Client) -> Result<Vec<Chat>, ClientError> {
         client.get_common_chats(self.id).await
     }
@@ -247,27 +240,27 @@ impl Gift {
         ))
     }
 
-    /// pyrofork `Gift.show`.
+    /// Shows the gift on the profile.
     pub async fn show(&self, client: &Client) -> Result<bool, ClientError> {
         client.show_gift(self.received()?).await
     }
 
-    /// pyrofork `Gift.hide`.
+    /// Hides the gift from the profile.
     pub async fn hide(&self, client: &Client) -> Result<bool, ClientError> {
         client.hide_gift(self.received()?).await
     }
 
-    /// pyrofork `Gift.convert`.
+    /// Converts the gift to Stars.
     pub async fn convert(&self, client: &Client) -> Result<bool, ClientError> {
         client.convert_gift(self.received()?).await
     }
 
-    /// pyrofork `Gift.upgrade`.
+    /// Upgrades the gift.
     pub async fn upgrade(&self, client: &Client) -> Result<bool, ClientError> {
         client.upgrade_gift(self.received()?, false).await
     }
 
-    /// pyrofork `Gift.transfer`.
+    /// Gives the upgraded gift to a user.
     pub async fn transfer(
         &self,
         client: &Client,
@@ -276,7 +269,7 @@ impl Gift {
         client.transfer_gift(self.received()?, to_chat).await
     }
 
-    /// Wears the gift as the account's emoji status (pyrofork `Gift.wear`).
+    /// Wears the gift as the account's emoji status.
     pub async fn wear(&self, client: &Client) -> Result<bool, ClientError> {
         client
             .set_emoji_status(Some(&EmojiStatus {
@@ -288,7 +281,7 @@ impl Gift {
 }
 
 impl InlineQuery {
-    /// pyrofork `InlineQuery.answer`.
+    /// Answers the inline query.
     pub async fn answer(
         &self,
         client: &Client,
@@ -299,8 +292,8 @@ impl InlineQuery {
     }
 }
 
-/// What an edit of a callback query's message gives (pyrofork: the message,
-/// `True` for an inline message, or the ephemeral message).
+/// What an edit of a callback query's message gives (the message, `True` for an inline message, or
+/// the ephemeral message).
 #[derive(Debug, Clone, PartialEq)]
 pub enum CallbackEdit {
     /// The edited message (none when Telegram gave none back).
@@ -335,7 +328,7 @@ impl CallbackQuery {
         Ok((chat.id, message.id, message.business_connection_id.clone()))
     }
 
-    /// pyrofork `CallbackQuery.answer` (its `cache_time` default 0).
+    /// Answers the query (`cache_time` 0 by default).
     pub async fn answer(
         &self,
         client: &Client,
@@ -344,9 +337,8 @@ impl CallbackQuery {
         client.answer_callback_query(self.id, options).await
     }
 
-    /// Edits the text of the query's message: its ephemeral message, its
-    /// inline message, or its message with the message's business connection
-    /// (pyrofork `CallbackQuery.edit_message_text`, which takes no other).
+    /// Edits the text of the query's message: its ephemeral message, its inline message, or its
+    /// message with the message's business connection (which takes no other).
     pub async fn edit_message_text(
         &self,
         client: &Client,
@@ -390,9 +382,7 @@ impl CallbackQuery {
             .map(|m| CallbackEdit::Message(Some(Box::new(m))))
     }
 
-    /// Edits the caption of the query's message (pyrofork
-    /// `CallbackQuery.edit_message_caption`: its `edit_message_text`, with
-    /// link previews).
+    /// Edits the caption of the query's message (its `edit_message_text`, with link previews).
     pub async fn edit_message_caption(
         &self,
         client: &Client,
@@ -410,9 +400,7 @@ impl CallbackQuery {
         .await
     }
 
-    /// Edits the media of the query's message (pyrofork
-    /// `CallbackQuery.edit_message_media`): the message's business
-    /// connection by default.
+    /// Edits the media of the query's message: the message's business connection by default.
     pub async fn edit_message_media(
         &self,
         client: &Client,
@@ -456,9 +444,7 @@ impl CallbackQuery {
             .map(|m| CallbackEdit::Message(Some(Box::new(m))))
     }
 
-    /// Edits the keyboard of the query's message (pyrofork
-    /// `CallbackQuery.edit_message_reply_markup`): the message's business
-    /// connection by default.
+    /// Edits the keyboard of the query's message: the message's business connection by default.
     pub async fn edit_message_reply_markup(
         &self,
         client: &Client,

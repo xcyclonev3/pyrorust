@@ -1,9 +1,8 @@
-//! Markdown parse and unparse (port of pyrogram/parser/markdown.py).
+//! Markdown parse and unparse.
 //!
-//! Like pyrofork, Markdown is rewritten into HTML (delimiters become tags,
-//! links become `<a>`/`<emoji>`/`<tg-time>`) and handed to the HTML parser.
-//! Replacements use the positions of the matches in the text before any
-//! replacement, as pyrofork's loop over `re.finditer` does.
+//! Markdown is rewritten into HTML (delimiters become tags, links become
+//! `<a>`/`<emoji>`/`<tg-time>`) and handed to the HTML parser. Replacements use the positions of
+//! the matches in the text before any replacement.
 
 use super::html::date_format_of;
 use super::utils::{
@@ -190,7 +189,7 @@ fn find_links(text: &[char]) -> Vec<Link> {
     }
 }
 
-/// pyrofork `Markdown.parse` (`strict` escapes HTML first, i.e. ParseMode.MARKDOWN).
+/// Parses Markdown (`strict` escapes HTML first, i.e. ParseMode::Markdown).
 pub fn parse(text: &str, strict: bool) -> Result<ParsedText, ParseError> {
     if !has_markup(text) {
         return Ok(ParsedText {
@@ -351,7 +350,7 @@ fn within_surrogate(text: &[u16], index: usize) -> bool {
         && (0xD800..=0xDFFF).contains(&text[index])
 }
 
-/// pyrofork `Markdown.unparse`: text and entities to Markdown.
+/// Text and entities to Markdown.
 pub fn unparse(text: &str, entities: &[MessageEntity]) -> String {
     use MessageEntityType as T;
     let mut text: Vec<u16> = text.encode_utf16().collect();

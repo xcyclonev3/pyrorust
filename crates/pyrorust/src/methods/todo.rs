@@ -1,6 +1,4 @@
-//! To-do lists (pyrofork `methods/messages/send_todo.py`,
-//! `add_task_to_todo.py`, `set_todo_tasks_completion.py` and
-//! `edit_message_checklist.py`).
+//! To-do lists.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -12,7 +10,7 @@ use crate::types::{
 };
 use crate::{Client, ClientError, PeerRef, SendOptions};
 
-/// Options of [`Client::send_todo`] (pyrofork's keyword arguments).
+/// Options of [`Client::send_todo`].
 #[derive(Debug, Clone, Default)]
 pub struct SendTodoOptions {
     /// Entities of the title instead of parsing.
@@ -52,8 +50,7 @@ pub struct SendTodoOptions {
     pub quote_parse_mode: Option<ParseMode>,
 }
 
-/// Options of [`Client::edit_message_checklist`] (pyrofork's keyword
-/// arguments).
+/// Options of [`Client::edit_message_checklist`].
 #[derive(Debug, Clone, Default)]
 pub struct EditChecklistOptions {
     /// Entities of the title instead of parsing.
@@ -71,8 +68,8 @@ pub struct EditChecklistOptions {
 }
 
 impl Client {
-    /// pyrofork `utils.parse_text_entities` into a textWithEntities: the
-    /// entities given (unless none or empty), else the parsed text.
+    /// A parsed text as a textWithEntities: the entities given (unless
+    /// none or empty), else the parsed text.
     fn text_with_entities(
         &self,
         text: &str,
@@ -108,8 +105,7 @@ impl Client {
         .into())
     }
 
-    /// Sends a to-do list (pyrofork `send_todo`). A task without an id (or
-    /// with 0) is numbered after the largest id given.
+    /// Sends a to-do list. A task without an id (or with 0) is numbered after the largest id given.
     pub async fn send_todo(
         &self,
         chat: impl Into<PeerRef>,
@@ -165,11 +161,9 @@ impl Client {
             .await
     }
 
-    /// Adds tasks to the to-do list of a message (pyrofork
-    /// `add_task_to_todo`): it's read first, and the tasks are numbered
-    /// after its largest id (their own ids aren't used, as pyrofork's). A
-    /// message without a to-do list is `InvalidArgument`. The service
-    /// message is read as pyrofork's `Message._parse`; `None` without one.
+    /// Adds tasks to the to-do list of a message: it's read first, and the tasks are numbered after
+    /// its largest id. A message without a to-do list is `InvalidArgument`. The service message is
+    /// parsed; `None` without one.
     pub async fn add_task_to_todo(
         &self,
         chat: impl Into<PeerRef>,
@@ -207,10 +201,8 @@ impl Client {
         self.message_from_updates(&updates, false).await
     }
 
-    /// Marks tasks of the to-do list of a message as done or not done
-    /// (pyrofork `set_todo_tasks_completion`); with neither, it's
-    /// `InvalidArgument`. The service message is read as pyrofork's
-    /// `Message._parse`; `None` without one.
+    /// Marks tasks of the to-do list of a message as done or not done; with neither, it's
+    /// `InvalidArgument`. The service message is parsed; `None` without one.
     pub async fn set_todo_tasks_completion(
         &self,
         chat: impl Into<PeerRef>,
@@ -234,11 +226,9 @@ impl Client {
         self.message_from_updates(&updates, false).await
     }
 
-    /// Replaces the to-do list of a message (pyrofork
-    /// `edit_message_checklist`): a task without an id is numbered after the
-    /// largest id given; a kept task ([`ChecklistTask::Kept`]) keeps its
-    /// title and entities unparsed. The edited message is read as
-    /// pyrofork's `Message._parse`; `None` without one.
+    /// Replaces the to-do list of a message: a task without an id is numbered after the largest id
+    /// given; a kept task ([`ChecklistTask::Kept`]) keeps its title and entities unparsed. The
+    /// edited message is parsed; `None` without one.
     pub async fn edit_message_checklist(
         &self,
         chat: impl Into<PeerRef>,

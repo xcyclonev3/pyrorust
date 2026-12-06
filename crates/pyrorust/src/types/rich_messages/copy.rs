@@ -1,5 +1,4 @@
-//! A received rich message written again to be sent as a new message
-//! (pyrofork `types/rich_messages/rich_message_copy.py`): what
+//! A received rich message written again to be sent as a new message: what
 //! [`Message::copy`](crate::types::Message::copy) sends for a rich message.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -9,20 +8,17 @@ use pyrorust_tl::{enums, types};
 use super::input::input_user;
 use crate::{Client, ClientError, PeerRef};
 
-/// pyrofork `RichMessageCopy`: a received rich message with the same
-/// blocks, media, mentions and buttons, as TDLib copies it. Blocks of web
-/// pages become dividers; texts Telegram finds by itself are sent as plain
-/// text; a mentioned user who can't be reached is left as text; links, copy
-/// buttons and user profiles stay, login buttons become links and the
-/// buttons acting on behalf of the bot that sent them are disabled, unless a
-/// bot copies its own message (`keeps_bot_buttons`).
+/// A received rich message with the same blocks, media, mentions and buttons, as TDLib copies it.
+/// Blocks of web pages become dividers; texts Telegram finds by itself are sent as plain text; a
+/// mentioned user who can't be reached is left as text; links, copy buttons and user profiles stay,
+/// login buttons become links and the buttons acting on behalf of the bot that sent them are
+/// disabled, unless a bot copies its own message (`keeps_bot_buttons`).
 pub(crate) struct RichMessageCopy<'a> {
     pub(crate) rich_message: &'a types::RichMessage,
     pub(crate) keeps_bot_buttons: bool,
 }
 
 impl RichMessageCopy<'_> {
-    /// pyrofork `RichMessageCopy.write`.
     pub(crate) async fn write(
         &self,
         client: &Client,
@@ -72,8 +68,7 @@ impl RichMessageCopy<'_> {
     }
 }
 
-/// pyrofork `mentioned_user_ids`: the users mentioned in blocks or rich
-/// texts, or whose profile their buttons open.
+/// The users mentioned in blocks or rich texts, or whose profile their buttons open.
 fn mentioned_in_blocks(blocks: &[enums::PageBlock], found: &mut BTreeSet<i64>) {
     for block in blocks {
         mentioned_in_block(block, found);
@@ -240,7 +235,6 @@ fn mentioned_in_block(block: &enums::PageBlock, found: &mut BTreeSet<i64>) {
     }
 }
 
-/// pyrofork `RichMessageCopyWriter`.
 struct CopyWriter<'a> {
     client: &'a Client,
     keeps_bot_buttons: bool,

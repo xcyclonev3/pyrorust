@@ -1,6 +1,6 @@
 //! search_messages and search_messages_count, every MessagesFilter
 //! included, compared byte for byte with every request pyrofork makes and
-//! with what it gives (tests/vectors/gen_search_vectors.py). The fake
+//! with what it gives. The fake
 //! server gives pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

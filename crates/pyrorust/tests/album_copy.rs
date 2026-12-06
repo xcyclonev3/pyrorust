@@ -4,7 +4,7 @@
 //! for at once, errors that are not hidden, original captions not parsed,
 //! new captions replacing them and following the parse mode, and the
 //! caption position. Compared byte for byte with every request pyrofork
-//! makes (tests/vectors/gen_album_copy_vectors.py): the fake server gives
+//! makes: the fake server gives
 //! pyrofork's answers, its errors among them, in order, to a client with a
 //! new storage for each copy.
 
@@ -33,10 +33,10 @@ fn constructor(hex_str: &str) -> u32 {
     u32::from_le_bytes(bytes.try_into().unwrap())
 }
 
-/// The request, with the random ids of messages.sendMultiMedia set to 0 as
-/// in the vectors, the users of users.getUsers in order; and pyrofork's inputPeerChannel in channels.getMessages
-/// and inputPeerUser in text mentions, where pyrorust sends the inputChannel
-/// and inputUser the schema wants (D47, D57).
+/// The request, with the random ids of messages.sendMultiMedia set to 0 as in the vectors, the
+/// users of users.getUsers in order; and pyrofork's inputPeerChannel in channels.getMessages and
+/// inputPeerUser in text mentions, where pyrorust sends the inputChannel and inputUser the schema
+/// wants.
 fn normalise(body: &[u8]) -> String {
     let body = &common::input_users(body)[..];
     let id = u32::from_le_bytes(body[..4].try_into().unwrap());

@@ -1,10 +1,8 @@
-//! Authorization key generation (port of pyrogram/session/auth.py), as a
-//! sans-I/O state machine plus an async driver.
+//! Authorization key generation, as a sans-I/O state machine plus an async driver.
 //!
-//! <https://core.telegram.org/mtproto/auth_key>. Compared with pyrofork:
-//! every nonce is checked as soon as its message arrives, the DH parameters
-//! and `g_a` are validated *before* `g_b` is sent, the answer's SHA-1 is
-//! checked over the bytes actually received, and `dh_gen_ok` must carry the
+//! <https://core.telegram.org/mtproto/auth_key>. Every nonce is checked as
+//! soon as its message arrives, the DH parameters and `g_a` are validated *before* `g_b` is sent,
+//! the answer's SHA-1 is checked over the bytes actually received, and `dh_gen_ok` must carry the
 //! expected `new_nonce_hash1` (`dh_gen_retry`/`dh_gen_fail` are errors).
 
 use pyrorust_crypto::{
@@ -25,7 +23,7 @@ use crate::message::MsgIdGenerator;
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
 pub enum AuthError {
-    /// A check of the exchange failed (pyrofork: `SecurityCheckMismatch`).
+    /// A check of the exchange failed (`SecurityCheckMismatch`).
     #[error("security check failed: {0}")]
     Check(&'static str),
     /// A cryptographic check failed (pq, RSA, DH).
@@ -148,7 +146,7 @@ pub fn step2(
         new_nonce,
     }
     .to_bytes();
-    // sha1 + data + random padding to 255 bytes, then raw RSA (pyrofork's padding).
+    // SHA-1 + data + random padding to 255 bytes, then raw RSA.
     let mut data_with_hash = sha1(&[&inner]).to_vec();
     data_with_hash.extend_from_slice(&inner);
     let mut padding = vec![0u8; (255 - data_with_hash.len() % 255) % 255];

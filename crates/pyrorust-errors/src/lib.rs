@@ -1,9 +1,8 @@
-//! Telegram RPC errors generated from pyrofork compiler/errors/source/*.tsv.
+//! Telegram RPC errors: every error Telegram documents, by code and id.
 //!
-//! [`RpcError::new`] turns the `error_code` / `error_message` of an
-//! `rpc_error` into a typed error, as pyrofork's `RPCError.raise_it` does:
-//! numbers in the message are replaced by `_X` to find the [`RpcErrorKind`]
-//! (`FLOOD_WAIT_17` → `FLOOD_WAIT_X`) and kept in [`RpcError::value`].
+//! [`RpcError::new`] turns the `error_code` / `error_message` of an `rpc_error` into a typed error:
+//! numbers in the message are replaced by `_X` to find the [`RpcErrorKind`] (`FLOOD_WAIT_17` →
+//! `FLOOD_WAIT_X`) and kept in [`RpcError::value`].
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
@@ -16,7 +15,7 @@ mod kinds {
 
 pub use kinds::RpcErrorKind;
 
-/// The class of an error code (pyrofork's base classes).
+/// The class of an error code.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ErrorCategory {
@@ -38,7 +37,7 @@ pub enum ErrorCategory {
     InternalServerError,
     /// 503: the service is unavailable.
     ServiceUnavailable,
-    /// Any other code (pyrofork: `UnknownError`, code 520).
+    /// Any other code (`UnknownError`, code 520).
     Unknown,
 }
 
@@ -73,7 +72,7 @@ pub struct RpcError {
     pub id: String,
     /// The first number of the message (`17` for `FLOOD_WAIT_17`), if any.
     pub value: Option<u64>,
-    /// The known kind, or `None` for errors not in pyrofork's tables.
+    /// The known kind, or `None` for errors not in the tables.
     pub kind: Option<RpcErrorKind>,
     /// The TL name of the request that failed (`messages.SendMessage`), if known.
     pub caused_by: Option<String>,
@@ -98,7 +97,8 @@ fn split_value(message: &str) -> (String, Option<u64>) {
             id.push_str("_X");
             i = end;
         } else {
-            // Byte-wise copy is fine: '_' and digits are ASCII, so slicing at them keeps UTF-8 valid.
+            // Byte-wise copy is fine: '_' and digits are ASCII, so slicing at them keeps UTF-8
+            // valid.
             let next = message[i..].chars().next().map_or(1, char::len_utf8);
             id.push_str(&message[i..i + next]);
             i += next;
@@ -141,7 +141,7 @@ impl RpcError {
         self.kind == Some(kind)
     }
 
-    /// pyrofork's description, with the value filled in.
+    /// The description, with the value filled in.
     pub fn description(&self) -> Option<String> {
         let template = self.kind?.description_template();
         let value = self
@@ -178,7 +178,7 @@ mod tests {
     use super::split_value;
 
     #[test]
-    fn numbers_become_x_like_pyrofork() {
+    fn numbers_become_x() {
         assert_eq!(
             split_value("FLOOD_WAIT_17"),
             ("FLOOD_WAIT_X".into(), Some(17))

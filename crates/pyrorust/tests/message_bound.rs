@@ -1,6 +1,5 @@
-//! pyrofork `Message`'s other bound methods (D173), compared byte for byte
-//! with the first request each of pyrofork's makes, refused
-//! (tests/vectors/gen_message_bound_vectors.py); and pyrofork's
+//! pyrofork `Message`'s other bound methods, compared byte for byte
+//! with the first request each of pyrofork's makes, refused; and pyrofork's
 //! `Message.link` and deprecated `forward_*` accessors.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -57,7 +56,7 @@ fn supergroup() -> enums::Chat {
 }
 
 /// The random ids of a forward of 0, and the inputChannel of channels.*
-/// requests (D57).
+/// requests.
 fn normalise(body: &[u8]) -> Vec<u8> {
     let id = u32::from_le_bytes(body[..4].try_into().unwrap());
     match id {
@@ -92,7 +91,7 @@ async fn bound_requests_match_pyrofork() {
     let serve = responder(move |r: &ReceivedRequest| {
         let id = r.constructor_id();
         if id == READ {
-            // The business connection's data center (D60): the client's own.
+            // The business connection's data center: the client's own.
             let read = functions::account::GetBotBusinessConnection::from_bytes(&r.body).unwrap();
             let connection = types::BotBusinessConnection {
                 disabled: false,

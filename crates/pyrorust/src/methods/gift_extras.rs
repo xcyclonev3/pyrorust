@@ -1,5 +1,4 @@
-//! Gift resale and crafting, Premium gift codes and Premium gifts paid with
-//! Stars (pyrofork `methods/payments`).
+//! Gift resale and crafting, Premium gift codes and Premium gifts paid with Stars.
 
 use std::sync::LazyLock;
 
@@ -17,7 +16,7 @@ use crate::types::{
 use crate::utils::python_int;
 use crate::{Client, ClientError, PeerRef, SendOptions};
 
-/// pyrofork's gift code link: `t.me/giftcode/slug` and its variants.
+/// A gift code link: `t.me/giftcode/slug` and its variants.
 static GIFT_CODE_RE: LazyLock<Regex> = LazyLock::new(|| {
     #[allow(clippy::unwrap_used)] // a constant pattern
     Regex::new(
@@ -42,15 +41,14 @@ fn invalid(message: &'static str) -> ClientError {
     ClientError::InvalidArgument(message)
 }
 
-/// Options of [`Client::search_gifts_for_resale`], as pyrofork's keyword
-/// arguments.
+/// Options of [`Client::search_gifts_for_resale`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SearchGiftsForResaleOptions {
     /// The order.
     pub order: GiftForResaleOrder,
     /// Only gifts with these attributes.
     pub attributes: Vec<UpgradedGiftAttributeId>,
-    /// At most this many (0: all; pyrofork takes the absolute value).
+    /// At most this many.
     pub limit: i32,
     /// The `next_offset` to start from.
     pub offset: String,
@@ -72,8 +70,7 @@ pub struct GiftTextOptions {
     pub entities: Option<Vec<MessageEntity>>,
 }
 
-/// The entities a Premium gift's message keeps (pyrofork
-/// `GIFT_TEXT_ENTITIES`).
+/// The entities a Premium gift's message keeps.
 fn gift_text_entity(entity: &enums::MessageEntity) -> bool {
     use enums::MessageEntity as E;
     matches!(
@@ -88,8 +85,7 @@ fn gift_text_entity(entity: &enums::MessageEntity) -> bool {
     )
 }
 
-/// Pages of at most 100 of a gift list, until `limit` (0: all) or the
-/// last page (pyrofork's loop of the gift generators).
+/// Pages of at most 100 of a gift list, until `limit` (0: all) or the last page.
 async fn pages<F, Fut>(limit: i32, offset: String, mut page: F) -> Result<Vec<Gift>, ClientError>
 where
     F: FnMut(String, i32) -> Fut,
@@ -140,8 +136,7 @@ impl Client {
         Ok(Some((text, entities.unwrap_or_default())))
     }
 
-    /// The upgraded gifts for sale of a gift (pyrofork
-    /// `search_gifts_for_resale`, its generator collected, as D70).
+    /// The upgraded gifts for sale of a gift.
     pub async fn search_gifts_for_resale(
         &self,
         gift_id: i64,
@@ -185,9 +180,8 @@ impl Client {
         .await
     }
 
-    /// Buys an upgraded gift for sale for a user or a channel (pyrofork
-    /// `send_resold_gift`): the message of the gift, when the answer has
-    /// one. The giver's name is shown unless `is_private`.
+    /// Buys an upgraded gift for sale for a user or a channel: the message of the gift, when the
+    /// answer has one. The giver's name is shown unless `is_private`.
     pub async fn send_resold_gift(
         &self,
         gift_link: &str,
@@ -220,10 +214,8 @@ impl Client {
         }
     }
 
-    /// Puts a received upgraded gift up for sale, or takes it off with 0
-    /// (pyrofork `set_gift_resale_price`): the id is `<negative chat
-    /// id>_<saved id>`, a gift link or a message id (read as Python's
-    /// `int`).
+    /// Puts a received upgraded gift up for sale, or takes it off with 0: the id is `<negative chat
+    /// id>_<saved id>`, a gift link or a message id.
     pub async fn set_gift_resale_price(
         &self,
         owned_gift_id: &str,
@@ -249,7 +241,7 @@ impl Client {
             };
         self.invoke(&functions::payments::UpdateStarGiftPrice {
             stargift,
-            // pyrofork (as TDLib): Stars, no nanos.
+            // As TDLib: Stars, no nanos.
             resell_amount: types::StarsAmount {
                 amount: resale_star_count,
                 nanos: 0,
@@ -260,8 +252,7 @@ impl Client {
         Ok(true)
     }
 
-    /// The received gifts that can be used to craft a gift (pyrofork
-    /// `get_gifts_for_crafting`, its generator collected, as D70).
+    /// The received gifts that can be used to craft a gift.
     pub async fn get_gifts_for_crafting(
         &self,
         gift_id: i64,
@@ -292,9 +283,8 @@ impl Client {
         .await
     }
 
-    /// pyrofork `_get_input_saved_star_gift` (of craft_gift and
-    /// delete_business_account_gift): `-?<chat id>_<saved id>`, an upgraded
-    /// gift's link, or a message id read as Python's `int`.
+    /// The saved gift of craft_gift and delete_business_account_gift:
+    /// `-?<chat id>_<saved id>`, an upgraded gift's link, or a message id.
     pub(crate) async fn input_saved_star_gift(
         &self,
         id: &str,
@@ -318,10 +308,9 @@ impl Client {
         })
     }
 
-    /// Crafts a new gift from received upgraded gifts (pyrofork
-    /// `craft_gift`): the ids are `<chat id>_<saved id>`, gift links or
-    /// message ids (read as Python's `int`). The errors TDLib takes as
-    /// results are results; `None` when the answer tells nothing.
+    /// Crafts a new gift from received upgraded gifts: the ids are `<chat id>_<saved id>`, gift
+    /// links or message ids. The errors TDLib takes as results are
+    /// results; `None` when the answer tells nothing.
     pub async fn craft_gift(
         &self,
         owned_gift_ids: &[&str],
@@ -348,8 +337,7 @@ impl Client {
         }
     }
 
-    /// What a Premium gift code gives (pyrofork `check_gift_code`), by link
-    /// or code.
+    /// What a Premium gift code gives, by link or code.
     pub async fn check_gift_code(&self, link: &str) -> Result<CheckedGiftCode, ClientError> {
         let enums::payments::CheckedGiftCode::CheckedGiftCode(r) = self
             .invoke(&functions::payments::CheckGiftCode {
@@ -361,8 +349,7 @@ impl Client {
         Ok(CheckedGiftCode::from_raw(&r, &users, &chats))
     }
 
-    /// Uses a Premium gift code (pyrofork `apply_gift_code`), by link or
-    /// code.
+    /// Uses a Premium gift code, by link or code.
     pub async fn apply_gift_code(&self, link: &str) -> Result<bool, ClientError> {
         self.invoke(&functions::payments::ApplyGiftCode {
             slug: gift_code_slug(link),
@@ -371,9 +358,8 @@ impl Client {
         Ok(true)
     }
 
-    /// Gives Premium to a user, paid with Stars (pyrofork
-    /// `gift_premium_subscription`): only when Telegram's price is
-    /// `star_count`, else `InvalidArgument` (pyrofork's ValueError).
+    /// Gives Premium to a user, paid with Stars: only when Telegram's price is `star_count`, else
+    /// `InvalidArgument`.
     pub async fn gift_premium_subscription(
         &self,
         user: impl Into<PeerRef>,
@@ -441,12 +427,12 @@ impl Client {
     }
 }
 
-/// A chat id of an owned gift id (pyrofork resolves its digits).
+/// A chat id of an owned gift id.
 fn chat_id(text: &str) -> Result<i64, ClientError> {
     text.parse().map_err(|_| invalid("invalid chat id"))
 }
 
-/// A message id read as Python's `int`, in the int32 range.
+/// A message id read as an integer, in the int32 range.
 fn message_id(text: &str) -> Result<i32, ClientError> {
     let id = python_int(text).ok_or_else(|| invalid("invalid literal for int()"))?;
     i32::try_from(id).map_err(|_| invalid("a message id out of range"))

@@ -1,6 +1,5 @@
-//! Chats (pyrofork `methods/chats`: get_chat, restrict_chat_member,
-//! set_chat_permissions, titles, descriptions, photos, pins, joining and
-//! leaving, archiving, slow mode, usernames, join requests).
+//! Chats (get_chat, restrict_chat_member, set_chat_permissions, titles, descriptions, photos, pins,
+//! joining and leaving, archiving, slow mode, usernames, join requests).
 
 use std::sync::LazyLock;
 
@@ -12,7 +11,6 @@ use crate::types::{Chat, ChatPermissions, ChatPreview, ChatShareTheme, Message};
 use crate::utils::{get_channel_id, input_channel, input_user};
 use crate::{Client, ClientError, PeerRef};
 
-/// pyrofork `Client.INVITE_LINK_RE`.
 static INVITE_LINK_RE: LazyLock<Regex> = LazyLock::new(|| {
     #[allow(clippy::unwrap_used)] // a constant pattern
     Regex::new(
@@ -21,10 +19,8 @@ static INVITE_LINK_RE: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
-/// Permissions to set (pyrofork's `ChatPermissions` as restrict_chat_member
-/// and set_chat_permissions read it): `None` keeps the chat's current
-/// default, `all_perms` grants (`true`) or denies (`false`) everything at
-/// once.
+/// Permissions to set: `None` keeps the chat's current default, `all_perms` grants (`true`) or
+/// denies (`false`) everything at once.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 #[allow(missing_docs)]
 pub struct InputChatPermissions {
@@ -85,10 +81,9 @@ fn no_rights(until_date: i32) -> types::ChatBannedRights {
 }
 
 impl Client {
-    /// A chat with what Telegram's full chat adds (pyrofork `get_chat`): a
-    /// user, group, supergroup, channel or community by id or username, or
-    /// a chat the account is in by an invite link. A link to a chat the
-    /// account isn't in is an error: see [`Client::get_chat_preview`] (D73).
+    /// A chat with what Telegram's full chat adds: a user, group, supergroup, channel or community
+    /// by id or username, or a chat the account is in by an invite link. A link to a chat the
+    /// account isn't in is an error: see [`Client::get_chat_preview`].
     pub async fn get_chat(&self, chat: impl Into<PeerRef>) -> Result<Chat, ClientError> {
         let mut chat = chat.into();
         if let PeerRef::Name(name) = &chat {
@@ -108,8 +103,7 @@ impl Client {
             }
         }
         let peer = self.resolve_peer(chat).await?;
-        // The stories of a channel are read before its pinned message, a
-        // user's after (pyrofork `_parse_full`).
+        // The stories of a channel are read before its pinned message, a user's after.
         let (mut parsed, personal, pinned, stories) = match &peer {
             enums::InputPeer::InputPeerChannel(_) => {
                 let full = self
@@ -154,8 +148,8 @@ impl Client {
             }
             _ => return Err(not_a_chat()),
         };
-        // pyrofork parses the share theme's gift (its stickers' set names
-        // read) before it reads the personal channel and pinned message.
+        // The share theme's gift is parsed (its stickers' set names read) before it reads the
+        // personal channel and pinned message.
         if let Some(ChatShareTheme::UniqueGift(gift)) = parsed.share_theme.as_deref_mut() {
             self.name_gift(gift).await;
         }
@@ -190,9 +184,8 @@ impl Client {
         Ok(parsed)
     }
 
-    /// The stories of a full user or channel (pyrofork `_parse_full`: each
-    /// read with `Story._parse` and its requests). Boxed: a story may read a
-    /// chat with get_chat.
+    /// The stories of a full user or channel (each read with its requests).
+    /// Boxed: a story may read a chat with get_chat.
     async fn full_chat_stories(
         &self,
         stories: &enums::PeerStories,
@@ -202,9 +195,8 @@ impl Client {
         Box::pin(self.parse_stories(&p.stories, owner)).await
     }
 
-    /// The preview of a chat the account can join by an invite link but
-    /// isn't in (pyrofork's `get_chat` with such a link returns it); an
-    /// error for a chat the account is in (D73).
+    /// The preview of a chat the account can join by an invite link but isn't in; an error for a
+    /// chat the account is in.
     pub async fn get_chat_preview(&self, invite_link: &str) -> Result<ChatPreview, ClientError> {
         let hash =
             invite_hash(invite_link).ok_or(ClientError::InvalidArgument("not an invite link"))?;
@@ -219,8 +211,7 @@ impl Client {
         }
     }
 
-    /// The chat id of an invite's chat, its peer cached (pyrofork's
-    /// get_chat with a link).
+    /// The chat id of an invite's chat, its peer cached.
     fn invite_chat(&self, chat: &enums::Chat) -> Result<PeerRef, ClientError> {
         self.fetch_peers(&[], std::slice::from_ref(chat))?;
         match chat {
@@ -230,9 +221,8 @@ impl Client {
         }
     }
 
-    /// Restricts a member of a supergroup until `until_date` (unix time, 0:
-    /// forever) (pyrofork `restrict_chat_member`): rights left `None` keep
-    /// the chat's default permissions, read with get_chat.
+    /// Restricts a member of a supergroup until `until_date` (unix time, 0: forever): rights left
+    /// `None` keep the chat's default permissions, read with get_chat.
     pub async fn restrict_chat_member(
         &self,
         chat: impl Into<PeerRef>,
@@ -257,9 +247,8 @@ impl Client {
         first_chat(answer)
     }
 
-    /// Sets the default permissions of a group or supergroup (pyrofork
-    /// `set_chat_permissions`): rights left `None` keep the current ones,
-    /// read with get_chat.
+    /// Sets the default permissions of a group or supergroup: rights left `None` keep the current
+    /// ones, read with get_chat.
     pub async fn set_chat_permissions(
         &self,
         chat: impl Into<PeerRef>,
@@ -277,9 +266,8 @@ impl Client {
         first_chat(answer)
     }
 
-    /// The rights pyrofork's restrict_chat_member / set_chat_permissions
-    /// send for `p`: all of them with `all_perms`, else each of `p` or of
-    /// the chat's current permissions.
+    /// The rights restrict_chat_member / set_chat_permissions send for `p`: all of them
+    /// with `all_perms`, else each of `p` or of the chat's current permissions.
     async fn banned_rights(
         &self,
         chat: PeerRef,
@@ -352,7 +340,7 @@ impl Client {
     }
 }
 
-/// The hash of an invite link (pyrofork `INVITE_LINK_RE`).
+/// The hash of an invite link.
 fn invite_hash(link: &str) -> Option<String> {
     INVITE_LINK_RE
         .captures(link)
@@ -369,7 +357,6 @@ fn pinned_of(full: &enums::messages::ChatFull) -> Option<i32> {
     }
 }
 
-/// pyrofork `Chat._parse_chat(client, r.chats[0])`.
 fn first_chat(answer: enums::Updates) -> Result<Chat, ClientError> {
     let chats = match answer {
         enums::Updates::Updates(u) => u.chats,
@@ -388,8 +375,7 @@ fn not_a_chat() -> ClientError {
     ClientError::InvalidArgument("the peer is not a user, group or channel")
 }
 
-/// The updates of a join (pyrofork `get_join_updates`): a guard bot's
-/// approval is an error.
+/// The updates of a join: a guard bot's approval is an error.
 fn join_updates(
     result: enums::messages::ChatInviteJoinResult,
 ) -> Result<enums::Updates, ClientError> {
@@ -428,8 +414,7 @@ fn not_a_channel() -> ClientError {
 }
 
 impl Client {
-    /// Changes the title of a group, supergroup or channel (pyrofork
-    /// `set_chat_title`).
+    /// Changes the title of a group, supergroup or channel.
     pub async fn set_chat_title(
         &self,
         chat: impl Into<PeerRef>,
@@ -456,8 +441,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Changes the description of a group, supergroup or channel (pyrofork
-    /// `set_chat_description`).
+    /// Changes the description of a group, supergroup or channel.
     pub async fn set_chat_description(
         &self,
         chat: impl Into<PeerRef>,
@@ -478,8 +462,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Removes the photo of a group, supergroup or channel (pyrofork
-    /// `delete_chat_photo`).
+    /// Removes the photo of a group, supergroup or channel.
     pub async fn delete_chat_photo(&self, chat: impl Into<PeerRef>) -> Result<bool, ClientError> {
         let peer = self.resolve_peer(chat).await?;
         match &peer {
@@ -502,9 +485,8 @@ impl Client {
         Ok(true)
     }
 
-    /// Leaves a group, supergroup or channel, deleting a group's history
-    /// too with `delete` (pyrofork `leave_chat`); nothing for a user. The
-    /// update state of the chat is dropped first, as pyrofork.
+    /// Leaves a group, supergroup or channel, deleting a group's history too with `delete`; nothing
+    /// for a user. The update state of the chat is dropped first.
     pub async fn leave_chat(
         &self,
         chat: impl Into<PeerRef>,
@@ -548,9 +530,8 @@ impl Client {
         Ok(())
     }
 
-    /// Joins a group, supergroup or channel by id, username or invite link
-    /// (pyrofork `join_chat`); a guard bot's approval is
-    /// [`ClientError::GuardBotApprovalRequired`].
+    /// Joins a group, supergroup or channel by id, username or invite link; a guard bot's approval
+    /// is [`ClientError::GuardBotApprovalRequired`].
     pub async fn join_chat(&self, chat: impl Into<PeerRef>) -> Result<Chat, ClientError> {
         let chat = chat.into();
         let hash = match &chat {
@@ -578,8 +559,7 @@ impl Client {
             .ok_or(ClientError::UnexpectedAnswer("a join without its chat"))
     }
 
-    /// Pins a message (pyrofork `pin_chat_message`): silently with
-    /// `disable_notification`, for both users of a private chat with
+    /// Pins a message: silently with `disable_notification`, for both users of a private chat with
     /// `both_sides`. The service message, when there is one.
     pub async fn pin_chat_message(
         &self,
@@ -606,8 +586,7 @@ impl Client {
         self.message_from_updates(&answer, false).await
     }
 
-    /// Unpins a message, the last pinned one for 0 (pyrofork
-    /// `unpin_chat_message`).
+    /// Unpins a message, the last pinned one for 0.
     pub async fn unpin_chat_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -630,9 +609,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Unpins every message of a chat, or of a topic (pyrofork
-    /// `unpin_all_chat_messages`): pyrofork returns the answer's
-    /// `pts_count`, so does this.
+    /// Unpins every message of a chat, or of a topic. Returns the answer's `pts_count`.
     pub async fn unpin_all_chat_messages(
         &self,
         chat: impl Into<PeerRef>,
@@ -649,8 +626,7 @@ impl Client {
         Ok(r.pts_count)
     }
 
-    /// Sets the seconds between two messages of a member, `None` or 0 for
-    /// none (pyrofork `set_slow_mode`).
+    /// Sets the seconds between two messages of a member, `None` or 0 for none.
     pub async fn set_slow_mode(
         &self,
         chat: impl Into<PeerRef>,
@@ -665,8 +641,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Turns content protection of a chat on or off (pyrofork
-    /// `set_chat_protected_content`).
+    /// Turns content protection of a chat on or off.
     pub async fn set_chat_protected_content(
         &self,
         chat: impl Into<PeerRef>,
@@ -682,8 +657,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Marks a chat unread (pyrofork `mark_chat_unread`; pyrorust sends the
-    /// inputDialogPeer the schema wants, D74).
+    /// Marks a chat unread (as the inputDialogPeer the schema wants).
     pub async fn mark_chat_unread(&self, chat: impl Into<PeerRef>) -> Result<bool, ClientError> {
         let peer = self.resolve_peer(chat).await?;
         self.invoke(&functions::messages::MarkDialogUnread {
@@ -694,8 +668,7 @@ impl Client {
         .await
     }
 
-    /// Sets or removes (`None`) the username of a supergroup or channel
-    /// (pyrofork `set_chat_username`).
+    /// Sets or removes (`None`) the username of a supergroup or channel.
     pub async fn set_chat_username(
         &self,
         chat: impl Into<PeerRef>,
@@ -729,7 +702,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Moves chats to the archive (pyrofork `archive_chats`).
+    /// Moves chats to the archive.
     pub async fn archive_chats<P: Into<PeerRef>>(
         &self,
         chats: impl IntoIterator<Item = P>,
@@ -737,7 +710,7 @@ impl Client {
         self.move_to_folder(chats, 1).await
     }
 
-    /// Moves chats out of the archive (pyrofork `unarchive_chats`).
+    /// Moves chats out of the archive.
     pub async fn unarchive_chats<P: Into<PeerRef>>(
         &self,
         chats: impl IntoIterator<Item = P>,
@@ -745,7 +718,7 @@ impl Client {
         self.move_to_folder(chats, 0).await
     }
 
-    /// Deletes a channel (pyrofork `delete_channel`).
+    /// Deletes a channel.
     pub async fn delete_channel(&self, chat: impl Into<PeerRef>) -> Result<bool, ClientError> {
         let peer = self.resolve_peer(chat).await?;
         self.invoke(&functions::channels::DeleteChannel {
@@ -755,14 +728,13 @@ impl Client {
         Ok(true)
     }
 
-    /// Deletes a supergroup (pyrofork `delete_supergroup`).
+    /// Deletes a supergroup.
     pub async fn delete_supergroup(&self, chat: impl Into<PeerRef>) -> Result<bool, ClientError> {
         self.delete_channel(chat).await
     }
 
-    /// Turns join requests of a supergroup or channel on or off (pyrofork
-    /// `set_chat_join_by_request`): a guard bot (only when turning them on)
-    /// and whether the invite links get the setting too.
+    /// Turns join requests of a supergroup or channel on or off: a guard bot (only when turning
+    /// them on) and whether the invite links get the setting too.
     pub async fn set_chat_join_by_request(
         &self,
         chat: impl Into<PeerRef>,
@@ -809,9 +781,7 @@ impl Client {
         Ok(out)
     }
 
-    /// Makes a basic group with these users (pyrofork `create_group`; it
-    /// reads the chat where messages.invitedUsers doesn't have it and fails,
-    /// pyrorust reads it from the answer's updates, D75).
+    /// Makes a basic group with these users; the chat is read from the answer's updates.
     pub async fn create_group<P: Into<PeerRef>>(
         &self,
         title: &str,
@@ -860,7 +830,7 @@ impl Client {
             ))
     }
 
-    /// Makes a channel (pyrofork `create_channel`).
+    /// Makes a channel.
     pub async fn create_channel(
         &self,
         title: &str,
@@ -869,7 +839,7 @@ impl Client {
         self.create_channel_kind(title, description, true).await
     }
 
-    /// Makes a supergroup (pyrofork `create_supergroup`).
+    /// Makes a supergroup.
     pub async fn create_supergroup(
         &self,
         title: &str,
@@ -878,10 +848,8 @@ impl Client {
         self.create_channel_kind(title, description, false).await
     }
 
-    /// Adds users to a chat (pyrofork `add_chat_members`): one request a
-    /// user for a basic group, which forwards them up to `forward_limit` old
-    /// messages (pyrofork's default 100), one for all in a supergroup or
-    /// channel.
+    /// Adds users to a chat: one request a user for a basic group, which forwards them up to
+    /// `forward_limit` old messages, one for all in a supergroup or channel.
     pub async fn add_chat_members<P: Into<PeerRef>>(
         &self,
         chat: impl Into<PeerRef>,
@@ -910,8 +878,7 @@ impl Client {
         Ok(true)
     }
 
-    /// The chats the account can send messages as in a chat (pyrofork
-    /// `get_send_as_chats`).
+    /// The chats the account can send messages as in a chat.
     pub async fn get_send_as_chats(
         &self,
         chat: impl Into<PeerRef>,
@@ -934,14 +901,13 @@ impl Client {
             .iter()
             .map(|p| {
                 let enums::SendAsPeer::SendAsPeer(p) = p;
-                // pyrofork: KeyError for a peer that didn't come along.
+                // An error for a peer that didn't come along.
                 Chat::from_peer(&p.peer, &users, &chats).unwrap_or_else(|| Chat::minimal(&p.peer))
             })
             .collect())
     }
 
-    /// Sets the chat the account sends messages as in a chat (pyrofork
-    /// `set_send_as_chat`).
+    /// Sets the chat the account sends messages as in a chat.
     pub async fn set_send_as_chat(
         &self,
         chat: impl Into<PeerRef>,
@@ -953,8 +919,7 @@ impl Client {
             .await
     }
 
-    /// Deletes a member's messages in a supergroup (pyrofork
-    /// `delete_user_history`): false when nothing was deleted.
+    /// Deletes a member's messages in a supergroup: false when nothing was deleted.
     pub async fn delete_user_history(
         &self,
         chat: impl Into<PeerRef>,
@@ -971,8 +936,7 @@ impl Client {
         Ok(r.pts_count != 0)
     }
 
-    /// How many members of a chat are online (pyrofork
-    /// `get_chat_online_count`).
+    /// How many members of a chat are online.
     pub async fn get_chat_online_count(
         &self,
         chat: impl Into<PeerRef>,
@@ -984,9 +948,8 @@ impl Client {
         Ok(r.onlines)
     }
 
-    /// Makes a user the owner of a group, supergroup or channel, proven
-    /// with the account's two-step verification password (pyrofork
-    /// `transfer_chat_ownership`).
+    /// Makes a user the owner of a group, supergroup or channel, proven with the account's two-step
+    /// verification password.
     pub async fn transfer_chat_ownership(
         &self,
         chat: impl Into<PeerRef>,
@@ -1016,7 +979,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Sets a member's tag in a chat (pyrofork `set_chat_member_tag`).
+    /// Sets a member's tag in a chat.
     pub async fn set_chat_member_tag(
         &self,
         chat: impl Into<PeerRef>,
@@ -1034,8 +997,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Who would own a chat after the account leaves it (pyrofork
-    /// `get_chat_owner_after_leaving`).
+    /// Who would own a chat after the account leaves it.
     pub async fn get_chat_owner_after_leaving(
         &self,
         chat: impl Into<PeerRef>,

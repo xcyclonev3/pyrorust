@@ -1,7 +1,4 @@
-//! Shipping and pre-checkout queries, bought paid media and business bots
-//! connected to the account (pyrofork `types/business/shipping_query.py`,
-//! `pre_checkout_query.py`, `shipping_option.py`,
-//! `business_connected_bot.py`, `types/payments/purchased_paid_media.py`).
+//! Shipping and pre-checkout queries, bought paid media and business bots connected to the account.
 
 use std::collections::HashMap;
 
@@ -34,7 +31,7 @@ impl ShippingOption {
         }
     }
 
-    /// pyrofork `ShippingOption._parse`.
+    /// Parses a raw `ShippingOption`.
     pub fn from_raw(option: &enums::ShippingOption) -> ShippingOption {
         let enums::ShippingOption::ShippingOption(o) = option;
         ShippingOption {
@@ -48,7 +45,6 @@ impl ShippingOption {
         }
     }
 
-    /// pyrofork `ShippingOption.write`.
     pub(crate) fn to_raw(&self) -> enums::ShippingOption {
         types::ShippingOption {
             id: self.id.clone(),
@@ -63,20 +59,18 @@ impl ShippingOption {
 /// can be shipped (`updateBotShippingQuery`).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct ShippingQuery {
-    /// The query's id (pyrofork: an int too).
+    /// The query's id.
     pub id: i64,
     /// The user who asks, if they came along.
     pub from_user: Option<User>,
-    /// The bot's invoice payload (pyrofork decodes it to a string when it
-    /// is UTF-8, else keeps the bytes).
+    /// The bot's invoice payload.
     pub payload: Vec<u8>,
     /// The address the user gave.
     pub shipping_address: Option<ShippingAddress>,
 }
 
 impl ShippingQuery {
-    /// pyrofork `ShippingQuery._parse` (pyrofork fails on every address,
-    /// reading a `country_code` Telegram doesn't send; D132).
+    /// Parses a raw `UpdateBotShippingQuery`.
     pub fn from_raw(
         query: &types::UpdateBotShippingQuery,
         users: &HashMap<i64, enums::User>,
@@ -94,17 +88,15 @@ impl ShippingQuery {
 /// (`updateBotPrecheckoutQuery`).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct PreCheckoutQuery {
-    /// The query's id (pyrofork: its string).
+    /// The query's id.
     pub id: i64,
-    /// The user who pays: the one that came along, or one with only its id
-    /// (pyrofork `User._parse_id`).
+    /// The user who pays: the one that came along, or one with only its id.
     pub from_user: Option<User>,
     /// The three-letter ISO 4217 currency code, or `XTR` for Stars.
     pub currency: String,
     /// The price, in the smallest units of the currency.
     pub total_amount: i64,
-    /// The bot's invoice payload (pyrofork decodes it to a string when it
-    /// is UTF-8, else keeps the bytes).
+    /// The bot's invoice payload.
     pub payload: Vec<u8>,
     /// The shipping option chosen.
     pub shipping_option_id: Option<String>,
@@ -113,8 +105,7 @@ pub struct PreCheckoutQuery {
 }
 
 impl PreCheckoutQuery {
-    /// pyrofork `PreCheckoutQuery._parse` (an address is read as in
-    /// ShippingQuery: pyrofork fails on it).
+    /// Parses a raw `UpdateBotPrecheckoutQuery`.
     pub fn from_raw(
         query: &types::UpdateBotPrecheckoutQuery,
         users: &HashMap<i64, enums::User>,
@@ -141,7 +132,7 @@ pub struct PurchasedPaidMedia {
 }
 
 impl PurchasedPaidMedia {
-    /// pyrofork `PurchasedPaidMedia._parse`.
+    /// Parses a raw `UpdateBotPurchasedPaidMedia`.
     pub fn from_raw(
         update: &types::UpdateBotPurchasedPaidMedia,
         users: &HashMap<i64, enums::User>,
@@ -171,7 +162,7 @@ pub struct BusinessConnectedBot {
 }
 
 impl BusinessConnectedBot {
-    /// pyrofork `BusinessConnectedBot._parse`.
+    /// Parses a raw `UpdateNewBotConnection`.
     pub fn from_raw(
         update: &types::UpdateNewBotConnection,
         users: &HashMap<i64, enums::User>,
@@ -185,7 +176,7 @@ impl BusinessConnectedBot {
                     ..User::default()
                 }),
             is_confirmed: update.confirmed,
-            // pyrofork: no date for 0.
+            // No date for 0.
             connection_date: update.date.filter(|d| *d != 0),
             device_model: update.device.clone(),
             location: update.location.clone(),
@@ -193,8 +184,7 @@ impl BusinessConnectedBot {
     }
 }
 
-/// pyrofork `User._parse_id`: the user that came along, a user with only
-/// its id if it didn't, `None` for a deleted one.
+/// The user that came along, a user with only its id if it didn't, `None` for a deleted one.
 fn user_of(users: &HashMap<i64, enums::User>, id: i64) -> Option<User> {
     match users.get(&id) {
         Some(u) => User::from_raw(u),

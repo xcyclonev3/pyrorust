@@ -1,7 +1,4 @@
-//! Rich messages to send (pyrofork `types/rich_messages/input_rich_message.py`,
-//! `input_page_block.py`, `input_rich_message_media.py`,
-//! `rich_message_source.py`, and the `write` methods of its texts, buttons,
-//! captions and table cells).
+//! Rich messages to send (and the `write` methods of its texts, buttons, captions and table cells).
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -16,9 +13,7 @@ use crate::types::{
 };
 use crate::{Client, ClientError, PeerRef};
 
-/// A media of a rich message: a file, or an input media whose attributes
-/// are sent with it (pyrofork takes a path, URL, file id, file object or
-/// `InputMedia*`).
+/// A media of a rich message: a file, or an input media whose attributes are sent with it.
 #[derive(Debug, Clone, PartialEq)]
 pub enum RichMedia {
     /// The file alone.
@@ -67,7 +62,7 @@ impl RichMedia {
     }
 }
 
-/// A kind of media, as pyrofork's writer names them.
+/// A kind of media.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Kind {
     Photo,
@@ -79,7 +74,6 @@ enum Kind {
 }
 
 impl Kind {
-    /// pyrofork `DEFAULT_FILE_NAMES`.
     fn default_file_name(self) -> &'static str {
         match self {
             Kind::Animation => "animation.mp4",
@@ -90,7 +84,6 @@ impl Kind {
         }
     }
 
-    /// pyrofork `DEFAULT_MIME_TYPES`.
     fn default_mime_type(self) -> &'static str {
         match self {
             Kind::Animation | Kind::Video => "video/mp4",
@@ -107,10 +100,8 @@ enum Uploaded {
     Document(enums::InputDocument),
 }
 
-/// The media of a welcome or ephemeral message (pyrofork
-/// `utils.get_input_message_content`): uploaded to `chat` (or Saved
-/// Messages) as a rich message's media are, then sent by id; a photo with a
-/// live video becomes a live photo.
+/// The media of a welcome or ephemeral message: uploaded to `chat` (or Saved Messages) as a rich
+/// message's media are, then sent by id; a photo with a live video becomes a live photo.
 pub(crate) async fn upload_input_media(
     client: &Client,
     chat: Option<PeerRef>,
@@ -163,7 +154,6 @@ pub(crate) async fn upload_input_media(
     }
 }
 
-/// pyrofork `get_input_user`.
 pub(crate) fn input_user(peer: enums::InputPeer) -> Result<enums::InputUser, ClientError> {
     match peer {
         enums::InputPeer::InputPeerSelf => Ok(enums::InputUser::InputUserSelf),
@@ -182,9 +172,8 @@ pub(crate) fn input_user(peer: enums::InputPeer) -> Result<enums::InputUser, Cli
     }
 }
 
-/// pyrofork `RichMessageWriter`: what a rich message needs besides its
-/// blocks (its media, uploaded, and the users it mentions), gathered while
-/// it is written.
+/// What a rich message needs besides its blocks (its media, uploaded, and the users it mentions),
+/// gathered while it is written.
 pub(crate) struct RichMessageWriter<'a> {
     client: &'a Client,
     chat: Option<PeerRef>,
@@ -251,8 +240,7 @@ impl<'a> RichMessageWriter<'a> {
         Ok(id)
     }
 
-    /// pyrofork `RichMessageWriter.upload`: a file id as it is, a URL or a
-    /// file through messages.uploadMedia.
+    /// A file id as it is, a URL or a file through messages.uploadMedia.
     async fn upload(
         &self,
         kind: Kind,
@@ -318,7 +306,7 @@ impl<'a> RichMessageWriter<'a> {
                 .or_else(|| file.file_name())
                 .filter(|n| !n.is_empty())
                 .unwrap_or_else(|| kind.default_file_name().to_owned());
-            // pyrofork's os.path.basename.
+            // The file's base name.
             let file_name = file_name.rsplit('/').next().unwrap_or("").to_owned();
             let mut attributes: Vec<enums::DocumentAttribute> =
                 vec![types::DocumentAttributeFilename {
@@ -455,8 +443,7 @@ fn upload_source(file: &InputFile) -> Result<crate::methods::files::UploadSource
         .ok_or(ClientError::InvalidArgument("this file can't be uploaded"))
 }
 
-/// pyrofork `write_rich_text` with a text that may be missing: an empty
-/// text for none.
+/// Writes a rich text that may be missing: an empty text for none.
 async fn write_text(
     text: Option<&RichText>,
     w: &mut RichMessageWriter<'_>,
@@ -468,7 +455,7 @@ async fn write_text(
 }
 
 impl RichText {
-    /// pyrofork `RichText.write`: the raw text to send.
+    /// The raw text to send.
     pub(crate) async fn write(
         &self,
         w: &mut RichMessageWriter<'_>,
@@ -616,8 +603,7 @@ impl RichText {
 }
 
 impl InlineButton {
-    /// pyrofork `InlineButton.write`: the text, type and style of the raw
-    /// button.
+    /// The text, type and style of the raw button.
     pub(crate) async fn write(
         &self,
         w: &mut RichMessageWriter<'_>,
@@ -669,7 +655,7 @@ impl InlineButton {
     }
 }
 
-/// pyrofork `get_rich_button_style`: none for the default style.
+/// None for the default style.
 fn rich_button_style(style: Option<ButtonStyle>) -> Option<enums::RichButtonStyle> {
     match style {
         None | Some(ButtonStyle::Default) => None,
@@ -697,8 +683,7 @@ impl From<&str> for PageBlockCaption {
     }
 }
 
-/// pyrofork `PageBlockCaption._write`: an empty caption for none
-/// (pageCaption isn't optional).
+/// An empty caption for none (pageCaption isn't optional).
 async fn write_caption(
     caption: Option<&PageBlockCaption>,
     w: &mut RichMessageWriter<'_>,
@@ -718,8 +703,7 @@ async fn write_caption(
 }
 
 impl PageBlockTableCell {
-    /// A cell to send with pyrofork's defaults: one column and row, left
-    /// and middle aligned.
+    /// A cell to send with the defaults: one column and row, left and middle aligned.
     pub fn new(text: impl Into<RichText>) -> Self {
         PageBlockTableCell {
             text: Some(text.into()),
@@ -731,7 +715,6 @@ impl PageBlockTableCell {
         }
     }
 
-    /// pyrofork `PageBlockTableCell.write`.
     async fn write(
         &self,
         w: &mut RichMessageWriter<'_>,
@@ -764,7 +747,7 @@ impl PageBlockTableCell {
     }
 }
 
-/// An item of an [`InputPageBlock::List`] (pyrofork `InputPageBlockListItem`).
+/// An item of an [`InputPageBlock::List`].
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct InputPageBlockListItem {
     /// Its content.
@@ -775,14 +758,11 @@ pub struct InputPageBlockListItem {
     pub is_checked: bool,
     /// Its number in an ordered list.
     pub value: i32,
-    /// The numbering of an ordered list: "a", "A", "i", "I" or "1"; empty
-    /// for other lists (pyrofork `type`).
+    /// The numbering of an ordered list: "a", "A", "i", "I" or "1"; empty for other lists.
     pub kind: String,
 }
 
-/// A block of a rich message to send (pyrofork `InputPageBlock` and its
-/// subclasses, one variant each, named without the `InputPageBlock`
-/// prefix).
+/// A block of a rich message to send.
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum InputPageBlock {
@@ -975,7 +955,6 @@ async fn write_blocks(
 }
 
 impl InputPageBlockListItem {
-    /// pyrofork `InputPageBlockListItem.write`.
     async fn write(&self, w: &mut RichMessageWriter<'_>) -> Result<ListItem, ClientError> {
         let blocks = write_blocks(&self.blocks, w).await?;
         let checked = self.has_checkbox && self.is_checked;
@@ -1009,7 +988,7 @@ enum ListItem {
 }
 
 impl InputPageBlock {
-    /// pyrofork `InputPageBlock.write`: the raw block to send.
+    /// The raw block to send.
     pub(crate) async fn write(
         &self,
         w: &mut RichMessageWriter<'_>,
@@ -1299,8 +1278,7 @@ impl InputPageBlock {
     }
 }
 
-/// A media of a Markdown or HTML rich message, referred to by its id
-/// (pyrofork `InputRichMessageMedia`).
+/// A media of a Markdown or HTML rich message, referred to by its id.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InputRichMessageMedia {
     /// Its id in the text: 1-64 characters of `A-Za-z0-9_-`.
@@ -1310,7 +1288,6 @@ pub struct InputRichMessageMedia {
 }
 
 impl InputRichMessageMedia {
-    /// pyrofork `InputRichMessageMedia.write`.
     async fn write(
         &self,
         w: &mut RichMessageWriter<'_>,
@@ -1348,23 +1325,20 @@ impl InputRichMessageMedia {
     }
 }
 
-/// What a rich message to send is made from (pyrofork `RichMessageSource`
-/// and its subclasses).
+/// What a rich message to send is made from.
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum RichMessageSource {
-    /// Blocks (pyrofork `RichMessageSourceBlocks`).
+    /// Blocks.
     Blocks(Vec<InputPageBlock>),
-    /// A Markdown text parsed by Telegram, for bots only (pyrofork
-    /// `RichMessageSourceMarkdown`).
+    /// A Markdown text parsed by Telegram, for bots only.
     Markdown {
         /// The text.
         text: String,
         /// The media it refers to.
         media: Vec<InputRichMessageMedia>,
     },
-    /// An HTML text parsed by Telegram, for bots only (pyrofork
-    /// `RichMessageSourceHtml`).
+    /// An HTML text parsed by Telegram, for bots only.
     Html {
         /// The text.
         text: String,
@@ -1373,7 +1347,7 @@ pub enum RichMessageSource {
     },
 }
 
-/// A rich message to send (pyrofork `InputRichMessage`).
+/// A rich message to send.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InputRichMessage {
     /// What it is made from.
@@ -1394,8 +1368,7 @@ impl InputRichMessage {
         }
     }
 
-    /// pyrofork `InputRichMessage.write`: the raw message, its media
-    /// uploaded to `chat` (or Saved Messages).
+    /// The raw message, its media uploaded to `chat` (or Saved Messages).
     pub(crate) async fn write(
         &self,
         client: &Client,

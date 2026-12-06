@@ -1,8 +1,7 @@
 //! The poll methods (pyrofork send_poll, vote_poll, stop_poll,
 //! add_poll_option, delete_poll_option, get_poll_vote_statistics,
 //! get_unread_poll_votes, read_all_chat_poll_votes), compared byte for byte
-//! with every request pyrofork makes and with what it returns
-//! (tests/vectors/gen_poll_method_vectors.py). The fake server gives
+//! with every request pyrofork makes and with what it returns. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -79,7 +78,7 @@ fn fixed(file: &mut enums::InputFile) {
     .into();
 }
 
-/// pyrofork replies with an empty `quote_text`; pyrorust leaves it out (D50).
+/// pyrofork replies with an empty `quote_text`; pyrorust leaves it out.
 fn without_empty_quote(reply_to: &mut Option<enums::InputReplyTo>) {
     if let Some(enums::InputReplyTo::InputReplyToMessage(r)) = reply_to {
         if r.quote_text.as_deref() == Some("") {

@@ -1,4 +1,4 @@
-//! HTML widgets (pyrofork `methods/widgets`).
+//! HTML widgets.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -7,8 +7,7 @@ use crate::methods::media::SendMediaOptions;
 use crate::types::Message;
 use crate::{Client, ClientError, PeerRef};
 
-/// The widget [`Client::send_widget`] sends (pyrofork `send_widget`'s own
-/// keyword arguments).
+/// The widget [`Client::send_widget`] sends.
 #[derive(Debug, Clone, Default)]
 pub struct WidgetOptions {
     /// Its width (Telegram's default when `None`).
@@ -26,10 +25,8 @@ pub struct WidgetOptions {
 }
 
 impl Client {
-    /// Sends an HTML widget (pyrofork `send_widget`). The caption, reply,
-    /// schedule, protection, paid broadcast, effect, keyboard and business
-    /// connection of `options` are used. An empty HTML is
-    /// `InvalidArgument`.
+    /// Sends an HTML widget. The caption, reply, schedule, protection, paid broadcast, effect,
+    /// keyboard and business connection of `options` are used. An empty HTML is `InvalidArgument`.
     pub async fn send_widget(
         &self,
         chat: impl Into<PeerRef>,
@@ -54,8 +51,8 @@ impl Client {
         self.send_widget_media(chat, media.into(), &options).await
     }
 
-    /// Sends a shared widget by its id, with this chat's data (pyrofork
-    /// `send_shared_widget`; `options` as [`Client::send_widget`]'s).
+    /// Sends a shared widget by its id, with this chat's data (`options` as
+    /// [`Client::send_widget`]'s).
     pub async fn send_shared_widget(
         &self,
         chat: impl Into<PeerRef>,
@@ -70,7 +67,7 @@ impl Client {
         self.send_widget_media(chat, media.into(), &options).await
     }
 
-    /// pyrofork `send_widget_media`: messages.sendMedia of the widget.
+    /// `messages.sendMedia` of the widget.
     async fn send_widget_media(
         &self,
         chat: impl Into<PeerRef>,
@@ -81,9 +78,7 @@ impl Client {
         self.send_media_request(peer, media, None, options).await
     }
 
-    /// Changes the data of a widget message (pyrofork
-    /// `edit_message_widget_data` with `chat_id` and `message_id`); `None`
-    /// keeps each.
+    /// Changes the data of a widget message; `None` keeps each.
     pub async fn edit_message_widget_data(
         &self,
         chat: impl Into<PeerRef>,
@@ -102,9 +97,8 @@ impl Client {
         Ok(true)
     }
 
-    /// Changes the data of a widget sent in inline mode, on the inline
-    /// message's data center (pyrofork `edit_message_widget_data` with
-    /// `inline_message_id`); `None` keeps each.
+    /// Changes the data of a widget sent in inline mode, on the inline message's data center;
+    /// `None` keeps each.
     pub async fn edit_inline_widget_data(
         &self,
         inline_message_id: &str,
@@ -120,8 +114,7 @@ impl Client {
         self.invoke_on_dc(dc_id(&id), &request).await
     }
 
-    /// Changes the public data of a shared widget, everywhere it was sent
-    /// (pyrofork `edit_shared_widget_data`).
+    /// Changes the public data of a shared widget, everywhere it was sent.
     pub async fn edit_shared_widget_data(
         &self,
         widget_id: i64,
@@ -136,7 +129,7 @@ impl Client {
         .await
     }
 
-    /// Answers the query of a widget (pyrofork `answer_widget_query`).
+    /// Answers the query of a widget.
     pub async fn answer_widget_query(
         &self,
         widget_query_id: i64,

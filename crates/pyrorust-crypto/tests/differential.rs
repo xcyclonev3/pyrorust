@@ -1,5 +1,4 @@
-//! Differential tests: replay outputs recorded from tgcrypto-pyrofork by
-//! `tests/vectors/gen_tgcrypto_vectors.py` (fixed seed, see the script).
+//! Differential tests: replay outputs recorded from tgcrypto-pyrofork with a fixed seed.
 
 // Test-only code: malformed test vectors should panic.
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]

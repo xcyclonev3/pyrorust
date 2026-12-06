@@ -1,6 +1,5 @@
 //! send_chat_action, every ChatAction included, compared byte for byte with
-//! every request pyrofork makes and with what it gives or raises
-//! (tests/vectors/gen_chat_action_vectors.py).
+//! every request pyrofork makes and with what it gives or raises.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -107,7 +106,7 @@ async fn requests_match_pyrofork() {
     let serve = responder(move |r: &ReceivedRequest| {
         let id = r.constructor_id();
         if id == READ {
-            // The business connection's data center (D60's routing, which
+            // The business connection's data center (a routing
             // pyrofork doesn't do): the client's own.
             let connection = types::BotBusinessConnection {
                 disabled: false,
@@ -185,7 +184,7 @@ async fn requests_match_pyrofork() {
 }
 
 /// pyrofork's TriggerEmojiAnimation without an interaction calls a method
-/// it doesn't have (`_get_raw_stickers`): D103 asks for the interaction.
+/// it doesn't have (`_get_raw_stickers`): pyrorust asks for the interaction.
 #[tokio::test]
 async fn trigger_emoji_animation_needs_its_interaction() {
     let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))

@@ -1,8 +1,6 @@
-//! The platform a client says it runs on (pyrofork `enums.ClientPlatform`,
-//! D174).
+//! The platform a client says it runs on.
 
-/// Valid platforms for a [`crate::Client`] (pyrofork
-/// `enums.ClientPlatform`; the default is `Other`, as pyrofork's Client).
+/// Valid platforms for a [`crate::Client`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum ClientPlatform {
     /// Android.
@@ -25,8 +23,7 @@ pub enum ClientPlatform {
 }
 
 impl ClientPlatform {
-    /// pyrofork's value (`AutoName`: the lowercase name), as Telegram takes
-    /// it.
+    /// The value Telegram takes: the lowercase name.
     pub fn value(self) -> &'static str {
         match self {
             ClientPlatform::Android => "android",

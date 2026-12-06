@@ -1,5 +1,5 @@
-//! Star gifts: the gifts for sale, sending, the gifts of a chat and what
-//! their owner does with them (pyrofork `methods/payments`).
+//! Star gifts: the gifts for sale, sending, the gifts of a chat and what their owner does with
+//! them.
 
 use std::sync::LazyLock;
 
@@ -13,8 +13,7 @@ use crate::types::{Gift, MessageEntity};
 use crate::utils::python_int;
 use crate::{Client, ClientError, PeerRef, SendOptions};
 
-/// pyrofork's `Client.UPGRADED_GIFT_RE`: `t.me/nft/slug` and its variants
-/// (Python's `$` also matches before a last newline).
+/// `t.me/nft/slug` and its variants (`$` also matches before a final newline).
 pub(crate) static UPGRADED_GIFT_RE: LazyLock<Regex> = LazyLock::new(|| {
     #[allow(clippy::unwrap_used)] // a constant pattern
     Regex::new(
@@ -23,7 +22,7 @@ pub(crate) static UPGRADED_GIFT_RE: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
-/// pyrofork's owned gift id of a chat: `<chat id>_<saved id>`.
+/// The owned gift id of a chat: `<chat id>_<saved id>`.
 static SAVED_GIFT_RE: LazyLock<Regex> = LazyLock::new(|| {
     #[allow(clippy::unwrap_used)] // a constant pattern
     Regex::new(r"^(\d+)_(\d+)\n?\z").unwrap()
@@ -33,8 +32,7 @@ fn invalid(message: &'static str) -> ClientError {
     ClientError::InvalidArgument(message)
 }
 
-/// The filters of [`Client::get_chat_gifts`] and
-/// [`Client::get_chat_gifts_count`], as pyrofork's keyword arguments.
+/// The filters of [`Client::get_chat_gifts`] and [`Client::get_chat_gifts_count`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ChatGiftsFilter {
     /// Leave out the gifts not shown on the profile.
@@ -66,7 +64,7 @@ impl ChatGiftsFilter {
             exclude_unlimited: self.exclude_unlimited,
             exclude_unique: self.exclude_upgraded,
             sort_by_value: false,
-            // pyrofork: limited gifts are the upgradable and the unupgradable ones.
+            // Limited gifts are the upgradable and the unupgradable ones.
             exclude_upgradable: self.exclude_upgradable || self.exclude_limited,
             exclude_unupgradable: self.exclude_unupgradable || self.exclude_limited,
             peer_color_available: false,
@@ -79,20 +77,20 @@ impl ChatGiftsFilter {
     }
 }
 
-/// Options of [`Client::get_chat_gifts`], as pyrofork's keyword arguments.
+/// Options of [`Client::get_chat_gifts`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct GetChatGiftsOptions {
     /// Which gifts.
     pub filter: ChatGiftsFilter,
     /// The most valuable first.
     pub sort_by_value: bool,
-    /// At most this many (0: all; pyrofork takes the absolute value).
+    /// At most this many.
     pub limit: i32,
     /// The `next_offset` to start from.
     pub offset: String,
 }
 
-/// Options of [`Client::send_gift`], as pyrofork's keyword arguments.
+/// Options of [`Client::send_gift`].
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SendGiftOptions {
     /// A message sent with the gift.
@@ -112,7 +110,7 @@ fn saved_gift_of_message(message_id: i32) -> enums::InputSavedStarGift {
 }
 
 impl Client {
-    /// The gifts for sale (pyrofork `get_available_gifts`).
+    /// The gifts for sale.
     pub async fn get_available_gifts(&self) -> Result<Vec<Gift>, ClientError> {
         let answer = self
             .invoke(&functions::payments::GetStarGifts { hash: 0 })
@@ -132,8 +130,7 @@ impl Client {
         Ok(gifts)
     }
 
-    /// Reads the payment form of a Stars invoice and pays it (pyrofork's
-    /// `get_payment_form` + `payments.sendStarsForm` of the gift methods).
+    /// Reads the payment form of a Stars invoice and pays it.
     pub(crate) async fn pay_with_stars(
         &self,
         invoice: enums::InputInvoice,
@@ -153,8 +150,7 @@ impl Client {
             .await
     }
 
-    /// Sends a gift to a user or a channel, paid with Stars (pyrofork
-    /// `send_gift`).
+    /// Sends a gift to a user or a channel, paid with Stars.
     pub async fn send_gift(
         &self,
         chat: impl Into<PeerRef>,
@@ -191,8 +187,7 @@ impl Client {
         Ok(true)
     }
 
-    /// The gifts a chat received (pyrofork `get_chat_gifts`, its generator
-    /// collected, as D70): pages of at most 100.
+    /// The gifts a chat received: pages of at most 100.
     pub async fn get_chat_gifts(
         &self,
         chat: impl Into<PeerRef>,
@@ -217,8 +212,8 @@ impl Client {
             let next_offset = r.next_offset;
             let users = users_by_id(r.users);
             let chats = chats_by_id(r.chats);
-            // pyrofork parses the whole page (reading its sticker set names)
-            // before it yields the gifts.
+            // The whole page is parsed (its sticker set names read) before the gifts are
+            // given.
             let mut page: Vec<Gift> = r
                 .gifts
                 .iter()
@@ -238,7 +233,7 @@ impl Client {
         }
     }
 
-    /// How many gifts a chat received (pyrofork `get_chat_gifts_count`).
+    /// How many gifts a chat received.
     pub async fn get_chat_gifts_count(
         &self,
         chat: impl Into<PeerRef>,
@@ -250,7 +245,7 @@ impl Client {
         Ok(r.count)
     }
 
-    /// Hides a received gift from the profile (pyrofork `hide_gift`).
+    /// Hides a received gift from the profile.
     pub async fn hide_gift(&self, message_id: i32) -> Result<bool, ClientError> {
         self.invoke(&functions::payments::SaveStarGift {
             unsave: true,
@@ -259,7 +254,7 @@ impl Client {
         .await
     }
 
-    /// Shows a received gift on the profile (pyrofork `show_gift`).
+    /// Shows a received gift on the profile.
     pub async fn show_gift(&self, message_id: i32) -> Result<bool, ClientError> {
         self.invoke(&functions::payments::SaveStarGift {
             unsave: false,
@@ -268,7 +263,7 @@ impl Client {
         .await
     }
 
-    /// Converts a received gift to Stars (pyrofork `convert_gift`).
+    /// Converts a received gift to Stars.
     pub async fn convert_gift(&self, message_id: i32) -> Result<bool, ClientError> {
         self.invoke(&functions::payments::ConvertStarGift {
             stargift: saved_gift_of_message(message_id),
@@ -276,8 +271,7 @@ impl Client {
         .await
     }
 
-    /// Upgrades a received gift (pyrofork `upgrade_gift`): paid with Stars
-    /// when Telegram answers PAYMENT_REQUIRED.
+    /// Upgrades a received gift: paid with Stars when Telegram answers PAYMENT_REQUIRED.
     pub async fn upgrade_gift(
         &self,
         message_id: i32,
@@ -305,8 +299,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Gives a received upgraded gift to a user (pyrofork
-    /// `transfer_gift`): paid with Stars when Telegram answers
+    /// Gives a received upgraded gift to a user: paid with Stars when Telegram answers
     /// PAYMENT_REQUIRED.
     pub async fn transfer_gift(
         &self,
@@ -342,8 +335,8 @@ impl Client {
         Ok(true)
     }
 
-    /// pyrofork's owned gift ids: `<chat id>_<saved id>`, an upgraded
-    /// gift's link, or a message id (read as Python's `int`).
+    /// Owned gift ids: `<chat id>_<saved id>`, an upgraded gift's link, or a message id
+    /// (an integer).
     async fn owned_gift(&self, id: &str) -> Result<enums::InputSavedStarGift, ClientError> {
         if let Some(c) = SAVED_GIFT_RE.captures(id) {
             let chat = c[1]
@@ -369,8 +362,7 @@ impl Client {
         Ok(saved_gift_of_message(msg_id))
     }
 
-    /// Pins gifts to the top of a chat's gifts (pyrofork
-    /// `set_pinned_gifts`); the ids are pyrofork's owned gift ids.
+    /// Pins gifts to the top of a chat's gifts; the ids are owned gift ids.
     pub async fn set_pinned_gifts(
         &self,
         owner: impl Into<PeerRef>,
@@ -385,8 +377,7 @@ impl Client {
             .await
     }
 
-    /// An upgraded gift, by link or slug (pyrofork `get_upgraded_gift`;
-    /// blanks of the slug are left out).
+    /// An upgraded gift, by link or slug (blanks of the slug are left out).
     pub async fn get_upgraded_gift(&self, link: &str) -> Result<Gift, ClientError> {
         let slug = match UPGRADED_GIFT_RE.captures(link) {
             Some(c) => c[1].to_string(),
@@ -405,7 +396,6 @@ impl Client {
     }
 }
 
-/// pyrofork's `errors.PaymentRequired`.
 fn payment_required(e: &ClientError) -> bool {
     e.rpc().is_some_and(|r| r.is(RpcErrorKind::PaymentRequired))
 }

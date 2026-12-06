@@ -1,6 +1,4 @@
-//! The client (port of the core of pyrogram/client.py and the methods the
-//! client core needs: auth for bots, get_me, send/edit/delete messages,
-//! resolve_peer, updates and handlers).
+//! The client.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -28,7 +26,7 @@ use crate::parser::{self, ParseMode};
 use crate::types::{Chat, ChatType, Message, MessageEntity, User};
 use crate::utils::{get_channel_id, get_peer_type, PeerType};
 
-/// Client settings (pyrofork's `Client(...)` parameters).
+/// Client settings.
 ///
 /// Its `Debug` output leaves out the secrets (api_hash, bot token, session string).
 #[derive(Clone)]
@@ -55,7 +53,7 @@ pub struct ClientConfig {
     pub alt_port: bool,
     /// Proxy.
     pub proxy: Option<Proxy>,
-    /// Transport (pyrofork `protocol_factory`).
+    /// Transport.
     pub transport: TransportKind,
     /// Default parse mode of texts, at the start ([`Client::set_parse_mode`]
     /// changes it afterwards).
@@ -64,23 +62,20 @@ pub struct ClientConfig {
     pub sleep_threshold: i64,
     /// Do not receive updates.
     pub no_updates: bool,
-    /// Use a takeout session (pyrofork `takeout`): a user account starts
-    /// one at [`Client::start`] and every request goes through it
-    /// (`invokeWithTakeout`), with lower flood limits for data exports; it
-    /// ends with [`Client::terminate`] / [`Client::stop`]. Bots ignore it.
+    /// Use a takeout session: a user account starts one at [`Client::start`] and every request goes
+    /// through it (`invokeWithTakeout`), with lower flood limits for data exports; it ends with
+    /// [`Client::terminate`] / [`Client::stop`]. Bots ignore it.
     pub takeout: bool,
-    /// Concurrent update handlers (pyrofork `workers`: min(32, CPUs + 4)).
+    /// Concurrent update handlers (min(32, CPUs + 4)).
     pub workers: usize,
-    /// Do not handle the updates missed while offline (pyrofork `skip_updates`,
-    /// default true); when false, start() recovers them with getDifference.
+    /// Do not handle the updates missed while offline (default true); when false, start recovers
+    /// them with getDifference.
     pub skip_updates: bool,
-    /// After this long without updates, ask for the update state to keep
-    /// them coming (pyrofork `UPDATES_WATCHDOG_INTERVAL` = 15 minutes).
+    /// After this long without updates, ask for the update state to keep them coming.
     pub updates_watchdog_interval: std::time::Duration,
-    /// Messages kept in the message cache (pyrofork `max_message_cache_size`, 10000).
+    /// Messages kept in the message cache (10000).
     pub max_message_cache_size: usize,
-    /// Business connections kept (pyrofork
-    /// `max_business_user_connection_cache_size`, 10000).
+    /// Business connections kept (10000).
     pub max_business_user_connection_cache_size: usize,
     /// initConnection fields.
     pub init: InitParams,
@@ -88,8 +83,7 @@ pub struct ClientConfig {
     pub server_address: Option<String>,
     /// RSA keys of the server for auth key exchanges (empty: Telegram's keys).
     pub server_keys: Vec<RsaPublicKey>,
-    /// The platform the web apps of buttons are opened for (pyrofork
-    /// `client_platform`; `Message::click`).
+    /// The platform the web apps of buttons are opened for (`Message::click`).
     pub client_platform: crate::types::ClientPlatform,
 }
 
@@ -128,7 +122,7 @@ impl std::fmt::Debug for ClientConfig {
 }
 
 impl ClientConfig {
-    /// Settings with pyrofork's defaults.
+    /// Settings with the defaults.
     pub fn new(name: impl Into<String>, api_id: i32, api_hash: impl Into<String>) -> Self {
         ClientConfig {
             name: name.into(),
@@ -166,7 +160,7 @@ impl ClientConfig {
     }
 }
 
-/// A peer to resolve (pyrofork accepts ids, usernames, phone numbers and "me").
+/// A peer to resolve.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PeerRef {
     /// Bot API style id.
@@ -205,8 +199,7 @@ pub struct SendOptions {
     pub disable_notification: bool,
     /// Reply to this message.
     pub reply_to_message_id: Option<i32>,
-    /// Reply in this forum topic / thread (pyrofork `message_thread_id`);
-    /// alone, it replies to the thread's first message.
+    /// Reply in this forum topic / thread; alone, it replies to the thread's first message.
     pub message_thread_id: Option<i32>,
     /// Reply to this story of the chat.
     pub reply_to_story_id: Option<i32>,
@@ -240,14 +233,13 @@ pub struct SendOptions {
     pub business_connection_id: Option<String>,
 }
 
-/// A raw update, queued for the handler workers (which parse it, as pyrofork's do).
+/// A raw update, queued for the handler workers.
 type Packet = RawUpdate;
 
-/// Topics kept for the messages of updates (pyrofork `MAX_TOPIC_CACHE_SIZE`).
+/// Topics kept for the messages of updates.
 const MAX_TOPIC_CACHE_SIZE: usize = 1000;
 
-/// Sticker set names kept (pyrofork `Sticker.cache`: past 250, the oldest
-/// 50 are dropped).
+/// Sticker set names kept (past 250, the oldest 50 are dropped).
 const MAX_STICKER_SET_NAMES: usize = 250;
 const DROPPED_STICKER_SET_NAMES: usize = 50;
 
@@ -265,41 +257,35 @@ pub(crate) struct Inner {
     updates_task: Mutex<Option<JoinHandle<()>>>,
     /// The handler workers' queue, while connected with updates on.
     queue: Mutex<Option<mpsc::UnboundedSender<Packet>>>,
-    /// The queue's receiving end until the workers start (pyrofork queues the
-    /// updates from connect on and handles them from initialize on).
+    /// The queue's receiving end until the workers start.
     idle_queue: Mutex<Option<mpsc::UnboundedReceiver<Packet>>>,
     /// The handler workers.
     workers: Mutex<Vec<JoinHandle<()>>>,
     /// The updates watchdog.
     watchdog: Mutex<Option<JoinHandle<()>>>,
-    /// The parse mode of the methods given none (pyrofork's `parse_mode`
-    /// attribute, from [`ClientConfig::parse_mode`]; see [`Client::set_parse_mode`]).
+    /// The parse mode of the methods given none.
     parse_mode: Mutex<ParseMode>,
-    /// The takeout session in use (pyrofork `takeout_id`).
+    /// The takeout session in use.
     takeout_id: Mutex<Option<i64>>,
-    /// Whether the client is initialized (pyrofork `is_initialized`).
+    /// Whether the client is initialized.
     initialized: std::sync::atomic::AtomicBool,
     /// Calls the disconnect handler when the session's connection drops.
     disconnect_task: Mutex<Option<JoinHandle<()>>>,
-    /// When the last updates came (pyrofork `last_update_time`).
+    /// When the last updates came.
     last_update: Mutex<std::time::Instant>,
-    /// Parsed messages by (chat id, message id) (pyrofork `message_cache`).
+    /// Parsed messages by (chat id, message id).
     pub(crate) message_cache: Mutex<crate::cache::Cache<(i64, i32), Message>>,
-    /// Related messages are not read before this (pyrofork `reads_flood_until`).
+    /// Related messages are not read before this.
     pub(crate) reads_flood_until: Mutex<Option<std::time::Instant>>,
-    /// The topics read for the messages of updates, by (chat id, thread id),
-    /// with when they expire (pyrofork `topic_cache`).
+    /// The topics read for the messages of updates, by (chat id, thread id), with when they expire.
     pub(crate) topic_cache: Mutex<crate::cache::Cache<(i64, i32), TopicEntry>>,
-    /// The names of the sticker sets read, by set id and access hash
-    /// (pyrofork `Sticker.cache`, kept per client: D165).
+    /// The names of the sticker sets read, by set id and access hash (kept per client).
     pub(crate) sticker_set_names: Mutex<crate::cache::Cache<(i64, i64), String>>,
-    /// Sessions for file transfers by data center, kept for the next ones
-    /// (pyrofork `media_sessions`).
+    /// Sessions for file transfers by data center, kept for the next ones.
     pub(crate) media_sessions: tokio::sync::Mutex<HashMap<i32, Session>>,
-    /// Sessions on the other data centers, for the requests that must run
-    /// there (inline message edits; pyrofork `dc_sessions`).
+    /// Sessions on the other data centers, for the requests that must run there.
     pub(crate) dc_sessions: tokio::sync::Mutex<HashMap<i32, Session>>,
-    /// Business connections by id (pyrofork `business_user_connection_cache`).
+    /// Business connections by id.
     pub(crate) business_connections:
         Mutex<crate::cache::Cache<String, crate::types::BotBusinessConnection>>,
     /// Connections that couldn't be read, not read again before this.
@@ -308,8 +294,7 @@ pub(crate) struct Inner {
     pub(crate) business_connection_lookups: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
     /// The conversations waiting for updates (pyromod).
     pub(crate) pyromod: crate::methods::pyromod::Pyromod,
-    /// The data center of TON Center requests, read once from the config
-    /// (pyrofork's `_webfile_dc_ids`).
+    /// The data center of TON Center requests, read once from the config.
     pub(crate) webfile_dc_id: tokio::sync::OnceCell<i32>,
 }
 
@@ -384,16 +369,14 @@ impl Client {
         &self.inner.config
     }
 
-    /// Sets the parse mode the methods use when given none (pyrofork
-    /// `set_parse_mode`): [`ParseMode::Default`] (Markdown and HTML),
-    /// `Markdown`, `Html` or `Disabled`. It starts as
-    /// [`ClientConfig::parse_mode`]; clones of the client share it.
+    /// Sets the parse mode the methods use when given none: [`ParseMode::Default`] (Markdown and
+    /// HTML), `Markdown`, `Html` or `Disabled`. It starts as [`ClientConfig::parse_mode`]; clones
+    /// of the client share it.
     pub fn set_parse_mode(&self, parse_mode: ParseMode) {
         *lock(&self.inner.parse_mode) = parse_mode;
     }
 
-    /// The parse mode the methods use when given none (pyrofork's
-    /// `parse_mode` attribute).
+    /// The parse mode the methods use when given none.
     pub fn parse_mode(&self) -> ParseMode {
         *lock(&self.inner.parse_mode)
     }
@@ -403,7 +386,7 @@ impl Client {
         lock(&self.inner.me).clone()
     }
 
-    /// Replaces the logged-in account, as pyrofork's `self.me = ...`.
+    /// Replaces the cached logged-in account.
     pub(crate) fn set_me(&self, me: Option<User>) {
         *lock(&self.inner.me) = me;
     }
@@ -415,8 +398,7 @@ impl Client {
         Ok(f(storage.as_mut()))
     }
 
-    /// Adds a handler to a group (pyrofork `add_handler`): gives the handler
-    /// and the group, for [`Client::remove_handler`].
+    /// Adds a handler to a group: gives the handler and the group, for [`Client::remove_handler`].
     pub fn add_handler(&self, handler: Handler, group: i32) -> (Handler, i32) {
         self.inner
             .dispatcher
@@ -426,9 +408,8 @@ impl Client {
         (handler, group)
     }
 
-    /// Removes a handler added before, or a clone of it, from its group
-    /// (pyrofork `remove_handler`; see [`Dispatcher::remove_handler`]):
-    /// `false` when it isn't there.
+    /// Removes a handler added before, or a clone of it, from its group (see
+    /// [`Dispatcher::remove_handler`]): `false` when it isn't there.
     pub fn remove_handler(&self, handler: &Handler, group: i32) -> bool {
         self.inner
             .dispatcher
@@ -462,7 +443,7 @@ impl Client {
         }
     }
 
-    /// A new auth key for `dc_id` (pyrofork `Auth.create`).
+    /// A new auth key for `dc_id`.
     pub(crate) async fn generate_key(
         &self,
         dc_id: i32,
@@ -499,9 +480,8 @@ impl Client {
         Ok(storage)
     }
 
-    /// Connects (pyrofork `connect`): opens the storage, creates an auth key
-    /// if there is none, and starts the session. Returns whether the session
-    /// is already authorized.
+    /// Connects: opens the storage, creates an auth key if there is none, and starts the session.
+    /// Returns whether the session is already authorized.
     pub async fn connect(&self) -> Result<bool, ClientError> {
         if self.inner.session.read().await.is_some() {
             return Err(ClientError::AlreadyConnected);
@@ -567,8 +547,7 @@ impl Client {
         Ok(())
     }
 
-    /// Calls the disconnect handler at each disconnection of `session`
-    /// (pyrofork calls it from `Session.stop`, which reconnections run too).
+    /// Calls the disconnect handler at each disconnection of `session`.
     fn watch_disconnects(&self, session: &Session) {
         let mut disconnects = session.watch_disconnects();
         let weak = Arc::downgrade(&self.inner);
@@ -601,15 +580,14 @@ impl Client {
         }
     }
 
-    /// Opens the updates queue (pyrofork's `updates_queue`): the updates wait
-    /// there for the handler workers.
+    /// Opens the updates queue: the updates wait there for the handler workers.
     fn open_queue(&self) {
         let (tx, rx) = mpsc::unbounded_channel::<Packet>();
         *lock(&self.inner.idle_queue) = Some(rx);
         *lock(&self.inner.queue) = Some(tx);
     }
 
-    /// Starts the handler workers on the queue (pyrofork `Dispatcher.start`).
+    /// Starts the handler workers on the queue.
     fn start_workers(&self) {
         let Some(rx) = lock(&self.inner.idle_queue).take() else {
             return;
@@ -634,12 +612,10 @@ impl Client {
         }
     }
 
-    /// Parses a raw update for the typed handlers, reading what messages need
-    /// (pyrofork's update parsers, run in its handler workers).
+    /// Parses a raw update for the typed handlers, reading what messages need.
     pub async fn parse_update(&self, raw: &RawUpdate) -> Option<Update> {
-        // pyrofork's story_parser: the story's poster and the rest are read
-        // with requests; an update that fails to read is dropped, as
-        // pyrofork's (logged).
+        // Stories: the story's poster and the rest are read with requests; an
+        // update that fails to read is dropped (logged).
         if let enums::Update::UpdateStory(u) = &raw.update {
             let owner = crate::methods::stories::Owner::of_peer(&u.peer);
             return match self.parse_story(&u.story, owner).await {
@@ -675,7 +651,7 @@ impl Client {
                 self.callback_message(q, &raw.users, &raw.chats).await,
             ));
         }
-        // The names of the sticker sets, where pyrofork parses stickers.
+        // The names of the sticker sets of parsed stickers.
         match &mut parsed {
             Update::Poll(poll) => self.name_poll(poll).await,
             Update::GuestQuery(query) => {
@@ -702,7 +678,7 @@ impl Client {
         ) = (raw_message, &mut parsed)
         {
             let message = std::mem::take(m);
-            // pyrofork's fetch_topic: updates come without the topics.
+            // Updates come without the topics.
             *m = self
                 .complete_message_with(raw_message, message, &raw.users, &raw.chats, true)
                 .await;
@@ -730,7 +706,7 @@ impl Client {
             .ok_or(ClientError::NotConnected)
     }
 
-    /// Connects, logs the bot in if needed, and loads the account (pyrofork `start`).
+    /// Connects, logs the bot in if needed, and loads the account.
     ///
     /// A session that is not logged in needs a bot token; user logins go
     /// through [`Client::start_with_login`].
@@ -738,8 +714,7 @@ impl Client {
         self.start_inner(None).await
     }
 
-    /// [`Client::start`], logging a user in with `input` if the session is
-    /// not logged in yet (pyrofork's interactive `start`).
+    /// [`Client::start`], logging a user in with `input` if the session is not logged in yet.
     pub async fn start_with_login(
         &self,
         input: &dyn crate::methods::auth::LoginInput,
@@ -782,8 +757,8 @@ impl Client {
                 *lock(&self.inner.takeout_id) = Some(takeout.id);
                 tracing::info!(id = takeout.id, "takeout session initiated");
             }
-            // Independent requests, sent together (pyrofork gathers them):
-            // getState also makes Telegram start sending updates to this session.
+            // Independent requests, sent together: getState also makes Telegram start sending
+            // updates to this session.
             let (state, me) =
                 tokio::join!(self.invoke(&functions::updates::GetState {}), self.get_me());
             state?;
@@ -801,26 +776,23 @@ impl Client {
             self.initialize_now().await;
         }
         if result.is_err() {
-            // pyrofork: a failing start disconnects (keeping the handlers), so
-            // start() can be called again.
+            // A failing start disconnects (keeping the handlers), so start can be called again.
             self.shutdown(false).await;
         }
         result
     }
 
-    /// Stops the handlers, disconnects and saves the session (pyrofork `stop`).
+    /// Stops the handlers, disconnects and saves the session.
     ///
-    /// Updates already queued are handled first, with the session still
-    /// connected, as in pyrofork. A handler may call `stop` itself. As in
-    /// pyrofork, the handlers are removed (but the disconnect handler, and
-    /// all of them on a `no_updates` client): add them again before restarting.
+    /// Updates already queued are handled first, with the session still connected. A handler may
+    /// call `stop` itself. The handlers are removed (but the disconnect handler,
+    /// and all of them on a `no_updates` client): add them again before restarting.
     pub async fn stop(&self) {
         self.shutdown(true).await;
     }
 
-    /// Initializes a connected client (pyrofork `initialize`): handles the
-    /// updates missed while offline (unless skipped) and starts the updates
-    /// watchdog. [`Client::start`] does it after logging in; call it after
+    /// Initializes a connected client: handles the updates missed while offline (unless skipped)
+    /// and starts the updates watchdog. [`Client::start`] does it after logging in; call it after
     /// [`Client::connect`] and a manual login.
     ///
     /// Fails with [`ClientError::NotConnected`] on a disconnected client and
@@ -838,7 +810,7 @@ impl Client {
 
     async fn initialize_now(&self) {
         if !self.inner.config.no_updates {
-            // pyrofork's Dispatcher.start: the workers, then the gaps recovered.
+            // The workers, then the gaps recovered.
             self.start_workers();
             if !self.inner.config.skip_updates {
                 match self.recover_gaps().await {
@@ -858,16 +830,15 @@ impl Client {
             .store(true, std::sync::atomic::Ordering::SeqCst);
     }
 
-    /// Whether the client is initialized (pyrofork `is_initialized`).
+    /// Whether the client is initialized.
     pub fn is_initialized(&self) -> bool {
         self.inner
             .initialized
             .load(std::sync::atomic::Ordering::SeqCst)
     }
 
-    /// Terminates an initialized client, keeping it connected (pyrofork
-    /// `terminate`): saves the session, handles the updates already queued,
-    /// removes the handlers (as [`Client::stop`]), stops the file transfer
+    /// Terminates an initialized client, keeping it connected: saves the session, handles the
+    /// updates already queued, removes the handlers (as [`Client::stop`]), stops the file transfer
     /// and other data center sessions and the updates watchdog.
     ///
     /// Fails with [`ClientError::NotInitialized`] if it is not initialized.
@@ -896,8 +867,8 @@ impl Client {
         Ok(())
     }
 
-    /// Disconnects a client that is not initialized (pyrofork `disconnect`):
-    /// stops the session and saves the storage; the handlers are kept.
+    /// Disconnects a client that is not initialized: stops the session and saves the storage; the
+    /// handlers are kept.
     ///
     /// Fails with [`ClientError::NotConnected`] on a disconnected client and
     /// [`ClientError::AlreadyInitialized`] on an initialized one (terminate
@@ -913,13 +884,12 @@ impl Client {
         Ok(())
     }
 
-    /// The takeout session in use (pyrofork `takeout_id`): see
-    /// [`ClientConfig::takeout`].
+    /// The takeout session in use: see [`ClientConfig::takeout`].
     pub fn takeout_id(&self) -> Option<i64> {
         *lock(&self.inner.takeout_id)
     }
 
-    /// Finishes the takeout session, if any (pyrofork's `terminate`).
+    /// Finishes the takeout session, if any.
     async fn finish_takeout(&self) -> Result<(), ClientError> {
         let Some(id) = self.takeout_id() else {
             return Ok(());
@@ -931,8 +901,8 @@ impl Client {
         Ok(())
     }
 
-    /// Ends the handler workers once the updates already queued are handled;
-    /// `drop_handlers` then removes the handlers (pyrofork `Dispatcher.stop`).
+    /// Ends the handler workers once the updates already queued are handled; `drop_handlers` then
+    /// removes the handlers.
     async fn stop_workers(&self, drop_handlers: bool) {
         // Closing the queue ends the workers once it is drained.
         lock(&self.inner.queue).take();
@@ -945,8 +915,8 @@ impl Client {
             }
         }
         if drop_handlers && !self.inner.config.no_updates {
-            // pyrofork's Dispatcher.stop() drops the handlers (those of a client
-            // with updates): they are added again before a restart.
+            // Stopping drops the handlers (those of a client with updates): they
+            // are added again before a restart.
             self.inner
                 .dispatcher
                 .write()
@@ -971,12 +941,12 @@ impl Client {
         }
     }
 
-    /// Stops the tasks and the session and saves the storage; `drop_handlers`
-    /// is pyrofork's `terminate()` (stop) as opposed to `disconnect()` alone
-    /// (a failed start or connect, which keeps the handlers).
+    /// Stops the tasks and the session and saves the storage; `drop_handlers` is
+    /// `terminate` (stop) as opposed to `disconnect` alone (a failed start or connect, which keeps
+    /// the handlers).
     pub(crate) async fn shutdown(&self, drop_handlers: bool) {
         if drop_handlers {
-            // pyrofork's terminate, here without failing.
+            // Terminates without failing.
             if let Err(e) = self.finish_takeout().await {
                 tracing::warn!(error = %e, "unable to finish the takeout session");
             }
@@ -1015,19 +985,17 @@ impl Client {
             .store(false, std::sync::atomic::Ordering::SeqCst);
     }
 
-    /// Sends a raw request (pyrofork `invoke`).
+    /// Sends a raw request.
     ///
-    /// The users and chats of the result are cached, so later requests can
-    /// use them (pyrofork caches the `users` / `chats` of every result and
-    /// of a nested `updates`). With [`ClientConfig::no_updates`] the request
-    /// is wrapped in `invokeWithoutUpdates`.
+    /// The users and chats of the result are cached, so later requests can use them. With
+    /// [`ClientConfig::no_updates`] the request is wrapped in `invokeWithoutUpdates`.
     pub async fn invoke<R: RemoteCall>(&self, request: &R) -> Result<R::Return, ClientError> {
         let session = self.session().await?;
         self.invoke_on(&session, request, None).await
     }
 
-    /// [`Client::invoke`] with another flood wait threshold for this request
-    /// (pyrofork's `invoke(..., sleep_threshold=...)`): negative waits out every flood wait.
+    /// [`Client::invoke`] with another flood wait threshold for this request: negative waits out
+    /// every flood wait.
     pub async fn invoke_with_sleep_threshold<R: RemoteCall>(
         &self,
         request: &R,
@@ -1038,8 +1006,8 @@ impl Client {
             .await
     }
 
-    /// pyrofork `Client.invoke` on `session`: wrapped in invokeWithoutUpdates
-    /// for `no_updates` clients, with the peers of the result cached.
+    /// Invokes on `session`: wrapped in invokeWithoutUpdates for `no_updates`
+    /// clients, with the peers of the result cached.
     pub(crate) async fn invoke_on<R: RemoteCall>(
         &self,
         session: &Session,
@@ -1055,8 +1023,7 @@ impl Client {
             .await
     }
 
-    /// [`Client::invoke`] without retries, failing after `timeout` (pyrofork's
-    /// `invoke(..., retries=0, timeout=...)`).
+    /// [`Client::invoke`] without retries, failing after `timeout`.
     pub(crate) async fn invoke_once<R: RemoteCall>(
         &self,
         request: &R,
@@ -1079,7 +1046,7 @@ impl Client {
         policy: &RetryPolicy,
         timeout: Duration,
     ) -> Result<R::Return, ClientError> {
-        // pyrofork wraps the request in invokeWithoutUpdates, then in invokeWithTakeout.
+        // The request goes in invokeWithoutUpdates, then in invokeWithTakeout.
         let takeout = self.takeout_id();
         let result = match (self.inner.config.no_updates, takeout) {
             (true, None) => {
@@ -1136,7 +1103,7 @@ impl Client {
             .cloned()
     }
 
-    /// Moves the session to another data center with a new auth key (pyrofork's migrate handling).
+    /// Moves the session to another data center with a new auth key.
     pub(crate) async fn switch_dc(&self, dc_id: i32) -> Result<(), ClientError> {
         if let Some(session) = self.inner.session.write().await.take() {
             session.stop().await;
@@ -1159,7 +1126,7 @@ impl Client {
         .await
     }
 
-    /// Logs a bot in with its token (pyrofork `sign_in_bot`), following USER_MIGRATE.
+    /// Logs a bot in with its token, following USER_MIGRATE.
     pub async fn sign_in_bot(&self, bot_token: &str) -> Result<User, ClientError> {
         let mut migrations = 0;
         loop {
@@ -1196,7 +1163,7 @@ impl Client {
         }
     }
 
-    /// Caches users and chats (pyrofork `fetch_peers`); returns whether any was "min".
+    /// Caches users and chats; returns whether any was "min".
     pub fn fetch_peers<'a>(
         &self,
         users: impl IntoIterator<Item = &'a enums::User>,
@@ -1293,8 +1260,7 @@ impl Client {
         Ok(is_min)
     }
 
-    /// The input peer of a chat (pyrofork `resolve_peer`): from the cache,
-    /// then from Telegram.
+    /// The input peer of a chat: from the cache, then from Telegram.
     pub async fn resolve_peer(
         &self,
         peer: impl Into<PeerRef>,
@@ -1358,7 +1324,7 @@ impl Client {
         }
     }
 
-    /// The logged-in account (pyrofork `get_me`).
+    /// The logged-in account.
     pub async fn get_me(&self) -> Result<User, ClientError> {
         let users = self
             .invoke(&functions::users::GetUsers {
@@ -1374,16 +1340,13 @@ impl Client {
             ))
     }
 
-    /// pyrofork `parser.utils.get_reachable_users`: the users that can be
-    /// mentioned, the ones the session knows and the ones Telegram tells
-    /// about now. The unknown ones are asked for in one users.getUsers (in
-    /// increasing id order); if Telegram refuses it, up to five are asked
-    /// for one by one, more are left unreachable.
+    /// The users that can be mentioned, the ones the session knows and the ones Telegram tells
+    /// about now. The unknown ones are asked for in one users.getUsers (in increasing id order); if
+    /// Telegram refuses it, up to five are asked for one by one, more are left unreachable.
     pub(crate) async fn reachable_users(
         &self,
         user_ids: std::collections::BTreeSet<i64>,
     ) -> Result<std::collections::HashSet<i64>, ClientError> {
-        /// pyrofork `USERS_ASKED_ONE_BY_ONE`.
         const ONE_BY_ONE: usize = 5;
         let known = |ids: &mut dyn Iterator<Item = i64>| -> std::collections::HashSet<i64> {
             ids.filter(|id| matches!(self.with_storage(|s| s.get_peer_by_id(*id)), Ok(Ok(_))))
@@ -1433,9 +1396,8 @@ impl Client {
         Ok(reachable)
     }
 
-    /// pyrofork `utils.reachable_entities`: the entities but the mentions
-    /// of users that can't be reached ([`Client::reachable_users`]), which
-    /// must not keep a message from being copied.
+    /// The entities but the mentions of users that can't be reached ([`Client::reachable_users`]),
+    /// which must not keep a message from being copied.
     pub(crate) async fn reachable_entities(
         &self,
         entities: &[MessageEntity],
@@ -1519,7 +1481,7 @@ impl Client {
         markup.to_raw(&resolve).map(Some)
     }
 
-    /// Sends a text message (pyrofork `send_message`).
+    /// Sends a text message.
     pub async fn send_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -1591,7 +1553,7 @@ impl Client {
         Ok(message)
     }
 
-    /// Edits the text of a message (pyrofork `edit_message_text`).
+    /// Edits the text of a message.
     pub async fn edit_message_text(
         &self,
         chat: impl Into<PeerRef>,
@@ -1626,7 +1588,7 @@ impl Client {
             ))
     }
 
-    /// Deletes messages (pyrofork `delete_messages`); returns how many were deleted.
+    /// Deletes messages; returns how many were deleted.
     pub async fn delete_messages(
         &self,
         chat: impl Into<PeerRef>,
@@ -1655,9 +1617,8 @@ impl Client {
         Ok(a.pts_count)
     }
 
-    /// The (new or edited) message of an `Updates` answer, parsed as
-    /// pyrofork's `Message._parse` does for the send and edit methods
-    /// (`replies=1`: the replied message is read; scheduled messages are
+    /// The (new or edited) message of an `Updates` answer, parsed as for the
+    /// send and edit methods (`replies=1`: the replied message is read; scheduled messages are
     /// marked).
     pub(crate) async fn message_from_updates(
         &self,
@@ -1711,9 +1672,8 @@ impl Client {
         }
     }
 
-    /// pyrofork `handle_updates`: caches peers, keeps the update state, and
-    /// hands the updates to the handler workers (or runs the handlers in the
-    /// calling task when there are no workers: not connected, or `no_updates`).
+    /// Caches peers, keeps the update state, and hands the updates to the handler workers (or runs
+    /// the handlers in the calling task when there are no workers: not connected, or `no_updates`).
     pub async fn handle_updates(&self, updates: enums::Updates) {
         *lock(&self.inner.last_update) = std::time::Instant::now();
         let mut queue: Vec<RawUpdate> = Vec::new();
@@ -1802,9 +1762,8 @@ impl Client {
         }
     }
 
-    /// The full users and chats of a channel message that came with "min"
-    /// ones (pyrofork asks getChannelDifference for just that message).
-    /// Failures leave the min peers: the update is handled anyway.
+    /// The full users and chats of a channel message that came with "min" ones. Failures leave the
+    /// min peers: the update is handled anyway.
     async fn full_peers(
         &self,
         update: &types::UpdateNewChannelMessage,
@@ -1862,7 +1821,7 @@ impl Client {
         );
     }
 
-    /// Starts the updates watchdog (pyrofork `updates_watchdog`).
+    /// Starts the updates watchdog.
     fn start_watchdog(&self) {
         let interval = self.inner.config.updates_watchdog_interval;
         let weak = Arc::downgrade(&self.inner);
@@ -1885,9 +1844,8 @@ impl Client {
         }
     }
 
-    /// Handles the updates missed while offline (pyrofork `recover_gaps`):
-    /// for every saved update state, the difference since it. Returns how
-    /// many messages and other updates were recovered.
+    /// Handles the updates missed while offline: for every saved update state, the difference since
+    /// it. Returns how many messages and other updates were recovered.
     pub async fn recover_gaps(&self) -> Result<(usize, usize), ClientError> {
         let states = self.with_storage(|s| s.update_states())??;
         let (mut messages, mut others) = (0, 0);
@@ -2067,8 +2025,7 @@ impl Client {
     }
 }
 
-/// Migrations followed by one login request before giving up (pyrofork
-/// follows them forever; a server sending them in a loop would never stop).
+/// Migrations followed by one login request before giving up.
 pub(crate) const MAX_MIGRATIONS: u32 = 5;
 
 /// The data center of a `*_MIGRATE_X` error of one of `kinds`.
@@ -2080,7 +2037,7 @@ pub(crate) fn migration_dc(error: &ClientError, kinds: &[RpcErrorKind]) -> Optio
     i32::try_from(rpc.value?).ok()
 }
 
-/// Errors that end the recovery of one update state (pyrofork's list).
+/// Errors that end the recovery of one update state.
 fn is_gap_end(error: &ClientError) -> bool {
     error.rpc().is_some_and(|e| {
         e.is(RpcErrorKind::ChannelPrivate)

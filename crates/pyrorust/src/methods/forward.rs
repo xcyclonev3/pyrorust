@@ -1,4 +1,4 @@
-//! Forwarding messages (port of pyrofork `forward_messages`).
+//! Forwarding messages.
 
 use std::collections::HashMap;
 
@@ -32,8 +32,7 @@ pub struct ForwardOptions {
 }
 
 impl Client {
-    /// Forwards messages (pyrofork `forward_messages`); returns the new
-    /// messages, which are always a `Vec` (D46).
+    /// Forwards messages; returns the new messages, which are always a `Vec`.
     pub async fn forward_messages(
         &self,
         chat: impl Into<PeerRef>,
@@ -74,9 +73,8 @@ impl Client {
         Ok(self.new_messages(&answer, false).await)
     }
 
-    /// The new messages of an answer, parsed as pyrofork's `Message._parse`
-    /// does for them (`replies=1`: the replied messages are read).
-    /// `business` takes the messages of business connections too.
+    /// The new messages of an answer, parsed as for the send methods (`replies=1`: the
+    /// replied messages are read). `business` takes the messages of business connections too.
     pub(crate) async fn new_messages(
         &self,
         answer: &enums::Updates,

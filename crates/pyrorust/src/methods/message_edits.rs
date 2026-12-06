@@ -1,7 +1,4 @@
-//! Edits of a message's keyboard and live location (pyrofork
-//! `methods/messages/edit_message_reply_markup.py`,
-//! `edit_message_live_location.py`, `stop_message_live_location.py` and
-//! `raw_media_edit.py`). The inline messages' ones are in `inline_edit`.
+//! Edits of a message's keyboard and live location. The inline messages' ones are in `inline_edit`.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -9,8 +6,7 @@ use crate::methods::media_misc::accuracy_radius;
 use crate::types::{InlineKeyboardMarkup, Message, ReplyMarkup};
 use crate::{Client, ClientError, PeerRef};
 
-/// Options of [`Client::edit_message_live_location`] and
-/// [`Client::edit_inline_live_location`], as pyrofork's keyword arguments.
+/// Options of [`Client::edit_message_live_location`] and [`Client::edit_inline_live_location`].
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct EditLiveLocationOptions {
     /// A new period of the live location in seconds (0 or none: unchanged).
@@ -28,7 +24,7 @@ pub struct EditLiveLocationOptions {
     pub business_connection_id: Option<String>,
 }
 
-/// pyrofork `edit_message_live_location`'s media.
+/// The media of `edit_message_live_location`.
 pub(crate) fn live_location_media(
     latitude: f64,
     longitude: f64,
@@ -49,8 +45,8 @@ pub(crate) fn live_location_media(
     .into()
 }
 
-/// pyrofork `stop_message_live_location`'s media: stopped, with no
-/// location, as TDLib and the official apps.
+/// The media of `stop_message_live_location`: stopped, with no location, as TDLib and the
+/// official apps.
 pub(crate) fn stopped_live_location() -> enums::InputMedia {
     types::InputMediaGeoLive {
         stopped: true,
@@ -63,8 +59,7 @@ pub(crate) fn stopped_live_location() -> enums::InputMedia {
 }
 
 impl Client {
-    /// Replaces the inline keyboard of a message, `None` removing it
-    /// (pyrofork `edit_message_reply_markup`): the edited message, `None`
+    /// Replaces the inline keyboard of a message, `None` removing it: the edited message, `None`
     /// when the answer has none.
     pub async fn edit_message_reply_markup(
         &self,
@@ -94,8 +89,8 @@ impl Client {
         self.message_from_updates(&result, true).await
     }
 
-    /// pyrofork `edit_raw_media` for a message of a chat: the edited
-    /// message, `None` when the answer has none.
+    /// Edits the media of a message of a chat: the edited message, `None` when the
+    /// answer has none.
     pub(crate) async fn edit_raw_media(
         &self,
         chat: PeerRef,
@@ -126,9 +121,7 @@ impl Client {
         self.message_from_updates(&result, true).await
     }
 
-    /// Moves the live location of a message (pyrofork
-    /// `edit_message_live_location` with a chat and message): the edited
-    /// message, `None` when the answer has none.
+    /// Moves the live location of a message: the edited message, `None` when the answer has none.
     pub async fn edit_message_live_location(
         &self,
         chat: impl Into<PeerRef>,
@@ -148,9 +141,7 @@ impl Client {
         .await
     }
 
-    /// Stops the live location of a message (pyrofork
-    /// `stop_message_live_location` with a chat and message): the edited
-    /// message, `None` when the answer has none.
+    /// Stops the live location of a message: the edited message, `None` when the answer has none.
     pub async fn stop_message_live_location(
         &self,
         chat: impl Into<PeerRef>,

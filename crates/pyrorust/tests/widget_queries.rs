@@ -1,5 +1,4 @@
-//! Widget queries, compared field by field with pyrofork's
-//! (tests/vectors/gen_widget_query_vectors.py): the three updates as its
+//! Widget queries, compared field by field with pyrofork's: the three updates as its
 //! dispatcher parses them, with their handler, and the requests of their
 //! `answer`.
 

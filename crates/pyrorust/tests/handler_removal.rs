@@ -1,6 +1,6 @@
 //! pyrofork's `add_handler` / `remove_handler`: the handler and group given
 //! back, and a handler (or a clone of it) removed from its group only; error
-//! and disconnect handlers (D147).
+//! and disconnect handlers.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 

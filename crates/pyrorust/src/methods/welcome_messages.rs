@@ -1,7 +1,4 @@
-//! Welcome messages of a chat (pyrofork `methods/chats/
-//! add_chat_welcome_message.py`, `edit_chat_welcome_message.py`,
-//! `delete_chat_welcome_message.py`, `delete_all_chat_welcome_messages.py`
-//! and `get_chat_welcome_messages.py`).
+//! Welcome messages of a chat.
 
 use std::collections::HashMap;
 
@@ -13,9 +10,7 @@ use crate::types::rich_messages::upload_input_media;
 use crate::types::{InputMedia, InputRichMessage, MessageEntity, WelcomeMessage};
 use crate::{Client, ClientError, PeerRef};
 
-/// The content of a welcome message (the arguments of pyrofork's
-/// `add_chat_welcome_message` and `edit_chat_welcome_message` besides the
-/// chat): exactly one of `text`, `media` and `rich_message`.
+/// The content of a welcome message: exactly one of `text`, `media` and `rich_message`.
 #[derive(Debug, Clone, Default)]
 pub struct WelcomeMessageOptions {
     /// Text of the message.
@@ -32,9 +27,8 @@ pub struct WelcomeMessageOptions {
     pub invert_media: bool,
 }
 
-/// The raw text, entities, media and rich message of a message given as a
-/// text, an `InputMedia` (with its caption) or an `InputRichMessage`
-/// (pyrofork `utils.get_input_message_content`).
+/// The raw text, entities, media and rich message of a message given as a text, an `InputMedia`
+/// (with its caption) or an `InputRichMessage`.
 pub(crate) struct InputMessageContent {
     pub message: Option<String>,
     pub entities: Option<Vec<enums::MessageEntity>>,
@@ -49,7 +43,6 @@ impl InputMessageContent {
 }
 
 impl Client {
-    /// pyrofork `utils.get_input_message_content`.
     pub(crate) async fn input_message_content(
         &self,
         chat: &PeerRef,
@@ -126,9 +119,8 @@ impl Client {
         Ok(content)
     }
 
-    /// Adds a welcome message to a chat, shown to its new members (pyrofork
-    /// `add_chat_welcome_message`). Needs the *can_send_welcome_messages*
-    /// privilege.
+    /// Adds a welcome message to a chat, shown to its new members. Needs the
+    /// *can_send_welcome_messages* privilege.
     pub async fn add_chat_welcome_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -157,8 +149,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Edits a welcome message of a chat (pyrofork
-    /// `edit_chat_welcome_message`).
+    /// Edits a welcome message of a chat.
     pub async fn edit_chat_welcome_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -184,8 +175,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Deletes a welcome message of a chat (pyrofork
-    /// `delete_chat_welcome_message`).
+    /// Deletes a welcome message of a chat.
     pub async fn delete_chat_welcome_message(
         &self,
         chat: impl Into<PeerRef>,
@@ -199,8 +189,7 @@ impl Client {
         .await
     }
 
-    /// Deletes every welcome message of a chat (pyrofork
-    /// `delete_all_chat_welcome_messages`).
+    /// Deletes every welcome message of a chat.
     pub async fn delete_all_chat_welcome_messages(
         &self,
         chat: impl Into<PeerRef>,
@@ -210,8 +199,7 @@ impl Client {
             .await
     }
 
-    /// The welcome messages of a chat, from the first to the last sent
-    /// (pyrofork `get_chat_welcome_messages`).
+    /// The welcome messages of a chat, from the first to the last sent.
     pub async fn get_chat_welcome_messages(
         &self,
         chat: impl Into<PeerRef>,

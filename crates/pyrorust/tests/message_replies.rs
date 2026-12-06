@@ -1,6 +1,5 @@
-//! pyrofork `Message`'s reply methods (D172), compared byte for byte with
-//! the request each of pyrofork's bound methods makes
-//! (tests/vectors/gen_message_reply_vectors.py). Every request is refused.
+//! pyrofork `Message`'s reply methods, compared byte for byte with
+//! the request each of pyrofork's bound methods makes. Every request is refused.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -54,7 +53,7 @@ fn supergroup() -> enums::Chat {
     enums::Chat::Channel(c)
 }
 
-/// pyrofork's empty quote (D50) left out of a reply.
+/// pyrofork's empty quote left out of a reply.
 fn no_empty_quote(reply_to: &mut Option<enums::InputReplyTo>) {
     if let Some(enums::InputReplyTo::InputReplyToMessage(r)) = reply_to {
         if r.quote_text.as_deref() == Some("") {
@@ -65,7 +64,7 @@ fn no_empty_quote(reply_to: &mut Option<enums::InputReplyTo>) {
 
 /// The request inside its business wrapper, with random ids (and a poll's
 /// id) of 0 and
-/// without pyrofork's empty quote (D50).
+/// without pyrofork's empty quote.
 fn normalise(body: &[u8]) -> Vec<u8> {
     let at = [
         SEND_MESSAGE,
@@ -134,7 +133,7 @@ async fn reply_requests_match_pyrofork() {
     let serve = responder(move |r: &ReceivedRequest| {
         let id = r.constructor_id();
         if id == READ {
-            // The business connection's data center (D60): the client's own.
+            // The business connection's data center: the client's own.
             let read = functions::account::GetBotBusinessConnection::from_bytes(&r.body).unwrap();
             let connection = types::BotBusinessConnection {
                 disabled: false,

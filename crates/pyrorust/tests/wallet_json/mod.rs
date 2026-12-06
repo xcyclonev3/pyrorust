@@ -1,6 +1,5 @@
-//! The wallet types as JSON, the way gen_wallet_vectors.py's `describe`
-//! gives pyrofork's: attributes by name, bytes as hex, users as
-//! [id, first name], enums by name.
+//! The wallet types as JSON, the way the vectors describe pyrofork's: attributes by name, bytes as
+//! hex, users as [id, first name], enums by name.
 
 #![allow(dead_code, clippy::unwrap_used)]
 
@@ -53,7 +52,7 @@ pub fn nft(n: Option<&TonNft>) -> Value {
             .iter()
             .map(|a| json!({"trait_type": a.trait_type, "value": a.value}))
             .collect::<Vec<_>>()),
-        // pyrofork parses the JSON text, None when it isn't JSON (D138).
+        // pyrofork parses the JSON text, None when it isn't JSON.
         "extra": n.extra.as_deref().and_then(|e| serde_json::from_str::<Value>(e).ok()),
     })))
 }

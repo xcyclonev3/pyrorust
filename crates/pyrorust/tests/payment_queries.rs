@@ -1,7 +1,6 @@
 //! Shipping and pre-checkout queries, bought paid media and business bots
 //! connected to the account, compared byte for byte with every request
-//! pyrofork makes and with what it reads of the updates
-//! (tests/vectors/gen_payment_queries_vectors.py). The fake server gives
+//! pyrofork makes and with what it reads of the updates. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -28,8 +27,7 @@ const REQUESTS: [u32; 3] = [
     functions::account::ConfirmBotConnection::CONSTRUCTOR_ID,
 ];
 
-/// pyrofork sends an inputPeerUser where the schema wants an inputUser
-/// (D47): the same fields.
+/// pyrofork sends an inputPeerUser where the schema wants an inputUser: the same fields.
 fn normalise(body: &[u8]) -> Vec<u8> {
     let mut body = body.to_vec();
     let id = u32::from_le_bytes(body[..4].try_into().unwrap());

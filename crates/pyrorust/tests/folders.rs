@@ -1,7 +1,6 @@
 //! Chat folders (pyrofork get_folders, update_folder, delete_folder,
 //! export_folder_link and the Folder methods), compared byte for byte with
-//! every request pyrofork makes and with what it gives
-//! (tests/vectors/gen_folder_vectors.py). The fake server gives pyrofork's
+//! every request pyrofork makes and with what it gives. The fake server gives pyrofork's
 //! answers and errors, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -166,7 +165,7 @@ async fn requests_match_pyrofork() {
         }
         if name.contains("export") && want["error"] == "NameError" {
             // pyrofork fails once the link is made (`types` isn't imported
-            // in export_folder_link); pyrorust gives the link (D77).
+            // in export_folder_link); pyrorust gives the link.
             want = json!({"link": ["https://t.me/addlist/abc", "Work"]});
         }
         let got = match name {

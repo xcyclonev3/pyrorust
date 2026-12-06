@@ -1,5 +1,4 @@
-//! Contacts, locations, venues and dice (port of pyrofork `send_contact`,
-//! `send_location`, `send_venue` and `send_dice`).
+//! Contacts, locations, venues and dice.
 
 use pyrorust_tl::{enums, types};
 
@@ -7,14 +6,13 @@ use crate::methods::media::SendMediaOptions;
 use crate::types::Message;
 use crate::{Client, ClientError, PeerRef};
 
-/// The emoji of [`Client::send_dice`] by default (pyrofork's).
+/// The emoji of [`Client::send_dice`] by default.
 pub const DEFAULT_DICE_EMOJI: &str = "\u{1F3B2}";
 
 /// The largest accuracy radius Telegram keeps, in meters.
 const MAX_ACCURACY_RADIUS: f64 = 1500.0;
 
-/// What a contact is besides its phone number and first name (pyrofork
-/// `send_contact`'s own parameters).
+/// What a contact is besides its phone number and first name.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct ContactAttributes {
     /// Last name.
@@ -23,15 +21,14 @@ pub struct ContactAttributes {
     pub vcard: Option<String>,
 }
 
-/// What a location is besides its coordinates (pyrofork `send_location`'s
-/// own parameters).
+/// What a location is besides its coordinates.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct LocationAttributes {
     /// The radius of uncertainty, in meters (0–1500).
     pub horizontal_accuracy: Option<f64>,
 }
 
-/// A venue besides its coordinates (pyrofork `send_venue`'s own parameters).
+/// A venue besides its coordinates.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct VenueAttributes {
     /// Name.
@@ -44,8 +41,7 @@ pub struct VenueAttributes {
     pub foursquare_type: Option<String>,
 }
 
-/// pyrofork `utils.get_accuracy_radius`: whole meters, at most 1500; none for
-/// a radius that isn't positive.
+/// Whole meters, at most 1500; none for a radius that isn't positive.
 pub fn accuracy_radius(horizontal_accuracy: Option<f64>) -> Option<i32> {
     let a = horizontal_accuracy?;
     if a.is_nan() || a <= 0.0 {
@@ -55,8 +51,8 @@ pub fn accuracy_radius(horizontal_accuracy: Option<f64>) -> Option<i32> {
     Some(a.ceil().min(MAX_ACCURACY_RADIUS) as i32)
 }
 
-/// The options pyrofork passes for a media without caption: the caption,
-/// its entities, spoilers, timers and upload settings are not sent.
+/// The options of a media without caption: the caption, its entities, spoilers,
+/// timers and upload settings are not sent.
 fn without_content(options: SendMediaOptions) -> SendMediaOptions {
     SendMediaOptions {
         caption: None,
@@ -77,7 +73,7 @@ fn without_content(options: SendMediaOptions) -> SendMediaOptions {
 }
 
 impl Client {
-    /// Sends a phone contact (pyrofork `send_contact`).
+    /// Sends a phone contact.
     pub async fn send_contact(
         &self,
         chat: impl Into<PeerRef>,
@@ -95,7 +91,7 @@ impl Client {
         self.send_plain_media(chat, media.into(), options).await
     }
 
-    /// Sends a point on the map (pyrofork `send_location`).
+    /// Sends a point on the map.
     pub async fn send_location(
         &self,
         chat: impl Into<PeerRef>,
@@ -115,7 +111,7 @@ impl Client {
         self.send_plain_media(chat, media.into(), options).await
     }
 
-    /// Sends a venue (pyrofork `send_venue`).
+    /// Sends a venue.
     pub async fn send_venue(
         &self,
         chat: impl Into<PeerRef>,
@@ -140,8 +136,7 @@ impl Client {
         self.send_plain_media(chat, media.into(), options).await
     }
 
-    /// Sends an animated emoji with a random value (pyrofork `send_dice`;
-    /// [`DEFAULT_DICE_EMOJI`] by default there).
+    /// Sends an animated emoji with a random value ([`DEFAULT_DICE_EMOJI`] by default there).
     pub async fn send_dice(
         &self,
         chat: impl Into<PeerRef>,

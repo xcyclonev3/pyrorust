@@ -1,8 +1,5 @@
-//! Edits of messages sent via the bot in inline mode (port of pyrofork
-//! `edit_inline_text`, `edit_inline_caption`, `edit_inline_reply_markup`,
-//! `edit_inline_media`, and of `edit_message_live_location` and
-//! `stop_message_live_location` with an inline message id). They run on the
-//! data center of the inline message.
+//! Edits of messages sent via the bot in inline mode. They run on the data center of the inline
+//! message.
 
 use std::time::Duration;
 
@@ -17,8 +14,8 @@ use crate::methods::message_edits::{
 use crate::types::{unpack_inline_message_id, InlineKeyboardMarkup, InputMedia, ReplyMarkup};
 use crate::{Client, ClientError, SendOptions};
 
-/// pyrofork `edit_inline_media`'s tries: a media just uploaded can be
-/// MEDIA_EMPTY on the inline message's data center for a moment.
+/// The tries of `edit_inline_media`: a media just uploaded can be MEDIA_EMPTY on the inline
+/// message's data center for a moment.
 const MEDIA_TRIES: usize = 3;
 const MEDIA_EMPTY_WAIT: Duration = Duration::from_secs(1);
 
@@ -38,8 +35,7 @@ pub(crate) fn dc_id(id: &enums::InputBotInlineMessageID) -> i32 {
 }
 
 impl Client {
-    /// Runs `request` on `dc_id` (pyrofork `get_session(client, dc_id)`):
-    /// with the client's session on its own data center.
+    /// Runs `request` on `dc_id`: with the client's session on its own data center.
     pub(crate) async fn invoke_on_dc<R: RemoteCall>(
         &self,
         dc_id: i32,
@@ -51,9 +47,8 @@ impl Client {
         }
     }
 
-    /// Edits the text of an inline message (pyrofork `edit_inline_text`):
-    /// `parse_mode` / `entities`, `disable_web_page_preview`, `invert_media`
-    /// and an inline `reply_markup` of `options` are used.
+    /// Edits the text of an inline message: `parse_mode` / `entities`, `disable_web_page_preview`,
+    /// `invert_media` and an inline `reply_markup` of `options` are used.
     pub async fn edit_inline_text(
         &self,
         inline_message_id: &str,
@@ -77,8 +72,7 @@ impl Client {
         self.invoke_on_dc(dc_id(&id), &request).await
     }
 
-    /// Edits the caption of an inline message (pyrofork
-    /// `edit_inline_caption`: [`Client::edit_inline_text`]).
+    /// Edits the caption of an inline message ([`Client::edit_inline_text`]).
     pub async fn edit_inline_caption(
         &self,
         inline_message_id: &str,
@@ -89,8 +83,7 @@ impl Client {
             .await
     }
 
-    /// Replaces (or with `None` removes) the inline keyboard of an inline
-    /// message (pyrofork `edit_inline_reply_markup`).
+    /// Replaces (or with `None` removes) the inline keyboard of an inline message.
     pub async fn edit_inline_reply_markup(
         &self,
         inline_message_id: &str,
@@ -111,8 +104,7 @@ impl Client {
         self.invoke_on_dc(dc_id(&id), &request).await
     }
 
-    /// Replaces an inline message with a rich message (pyrofork
-    /// `edit_inline_rich_message`); its media are uploaded for the account
+    /// Replaces an inline message with a rich message; its media are uploaded for the account
     /// itself.
     pub async fn edit_inline_rich_message(
         &self,
@@ -137,10 +129,9 @@ impl Client {
         self.invoke_on_dc(dc_id(&id), &request).await
     }
 
-    /// Replaces the media of an inline message (pyrofork `edit_inline_media`).
-    /// Uploads go through messages.uploadMedia for the account itself; a
-    /// caption of `None` keeps the current one. MEDIA_EMPTY is tried again
-    /// after a second, up to 3 times.
+    /// Replaces the media of an inline message. Uploads go through messages.uploadMedia for the
+    /// account itself; a caption of `None` keeps the current one. MEDIA_EMPTY is tried again after
+    /// a second, up to 3 times.
     pub async fn edit_inline_media(
         &self,
         inline_message_id: &str,
@@ -192,7 +183,7 @@ impl Client {
         }
     }
 
-    /// pyrofork `edit_raw_media` for an inline message: on its data center.
+    /// Edits the media of an inline message, on its data center.
     async fn edit_inline_raw_media(
         &self,
         inline_message_id: &str,
@@ -214,9 +205,7 @@ impl Client {
         self.invoke_on_dc(dc_id(&id), &request).await
     }
 
-    /// Moves the live location of an inline message (pyrofork
-    /// `edit_message_live_location` with `inline_message_id`; a business
-    /// connection is `InvalidArgument`, as pyrofork's ValueError).
+    /// Moves the live location of an inline message.
     pub async fn edit_inline_live_location(
         &self,
         inline_message_id: &str,
@@ -234,8 +223,7 @@ impl Client {
             .await
     }
 
-    /// Stops the live location of an inline message (pyrofork
-    /// `stop_message_live_location` with `inline_message_id`).
+    /// Stops the live location of an inline message.
     pub async fn stop_inline_live_location(
         &self,
         inline_message_id: &str,

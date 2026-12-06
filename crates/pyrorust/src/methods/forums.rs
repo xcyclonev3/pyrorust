@@ -1,4 +1,4 @@
-//! Forum topics (pyrofork `methods/forums`).
+//! Forum topics.
 
 use pyrorust_tl::{enums, functions};
 
@@ -19,7 +19,7 @@ struct TopicEdit {
 }
 
 impl Client {
-    /// messages.editForumTopic, true as pyrofork's.
+    /// `messages.editForumTopic`; true.
     async fn edit_topic(
         &self,
         chat: impl Into<PeerRef>,
@@ -39,7 +39,7 @@ impl Client {
         Ok(true)
     }
 
-    /// Closes a topic (pyrofork `close_forum_topic`).
+    /// Closes a topic.
     pub async fn close_forum_topic(
         &self,
         chat: impl Into<PeerRef>,
@@ -52,7 +52,7 @@ impl Client {
         self.edit_topic(chat, topic_id, edit).await
     }
 
-    /// Reopens a topic (pyrofork `reopen_forum_topic`).
+    /// Reopens a topic.
     pub async fn reopen_forum_topic(
         &self,
         chat: impl Into<PeerRef>,
@@ -65,8 +65,7 @@ impl Client {
         self.edit_topic(chat, topic_id, edit).await
     }
 
-    /// Changes a topic's title and icon; `None` keeps each (pyrofork
-    /// `edit_forum_topic`).
+    /// Changes a topic's title and icon; `None` keeps each.
     pub async fn edit_forum_topic(
         &self,
         chat: impl Into<PeerRef>,
@@ -82,12 +81,12 @@ impl Client {
         self.edit_topic(chat, topic_id, edit).await
     }
 
-    /// Closes the general topic (pyrofork `close_general_topic`).
+    /// Closes the general topic.
     pub async fn close_general_topic(&self, chat: impl Into<PeerRef>) -> Result<bool, ClientError> {
         self.close_forum_topic(chat, GENERAL_TOPIC).await
     }
 
-    /// Reopens the general topic (pyrofork `reopen_general_topic`).
+    /// Reopens the general topic.
     pub async fn reopen_general_topic(
         &self,
         chat: impl Into<PeerRef>,
@@ -95,7 +94,7 @@ impl Client {
         self.reopen_forum_topic(chat, GENERAL_TOPIC).await
     }
 
-    /// Renames the general topic (pyrofork `edit_general_topic`).
+    /// Renames the general topic.
     pub async fn edit_general_topic(
         &self,
         chat: impl Into<PeerRef>,
@@ -105,7 +104,7 @@ impl Client {
             .await
     }
 
-    /// Hides the general topic (pyrofork `hide_general_topic`).
+    /// Hides the general topic.
     pub async fn hide_general_topic(&self, chat: impl Into<PeerRef>) -> Result<bool, ClientError> {
         let edit = TopicEdit {
             hidden: Some(true),
@@ -114,7 +113,7 @@ impl Client {
         self.edit_topic(chat, GENERAL_TOPIC, edit).await
     }
 
-    /// Shows the general topic again (pyrofork `unhide_general_topic`).
+    /// Shows the general topic again.
     pub async fn unhide_general_topic(
         &self,
         chat: impl Into<PeerRef>,
@@ -126,8 +125,7 @@ impl Client {
         self.edit_topic(chat, GENERAL_TOPIC, edit).await
     }
 
-    /// Creates a topic (pyrofork `create_forum_topic`): read from the
-    /// second update's message, as pyrofork's; an answer without it is
+    /// Creates a topic: read from the second update's message; an answer without it is
     /// `UnexpectedAnswer`.
     pub async fn create_forum_topic(
         &self,
@@ -164,9 +162,8 @@ impl Client {
         }
     }
 
-    /// Deletes a topic with its messages (pyrofork `delete_forum_topic`):
-    /// false when that fails, as pyrofork's, which prints the error (here
-    /// a warning).
+    /// Deletes a topic with its messages: false when that fails, with the error logged as a
+    /// warning.
     pub async fn delete_forum_topic(
         &self,
         chat: impl Into<PeerRef>,
@@ -190,12 +187,10 @@ impl Client {
         }
     }
 
-    /// The topics of a forum, `limit` of them (0: all; pyrofork
-    /// `get_forum_topics`), in pages of up to 100. The next page starts
-    /// after the last topic that isn't deleted, at the date of its last
-    /// message (of its creation when the topics are in that order, or
-    /// without its message), as pyrofork's and TDLib's; the same page twice
-    /// ends it.
+    /// The topics of a forum, `limit` of them (0: all), in pages of up to 100. The next page starts
+    /// after the last topic that isn't deleted, at the date of its last message (of its creation
+    /// when the topics are in that order, or without its message), as TDLib does; the same page
+    /// twice ends it.
     pub async fn get_forum_topics(
         &self,
         chat: impl Into<PeerRef>,
@@ -261,9 +256,8 @@ impl Client {
         }
     }
 
-    /// Topics of a forum by their ids (pyrofork `get_forum_topics_by_id`;
-    /// its single topic for a single id is a list of one). No ids is
-    /// `InvalidArgument`, as pyrofork's ValueError.
+    /// Topics of a forum by their ids (always a list). No ids
+    /// is `InvalidArgument`.
     pub async fn get_forum_topics_by_id(
         &self,
         chat: impl Into<PeerRef>,
@@ -287,7 +281,7 @@ impl Client {
         Ok(r.topics.iter().map(ForumTopic::from_raw).collect())
     }
 
-    /// How many topics a forum has (pyrofork `get_forum_topics_count`).
+    /// How many topics a forum has.
     pub async fn get_forum_topics_count(
         &self,
         chat: impl Into<PeerRef>,

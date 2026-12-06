@@ -1,17 +1,13 @@
-//! Keyboards (port of pyrogram/types/bots_and_keyboards: InlineKeyboardMarkup,
-//! InlineKeyboardButton(Buy), LoginUrl, ReplyKeyboardMarkup, KeyboardButton,
-//! RequestPeerType*, ReplyKeyboardRemove, ForceReply; enums.ButtonStyle,
-//! enums.PollType; types.ChatPrivileges).
+//! Keyboards.
 //!
-//! Buttons hold one action as an enum (pyrofork has one optional field per
-//! action and fails when none is set): a button without an action cannot be
-//! built. Reading follows pyrofork's `read`, writing its `write`.
+//! Buttons hold one action as an enum: a button without an action cannot be built. Raw markups are
+//! read and written by [`ReplyMarkup`].
 
 use pyrorust_tl::{enums, types};
 
 use crate::{ClientError, PeerRef};
 
-/// The look of a button (pyrofork `enums.ButtonStyle`).
+/// The look of a button.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ButtonStyle {
@@ -27,7 +23,6 @@ pub enum ButtonStyle {
     Link,
 }
 
-/// pyrofork `utils.parse_button_style`.
 fn parse_style(style: &Option<enums::KeyboardButtonStyle>) -> (Option<ButtonStyle>, Option<i64>) {
     let Some(enums::KeyboardButtonStyle::KeyboardButtonStyle(s)) = style else {
         return (None, None);
@@ -44,7 +39,7 @@ fn parse_style(style: &Option<enums::KeyboardButtonStyle>) -> (Option<ButtonStyl
     (Some(kind), s.icon)
 }
 
-/// pyrofork `utils.get_button_style`: none for the default look.
+/// None for the default look.
 fn write_style(
     style: Option<ButtonStyle>,
     icon: Option<i64>,
@@ -63,7 +58,7 @@ fn write_style(
     )
 }
 
-/// A login button (pyrofork `types.LoginUrl`).
+/// A login button.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct LoginUrl {
     /// The URL opened with the user's authorization data.
@@ -105,13 +100,13 @@ pub enum InlineButtonAction {
     WebApp(String),
     /// Copies a text.
     CopyText(String),
-    /// Pays an invoice (pyrofork `InlineKeyboardButtonBuy`).
+    /// Pays an invoice.
     Buy,
     /// Does nothing (shown disabled).
     Disabled,
 }
 
-/// An inline keyboard button (pyrofork `InlineKeyboardButton` / `InlineKeyboardButtonBuy`).
+/// An inline keyboard button.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InlineKeyboardButton {
     /// Label.
@@ -159,9 +154,8 @@ impl InlineKeyboardButton {
         }
     }
 
-    /// pyrofork `InlineKeyboardButton.read`. Input-only types (as sent) are
-    /// read as what they send; a profile button of an unresolved user reads
-    /// as disabled (pyrofork: a button without action).
+    /// Input-only types (as sent) are read as what they send; a profile button of an unresolved
+    /// user reads as disabled (a button without action).
     pub fn from_raw(raw: &enums::KeyboardInlineButton) -> Self {
         let enums::KeyboardInlineButton::KeyboardInlineButton(b) = raw;
         use enums::InlineButtonType as T;
@@ -209,8 +203,7 @@ impl InlineKeyboardButton {
         }
     }
 
-    /// pyrofork `InlineKeyboardButton.write`; `resolve` gives the input users
-    /// of profile and login buttons.
+    /// `resolve` gives the input users of profile and login buttons.
     pub fn to_raw(
         &self,
         resolve: &dyn Fn(&PeerRef) -> Option<enums::InputUser>,
@@ -276,7 +269,7 @@ impl InlineKeyboardButton {
     }
 }
 
-/// An inline keyboard (pyrofork `InlineKeyboardMarkup`).
+/// An inline keyboard.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct InlineKeyboardMarkup {
     /// Rows of buttons.
@@ -285,7 +278,7 @@ pub struct InlineKeyboardMarkup {
     pub force_reply: bool,
 }
 
-/// What a poll button asks for (pyrofork `enums.PollType` in `KeyboardButtonPollType`).
+/// What a poll button asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PollType {
     /// A regular poll.
@@ -294,8 +287,7 @@ pub enum PollType {
     Quiz,
 }
 
-/// An administrator's rights (pyrofork `types.ChatPrivileges`; its default
-/// can manage the chat and nothing else, as pyrofork's).
+/// An administrator's rights.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(missing_docs)]
 pub struct ChatPrivileges {
@@ -347,7 +339,7 @@ impl Default for ChatPrivileges {
 }
 
 impl ChatPrivileges {
-    /// pyrofork `ChatPrivileges._parse`.
+    /// Parses a raw `ChatAdminRights`.
     pub fn from_raw(raw: &enums::ChatAdminRights) -> Self {
         let enums::ChatAdminRights::ChatAdminRights(r) = raw;
         ChatPrivileges {
@@ -373,7 +365,7 @@ impl ChatPrivileges {
         }
     }
 
-    /// pyrofork `KeyboardButton._write_privileges`.
+    /// The raw `ChatAdminRights` to send.
     pub fn to_raw(&self) -> enums::ChatAdminRights {
         types::ChatAdminRights {
             change_info: self.can_change_info,
@@ -412,7 +404,7 @@ pub struct RequestedFields {
 }
 
 impl Default for RequestedFields {
-    /// pyrofork asks for all three by default.
+    /// All three are asked for by default.
     fn default() -> Self {
         RequestedFields {
             name: true,
@@ -422,7 +414,7 @@ impl Default for RequestedFields {
     }
 }
 
-/// A button asking for users (pyrofork `RequestPeerTypeUser`).
+/// A button asking for users.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RequestPeerTypeUser {
     /// Shared back with this id.
@@ -437,7 +429,7 @@ pub struct RequestPeerTypeUser {
     pub requested: RequestedFields,
 }
 
-/// A button asking for a group (pyrofork `RequestPeerTypeChat`).
+/// A button asking for a group.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[allow(missing_docs)]
 pub struct RequestPeerTypeChat {
@@ -452,7 +444,7 @@ pub struct RequestPeerTypeChat {
     pub bot_privileges: Option<ChatPrivileges>,
 }
 
-/// A button asking for a channel (pyrofork `RequestPeerTypeChannel`).
+/// A button asking for a channel.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[allow(missing_docs)]
 pub struct RequestPeerTypeChannel {
@@ -465,7 +457,7 @@ pub struct RequestPeerTypeChannel {
     pub bot_privileges: Option<ChatPrivileges>,
 }
 
-/// A button asking to create a bot managed by this one (pyrofork `RequestPeerTypeManagedBot`).
+/// A button asking to create a bot managed by this one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[allow(missing_docs)]
 pub struct RequestPeerTypeManagedBot {
@@ -498,7 +490,7 @@ pub enum KeyboardButtonKind {
     RequestPoll(Option<PollType>),
 }
 
-/// A reply keyboard button (pyrofork `KeyboardButton`, or a plain string).
+/// A reply keyboard button (or a plain string).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeyboardButton {
     /// Label (and the text sent, for text buttons).
@@ -532,7 +524,7 @@ impl KeyboardButton {
         }
     }
 
-    /// pyrofork `KeyboardButton.read` (plain strings become text buttons).
+    /// Reads a raw button (plain strings become text buttons).
     pub fn from_raw(raw: &enums::KeyboardButton) -> Self {
         let enums::KeyboardButton::KeyboardButton(b) = raw;
         use enums::ButtonType as T;
@@ -575,7 +567,7 @@ impl KeyboardButton {
         }
     }
 
-    /// pyrofork `KeyboardButton.write`.
+    /// The raw `KeyboardButton` to send.
     pub fn to_raw(&self) -> enums::KeyboardButton {
         use KeyboardButtonKind as K;
         let request =
@@ -702,7 +694,7 @@ fn peer_kind(
     }
 }
 
-/// A reply keyboard (pyrofork `ReplyKeyboardMarkup`).
+/// A reply keyboard.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 #[allow(missing_docs)]
 pub struct ReplyKeyboardMarkup {
@@ -715,19 +707,19 @@ pub struct ReplyKeyboardMarkup {
     pub force_reply: bool,
 }
 
-/// The keyboard of a message (pyrofork's four reply markup types).
+/// The keyboard of a message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReplyMarkup {
     /// Buttons under the message.
     InlineKeyboard(InlineKeyboardMarkup),
     /// A custom keyboard.
     ReplyKeyboard(ReplyKeyboardMarkup),
-    /// Removes the custom keyboard (pyrofork `ReplyKeyboardRemove`).
+    /// Removes the custom keyboard.
     ReplyKeyboardRemove {
         /// Only for the mentioned users / the replied user.
         selective: bool,
     },
-    /// Asks for a reply (pyrofork `ForceReply`).
+    /// Asks for a reply.
     ForceReply {
         /// Only for the mentioned users / the replied user.
         selective: bool,
@@ -737,7 +729,7 @@ pub enum ReplyMarkup {
 }
 
 impl ReplyMarkup {
-    /// pyrofork's `read` of the four markups.
+    /// Reads one of the four markups.
     pub fn from_raw(raw: &enums::ReplyMarkup) -> ReplyMarkup {
         use enums::ReplyMarkup as R;
         match raw {
@@ -800,7 +792,7 @@ impl ReplyMarkup {
             .collect()
     }
 
-    /// pyrofork's `write` of the four markups.
+    /// Writes one of the four markups.
     pub fn to_raw(
         &self,
         resolve: &dyn Fn(&PeerRef) -> Option<enums::InputUser>,

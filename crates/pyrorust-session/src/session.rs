@@ -1,4 +1,4 @@
-//! The MTProto session (port of pyrogram/session/session.py).
+//! The MTProto session.
 //!
 //! One connection to one data center: a writer task sends packed messages in
 //! msg_id order, a receiver task decrypts and dispatches incoming ones
@@ -36,14 +36,12 @@ const BAD_SERVER_SALT: u32 = 0xedab447b;
 const FUTURE_SALTS: u32 = 0xae500895;
 const PONG: u32 = 0x347773c5;
 
-/// pyrofork `ACKS_THRESHOLD`.
 const ACKS_THRESHOLD: usize = 10;
-/// pyrofork `STORED_MSG_IDS_MAX_SIZE`.
 const STORED_MSG_IDS_MAX: usize = 500;
-/// Resends after bad_server_salt before giving up (pyrofork: unbounded).
+/// Resends after bad_server_salt before giving up (unbounded).
 const MAX_SALT_RESENDS: u32 = 5;
 
-/// The `initConnection` fields (pyrofork's Client parameters).
+/// The `initConnection` fields.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InitParams {
     /// api_id of the application.
@@ -97,13 +95,13 @@ pub struct SessionConfig {
     pub connection: ConnectionConfig,
     /// The initConnection parameters.
     pub init: InitParams,
-    /// How long a request waits for its answer (pyrofork `WAIT_TIMEOUT` = 15 s).
+    /// How long a request waits for its answer.
     pub request_timeout: Duration,
-    /// How long the first request may take (pyrofork `START_TIMEOUT` = 2 s).
+    /// How long the first request may take.
     pub start_timeout: Duration,
-    /// Ping period (pyrofork `PING_INTERVAL` = 5 s).
+    /// Ping period.
     pub ping_interval: Duration,
-    /// Start attempts before giving up; `None` retries forever like pyrofork.
+    /// Start attempts before giving up; `None` retries forever.
     pub start_attempts: Option<u32>,
     /// Retries and flood waits of [`Session::invoke`].
     pub retry: RetryPolicy,
@@ -244,7 +242,8 @@ impl Session {
         auth_key: AuthKey,
     ) -> (Session, mpsc::UnboundedReceiver<Vec<u8>>) {
         let mut session_id = [0u8; 8];
-        // A failed RNG leaves a zero session id: unusual but harmless (the server tells sessions apart by it).
+        // A failed RNG leaves a zero session id: unusual but harmless (the server tells sessions
+        // apart by it).
         let _ = encryption::random_bytes(&mut session_id);
         let (updates, updates_rx) = mpsc::unbounded_channel();
         let (started, _) = watch::channel(false);
@@ -309,9 +308,8 @@ impl Session {
         *self.inner.started.borrow()
     }
 
-    /// Counts the disconnections of the started session: every stop,
-    /// reconnection or auth key loss adds one (pyrofork calls its disconnect
-    /// handler at each `Session.stop`).
+    /// Counts the disconnections of the started session: every stop, reconnection or auth key loss
+    /// adds one.
     pub fn watch_disconnects(&self) -> watch::Receiver<u64> {
         self.inner.disconnects.subscribe()
     }

@@ -1,11 +1,8 @@
-//! `wait_for_message`, `wait_for_callback_query` and `Message::ask`
-//! (pyrofork `methods/pyromod/wait_for_*.py`, `ConversationHandler`).
+//! `wait_for_message`, `wait_for_callback_query` and `Message::ask`.
 //!
-//! A chat has at most one waiter: the newest replaces the one before, which
-//! then only ends with its timeout, as in pyrofork. The dispatcher offers
-//! every new message and callback query to the waiter of its chat before
-//! the handlers of group 0; one the waiter takes is handled for group 0
-//! (pyrofork's conversation handler is the first handler of group 0).
+//! A chat has at most one waiter: the newest replaces the one before, which then only ends with its
+//! timeout. The dispatcher offers every new message and callback query to the waiter of its chat
+//! before the handlers of group 0; one the waiter takes is handled for group 0.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -34,7 +31,7 @@ struct Waiter {
     waiting: Waiting,
 }
 
-/// The waiter of each chat (pyrofork `ConversationHandler.waiters`).
+/// The waiter of each chat.
 #[derive(Default)]
 pub(super) struct Conversations {
     waiters: Mutex<HashMap<i64, Waiter>>,
@@ -49,8 +46,7 @@ impl std::fmt::Debug for Conversations {
     }
 }
 
-/// Removes the waiter when the wait ends, however it ends, if it is still
-/// the chat's (pyrofork `delete_waiter`).
+/// Removes the waiter when the wait ends, however it ends, if it is still the chat's.
 struct WaiterGuard<'a> {
     conversations: &'a Conversations,
     chat_id: i64,
@@ -67,8 +63,7 @@ impl Drop for WaiterGuard<'_> {
 }
 
 impl Conversations {
-    /// pyrofork `ConversationHandler.check`: whether the waiter of the
-    /// update's chat took it.
+    /// Whether the waiter of the update's chat took it.
     pub(super) fn take(&self, update: &Update) -> bool {
         let chat_id = match update {
             Update::NewMessage(m) if !m.outgoing => m.chat.as_ref().map(|c| c.id),
@@ -110,14 +105,13 @@ impl Conversations {
 }
 
 impl Client {
-    /// pyrofork's conversation handler, at the place of the first handler
-    /// of group 0.
+    /// The conversation handler, at the place of the first handler of group 0.
     pub(crate) fn take_conversation_update(&self, update: Option<&Update>) -> bool {
         update.is_some_and(|u| self.inner.pyromod.conversations.take(u))
     }
 
-    /// The id of the chat pyrofork's `wait_for_*` wait in: an id as it is,
-    /// anything else read with `get_chat`.
+    /// The id of the chat the `wait_for_*` methods wait in: an id as it is, anything else read with
+    /// `get_chat`.
     async fn conversation_chat_id(&self, chat: PeerRef) -> Result<i64, ClientError> {
         match chat {
             PeerRef::Id(id) => Ok(id),
@@ -157,9 +151,8 @@ impl Client {
         }
     }
 
-    /// The next new message of a chat that passes `filter` (not one this
-    /// account sent), or [`ClientError::Timeout`] after `timeout` (pyrofork
-    /// `wait_for_message`). It replaces the chat's waiter, if any; the
+    /// The next new message of a chat that passes `filter` (not one this account sent), or
+    /// [`ClientError::Timeout`] after `timeout`. It replaces the chat's waiter, if any; the
     /// handlers of group 0 don't see the message it takes.
     pub async fn wait_for_message(
         &self,
@@ -171,10 +164,9 @@ impl Client {
             .await
     }
 
-    /// The next press of a button of a message of a chat that passes
-    /// `filter`, or [`ClientError::Timeout`] after `timeout` (pyrofork
-    /// `wait_for_callback_query`). It replaces the chat's waiter, if any;
-    /// the handlers of group 0 don't see the query it takes.
+    /// The next press of a button of a message of a chat that passes `filter`, or
+    /// [`ClientError::Timeout`] after `timeout`. It replaces the chat's waiter, if any; the
+    /// handlers of group 0 don't see the query it takes.
     pub async fn wait_for_callback_query(
         &self,
         chat: impl Into<PeerRef>,
@@ -193,9 +185,8 @@ impl Client {
 /// Options of [`Message::ask`].
 #[derive(Debug, Clone, Default)]
 pub struct AskOptions {
-    /// Send the question as a reply to the message (`None`: in every chat
-    /// but private chats with users, as pyrofork). Ignored when
-    /// `send.reply_to_message_id` is given.
+    /// Send the question as a reply to the message. Ignored when `send.reply_to_message_id` is
+    /// given.
     pub quote: Option<bool>,
     /// How the question is sent.
     pub send: SendOptions,
@@ -206,9 +197,8 @@ pub struct AskOptions {
 }
 
 impl Message {
-    /// Sends `text` to the message's chat and waits for the next message of
-    /// the chat (pyrofork `Message.ask`): the answer, with the question in
-    /// its `request`.
+    /// Sends `text` to the message's chat and waits for the next message of the chat: the answer,
+    /// with the question in its `request`.
     pub async fn ask(
         &self,
         client: &Client,

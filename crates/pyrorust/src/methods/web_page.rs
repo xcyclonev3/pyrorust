@@ -1,5 +1,4 @@
-//! Link previews sent as media (pyrofork
-//! `methods/messages/send_web_page.py`).
+//! Link previews sent as media.
 
 use pyrorust_tl::{enums, functions, types};
 
@@ -9,7 +8,7 @@ use crate::types::{Message, MessageEntity, ReplyMarkup};
 use crate::utils::{get_first_url, input_peer_id};
 use crate::{Client, ClientError, PeerRef, SendOptions};
 
-/// Options of [`Client::send_web_page`] (pyrofork's keyword arguments).
+/// Options of [`Client::send_web_page`].
 #[derive(Debug, Clone, Default)]
 pub struct SendWebPageOptions {
     /// Parse mode of the text (the client's when `None`).
@@ -73,12 +72,10 @@ impl SendWebPageOptions {
 }
 
 impl Client {
-    /// Sends the preview of a link, with a text or alone (pyrofork
-    /// `send_web_page`). Without `url`, the address is the text's first
-    /// text link, else its first http(s) address; with none, it is
-    /// `InvalidArgument`. A text is sent without the preview when Telegram
-    /// can't make one. The message is read as pyrofork's, `None` when the
-    /// answer has none.
+    /// Sends the preview of a link, with a text or alone. Without `url`, the address is the text's
+    /// first text link, else its first http(s) address; with none, it is `InvalidArgument`. A text
+    /// is sent without the preview when Telegram can't make one. The message is read, `None` when
+    /// the answer has none.
     pub async fn send_web_page(
         &self,
         chat: impl Into<PeerRef>,

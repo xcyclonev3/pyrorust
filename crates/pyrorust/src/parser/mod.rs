@@ -1,4 +1,4 @@
-//! Text formatting: HTML and Markdown to entities and back (port of pyrogram/parser).
+//! Text formatting: HTML and Markdown to entities and back.
 
 #[allow(clippy::all)]
 mod entities;
@@ -17,7 +17,7 @@ pub struct ParsedText {
     pub entities: Vec<MessageEntity>,
 }
 
-/// Invalid markup that pyrofork rejects with `ValueError`.
+/// Invalid markup.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[non_exhaustive]
 pub enum ParseError {
@@ -29,7 +29,7 @@ pub enum ParseError {
     InvalidUnixTime(String),
 }
 
-/// How a text is parsed (pyrofork `enums.ParseMode`).
+/// How a text is parsed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ParseMode {
     /// Markdown and HTML together.
@@ -43,7 +43,7 @@ pub enum ParseMode {
     Disabled,
 }
 
-/// pyrofork `Parser.parse`: strips the text, then parses it in `mode`.
+/// Strips the text, then parses it in `mode`.
 pub fn parse(text: &str, mode: ParseMode) -> Result<ParsedText, ParseError> {
     let text = text.trim_matches(utils::py_isspace);
     match mode {
@@ -57,7 +57,7 @@ pub fn parse(text: &str, mode: ParseMode) -> Result<ParsedText, ParseError> {
     }
 }
 
-/// pyrofork `Parser.unparse`.
+/// Text and entities back to HTML (`is_html`) or Markdown.
 pub fn unparse(text: &str, entities: &[MessageEntity], is_html: bool) -> String {
     if is_html {
         html::unparse(text, entities)

@@ -1,6 +1,4 @@
-//! A business account's information (pyrofork `BusinessInfo`,
-//! `BusinessMessage`, `BusinessRecipients`, `BusinessWorkingHours`,
-//! `BusinessWeeklyOpen` and `enums.BusinessSchedule`, D168).
+//! A business account's information.
 
 use std::collections::HashMap;
 
@@ -8,7 +6,7 @@ use pyrorust_tl::enums;
 
 use crate::types::{Location, User};
 
-/// When an away message is sent (pyrofork `enums.BusinessSchedule`).
+/// When an away message is sent.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum BusinessSchedule {
     /// Always.
@@ -19,7 +17,7 @@ pub enum BusinessSchedule {
     Custom,
 }
 
-/// Who a business message is sent to (pyrofork `BusinessRecipients`).
+/// Who a business message is sent to.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct BusinessRecipients {
     /// The chats there are already.
@@ -32,13 +30,12 @@ pub struct BusinessRecipients {
     pub non_contacts: bool,
     /// Everyone but the chosen ones.
     pub exclude_selected: bool,
-    /// The users chosen (a user with only its id when it didn't come
-    /// along; pyrofork: `None` for none).
+    /// The users chosen.
     pub users: Vec<User>,
 }
 
 impl BusinessRecipients {
-    /// pyrofork `BusinessRecipients._parse`.
+    /// Parses a raw `BusinessRecipients`.
     pub fn from_raw(
         recipients: &enums::BusinessRecipients,
         users: &HashMap<i64, enums::User>,
@@ -50,7 +47,7 @@ impl BusinessRecipients {
             contacts: r.contacts,
             non_contacts: r.non_contacts,
             exclude_selected: r.exclude_selected,
-            // pyrofork `User._parse_id`: a deleted user is left out.
+            // A deleted user is left out.
             users: r
                 .users
                 .iter()
@@ -67,8 +64,7 @@ impl BusinessRecipients {
     }
 }
 
-/// A greeting or away message of a business account (pyrofork
-/// `BusinessMessage`).
+/// A greeting or away message of a business account.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BusinessMessage {
     /// The quick reply shortcut sent.
@@ -92,7 +88,7 @@ pub struct BusinessMessage {
 }
 
 impl BusinessMessage {
-    /// pyrofork `BusinessMessage._parse` of a greeting message.
+    /// A greeting message.
     pub fn from_greeting(
         message: &enums::BusinessGreetingMessage,
         users: &HashMap<i64, enums::User>,
@@ -111,7 +107,7 @@ impl BusinessMessage {
         }
     }
 
-    /// pyrofork `BusinessMessage._parse` of an away message.
+    /// An away message.
     pub fn from_away(
         message: &enums::BusinessAwayMessage,
         users: &HashMap<i64, enums::User>,
@@ -143,8 +139,7 @@ impl BusinessMessage {
     }
 }
 
-/// An opening range of a week, in minutes from Monday 00:00 (pyrofork
-/// `BusinessWeeklyOpen`).
+/// An opening range of a week, in minutes from Monday 00:00.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BusinessWeeklyOpen {
     /// When it opens.
@@ -153,8 +148,7 @@ pub struct BusinessWeeklyOpen {
     pub end_minute: i32,
 }
 
-/// The working hours of a business account (pyrofork
-/// `BusinessWorkingHours`).
+/// The working hours of a business account.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BusinessWorkingHours {
     /// The time zone.
@@ -166,7 +160,7 @@ pub struct BusinessWorkingHours {
 }
 
 impl BusinessWorkingHours {
-    /// pyrofork `BusinessWorkingHours._parse`.
+    /// Parses a raw `BusinessWorkHours`.
     pub fn from_raw(hours: &enums::BusinessWorkHours) -> BusinessWorkingHours {
         let enums::BusinessWorkHours::BusinessWorkHours(h) = hours;
         BusinessWorkingHours {
@@ -186,7 +180,7 @@ impl BusinessWorkingHours {
     }
 }
 
-/// A business account's information (pyrofork `BusinessInfo`).
+/// A business account's information.
 #[derive(Debug, Clone, PartialEq)]
 pub struct BusinessInfo {
     /// Its address, when it has a location.
@@ -202,8 +196,7 @@ pub struct BusinessInfo {
 }
 
 impl BusinessInfo {
-    /// pyrofork `BusinessInfo._parse` of a full user: none without any of
-    /// it.
+    /// The business information of a full user: none without any of it.
     pub fn from_user_full(
         full: &pyrorust_tl::types::UserFull,
         users: &HashMap<i64, enums::User>,

@@ -1,5 +1,4 @@
-//! pyrofork `Message.click` (D174): presses a button of the message's
-//! keyboard.
+//! Presses a button of the message's keyboard.
 
 use std::time::Duration;
 
@@ -10,11 +9,10 @@ use crate::types::{Chat, InlineButtonAction, Message, ReplyMarkup};
 use crate::utils::input_user;
 use crate::{Client, ClientError, SendOptions};
 
-/// The button [`Message::click`] presses (pyrofork's `x` and `y`).
+/// The button [`Message::click`] presses.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ButtonRef {
-    /// The button at this index of the keyboard read row by row (pyrofork's
-    /// `x` alone; a negative index counts from the end, as Python's).
+    /// The button at this index of the keyboard read row by row.
     Index(isize),
     /// The button at column `x` of row `y` (negative: from the end).
     At {
@@ -23,12 +21,12 @@ pub enum ButtonRef {
         /// Its row.
         y: isize,
     },
-    /// The first button with this text (pyrofork's `x` as a `str`).
+    /// The first button with this text.
     Label(String),
 }
 
 impl Default for ButtonRef {
-    /// pyrofork's default: the first button.
+    /// The default: the first button.
     fn default() -> ButtonRef {
         ButtonRef::Index(0)
     }
@@ -61,7 +59,7 @@ impl From<String> for ButtonRef {
     }
 }
 
-/// Options of [`Message::click`] (pyrofork's keyword arguments).
+/// Options of [`Message::click`].
 #[derive(Debug, Clone)]
 pub struct ClickOptions {
     /// For a reply keyboard: quote the message (see [`MessageReply`]).
@@ -74,7 +72,7 @@ pub struct ClickOptions {
 }
 
 impl Default for ClickOptions {
-    /// pyrofork's defaults: a timeout of 10 seconds.
+    /// The defaults: a timeout of 10 seconds.
     fn default() -> ClickOptions {
         ClickOptions {
             quote: None,
@@ -84,7 +82,7 @@ impl Default for ClickOptions {
     }
 }
 
-/// What pressing a button gave (pyrofork's `click` returns any of these).
+/// What pressing a button gave.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ClickResult {
     /// The bot's answer to a callback button.
@@ -99,8 +97,7 @@ pub enum ClickResult {
     SwitchInlineQuery(String),
     /// The query of a switch inline button for the current chat.
     SwitchInlineQueryCurrentChat(String),
-    /// The message sent with a reply keyboard button's text (pyrofork
-    /// returns nothing).
+    /// The message sent with a reply keyboard button's text.
     Replied(Box<Message>),
 }
 
@@ -111,8 +108,7 @@ fn python_index(index: isize, len: usize) -> Option<usize> {
     (0..len).contains(&at).then_some(at as usize)
 }
 
-/// The button of `keyboard` that `button` designates, with pyrofork's
-/// ValueErrors.
+/// The button of `keyboard` that `button` designates, or the error saying why there is none.
 fn find<'a, T>(
     keyboard: &'a [Vec<T>],
     button: &ButtonRef,
@@ -140,15 +136,11 @@ fn find<'a, T>(
 }
 
 impl Message {
-    /// Presses a button of the message's keyboard (pyrofork
-    /// `Message.click`). Of an inline keyboard: a callback button asks the
-    /// bot (with the password when it requires one and has no data, as
-    /// pyrofork's), a URL button gives its address, a web app button opens
-    /// the web app for the sender bot (`via_bot`, else a bot `from_user`)
-    /// on [`crate::ClientConfig::client_platform`], a user profile button
-    /// gives the user's chat and a switch inline button its query; other
-    /// buttons are `InvalidArgument`. Of a reply keyboard: replies with the
-    /// button's text.
+    /// Presses a button of the message's keyboard. Of an inline keyboard: a callback button asks
+    /// the bot, a URL button gives its address, a web app button opens the web app for the sender
+    /// bot (`via_bot`, else a bot `from_user`) on [`crate::ClientConfig::client_platform`], a user
+    /// profile button gives the user's chat and a switch inline button its query; other buttons are
+    /// `InvalidArgument`. Of a reply keyboard: replies with the button's text.
     pub async fn click(
         &self,
         client: &Client,

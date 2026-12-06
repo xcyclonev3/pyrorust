@@ -1,6 +1,6 @@
 //! The widget methods, compared byte for byte with every request pyrofork
 //! makes and with what it gives or raises, and the HTML pyrofork reads from
-//! compressed payloads (tests/vectors/gen_widget_vectors.py). The fake
+//! compressed payloads. The fake
 //! server gives pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -30,7 +30,7 @@ const REQUESTS: [u32; 5] = [
 ];
 
 /// The random id of messages.sendMedia of 0, and pyrofork's empty quote
-/// left out (D50).
+/// left out.
 fn normalise(body: &[u8]) -> Vec<u8> {
     let id = u32::from_le_bytes(body[..4].try_into().unwrap());
     if id != functions::messages::SendMedia::CONSTRUCTOR_ID {

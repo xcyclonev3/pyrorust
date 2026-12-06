@@ -1,8 +1,7 @@
 //! Sending and editing rich messages (pyrofork send_rich_message,
 //! edit_message_rich_message, edit_inline_rich_message and
 //! get_full_rich_message), compared byte for byte with every request
-//! pyrofork makes, uploads included, and with what it gives
-//! (tests/vectors/gen_rich_send_vectors.py). The fake server gives
+//! pyrofork makes, uploads included, and with what it gives. The fake server gives
 //! pyrofork's answers, in order.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -77,7 +76,7 @@ fn unwrap(body: &[u8]) -> (&[u8], &[u8]) {
     (&body[..end], &body[end..])
 }
 
-/// pyrofork replies with an empty `quote_text`; pyrorust leaves it out (D50).
+/// pyrofork replies with an empty `quote_text`; pyrorust leaves it out.
 fn without_empty_quote(reply_to: &mut Option<enums::InputReplyTo>) {
     if let Some(enums::InputReplyTo::InputReplyToMessage(r)) = reply_to {
         if r.quote_text.as_deref() == Some("") {

@@ -1,5 +1,5 @@
 //! The community methods, compared byte for byte with every request
-//! pyrofork makes and with what it gives (tests/vectors/gen_community_vectors.py).
+//! pyrofork makes and with what it gives.
 //! The fake server gives pyrofork's answers, in order. The client is a
 //! user, as the generator's.
 
@@ -48,7 +48,7 @@ fn channel(id: i64, access_hash: i64, title: &str) -> enums::Chat {
 }
 
 /// pyrofork's inputPeerChannel in the InputChannel of the community, after
-/// the flags or first (D57).
+/// the flags or first.
 fn normalise(body: &[u8]) -> Vec<u8> {
     const INPUT_PEER_CHANNEL: [u8; 4] = 0x27bc_bbfc_u32.to_le_bytes();
     const INPUT_CHANNEL: [u8; 4] = 0xf35a_ec28_u32.to_le_bytes();

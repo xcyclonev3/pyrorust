@@ -1,8 +1,8 @@
-//! A contact to import (pyrofork `types/input_media/input_phone_contact.py`).
+//! A contact to import.
 
 use pyrorust_tl::{enums, types};
 
-/// A phone contact to import (pyrofork `InputPhoneContact`).
+/// A phone contact to import.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct InputPhoneContact {
     /// The phone number, with or without its `+`.
@@ -23,9 +23,8 @@ impl InputPhoneContact {
         }
     }
 
-    /// The contact as Telegram takes it: the phone number with one leading
-    /// `+` (pyrofork's `"+" + phone.strip("+")`), and `client_id` to find it
-    /// in the answer (pyrofork: a message id).
+    /// The contact as Telegram takes it: the phone number with one leading `+`, and `client_id` to
+    /// find it in the answer (a message id).
     pub fn to_raw(&self, client_id: i64) -> enums::InputContact {
         types::InputPhoneContact {
             client_id,

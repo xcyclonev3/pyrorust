@@ -241,7 +241,7 @@ fn zero_runs_longer_than_255_are_encoded_in_pieces() {
     // pyrofork's encoding where it has one (runs up to 255).
     assert_eq!(rle_encode(&[1, 0, 0, 0, 2, 0]), [1, 0, 3, 2, 0, 1]);
     // A photo id with a file reference of 300 zeros (pyrofork can't encode
-    // it, D185) is read back as written.
+    // it) is read back as written.
     let mut id = FileId::decode(
         "AgACAgIAAx0CAAGgr9AAAgmZX7b7IPLRl8NcV3EJkzHwI1gwT-oAAq2nMRuBpLlJPJY-URZfhTkgfeqKEAADAQADAgADbQADAZ8BAAEeBA",
     )

@@ -1,11 +1,9 @@
-//! The 2FA password check (SRP), port of pyrofork's
-//! `compute_password_hash` / `compute_password_check` (pyrogram/utils.py),
-//! after <https://core.telegram.org/api/srp>.
+//! The 2FA password check (SRP): `compute_password_hash` and `compute_password_check`, after
+//! <https://core.telegram.org/api/srp>.
 //!
-//! Only the `passwordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow`
-//! algorithm exists. Unlike pyrofork, the server's parameters are checked
-//! first: `p` must be Telegram's 2048-bit prime, `1 < g < p - 1` and
-//! `0 < B < p`.
+//! Only the `passwordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow` algorithm exists.
+//! The server's parameters are checked first: `p` must be Telegram's 2048-bit
+//! prime, `1 < g < p - 1` and `0 < B < p`.
 
 use num_bigint::BigUint;
 use sha2::Sha512;
@@ -48,9 +46,8 @@ impl std::fmt::Debug for SrpAnswer {
     }
 }
 
-/// `x`: the password hash (pyrofork `compute_password_hash`):
-/// `SH(PH1(password, salt1, salt2), salt2)` with
-/// `PH2 = SH(pbkdf2(sha512, PH1, salt1, 100000), salt2)`.
+/// `x`: the password hash, `SH(PH1(password, salt1, salt2), salt2)` with `PH2 = SH(pbkdf2(sha512,
+/// PH1, salt1, 100000), salt2)`.
 pub fn password_hash(salt1: &[u8], salt2: &[u8], password: &[u8]) -> [u8; 32] {
     let hash1 = sha256(&[salt1, password, salt1]);
     let hash2 = sha256(&[salt2, &hash1, salt2]);
@@ -68,10 +65,10 @@ fn to_256(value: &BigUint) -> [u8; 256] {
     out
 }
 
-/// Computes `A` and `M1` (pyrofork `compute_password_check`).
+/// Computes `A` and `M1`.
 ///
-/// `random` gives the secret `a` (256 random bytes); it is asked again in
-/// the (negligible) case `u = H(A | B) = 0`, as pyrofork does.
+/// `random` gives the secret `a` (256 random bytes); it is asked again in the (negligible) case `u
+/// = H(A | B) = 0`.
 pub fn srp_answer(
     params: &SrpParams<'_>,
     password: &[u8],

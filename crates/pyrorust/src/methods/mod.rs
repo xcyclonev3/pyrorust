@@ -1,4 +1,4 @@
-//! Client methods by category (port of pyrogram/methods).
+//! Client methods by category.
 
 pub mod actions;
 pub mod auth;

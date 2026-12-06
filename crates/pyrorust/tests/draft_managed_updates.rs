@@ -1,6 +1,5 @@
 //! Pending messages, stopped message drafts and managed bot updates,
-//! compared field by field with pyrofork's
-//! (tests/vectors/gen_draft_managed_vectors.py): updateUserTyping and
+//! compared field by field with pyrofork's: updateUserTyping and
 //! updateManagedBot as its dispatcher parses them, with their handler, or
 //! none.
 
