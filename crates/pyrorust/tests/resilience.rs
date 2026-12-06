@@ -104,3 +104,50 @@ async fn panicking_handlers_do_not_stop_the_updates() {
     client.terminate().await.unwrap();
     client.disconnect().await.unwrap();
 }
+
+/// Users and chats cached by requests reach the disk while the client runs, without an update
+/// to trigger it: a crash loses at most the last second of them.
+#[tokio::test]
+async fn cached_peers_are_saved_while_running() {
+    use pyrorust_storage::{SqliteStorage, Storage};
+    use pyrorust_tl::{Deserializable, Identifiable};
+
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(|r| {
+            (r.constructor_id() == functions::contacts::ResolveUsername::CONSTRUCTOR_ID).then(
+                || {
+                    let asked = functions::contacts::ResolveUsername::from_bytes(&r.body).unwrap();
+                    let id = if asked.username == "alice" {
+                        USER_ID
+                    } else {
+                        USER_ID + 1
+                    };
+                    let resolved: enums::contacts::ResolvedPeer = types::contacts::ResolvedPeer {
+                        peer: peer_user(id),
+                        chats: vec![],
+                        users: vec![raw_user(id, "Someone", Some(&asked.username), false)],
+                    }
+                    .into();
+                    vec![Reply::Result(resolved.to_bytes())]
+                },
+            )
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("resilience-saved-peers");
+    session_file(&dir, Some(BOT_ID));
+    let client = Client::new(config(&server, &dir));
+    client.connect().await.unwrap();
+    // Each is committed a second after it was cached, though nothing else happens: another
+    // connection sees it. (That connection needs the write lock, so it opens between commits.)
+    for (id, name) in [(USER_ID, "alice"), (USER_ID + 1, "bob")] {
+        client.resolve_peer(name).await.unwrap();
+        tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
+        let other = SqliteStorage::open_file(&dir.0.join("test.session")).unwrap();
+        assert!(other.get_peer_by_id(id).is_ok(), "{name} is on disk");
+        drop(other);
+    }
+    client.disconnect().await.unwrap();
+}

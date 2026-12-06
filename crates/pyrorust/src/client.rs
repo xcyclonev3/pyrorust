@@ -290,6 +290,8 @@ pub(crate) struct Inner {
     pub(crate) business_connections:
         Mutex<crate::cache::Cache<String, crate::types::BotBusinessConnection>>,
     /// Connections that couldn't be read, not read again before this.
+    /// A commit of the storage is scheduled (see `schedule_flush`).
+    flush_scheduled: std::sync::atomic::AtomicBool,
     pub(crate) unreadable_business_connections: Mutex<HashMap<String, std::time::Instant>>,
     /// One read of a connection at a time, for all the requests waiting for it.
     pub(crate) business_connection_lookups: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
@@ -361,6 +363,7 @@ impl Client {
                 media_sessions: tokio::sync::Mutex::new(HashMap::new()),
                 dc_sessions: tokio::sync::Mutex::new(HashMap::new()),
                 business_connections: Mutex::new(crate::cache::Cache::new(business_cache_size)),
+                flush_scheduled: std::sync::atomic::AtomicBool::new(false),
                 unreadable_business_connections: Mutex::new(HashMap::new()),
                 business_connection_lookups: Mutex::new(HashMap::new()),
                 pyromod: crate::methods::pyromod::Pyromod::default(),
@@ -1284,9 +1287,34 @@ impl Client {
         }
         self.with_storage(|s| {
             s.update_peers(&peers)?;
-            s.update_usernames(&usernames)
+            s.update_usernames(&usernames)?;
+            // Committed once a second at most, also without updates to trigger it.
+            s.flush_due()
         })??;
+        if !peers.is_empty() || !usernames.is_empty() {
+            self.schedule_flush();
+        }
         Ok(is_min)
+    }
+
+    /// Commits the storage a second from now, unless a commit is scheduled already: what the last
+    /// requests cached reaches the disk even when the account goes quiet.
+    fn schedule_flush(&self) {
+        use std::sync::atomic::Ordering;
+        let Ok(runtime) = tokio::runtime::Handle::try_current() else {
+            return;
+        };
+        if self.inner.flush_scheduled.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let weak = Arc::downgrade(&self.inner);
+        runtime.spawn(async move {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            if let Some(inner) = weak.upgrade() {
+                inner.flush_scheduled.store(false, Ordering::SeqCst);
+                let _ = Client { inner }.with_storage(|s| s.flush_due());
+            }
+        });
     }
 
     /// The input peer of a chat: from the cache, then from Telegram.
@@ -1859,6 +1887,8 @@ impl Client {
                 tokio::time::sleep(interval).await;
                 let Some(inner) = weak.upgrade() else { break };
                 let client = Client { inner };
+                // What the last activity left uncommitted goes to the disk.
+                let _ = client.with_storage(|s| s.flush_due());
                 let idle = lock(&client.inner.last_update).elapsed();
                 if idle > interval {
                     if let Err(e) = client.invoke(&functions::updates::GetState {}).await {
