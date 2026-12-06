@@ -51,6 +51,12 @@ changes is marked **Breaking**.
 
 ### Fixed
 
+- File ids, file unique ids and session strings are read as pyrofork reads them: standard base64
+  (`+` and `/`) works as well as url-safe base64, and characters that aren't base64 (spaces, line
+  breaks) are skipped. They were refused. `pyrorust_storage::urlsafe_b64decode` decodes the same
+  way.
+- A web `file_unique_id` (which keeps only one byte of its URL) is read, as pyrofork reads it,
+  with an empty URL. It was refused, even the ids pyrorust writes.
 - A connection that died left the requests waiting on it, and a start in progress, to wait out
   their timeout (`start_timeout`: a start hung that long on each try). They fail at once now and
   are retried. Seen with 10000 clients starting at once.

@@ -53,26 +53,49 @@ fn encode(data: &[u8]) -> String {
 }
 
 fn decode(text: &str) -> Result<Vec<u8>, StorageError> {
-    let text = text.trim_end_matches('=');
-    if text.len() % 4 == 1 {
-        return Err(StorageError::InvalidSessionString("bad base64 length"));
+    urlsafe_b64decode(text).ok_or(StorageError::InvalidSessionString("not base64"))
+}
+
+/// Decodes base64 as pyrofork does for session strings and file ids, with Python's
+/// `base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))`: `-` and `+` are the same digit, as
+/// are `_` and `/`; other ASCII characters are skipped; decoding stops at the padding that ends a
+/// group of four. `None` for text that isn't ASCII or that ends in the middle of a group.
+pub fn urlsafe_b64decode(text: &str) -> Option<Vec<u8>> {
+    if !text.is_ascii() {
+        return None;
     }
+    let padding = (4 - text.len() % 4) % 4;
     let mut out = Vec::with_capacity(text.len() * 3 / 4);
-    let mut acc = 0u32;
-    let mut bits = 0;
-    for c in text.bytes() {
-        let v = ALPHABET
-            .iter()
-            .position(|&a| a == c)
-            .ok_or(StorageError::InvalidSessionString("not url-safe base64"))?;
-        acc = acc << 6 | v as u32;
+    let (mut acc, mut bits, mut quad, mut pads) = (0u32, 0u32, 0usize, 0usize);
+    for c in text.bytes().chain(std::iter::repeat_n(b'=', padding)) {
+        let digit = match c {
+            b'A'..=b'Z' => c - b'A',
+            b'a'..=b'z' => c - b'a' + 26,
+            b'0'..=b'9' => c - b'0' + 52,
+            b'-' | b'+' => 62,
+            b'_' | b'/' => 63,
+            b'=' => {
+                if quad >= 2 {
+                    pads += 1;
+                    if quad + pads >= 4 {
+                        return Some(out);
+                    }
+                }
+                continue;
+            }
+            _ => continue,
+        };
+        pads = 0;
+        acc = acc << 6 | u32::from(digit);
         bits += 6;
         if bits >= 8 {
             bits -= 8;
             out.push((acc >> bits) as u8);
+            acc &= (1 << bits) - 1;
         }
+        quad = (quad + 1) % 4;
     }
-    Ok(out)
+    (quad == 0).then_some(out)
 }
 
 /// Encodes a session string (current format).

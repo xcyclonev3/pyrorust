@@ -335,7 +335,8 @@ fn damaged_file_ids_and_session_strings_are_refused_or_read_stably() {
                     FileId::decode(&again).unwrap_or_else(|e| panic!("{id} -> {again}: {e:?}"));
                 assert_eq!(read.encode(), again, "{id}");
             }
-            // pyrofork writes one byte of a web id's URL: those don't read back.
+            // A web id keeps one byte of its URL, its length: read back, as by pyrofork, the URL is
+            // what follows (usually nothing), so its id changes once more.
             if let Ok(u @ (FileUniqueId::Photo { .. } | FileUniqueId::Document { .. })) =
                 FileUniqueId::decode(&id)
             {

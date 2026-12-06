@@ -10,7 +10,8 @@ fuzz_target!(|text: &str| {
         let again = id.encode();
         assert_eq!(FileId::decode(&again).expect("again").encode(), again);
     }
-    // pyrofork writes one byte of a web id's URL: those don't read back.
+    // A web id keeps one byte of its URL, its length: read back, as by pyrofork, the URL is what
+    // follows (usually nothing), so its id changes once more.
     if let Ok(id @ (FileUniqueId::Photo { .. } | FileUniqueId::Document { .. })) =
         FileUniqueId::decode(text)
     {

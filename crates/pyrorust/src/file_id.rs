@@ -233,27 +233,11 @@ pub fn b64_encode(data: &[u8]) -> String {
     out
 }
 
-/// Decodes url-safe base64 with or without padding.
+/// Decodes url-safe base64 with or without padding, as pyrofork does: standard base64 (`+`, `/`)
+/// reads too, and other characters are skipped (see
+/// [`pyrorust_storage::urlsafe_b64decode`]).
 pub fn b64_decode(text: &str) -> Result<Vec<u8>, FileIdError> {
-    let text = text.trim_end_matches('=');
-    if text.len() % 4 == 1 {
-        return Err(FileIdError::InvalidBase64);
-    }
-    let mut out = Vec::with_capacity(text.len() * 3 / 4);
-    let (mut acc, mut bits) = (0u32, 0);
-    for c in text.bytes() {
-        let v = ALPHABET
-            .iter()
-            .position(|&a| a == c)
-            .ok_or(FileIdError::InvalidBase64)?;
-        acc = acc << 6 | v as u32;
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push((acc >> bits) as u8);
-        }
-    }
-    Ok(out)
+    pyrorust_storage::urlsafe_b64decode(text).ok_or(FileIdError::InvalidBase64)
 }
 
 /// Zero-run-length encoding: each run of zeros becomes `0, count`. A run longer than 255 becomes
@@ -332,6 +316,26 @@ impl Cursor<'_> {
             .map_err(|_| FileIdError::Truncated)?;
         self.data = &self.data[reader.position()..];
         Ok(value)
+    }
+    /// TL `bytes` read as pyrofork reads them: what is left when the data stops early (no length
+    /// byte reads as empty).
+    fn bytes_lenient(&mut self) -> Vec<u8> {
+        let Some((&first, rest)) = self.data.split_first() else {
+            return Vec::new();
+        };
+        let (len, header, rest) = if first <= 253 {
+            (usize::from(first), 1, rest)
+        } else {
+            let n = rest.len().min(3);
+            let mut b = [0u8; 4];
+            b[..n].copy_from_slice(&rest[..n]);
+            (u32::from_le_bytes(b) as usize, 4, &rest[n..])
+        };
+        let n = len.min(rest.len());
+        let value = rest[..n].to_vec();
+        let padding = (header + len).next_multiple_of(4) - header - len;
+        self.data = &rest[n + padding.min(rest.len() - n)..];
+        value
     }
 }
 
@@ -613,8 +617,10 @@ impl FileUniqueId {
         let decoded = rle_decode(&b64_decode(file_unique_id)?);
         let mut c = Cursor { data: &decoded };
         match c.i32()? {
+            // A web id holds only the first byte of its URL (see `encode`): as pyrofork, the URL
+            // reads as what follows that byte, usually nothing.
             0 => Ok(FileUniqueId::Web {
-                url: String::from_utf8_lossy(&c.bytes()?).into_owned(),
+                url: String::from_utf8_lossy(&c.bytes_lenient()).into_owned(),
             }),
             1 if c.data.len() == 12 => Ok(FileUniqueId::Photo {
                 volume_id: c.i64()?,

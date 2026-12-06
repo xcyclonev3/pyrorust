@@ -250,3 +250,68 @@ fn zero_runs_longer_than_255_are_encoded_in_pieces() {
     let again = FileId::decode(&id.encode()).unwrap();
     assert_eq!(again, id);
 }
+
+/// Base64 reads as pyrofork reads it (`base64.urlsafe_b64decode` with the padding it adds):
+/// standard base64 too, other characters skipped, stopping at a group's padding. The results are
+/// Python's.
+#[test]
+fn base64_reads_as_pyrofork() {
+    let cases: [(&str, Option<&str>); 14] = [
+        ("AAQZ", Some("000419")),
+        ("a+b/", Some("6be6ff")),
+        ("a-b_", Some("6be6ff")),
+        ("YW Jj", Some("616263")),
+        ("YWJj\n", Some("616263")),
+        ("YQ", Some("61")),
+        ("YQ=", Some("61")),
+        ("Y", None),
+        ("YWJjZA==ZZZZ", Some("61626364")),
+        ("Y=Q", None),
+        ("****", Some("")),
+        ("Y.W.J.j", Some("616263")),
+        ("aGk=aGk", Some("6869")),
+        ("\u{e9}", None),
+    ];
+    for (text, want) in cases {
+        let got = pyrorust::file_id::b64_decode(text).ok().map(hex::encode);
+        assert_eq!(got.as_deref(), want, "{text:?}");
+    }
+}
+
+/// pyrofork reads a file id written in standard base64 (`+`, `/`) as the url-safe one.
+#[test]
+fn standard_base64_file_ids_read_as_url_safe_ones() {
+    let mut n = 0;
+    for line in include_str!("vectors/pyrofork_file_ids.txt")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+    {
+        let (id, unique) = line.split_once(' ').unwrap();
+        let standard = |s: &str| s.replace('-', "+").replace('_', "/");
+        if standard(id) != id {
+            n += 1;
+        }
+        assert_eq!(FileId::decode(&standard(id)), FileId::decode(id));
+        assert_eq!(
+            FileUniqueId::decode(&standard(unique)),
+            FileUniqueId::decode(unique)
+        );
+    }
+    assert!(n > 50, "{n}");
+}
+
+/// A web unique id holds one byte of its URL, as pyrofork writes it; pyrofork reads it back as an
+/// empty URL (ids and results from pyrofork).
+#[test]
+fn web_unique_ids_read_as_pyrofork() {
+    let web = FileUniqueId::Web {
+        url: "https://example.com/a.jpg".into(),
+    };
+    assert_eq!(web.encode(), "AAQZ");
+    for id in ["AAQZ", "AAU", "AAT-", "AAQ", "AAQA_w"] {
+        let read = FileUniqueId::decode(id).unwrap();
+        assert_eq!(read, FileUniqueId::Web { url: String::new() }, "{id}");
+        assert_eq!(read.encode(), "AAU", "{id}");
+    }
+    assert!(FileUniqueId::decode("AAAAAA").is_err());
+}

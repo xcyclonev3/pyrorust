@@ -9,7 +9,9 @@
 mod session_string;
 mod sqlite;
 
-pub use session_string::{export_session_string, parse_session_string, SessionData};
+pub use session_string::{
+    export_session_string, parse_session_string, urlsafe_b64decode, SessionData,
+};
 pub use sqlite::SqliteStorage;
 
 use pyrorust_tl::enums;

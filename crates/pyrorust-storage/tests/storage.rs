@@ -329,6 +329,20 @@ fn session_strings_match_pyrofork() {
     }
 }
 
+/// pyrofork reads a session string in standard base64 (`+`, `/`) as the url-safe one.
+#[test]
+fn standard_base64_session_strings_read_as_url_safe_ones() {
+    let mut changed = 0;
+    for l in strings() {
+        let standard = l[1].replace('-', "+").replace('_', "/");
+        if standard != l[1] {
+            changed += 1;
+        }
+        assert_eq!(parse_session_string(&standard), parse_session_string(&l[1]));
+    }
+    assert!(changed > 0);
+}
+
 #[test]
 fn bad_session_strings_are_errors() {
     for bad in ["", "abc", "!!!!", &"A".repeat(400)] {
