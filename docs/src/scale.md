@@ -76,8 +76,10 @@ write-ahead log doesn't work on network file systems, where SQLite falls back to
 - **A handler panics**: the panic is caught. Error handlers get it as a
   [`HandlerPanic`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/dispatcher/struct.HandlerPanic.html),
   and the account goes on handling updates.
-- **The network drops**: each account reconnects on its own, after a random delay of one to two
-  seconds, so that thousands of them don't all reconnect at the same instant.
+- **The network drops**: each account reconnects on its own within a second, at a random moment,
+  so that thousands of them don't all reconnect at the same instant. An account that can't
+  reconnect tries again after 1 to 2 seconds, then 2 to 4, up to 8 to 16 seconds between tries,
+  for as long as the client runs.
 - **Flood waits**: each account waits out those shorter than its `sleep_threshold`; see
   [Errors and flood waits](errors.md).
 - **The program crashes**: the session files are never corrupted; at most the last second of

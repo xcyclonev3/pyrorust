@@ -206,6 +206,14 @@ fn jitter(max: Duration) -> Duration {
     Duration::from_millis(u64::from_le_bytes(b) % millis)
 }
 
+/// The wait before start attempt `attempt + 1`: 1 to 2 seconds after the first failure, twice as
+/// long after each next one, up to 8 to 16 seconds. Thousands of clients that can't connect (an
+/// outage, a transport flood) then try a few hundred times a second, not thousands.
+fn retry_delay(attempt: u32) -> Duration {
+    let base = Duration::from_secs(1 << attempt.saturating_sub(1).min(3));
+    base + jitter(base)
+}
+
 fn le_u32(data: &[u8], at: usize) -> Option<u32> {
     data.get(at..at + 4)
         .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
@@ -376,8 +384,7 @@ impl Session {
                         return Err(e);
                     }
                     tracing::warn!(error = %e, "session start failed, trying again");
-                    tokio::time::sleep(Duration::from_secs(1) + jitter(Duration::from_secs(1)))
-                        .await;
+                    tokio::time::sleep(retry_delay(attempt)).await;
                 }
             }
         }
@@ -476,6 +483,8 @@ impl Session {
             let _lifecycle = self.inner.lifecycle.lock().await;
             self.stop_locked().await;
             if !self.inner.auth_key_invalid.load(Ordering::SeqCst) {
+                // The connections of many clients often drop together: spread their reconnects.
+                tokio::time::sleep(jitter(Duration::from_secs(1))).await;
                 if let Err(e) = self.start_locked().await {
                     tracing::warn!(error = %e, "session restart failed");
                 }
@@ -861,6 +870,30 @@ async fn ping_loop(session: Session, generation: u64) {
         if session.enqueue(ping.to_bytes(), false).is_err() {
             session.restart_for(generation);
             return;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn retry_delays_double_up_to_a_cap() {
+        for (attempt, low) in [
+            (0, 1),
+            (1, 1),
+            (2, 2),
+            (3, 4),
+            (4, 8),
+            (5, 8),
+            (u32::MAX, 8),
+        ] {
+            for _ in 0..50 {
+                let d = retry_delay(attempt);
+                let low = Duration::from_secs(low);
+                assert!(d >= low && d < low * 2, "attempt {attempt}: {d:?}");
+            }
         }
     }
 }
