@@ -1,92 +1,118 @@
 # pyrorust
 
-A pure Rust, async (tokio) Telegram MTProto client library: a port of
-[pyrofork](https://github.com/xcyclonev3/pyrofork) (a fork of Pyrogram) and of
-[tgcrypto-pyrofork](https://github.com/xcyclonev3/tgcrypto-pyrofork).
+[![crates.io](https://img.shields.io/crates/v/pyrorust.svg)](https://crates.io/crates/pyrorust)
+[![docs.rs](https://img.shields.io/docsrs/pyrorust)](https://docs.rs/pyrorust)
+[![CI](https://github.com/xcyclonev3/pyrorust/actions/workflows/ci.yml/badge.svg)](https://github.com/xcyclonev3/pyrorust/actions/workflows/ci.yml)
+[![License: LGPL-3.0-or-later](https://img.shields.io/badge/license-LGPL--3.0--or--later-blue.svg)](https://github.com/xcyclonev3/pyrorust/blob/main/LICENSE)
 
-> **Status: pre-release.** Every part of pyrofork and tgcrypto-pyrofork is
-> ported and checked against pyrofork's own tests and golden vectors, but no version has been published yet, and the
-> API may still change before 0.1.0.
+An async [Telegram](https://telegram.org) [MTProto](https://core.telegram.org/mtproto) client
+library for Rust, for user accounts and bots, with the API of
+[pyrofork](https://github.com/xcyclonev3/pyrofork).
 
-## Example
+```rust
+use pyrorust::filters;
+use pyrorust::types::Message;
+use pyrorust::{Client, ClientConfig, Handler, HandlerError, SendOptions};
 
-```rust,no_run
-use pyrorust::{Client, ClientConfig, SendOptions};
+async fn hello(client: Client, message: Message) -> Result<(), HandlerError> {
+    message
+        .reply_text(&client, "Hello from **pyrorust**!", true, SendOptions::default())
+        .await?;
+    Ok(())
+}
 
 #[tokio::main]
 async fn main() -> Result<(), pyrorust::ClientError> {
-    let mut config = ClientConfig::new("my_bot", 12345, "0123456789abcdef0123456789abcdef");
-    config.bot_token = Some("123:ABC".into());
+    let config = ClientConfig::new("my_account", 12345, "0123456789abcdef0123456789abcdef");
     let client = Client::new(config);
-    client.start().await?;
-    client
-        .send_message("me", "**Hello** from pyrorust", SendOptions::default())
-        .await?;
-    client.stop().await;
+    client.add_handler(Handler::message(hello, Some(filters::private())), 0);
+    client.run().await?;
     Ok(())
 }
 ```
 
-More in [`crates/pyrorust/examples`](crates/pyrorust/examples).
+**pyrorust** is a modern, elegant and asynchronous [MTProto API](https://core.telegram.org/api)
+framework. It lets you interact with Telegram's main API as a user or as a bot (bot API
+alternative), from Rust.
 
-## Goals
+## Documentation
 
-- Feature parity with pyrofork (same method names, e.g. `send_message`), with
-  optional parameters expressed as builder structs.
-- Session strings and `file_id`s compatible with pyrofork, so users can migrate.
-- No `unsafe` code, no panics on malformed input from the network or the user.
-- Every ported unit ships with tests; wire formats are checked byte-for-byte
-  against golden vectors produced by pyrofork itself.
+- **[The guide](https://xcyclonev3.github.io/pyrorust/)**: installation, authorization, handlers,
+  filters, files, sessions, errors, and migrating from pyrofork.
+- **[The API reference](https://docs.rs/pyrorust)** on docs.rs.
+- [Examples](https://github.com/xcyclonev3/pyrorust/tree/main/crates/pyrorust/examples): an echo
+  bot, a user login, downloads.
+
+## Features
+
+- **Ready**: install with `cargo add pyrorust tokio --features tokio/full`, get your
+  [API key](https://my.telegram.org/apps), and start.
+- **Easy**: a clean API with the method names of pyrofork, such as `send_message` and
+  `download_media`, and options with defaults.
+- **Elegant**: low-level details are abstracted and re-presented in a more convenient way.
+- **Fast**: built on [tokio](https://tokio.rs), in pure Rust, with parallel uploads and
+  downloads.
+- **Typed**: every type and method of the API is a Rust type, checked at compile time.
+- **Async**: everything is async, and `pyrorust::sync` runs it from synchronous code.
+- **Safe**: no `unsafe` code; everything read from the network is checked, and the parsers are
+  fuzzed.
+- **Powerful**: full access to Telegram's API to do what the official apps do, and more, through
+  the raw API.
+- **Compatible**: session files, session strings and file ids of pyrofork and Pyrogram work as
+  they are.
+
+## Installing
+
+```toml
+[dependencies]
+pyrorust = "0.1"
+tokio = { version = "1", features = ["full"] }
+```
+
+pyrorust needs Rust 1.89 or newer.
 
 ## Crates
 
-| Crate | Purpose |
+| Crate | What it does |
 |---|---|
-| `pyrorust-crypto` | AES-256 IGE/CTR/CBC, SHA-1/256, RSA, pq factorisation, DH checks |
-| `pyrorust-tl-parser` | Parser for `.tl` schema files |
-| `pyrorust-tl-gen` | Code generator: Rust types + (de)serialisation from TL |
-| `pyrorust-tl` | Generated Telegram API types and functions |
-| `pyrorust-errors` | RPC errors generated from pyrofork's error tables |
-| `pyrorust-mtproto` | Auth key generation, MTProto 2.0 encryption, transports |
-| `pyrorust-session` | Connection lifecycle, invoke, retries, reconnects, DC migration |
-| `pyrorust-storage` | Storage trait, SQLite and memory backends, session strings |
-| `pyrorust` | High-level `Client`: methods, types, updates, handlers, filters |
+| [`pyrorust`](https://docs.rs/pyrorust) | The client: methods, types, updates, handlers, filters |
+| [`pyrorust-storage`](https://docs.rs/pyrorust-storage) | Session storage: SQLite, memory, session strings |
+| [`pyrorust-session`](https://docs.rs/pyrorust-session) | MTProto sessions: requests, retries, reconnects |
+| [`pyrorust-mtproto`](https://docs.rs/pyrorust-mtproto) | Auth keys, encryption, transports, proxies |
+| [`pyrorust-errors`](https://docs.rs/pyrorust-errors) | Every RPC error Telegram documents |
+| [`pyrorust-tl`](https://docs.rs/pyrorust-tl) | The Telegram API types and functions |
+| [`pyrorust-tl-gen`](https://docs.rs/pyrorust-tl-gen), [`pyrorust-tl-parser`](https://docs.rs/pyrorust-tl-parser) | The TL schema parser and code generator |
+| [`pyrorust-crypto`](https://docs.rs/pyrorust-crypto) | AES-IGE/CTR/CBC, RSA, DH and SRP for MTProto |
 
-## Building
-
-Requires Rust 1.89 or newer (the MSRV is pinned in `Cargo.toml`).
+## Contributing
 
 ```sh
-cargo fmt --all --check
-cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo test --workspace
+tools/check.sh
 ```
 
-All tests are offline; nothing in this repository talks to Telegram servers.
-`tools/check.sh` runs everything CI runs (formatting, clippy, tests on stable
-and on the MSRV, documentation). Fuzz targets are in [`fuzz/`](fuzz/README.md).
+runs everything CI runs: formatting, clippy, the tests on stable and on the minimum Rust
+version, and the documentation. The tests are offline: nothing in them talks to Telegram. Fuzz
+targets are in [`fuzz/`](https://github.com/xcyclonev3/pyrorust/tree/main/fuzz), and the guide
+is built with `mdbook build docs`.
 
 ## Versioning
 
-pyrorust follows [Semantic Versioning](https://semver.org). Every crate of
-the workspace has the same version.
+pyrorust follows [Semantic Versioning](https://semver.org), and every crate of the workspace has
+the same version.
 
-- Before 1.0.0, a minor release (0.x.0) may break the API; a patch release
-  (0.x.y) does not.
-- From 1.0.0, breaking changes wait for the next major version.
-- The Telegram layer is part of the API. A new layer changes the generated
-  types of `pyrorust-tl`, so it comes in a minor release before 1.0.0 and in
-  a major release after it.
-- Raising the minimum supported Rust version (`rust-version` in
-  `Cargo.toml`) is not a breaking change, but it is listed in the changelog.
-- Session files, session strings and file ids stay readable by pyrofork and
-  by later pyrorust versions.
+- Before 1.0.0, a minor release (0.x.0) may break the API; a patch release (0.x.y) does not.
+- The Telegram layer is part of the API: a new layer comes in a minor release before 1.0.0, and
+  in a major release after it.
+- Raising the minimum Rust version is not a breaking change, but it is listed in the changelog.
+- Session files, session strings and file ids stay readable by pyrofork and by later versions.
 
-Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+Changes are listed in the
+[changelog](https://github.com/xcyclonev3/pyrorust/blob/main/CHANGELOG.md).
 
 ## License
 
-pyrorust is a derivative work of Pyrogram, pyrofork and TgCrypto and is licensed
-under the GNU Lesser General Public License v3.0 or later
-(`LGPL-3.0-or-later`). See [LICENSE](LICENSE), [COPYING](COPYING) and
-[NOTICE](NOTICE).
+pyrorust is free software under the
+[GNU Lesser General Public License v3.0 or later](https://github.com/xcyclonev3/pyrorust/blob/main/LICENSE).
+It is a derivative work of Pyrogram, pyrofork and TgCrypto; see
+[NOTICE](https://github.com/xcyclonev3/pyrorust/blob/main/NOTICE) and
+[COPYING](https://github.com/xcyclonev3/pyrorust/blob/main/COPYING).

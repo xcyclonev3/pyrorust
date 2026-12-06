@@ -1,5 +1,9 @@
 //! High-level async Telegram MTProto client for users and bots.
 //!
+//! The [guide](https://xcyclonev3.github.io/pyrorust/) explains how to log in, handle updates,
+//! send messages and files, and migrate from pyrofork; this reference documents every type and
+//! method. [`Client`] is the place to start.
+//!
 //! ```no_run
 //! use pyrorust::{Client, ClientConfig, SendOptions};
 //!

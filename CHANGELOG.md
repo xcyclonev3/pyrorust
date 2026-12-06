@@ -35,7 +35,7 @@ The first release.
 
 ### Not included
 
-- pyrofork's MongoStorage. A MongoDB backend can implement the `Storage` trait.
+- pyrofork's MongoStorage: sessions are kept in SQLite files, in memory or in session strings.
 
 [Unreleased]: https://github.com/xcyclonev3/pyrorust/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/xcyclonev3/pyrorust/releases/tag/v0.1.0
