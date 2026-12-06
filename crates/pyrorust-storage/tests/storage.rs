@@ -467,3 +467,27 @@ fn new_session_files_are_private() {
     assert_eq!(mode & 0o777, 0o600, "mode {mode:o}");
     std::fs::remove_dir_all(dir).ok();
 }
+
+/// Commits go to a write-ahead log, without an fsync each; the log is private too, and what was
+/// saved is there when the file is opened again.
+#[cfg(unix)]
+#[test]
+fn session_files_use_a_private_write_ahead_log() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = temp_dir("wal");
+    let path = dir.join("w.session");
+    let mut s = SqliteStorage::open_file(&path).unwrap();
+    s.set_dc_id(4).unwrap();
+    s.update_peers(&peers()).unwrap();
+    s.save().unwrap();
+    let wal = dir.join("w.session-wal");
+    assert!(wal.exists(), "a -wal file while open");
+    let mode = std::fs::metadata(&wal).unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o600, "wal mode {mode:o}");
+    drop(s);
+    let s = SqliteStorage::open_file(&path).unwrap();
+    assert_eq!(s.dc_id().unwrap(), 4);
+    assert!(s.get_peer_by_id(peers()[0].id).is_ok());
+    std::fs::remove_dir_all(dir).ok();
+}

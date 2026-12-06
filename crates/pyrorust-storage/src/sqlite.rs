@@ -143,6 +143,13 @@ impl SqliteStorage {
         }
         let conn = Connection::open(path)?;
         conn.busy_timeout(Duration::from_secs(1))?;
+        // A write-ahead log: a commit appends to it without an fsync (synchronous = NORMAL), so
+        // that thousands of sessions committing every second don't block the runtime on the disk.
+        // The file is never corrupted; a power cut can lose only the last commits. Pyrogram and
+        // pyrofork open it as it is.
+        // Where WAL can't work (some network file systems), SQLite keeps the rollback journal.
+        let _mode: String = conn.query_row("PRAGMA journal_mode = WAL", [], |r| r.get(0))?;
+        conn.execute_batch("PRAGMA synchronous = NORMAL")?;
         let mut storage = SqliteStorage {
             conn,
             commit_delay: Duration::from_secs(1),
