@@ -112,6 +112,8 @@ pub struct SentCode {
     pub next_type: Option<NextCodeType>,
     /// Seconds to wait before `resend_code`.
     pub timeout: Option<i32>,
+    /// The number of digits of the code, for the ways that tell it (app, SMS, call, missed call, email, Fragment, Firebase).
+    pub length: Option<i32>,
 }
 
 impl SentCode {
@@ -122,7 +124,23 @@ impl SentCode {
             phone_code_hash: raw.phone_code_hash.clone(),
             next_type: raw.next_type.as_ref().map(NextCodeType::from_raw),
             timeout: raw.timeout,
+            length: code_length(&raw.r#type),
         }
+    }
+}
+
+/// The `length` of a raw `auth.SentCodeType`, when it has one.
+fn code_length(raw: &enums::auth::SentCodeType) -> Option<i32> {
+    use enums::auth::SentCodeType as R;
+    match raw {
+        R::SentCodeTypeApp(t) => Some(t.length),
+        R::SentCodeTypeSms(t) => Some(t.length),
+        R::SentCodeTypeCall(t) => Some(t.length),
+        R::SentCodeTypeMissedCall(t) => Some(t.length),
+        R::SentCodeTypeEmailCode(t) => Some(t.length),
+        R::SentCodeTypeFragmentSms(t) => Some(t.length),
+        R::SentCodeTypeFirebaseSms(t) => Some(t.length),
+        _ => None,
     }
 }
 

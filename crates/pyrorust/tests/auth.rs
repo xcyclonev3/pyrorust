@@ -136,6 +136,7 @@ fn sent_codes_parse() {
             phone_code_hash: "hash".into(),
             next_type: Some(NextCodeType::Call),
             timeout: Some(60),
+            length: Some(5),
         }
     );
 }
