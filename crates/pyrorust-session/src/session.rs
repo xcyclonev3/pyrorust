@@ -195,6 +195,17 @@ fn unix_now() -> i64 {
         .unwrap_or(0)
 }
 
+/// A random delay up to `max`: after an outage, the sessions of many clients spread their
+/// reconnects instead of all trying at the same instant.
+fn jitter(max: Duration) -> Duration {
+    let mut b = [0u8; 8];
+    if encryption::random_bytes(&mut b).is_err() {
+        return Duration::ZERO;
+    }
+    let millis = u64::try_from(max.as_millis()).unwrap_or(u64::MAX).max(1);
+    Duration::from_millis(u64::from_le_bytes(b) % millis)
+}
+
 fn le_u32(data: &[u8], at: usize) -> Option<u32> {
     data.get(at..at + 4)
         .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
@@ -365,7 +376,8 @@ impl Session {
                         return Err(e);
                     }
                     tracing::warn!(error = %e, "session start failed, trying again");
-                    tokio::time::sleep(Duration::from_secs(1)).await;
+                    tokio::time::sleep(Duration::from_secs(1) + jitter(Duration::from_secs(1)))
+                        .await;
                 }
             }
         }
