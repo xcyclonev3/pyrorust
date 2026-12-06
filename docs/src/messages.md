@@ -3,7 +3,7 @@
 ## Sending text
 
 `send_message` takes the chat, the text and
-[`SendOptions`](https://docs.rs/pyrorust/latest/pyrorust/struct.SendOptions.html). Like every
+[`SendOptions`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/struct.SendOptions.html). Like every
 options struct, it has a default: set the fields you need and fill the rest with
 `..Default::default()`.
 
@@ -51,7 +51,7 @@ buttons, in place of the user's keyboard):
 
 `send_photo`, `send_video`, `send_audio`, `send_document`, `send_voice`, `send_animation`,
 `send_sticker`, `send_video_note` and `send_media_group` take an
-[`InputFile`](https://docs.rs/pyrorust/latest/pyrorust/enum.InputFile.html):
+[`InputFile`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/enum.InputFile.html):
 
 - `InputFile::Path`: a file on disk, uploaded (in parallel parts for big files, up to 2 GB, or
   4 GB for premium accounts);

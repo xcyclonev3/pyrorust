@@ -37,7 +37,11 @@ async fn keyboard(client: &Client, chat_id: i64) -> Result<(), ClientError> {
             ("Yes", "yes", ButtonType::CallbackData),
             ("No", "no", ButtonType::CallbackData),
         ],
-        vec![("Open the docs", "https://docs.rs/pyrorust", ButtonType::Url)],
+        vec![(
+            "Open the docs",
+            "https://xcyclonev3.github.io/pyrorust/api/pyrorust/",
+            ButtonType::Url,
+        )],
     ]);
     let options = SendOptions {
         reply_markup: Some(ReplyMarkup::InlineKeyboard(keyboard)),

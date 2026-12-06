@@ -2,8 +2,7 @@
 
 ## Supported versions
 
-Security fixes go into the latest release of pyrorust. Before 1.0.0, that is the latest 0.x
-minor release.
+pyrorust is used from its main branch: security fixes go there.
 
 ## Reporting a vulnerability
 
@@ -11,9 +10,7 @@ Please report vulnerabilities privately, through
 [GitHub's private vulnerability reporting](https://github.com/xcyclonev3/pyrorust/security/advisories/new),
 not in a public issue. Include what is affected, how to reproduce it, and its impact.
 
-You will get an answer within a week. Once a fix is released, the advisory is published, and
-sent to the [RustSec advisory database](https://rustsec.org) when it affects the published
-crates.
+You will get an answer within a week. Once the fix is on main, the advisory is published.
 
 ## Scope
 

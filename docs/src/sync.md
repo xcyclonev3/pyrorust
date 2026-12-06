@@ -1,7 +1,7 @@
 # Synchronous code
 
 The API is async, on [Tokio](https://tokio.rs). Synchronous programs, and scripts that want no
-`async`, run its futures with [`pyrorust::sync`](https://docs.rs/pyrorust/latest/pyrorust/sync/index.html):
+`async`, run its futures with [`pyrorust::sync`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/sync/index.html):
 
 ```rust
 {{#include ../../crates/pyrorust/tests/guide/sync.rs:all}}

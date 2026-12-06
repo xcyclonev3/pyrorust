@@ -32,6 +32,6 @@ chat with the user:
 
 After its timeout a listener ends with `ClientError::ListenerTimeout`, and `stop_listening`
 ends waiting listeners with `ClientError::ListenerStopped`.
-[`PyromodConfig`](https://docs.rs/pyrorust/latest/pyrorust/struct.PyromodConfig.html), set with
+[`PyromodConfig`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/struct.PyromodConfig.html), set with
 `Client::set_pyromod_config`, changes this: handlers to call on timeouts and stops, or
 `throw_exceptions = false` for `Ok(None)` instead of an error.

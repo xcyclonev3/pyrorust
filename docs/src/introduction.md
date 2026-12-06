@@ -18,6 +18,8 @@ accounts and bots: everything the official apps can do, a program can do too.
 - **Updates with handlers and filters.** Register async functions for new messages, button
   presses, inline queries and dozens of other updates; filters combine with `&`, `|` and `!`.
 - **Conversations.** Ask a question and wait for the answer, as pyromod does.
+- **Many accounts.** One process runs thousands of them, at about 290 KiB and four open files per
+  idle account. See [Running many accounts](scale.md).
 - **Fast and safe.** Built on tokio, with no `unsafe` code; everything read from the network or
   from users is checked, and the parsers are fuzzed.
 - **Compatible with pyrofork.** Session files, session strings, file ids and download paths are
@@ -26,19 +28,19 @@ accounts and bots: everything the official apps can do, a program can do too.
 
 ## Crates
 
-Most programs need only the `pyrorust` crate. The others are its layers, published on their own
+Most programs need only the `pyrorust` crate. The others are its layers, in the same repository,
 for programs that want a lower level:
 
 | Crate | What it does |
 |---|---|
-| [`pyrorust`](https://docs.rs/pyrorust) | The client: methods, types, updates, handlers, filters |
-| [`pyrorust-storage`](https://docs.rs/pyrorust-storage) | Session storage: SQLite, memory, session strings |
-| [`pyrorust-session`](https://docs.rs/pyrorust-session) | MTProto sessions: requests, retries, reconnects |
-| [`pyrorust-mtproto`](https://docs.rs/pyrorust-mtproto) | Auth keys, encryption, transports, proxies |
-| [`pyrorust-errors`](https://docs.rs/pyrorust-errors) | Every RPC error Telegram documents |
-| [`pyrorust-tl`](https://docs.rs/pyrorust-tl) | The Telegram API types and functions |
-| [`pyrorust-tl-gen`](https://docs.rs/pyrorust-tl-gen), [`pyrorust-tl-parser`](https://docs.rs/pyrorust-tl-parser) | The TL schema parser and code generator |
-| [`pyrorust-crypto`](https://docs.rs/pyrorust-crypto) | AES-IGE/CTR/CBC, RSA, DH and SRP for MTProto |
+| [`pyrorust`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/) | The client: methods, types, updates, handlers, filters |
+| [`pyrorust-storage`](https://xcyclonev3.github.io/pyrorust/api/pyrorust_storage/) | Session storage: SQLite, memory, session strings |
+| [`pyrorust-session`](https://xcyclonev3.github.io/pyrorust/api/pyrorust_session/) | MTProto sessions: requests, retries, reconnects |
+| [`pyrorust-mtproto`](https://xcyclonev3.github.io/pyrorust/api/pyrorust_mtproto/) | Auth keys, encryption, transports, proxies |
+| [`pyrorust-errors`](https://xcyclonev3.github.io/pyrorust/api/pyrorust_errors/) | Every RPC error Telegram documents |
+| [`pyrorust-tl`](https://xcyclonev3.github.io/pyrorust/api/pyrorust_tl/) | The Telegram API types and functions |
+| [`pyrorust-tl-gen`](https://xcyclonev3.github.io/pyrorust/api/pyrorust_tl_gen/), [`pyrorust-tl-parser`](https://xcyclonev3.github.io/pyrorust/api/pyrorust_tl_parser/) | The TL schema parser and code generator |
+| [`pyrorust-crypto`](https://xcyclonev3.github.io/pyrorust/api/pyrorust_crypto/) | AES-IGE/CTR/CBC, RSA, DH and SRP for MTProto |
 
 ## License
 

@@ -17,6 +17,10 @@ The file has the same layout as Pyrogram's and pyrofork's: a `.session` file mad
 works here, and the other way around. The same session must not be used by two programs at the
 same time: Telegram would end it. `log_out` ends the session and deletes the file.
 
+New session files are readable by their owner only, and use SQLite's write-ahead log: while a
+client runs, recent changes sit in `<name>.session-wal` next to the file, and go into the file
+when the client stops. Copy a session file only when no client uses it.
+
 ## In memory
 
 An in-memory session lasts as long as the client: every run logs in again, unless it starts from a
@@ -34,5 +38,5 @@ its session in memory, and the strings are the same as pyrofork's.
 
 ## The storage crate
 
-The storage is in its own crate, [`pyrorust-storage`](https://docs.rs/pyrorust-storage), for
+The storage is in its own crate, [`pyrorust-storage`](https://xcyclonev3.github.io/pyrorust/api/pyrorust_storage/), for
 programs that read or write `.session` files and session strings without a client.

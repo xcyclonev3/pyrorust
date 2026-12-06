@@ -1,7 +1,7 @@
 # Filters
 
 A filter picks the updates a handler wants. The
-[`filters`](https://docs.rs/pyrorust/latest/pyrorust/filters/index.html) module has one for each
+[`filters`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/filters/index.html) module has one for each
 property of a message: `text`, `photo`, `private`, `group`, `channel`, `reply`,
 `forwarded`, `me`, `bot`, `mentioned`, `media_group`, `new_chat_members`, and many more.
 
@@ -29,7 +29,7 @@ handler.
 ## Commands
 
 `filters::command` matches messages that start with a command: `/start`, `/help@my_bot args`.
-[`CommandOptions`](https://docs.rs/pyrorust/latest/pyrorust/filters/struct.CommandOptions.html)
+[`CommandOptions`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/filters/struct.CommandOptions.html)
 sets the prefixes (`/` by default), case sensitivity, and the bot's username, so that a command
 meant for another bot in a group is left alone. In the handler, `parse_command` splits the
 command from its arguments; quoted arguments stay whole:
@@ -48,7 +48,7 @@ Any function of the update is a filter:
 
 ## Changing sets
 
-A [`PeerSet`](https://docs.rs/pyrorust/latest/pyrorust/filters/struct.PeerSet.html) is a set of
+A [`PeerSet`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/filters/struct.PeerSet.html) is a set of
 users or chats that can change while the client runs; `filters::user_in` and
 `filters::chat_in` check against it as it is when each update comes:
 
@@ -59,7 +59,7 @@ users or chats that can change while the client runs; `filters::user_in` and
 ## Other updates
 
 Filters for other kinds of updates are in submodules:
-[`filters::callback`](https://docs.rs/pyrorust/latest/pyrorust/filters/callback/index.html)
+[`filters::callback`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/filters/callback/index.html)
 (`regex` and `data` on the button data, `user`, `chat`),
 `filters::inline_query`, `filters::pre_checkout` and `filters::story`. `Filter::new` makes
 a filter for any of them.

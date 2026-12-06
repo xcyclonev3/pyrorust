@@ -12,7 +12,7 @@ stops it.
 
 What happens:
 
-1. [`ClientConfig::new`](https://docs.rs/pyrorust/latest/pyrorust/struct.ClientConfig.html)
+1. [`ClientConfig::new`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/struct.ClientConfig.html)
    takes a session name, the api_id and the api_hash. The session is saved in `my_bot.session`,
    so the next start doesn't log in again.
 2. [`Client::add_handler`](updates.md) registers `echo` for new messages that pass the filter:

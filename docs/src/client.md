@@ -1,12 +1,12 @@
 # The client
 
-A [`Client`](https://docs.rs/pyrorust/latest/pyrorust/struct.Client.html) is one logged-in
+A [`Client`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/struct.Client.html) is one logged-in
 account. It is cheap to clone, and clones share everything: handlers get a clone with each
 update.
 
 ## Configuration
 
-[`ClientConfig::new`](https://docs.rs/pyrorust/latest/pyrorust/struct.ClientConfig.html) takes
+[`ClientConfig::new`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/struct.ClientConfig.html) takes
 the session name, the api_id and the api_hash; the other fields have defaults and can be set
 before `Client::new`:
 
@@ -50,7 +50,7 @@ To run several clients at once, for example a bot and a user account, start them
 ## Chats and users
 
 Methods take the chat or user as anything that converts into a
-[`PeerRef`](https://docs.rs/pyrorust/latest/pyrorust/enum.PeerRef.html):
+[`PeerRef`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/enum.PeerRef.html):
 
 - an id (`i64`), in the Bot API's form: users are positive, groups negative, and channels and
   supergroups `-100…`;
@@ -65,7 +65,7 @@ with a request the first time.
 ## The raw API
 
 Every function of the Telegram API is available through `invoke`, with the types of the
-[`pyrorust-tl`](https://docs.rs/pyrorust-tl) crate (add it to your `Cargo.toml`, with the same
+[`pyrorust-tl`](https://xcyclonev3.github.io/pyrorust/api/pyrorust_tl/) crate (add it to your `Cargo.toml`, with the same
 version as `pyrorust`):
 
 ```rust

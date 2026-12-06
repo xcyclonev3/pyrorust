@@ -1,33 +1,48 @@
 # Changelog
 
-All notable changes to pyrorust are recorded here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow the
-policy in [README.md](README.md#versioning).
+Changes to pyrorust's main branch, newest first, by date. pyrorust is used from main (it is not
+published on crates.io): read this before `cargo update -p pyrorust`. A change that needs code
+changes is marked **Breaking**.
 
-## [Unreleased]
+## 2026-12-06
 
 ### Changed
 
 - `Client::reachable_users` and `Client::reachable_entities` are public, so a caller that builds
   rich text from parsed entities can drop the mentions of users it cannot reach, as the parser of
   pyrofork does.
-- The public enums that follow Telegram's growing sets (`Handler`, `ChatEventAction`,
-  `ChatMemberStatus`, `UserStatus`, `MessageSender`, `FileType` and 25 more) are
-  `#[non_exhaustive]`, so that new variants can come in patch releases: match them with a `_`
-  arm.
+- **Breaking**: the public enums that follow Telegram's growing sets (`Handler`,
+  `ChatEventAction`, `ChatMemberStatus`, `UserStatus`, `MessageSender`, `FileType` and 25 more)
+  are `#[non_exhaustive]`, so that new variants don't break code: match them with a `_` arm.
 - New session files are readable by their owner only (mode 0600 on Unix): they hold the auth key.
 - The minimum versions of the dependencies are the ones tested (tokio 1.54.1, regex 1.13.2, ...);
   CI builds the workspace with each of them.
+- Session files use SQLite's write-ahead log with `synchronous = NORMAL`: a commit no longer waits
+  for an fsync, so thousands of sessions committing every second don't hold the runtime's threads
+  on the disk (4x more commits per second on a laptop SSD; more where fsync is slow). A `-wal` file
+  sits next to an open session file.
+- Idle clients take less memory: an idle update worker no longer holds the state of parsing and
+  dispatching, and connections read into their buffer instead of a new 64 KiB chunk per packet
+  (712 KiB to about 260 KiB per idle client, measured with `tests/scale.rs`).
+- Each update takes the handlers with one atomic increment instead of a copy of the dispatcher.
+- Sessions that fail to start retry after 1 to 2 seconds, at random, so that thousands of clients
+  don't reconnect at the same instant after an outage.
 
 ### Fixed
 
+- A handler, filter or error handler that panicked killed its update worker: after `workers`
+  panics a client handled no update again, and its queue grew without end. Panics are caught now;
+  error handlers get them as `HandlerPanic`, and the update goes on to the next group.
+- Users and chats cached by requests (`resolve_peer`, `get_users`, ...) stayed in an uncommitted
+  transaction until the next update, so a crash of a quiet account lost them. They are committed a
+  second later now.
 - `Pagination::create` with huge `lines` or `columns` panicked in debug builds.
+- Business connection ids that couldn't be read were remembered forever; they are now forgotten
+  once expired.
 
-## [0.1.0] - Unreleased
+## The library
 
-The first release.
-
-### Added
+What main has had since the first commits:
 
 - `pyrorust-crypto`: AES-256 IGE, CTR and CBC, SHA-1/256, RSA, pq factorisation,
   Diffie-Hellman checks and the SRP check of two-step verification, checked
@@ -50,9 +65,7 @@ The first release.
   pipeline, transfers over a simulated network) and of the crypto, TL and
   MTProto layers.
 
-### Not included
+Not included:
 
 - pyrofork's MongoStorage: sessions are kept in SQLite files, in memory or in session strings.
 
-[Unreleased]: https://github.com/xcyclonev3/pyrorust/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/xcyclonev3/pyrorust/releases/tag/v0.1.0

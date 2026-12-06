@@ -1,21 +1,26 @@
 # Installation
 
-pyrorust needs Rust 1.89 or newer and runs on tokio. Add both to your `Cargo.toml`:
+pyrorust needs Rust 1.89 or newer and runs on tokio. It is used from its Git repository: add it
+and tokio to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-pyrorust = "0.1"
+pyrorust = { git = "https://github.com/xcyclonev3/pyrorust" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-Two optional crates are useful later:
+Two optional crates of the same repository are useful later:
 
 ```toml
-pyrorust-tl = "0.1"      # raw API types and functions, for Client::invoke
-pyrorust-errors = "0.1"  # RpcErrorKind, to match Telegram's errors by kind
+# raw API types and functions, for Client::invoke
+pyrorust-tl = { git = "https://github.com/xcyclonev3/pyrorust" }
+# RpcErrorKind, to match Telegram's errors by kind
+pyrorust-errors = { git = "https://github.com/xcyclonev3/pyrorust" }
 ```
 
-Their versions must match the version of `pyrorust`.
+`Cargo.lock` pins the commit, so builds don't change by themselves; `cargo update -p pyrorust`
+moves to the latest commit of the main branch, and `rev = "<commit>"` pins one in `Cargo.toml`.
+Read the [changelog](changelog.md) before updating.
 
 SQLite is bundled, so there is nothing else to install.
 

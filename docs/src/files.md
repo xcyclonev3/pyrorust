@@ -35,7 +35,7 @@ start from (a negative one counts from the end):
 Each file has a `file_id`, to send it again, and a `file_unique_id`, the same for everyone and
 over time, to recognize it. Both are the Bot API's: ids from the Bot API, Pyrogram or pyrofork
 work here, and the other way around. The
-[`file_id`](https://docs.rs/pyrorust/latest/pyrorust/file_id/index.html) module decodes them:
+[`file_id`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/file_id/index.html) module decodes them:
 
 ```rust
 {{#include ../../crates/pyrorust/tests/guide/files.rs:file_id}}

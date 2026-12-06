@@ -15,7 +15,7 @@ Set the bot token in the configuration, then call `start`:
 
 A user account logs in with its phone number, the code Telegram sends, and the two-step
 verification password when the account has one. The client asks for each through a
-[`LoginInput`](https://docs.rs/pyrorust/latest/pyrorust/methods/auth/trait.LoginInput.html):
+[`LoginInput`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/methods/auth/trait.LoginInput.html):
 an object with one async method per question. This one asks on the terminal:
 
 ```rust

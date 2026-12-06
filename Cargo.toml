@@ -9,9 +9,11 @@ rust-version = "1.89"
 license = "LGPL-3.0-or-later"
 repository = "https://github.com/xcyclonev3/pyrorust"
 homepage = "https://xcyclonev3.github.io/pyrorust/"
+# Used from the main branch of the Git repository: not published on crates.io.
+publish = false
 authors = ["pyrorust contributors"]
 
-# Internal crates, with the version they are published with.
+# Internal crates.
 [workspace.dependencies]
 pyrorust-crypto = { path = "crates/pyrorust-crypto", version = "0.1.0" }
 pyrorust-tl-parser = { path = "crates/pyrorust-tl-parser", version = "0.1.0" }

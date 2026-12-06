@@ -31,7 +31,7 @@ the propagation, as `log` does above. Group `-1` runs before the default group `
 handy for logging and access checks.
 
 Handlers run concurrently: up to
-[`ClientConfig::workers`](https://docs.rs/pyrorust/latest/pyrorust/struct.ClientConfig.html#structfield.workers)
+[`ClientConfig::workers`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/struct.ClientConfig.html#structfield.workers)
 updates are handled at the same time.
 
 ## Button presses
@@ -63,7 +63,7 @@ There is one constructor per kind of update; some of them:
 | `Handler::bot_business_message` | Business messages |
 | `Handler::raw_update` | Every update, unparsed |
 
-The [`Handler` documentation](https://docs.rs/pyrorust/latest/pyrorust/enum.Handler.html) lists
+The [`Handler` documentation](https://xcyclonev3.github.io/pyrorust/api/pyrorust/enum.Handler.html) lists
 them all. Closures work as handlers too:
 
 ```rust
