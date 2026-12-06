@@ -50,6 +50,10 @@ async fn main() -> Result<(), pyrorust::ClientError> {
 | `message.matches` | run the pattern again in the handler |
 | `raise ContinuePropagation` | `return Err(HandlerError::ContinuePropagation)` |
 | `except FloodWait as e:` | `pyrorust::rpc_error(&error)` and `RpcErrorKind::FloodWait` |
+| `ErrorHandler(callback, exceptions)` | `Handler::error`: look at the error's type (`downcast_ref`) and return `false` for the others |
+| `app.remove_error_handler(…)` | `client.remove_handler(&handler, 0)` with the handler `add_handler` gave back |
+| `app.stop_transmission()` in a progress callback | return `false` from the progress callback |
+| `await app.run_sync(func)` | `tokio::task::spawn_blocking(func).await` |
 | `app.invoke(raw.functions…)` | `client.invoke(&functions::…)` with `pyrorust-tl` |
 | `async for message in app.get_chat_history(…)` | `get_chat_history` returns a `Vec` |
 | `Client.start()` from sync code | `pyrorust::sync::block_on(client.start())` |
@@ -68,8 +72,21 @@ pyrofork.
   directory, except that relative paths are relative to the current directory, where pyrofork
   uses the directory of the main script.
 - **Formatting.** The Markdown and HTML of texts are parsed the same way.
-- **Filters and handler groups** behave the same, including propagation.
+- **Filters and handler groups** behave the same, including propagation, apart from the
+  differences below.
 - **Pyromod.** `listen`, `ask` and `stop_listening` are built in.
+
+## What behaves differently
+
+- **Expandable quotes.** Turned back into HTML (`unparse`), a quote is written
+  `<blockquote expandable>` only when it is collapsed. pyrofork writes every quote that way.
+- **Failing filters.** A filter that panics counts as a failed handler: error handlers get a
+  `HandlerPanic`, and the update goes on to the next group. In pyrofork a filter that raises is
+  logged, and the next handler of the same group is tried.
+- **Error handlers** return whether they handled the error. They can't stop the propagation, which
+  a pyrofork error handler does by raising `StopPropagation`.
+- **Updating a user's color.** `update_color` with a user other than `"me"` is refused before
+  anything is sent; pyrofork sends a request that Telegram refuses.
 
 ## What isn't there
 
