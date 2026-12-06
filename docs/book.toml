@@ -1,0 +1,14 @@
+[book]
+title = "pyrorust"
+description = "An async Telegram MTProto client library for Rust, for users and bots."
+authors = ["pyrorust contributors"]
+language = "en"
+src = "src"
+
+[output.html]
+git-repository-url = "https://github.com/xcyclonev3/pyrorust"
+edit-url-template = "https://github.com/xcyclonev3/pyrorust/edit/main/docs/{path}"
+site-url = "/pyrorust/"
+
+[output.html.playground]
+runnable = false

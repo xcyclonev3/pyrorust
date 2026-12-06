@@ -1,0 +1,80 @@
+# Migrating from pyrofork
+
+pyrorust follows pyrofork's API: the same methods, types and fields, with Rust names for the same
+things. Code moves over mostly line by line; this page lists what differs.
+
+## A bot, both ways
+
+```python
+from pyrogram import Client, filters
+
+app = Client("my_bot", api_id=12345, api_hash="0123...", bot_token="123456:ABC...")
+
+@app.on_message(filters.private & filters.text)
+async def echo(client, message):
+    await message.reply_text(message.text)
+
+app.run()
+```
+
+```rust,ignore
+use pyrorust::{filters, Client, ClientConfig, Handler, HandlerError, SendOptions};
+use pyrorust::types::Message;
+
+async fn echo(client: Client, message: Message) -> Result<(), HandlerError> {
+    let text = message.text.clone().unwrap_or_default();
+    message.reply_text(&client, &text, false, SendOptions::default()).await?;
+    Ok(())
+}
+
+#[tokio::main]
+async fn main() -> Result<(), pyrorust::ClientError> {
+    let mut config = ClientConfig::new("my_bot", 12345, "0123...");
+    config.bot_token = Some("123456:ABC...".into());
+    let client = Client::new(config);
+    client.add_handler(Handler::message(echo, Some(filters::private() & filters::text())), 0);
+    client.run().await?;
+    Ok(())
+}
+```
+
+## What changes
+
+| pyrofork | pyrorust |
+|---|---|
+| `Client("name", api_id=…, bot_token=…)` | `ClientConfig::new("name", api_id, api_hash)`, then set fields |
+| `@app.on_message(filter, group=1)` | `client.add_handler(Handler::message(f, Some(filter)), 1)` |
+| keyword arguments | an options struct: `SendOptions { field, ..Default::default() }` |
+| `filters.text` | `filters::text()` |
+| `filters.create(func)` | `Filter::new(func)` |
+| `message.matches` | run the pattern again in the handler |
+| `raise ContinuePropagation` | `return Err(HandlerError::ContinuePropagation)` |
+| `except FloodWait as e:` | `pyrorust::rpc_error(&error)` and `RpcErrorKind::FloodWait` |
+| `app.invoke(raw.functions…)` | `client.invoke(&functions::…)` with `pyrorust-tl` |
+| `async for message in app.get_chat_history(…)` | `get_chat_history` returns a `Vec` |
+| `Client.start()` from sync code | `pyrorust::sync::block_on(client.start())` |
+| a missing value is `None` | it is an `Option` |
+
+The names are pyrofork's in snake case: `send_message`, `get_chat_member`, `message.reply_text`,
+`message.from_user`, `chat.id`. Methods that take a chat take an id, a username or `"me"`, as in
+pyrofork.
+
+## What stays the same
+
+- **Session files and strings.** A `.session` file or session string of pyrofork (or Pyrogram)
+  works with pyrorust, and the other way around: there's no need to log in again.
+- **File ids.** `file_id` and `file_unique_id` are the same, and can be sent between both.
+- **Download paths.** `download_media` picks the same file names and the same `downloads/`
+  directory, except that relative paths are relative to the current directory, where pyrofork
+  uses the directory of the main script.
+- **Formatting.** The Markdown and HTML of texts are parsed the same way.
+- **Filters and handler groups** behave the same, including propagation.
+- **Pyromod.** `listen`, `ask` and `stop_listening` are built in.
+
+## What isn't there
+
+- `MongoStorage`: sessions are kept in SQLite files, in memory, or in session strings.
+- The synchronous API: everything is async; use [`pyrorust::sync`](sync.md) from synchronous
+  code.
+- Plugins (`plugins=dict(root=…)`): add handlers in code instead; a module can export a function
+  that adds its own.
