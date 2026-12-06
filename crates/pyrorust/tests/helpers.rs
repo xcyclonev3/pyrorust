@@ -203,3 +203,15 @@ fn pages_match_pyrofork() {
     assert!(Pagination::new(vec![1]).create(1, 0, 1).is_err());
     assert!(Pagination::new(vec![1]).create(1, 1, 0).is_err());
 }
+
+#[test]
+fn pagination_with_huge_sizes_is_one_page() {
+    let rows = Pagination::new(vec![1, 2, 3])
+        .create(i64::MAX, usize::MAX, 2)
+        .unwrap();
+    assert_eq!(rows.len(), 0);
+    let rows = Pagination::new(vec![1, 2, 3])
+        .create(1, usize::MAX, 2)
+        .unwrap();
+    assert_eq!(rows.len(), 2);
+}

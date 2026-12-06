@@ -63,7 +63,7 @@ impl<T> Pagination<T> {
         lines: usize,
         columns: usize,
     ) -> Result<Vec<Vec<ButtonSpec>>, ClientError> {
-        let per_page = lines * columns;
+        let per_page = lines.saturating_mul(columns);
         if per_page == 0 {
             return Err(ClientError::InvalidArgument(
                 "a page needs at least one line and one column",

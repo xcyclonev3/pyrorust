@@ -299,6 +299,10 @@ pub(crate) struct Inner {
 }
 
 /// A Telegram client (cheap to clone; clones share everything).
+///
+/// A started client runs until [`Client::stop`]: its connections and handler tasks hold clones of
+/// it, so dropping the handles you have doesn't stop it. [`Client::run`] and [`crate::compose`]
+/// stop it for you.
 #[derive(Clone)]
 pub struct Client {
     pub(crate) inner: Arc<Inner>,
@@ -1807,7 +1811,7 @@ impl Client {
                 .into()],
             }
             .into(),
-            pts: update.pts - update.pts_count,
+            pts: update.pts.saturating_sub(update.pts_count),
             limit: update.pts,
         };
         let (new_users, new_chats) = match self.invoke(&request).await {
@@ -1983,7 +1987,7 @@ impl Client {
         };
         let _ = self.with_storage(|s| s.update_state(state));
         let request = functions::updates::GetDifference {
-            pts: pts - pts_count,
+            pts: pts.saturating_sub(pts_count),
             pts_limit: None,
             pts_total_limit: None,
             date,

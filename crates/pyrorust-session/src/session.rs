@@ -675,7 +675,9 @@ impl Session {
                 }
             }
             if let Some(&lowest) = state.stored_msg_ids.first() {
-                let time_diff = (m.msg_id - ((unix_now() + offset) << 32)) / (1i64 << 32);
+                // In i128: msg_id comes from the server, and any value must not overflow.
+                let now = i128::from(unix_now().saturating_add(offset)) << 32;
+                let time_diff = (i128::from(m.msg_id) - now) / (1i128 << 32);
                 let reason = if m.msg_id < lowest {
                     Some("msg_id lower than all the stored ones")
                 } else if state.stored_msg_ids.contains(&m.msg_id) {
