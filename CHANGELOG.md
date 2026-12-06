@@ -25,6 +25,8 @@ changes is marked **Breaking**.
   dispatching, and connections read into their buffer instead of a new 64 KiB chunk per packet
   (712 KiB to about 290 KiB per idle client, measured with `tests/scale.rs`).
 - Each update takes the handlers with one atomic increment instead of a copy of the dispatcher.
+- A warning is logged when 1000 updates wait for the handlers, then 10000, and so on: the queue
+  has no limit, and handlers slower than the updates used to fill the memory silently.
 - Sessions reconnect within a second of a drop, at a random moment, and retry a failed start after
   1 to 2 seconds, then twice as long each time up to 8 to 16 seconds (it was 1 second, forever):
   thousands of clients no longer reconnect at the same instant, nor hammer Telegram during an

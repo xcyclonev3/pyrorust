@@ -80,6 +80,9 @@ write-ahead log doesn't work on network file systems, where SQLite falls back to
   so that thousands of them don't all reconnect at the same instant. An account that can't
   reconnect tries again after 1 to 2 seconds, then 2 to 4, up to 8 to 16 seconds between tries,
   for as long as the client runs.
+- **Handlers are slower than the updates**: the updates wait in the account's queue, which has no
+  limit (as in pyrofork) and so grows in memory. A warning is logged when 1000 updates are queued,
+  then 10000, and so on: raise `workers`, or make the handlers faster.
 - **Flood waits**: each account waits out those shorter than its `sleep_threshold`; see
   [Errors and flood waits](errors.md).
 - **The program crashes**: the session files are never corrupted; at most the last second of

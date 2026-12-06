@@ -233,6 +233,48 @@ pub struct SendOptions {
     pub business_connection_id: Option<String>,
 }
 
+/// Warns when the updates queue grows: the handlers are slower than the updates come, and the
+/// queue (unbounded, as pyrofork's) holds them all in memory.
+struct Backlog {
+    /// The length that warns next: 1000, then 10 times more each time; back to 1000 once the
+    /// queue is nearly empty again.
+    next_warning: std::sync::atomic::AtomicUsize,
+}
+
+impl Backlog {
+    const FIRST_WARNING: usize = 1000;
+
+    /// Notes the queue's length after a worker took an update; true if it warned.
+    fn observe(&self, queued: usize) -> bool {
+        use std::sync::atomic::Ordering;
+        let next = self.next_warning.load(Ordering::Relaxed);
+        if queued >= next {
+            self.next_warning
+                .store(next.saturating_mul(10), Ordering::Relaxed);
+            tracing::warn!(
+                queued,
+                "updates are queued faster than the handlers handle them: raise `workers`, or \
+                 make the handlers faster"
+            );
+            return true;
+        }
+        if queued < Self::FIRST_WARNING / 10 && next > Self::FIRST_WARNING {
+            self.next_warning
+                .store(Self::FIRST_WARNING, Ordering::Relaxed);
+            tracing::info!(queued, "the updates queue has drained");
+        }
+        false
+    }
+}
+
+impl Default for Backlog {
+    fn default() -> Self {
+        Backlog {
+            next_warning: std::sync::atomic::AtomicUsize::new(Self::FIRST_WARNING),
+        }
+    }
+}
+
 /// A raw update, queued for the handler workers.
 type Packet = RawUpdate;
 
@@ -615,14 +657,21 @@ impl Client {
             return;
         };
         let rx = Arc::new(tokio::sync::Mutex::new(rx));
+        let backlog = Arc::new(Backlog::default());
         let mut workers = lock(&self.inner.workers);
         for _ in 0..self.inner.config.workers.max(1) {
             let rx = rx.clone();
+            let backlog = backlog.clone();
             // Workers hold a weak client: a client dropped without stop() does not leak them.
             let weak = Arc::downgrade(&self.inner);
             workers.push(tokio::spawn(async move {
                 loop {
-                    let packet = rx.lock().await.recv().await;
+                    let packet = {
+                        let mut rx = rx.lock().await;
+                        let packet = rx.recv().await;
+                        let _ = backlog.observe(rx.len());
+                        packet
+                    };
                     let (Some(raw), Some(inner)) = (packet, weak.upgrade()) else {
                         break;
                     };
@@ -2200,5 +2249,24 @@ pub fn rpc_error(e: &ClientError) -> Option<&pyrorust_errors::RpcError> {
     match e {
         ClientError::Invocation(InvocationError::Rpc(r)) => Some(r),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Backlog;
+
+    #[test]
+    fn the_backlog_warns_at_each_tenfold_and_again_once_drained() {
+        let backlog = Backlog::default();
+        let warned: Vec<usize> = [10, 999, 1000, 1001, 5000, 10_000, 9_000, 100_000]
+            .into_iter()
+            .filter(|&queued| backlog.observe(queued))
+            .collect();
+        assert_eq!(warned, [1000, 10_000, 100_000]);
+        // Nearly empty again: the next thousand warns.
+        assert!(!backlog.observe(50));
+        assert!(!backlog.observe(999));
+        assert!(backlog.observe(1000));
     }
 }
