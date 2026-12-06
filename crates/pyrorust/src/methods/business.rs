@@ -295,10 +295,11 @@ impl Client {
             Ok(connection) => Ok(Some(connection)),
             Err(ClientError::Invocation(InvocationError::Rpc(e))) => {
                 tracing::debug!(connection_id, error = %e, "the business connection can't be read");
-                lock(&self.inner.unreadable_business_connections).insert(
-                    connection_id.to_string(),
-                    Instant::now() + UNREADABLE_CONNECTION,
-                );
+                let mut unreadable = lock(&self.inner.unreadable_business_connections);
+                // Expired entries go: a long-running bot meets many connection ids.
+                let now = Instant::now();
+                unreadable.retain(|_, until| now < *until);
+                unreadable.insert(connection_id.to_string(), now + UNREADABLE_CONNECTION);
                 Ok(None)
             }
             Err(ClientError::UnexpectedAnswer(_)) => Ok(None),
