@@ -129,22 +129,29 @@ impl std::fmt::Debug for ConnectionWriter {
     }
 }
 
+/// Bytes read from the socket at a time, at most.
+const READ_CHUNK: usize = 16 * 1024;
+
 impl ConnectionReader {
     /// The next packet. Fails with [`ConnectionError::Timeout`] after
     /// `read_timeout` without data and [`ConnectionError::Closed`] at end of stream.
     pub async fn recv(&mut self) -> Result<Vec<u8>, ConnectionError> {
-        let mut chunk = vec![0u8; 64 * 1024];
         loop {
             if let Some(packet) = self.decoder.decode(&mut self.buf)? {
+                // After a big packet (a downloaded part), an idle connection keeps a small buffer.
+                if self.buf.is_empty() && self.buf.capacity() > READ_CHUNK {
+                    self.buf = Vec::new();
+                }
                 return Ok(packet);
             }
-            let n = tokio::time::timeout(self.read_timeout, self.reader.read(&mut chunk))
+            // Straight into the buffer's spare room: no chunk to allocate and zero per packet.
+            self.buf.reserve(READ_CHUNK);
+            let n = tokio::time::timeout(self.read_timeout, self.reader.read_buf(&mut self.buf))
                 .await
                 .map_err(|_| ConnectionError::Timeout)??;
             if n == 0 {
                 return Err(ConnectionError::Closed);
             }
-            self.buf.extend_from_slice(&chunk[..n]);
         }
     }
 }
