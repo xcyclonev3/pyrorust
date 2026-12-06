@@ -216,7 +216,7 @@ pub(crate) fn is_empty_raw(text: &enums::RichText) -> bool {
 }
 
 /// The text inside a raw rich text, if it has one.
-fn inner(text: &enums::RichText) -> Option<&enums::RichText> {
+pub(crate) fn inner(text: &enums::RichText) -> Option<&enums::RichText> {
     use enums::RichText as R;
     Some(match text {
         R::TextBold(t) => &t.text,

@@ -3,6 +3,7 @@
 mod copy;
 mod input;
 mod page_block;
+mod plain;
 mod rich_text;
 
 use std::collections::HashMap;
@@ -37,6 +38,13 @@ pub struct RichMessage {
 }
 
 impl RichMessage {
+    /// Its plain text as received: every plain piece of text in the order of the raw objects, the pieces of one concatenated
+    /// text joined directly and every other neighbour on its own line (a code in a paragraph stays in one piece). `None` for a
+    /// rich message that was not received (built locally, no raw form).
+    pub fn plain_text(&self) -> Option<String> {
+        self.raw.as_ref().map(|r| plain::blocks(&r.blocks))
+    }
+
     /// A rich message without blocks.
     pub(crate) fn empty() -> RichMessage {
         RichMessage {
