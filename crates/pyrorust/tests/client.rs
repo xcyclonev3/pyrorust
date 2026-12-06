@@ -1433,3 +1433,29 @@ async fn the_disconnect_handler_runs_on_lost_connections_and_stop() {
     client.stop().await;
     assert_eq!(calls.load(Ordering::SeqCst), 2, "stop");
 }
+
+/// pyrogram's QR login reads `dispatcher.updates_queue` of a client that is only connected:
+/// `take_updates` hands the raw updates over once, and `initialize` then starts no workers.
+#[tokio::test]
+async fn a_connected_client_hands_its_updates_over() {
+    let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))
+        .await
+        .unwrap();
+    let dir = WorkDir::new("take-updates");
+    session_file(&dir, None);
+    let client = Client::new(config(&server, &dir));
+    client.connect().await.unwrap();
+    let mut rx = client
+        .take_updates()
+        .expect("the queue of a connected client");
+    assert!(client.take_updates().is_none(), "handed over once");
+    let short: enums::Updates = types::UpdateShort {
+        update: types::UpdateLoginToken {}.into(),
+        date: DATE,
+    }
+    .into();
+    assert!(server.push(Reply::Body(short.to_bytes())));
+    let RawUpdate { update, .. } = next(&mut rx).await;
+    assert!(matches!(update, enums::Update::UpdateLoginToken));
+    client.disconnect().await.unwrap();
+}

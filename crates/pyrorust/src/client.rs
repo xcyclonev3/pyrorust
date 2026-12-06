@@ -587,6 +587,14 @@ impl Client {
         *lock(&self.inner.queue) = Some(tx);
     }
 
+    /// The raw updates of a connected client that was never initialized, to read them without
+    /// handlers (a QR login waits for `updateLoginToken` this way: pyrogram's
+    /// `dispatcher.updates_queue`). None when the client has no queue (`no_updates`) or its
+    /// workers already took it; once taken, [`Client::initialize`] starts no workers.
+    pub fn take_updates(&self) -> Option<mpsc::UnboundedReceiver<RawUpdate>> {
+        lock(&self.inner.idle_queue).take()
+    }
+
     /// Starts the handler workers on the queue.
     fn start_workers(&self) {
         let Some(rx) = lock(&self.inner.idle_queue).take() else {
