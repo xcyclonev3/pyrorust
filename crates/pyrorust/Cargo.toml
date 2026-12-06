@@ -21,19 +21,19 @@ pyrorust-mtproto.workspace = true
 pyrorust-session.workspace = true
 pyrorust-storage.workspace = true
 pyrorust-tl.workspace = true
-flate2 = "1"
-md-5 = "0.11"
-regex = "1"
-thiserror = "2"
-tokio = { version = "1", features = ["rt", "rt-multi-thread", "sync", "time", "macros", "fs", "io-util", "signal"] }
-tracing = "0.1"
+flate2 = "1.1.11"
+md-5 = "0.11.0"
+regex = "1.13.2"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "sync", "time", "macros", "fs", "io-util", "signal"] }
+tracing = "0.1.44"
 
 [dev-dependencies]
 pyrorust-session = { path = "../pyrorust-session", features = ["testing"] }
-tokio = { version = "1", features = ["rt", "rt-multi-thread", "sync", "time", "macros"] }
-hex = "0.4"
-num-bigint = "0.5"
-serde_json = "1"
+tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "sync", "time", "macros"] }
+hex = "0.4.3"
+num-bigint = "0.5.1"
+serde_json = "1.0.154"
 
 [[bench]]
 name = "pipeline"

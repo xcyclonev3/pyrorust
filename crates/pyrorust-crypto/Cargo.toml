@@ -15,17 +15,17 @@ categories = ["cryptography"]
 exclude = ["tests/", "benches/"]
 
 [dependencies]
-aes = "0.9"
-sha1 = "0.11"
-sha2 = "0.11"
-num-bigint = "0.5"
-pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
-thiserror = "2"
+aes = "0.9.4"
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+num-bigint = "0.5.1"
+pbkdf2 = { version = "0.13.0", default-features = false, features = ["hmac"] }
+thiserror = "2.0.21"
 
 [dev-dependencies]
-hex = "0.4"
-proptest = "1"
-criterion = "0.8"
+hex = "0.4.3"
+proptest = "1.12.0"
+criterion = "0.8.2"
 
 [[bench]]
 name = "aes_modes"

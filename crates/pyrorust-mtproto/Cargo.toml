@@ -15,26 +15,26 @@ categories = ["network-programming", "cryptography"]
 exclude = ["tests/", "benches/"]
 
 [dependencies]
-crc32fast = "1"
-getrandom = "0.3"
+crc32fast = "1.5.6"
+getrandom = "0.3.4"
 pyrorust-crypto.workspace = true
 pyrorust-tl.workspace = true
-subtle = "2.6"
-thiserror = "2"
-tokio = { version = "1", features = ["net", "io-util", "time"] }
-tokio-socks = "0.5"
-tracing = "0.1"
+subtle = "2.6.1"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["net", "io-util", "time"] }
+tokio-socks = "0.5.3"
+tracing = "0.1.44"
 
 [features]
 # A fake server for offline tests (used by this crate's and the session's tests).
 testing = []
 
 [dev-dependencies]
-criterion = "0.8"
+criterion = "0.8.2"
 pyrorust-mtproto = { path = ".", features = ["testing"] }
-flate2 = "1"
-hex = "0.4"
-tokio = { version = "1", features = ["net", "io-util", "time", "rt", "rt-multi-thread", "macros", "sync"] }
+flate2 = "1.1.11"
+hex = "0.4.3"
+tokio = { version = "1.54.1", features = ["net", "io-util", "time", "rt", "rt-multi-thread", "macros", "sync"] }
 
 [[bench]]
 name = "mtproto"

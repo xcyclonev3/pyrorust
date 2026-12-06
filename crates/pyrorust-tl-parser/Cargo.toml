@@ -15,8 +15,8 @@ categories = ["parser-implementations"]
 exclude = ["tests/", "benches/"]
 
 [dependencies]
-crc32fast = "1"
-thiserror = "2"
+crc32fast = "1.5.6"
+thiserror = "2.0.21"
 
 [lints]
 workspace = true

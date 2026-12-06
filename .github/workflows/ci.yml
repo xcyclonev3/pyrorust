@@ -59,6 +59,25 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --workspace --all-features
 
+  minimal-versions:
+    runs-on: ubuntu-latest
+    env:
+      # New nightly lints must not fail this job: it checks versions, not warnings.
+      RUSTFLAGS: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - uses: Swatinem/rust-cache@v2
+      # The minimum versions in the Cargo.toml files must build: users' lockfiles may have them.
+      - run: cargo update -Z direct-minimal-versions
+      - run: cargo check --workspace --all-features --all-targets
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+
   fuzz:
     runs-on: ubuntu-latest
     strategy:

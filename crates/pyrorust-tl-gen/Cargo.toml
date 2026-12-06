@@ -16,7 +16,7 @@ exclude = ["tests/", "benches/"]
 
 [dependencies]
 pyrorust-tl-parser.workspace = true
-thiserror = "2"
+thiserror = "2.0.21"
 
 [lints]
 workspace = true
