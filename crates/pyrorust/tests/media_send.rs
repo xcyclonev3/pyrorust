@@ -1,7 +1,7 @@
 //! Sending media against the fake server: pyrofork's send_photo,
 //! send_document, send_video, send_audio, send_voice, send_animation,
 //! send_video_note, send_sticker and send_cached_media requests compared
-//! byte for byte, plus uploads,
+//! byte for byte, plus uploads, send_animation's unsave,
 //! FILE_PART_X_MISSING and the file id checks.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
@@ -309,6 +309,7 @@ async fn requests_match_pyrofork() {
                     duration: 3.0,
                     width: 10,
                     height: 20,
+                    unsave: false,
                 };
                 client
                     .send_animation("me", path("anim.gif"), attributes, options)
@@ -416,6 +417,7 @@ async fn bytes_are_uploaded_with_their_name() {
         duration: 1.5,
         width: 2,
         height: 3,
+        unsave: false,
     });
     let message = client
         .send_media(USER_ID, file, kind, SendMediaOptions::default())
@@ -435,6 +437,7 @@ async fn bytes_are_uploaded_with_their_name() {
         duration: 1.5,
         width: 2,
         height: 3,
+        unsave: false,
     });
     let message = client
         .send_media("me", file, kind, SendMediaOptions::default())
@@ -618,5 +621,63 @@ async fn file_ids_are_checked() {
         .await;
     assert!(matches!(r, Err(ClientError::InvalidArgument(_))), "{r:?}");
     assert!(sent::<functions::messages::SendMedia>(&server).is_empty());
+    client.stop().await;
+}
+
+/// `unsave`: the sent animation is removed from the saved ones with messages.saveGif, built from
+/// the file id of the sent message as pyrofork does (its answer and request recorded).
+#[tokio::test]
+async fn unsave_matches_pyrofork() {
+    let v: serde_json::Value =
+        serde_json::from_str(include_str!("vectors/pyrofork_animation_unsave.json")).unwrap();
+    let answer = hex::decode(v["send_media_answer"].as_str().unwrap()).unwrap();
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(move |r: &ReceivedRequest| match r.constructor_id() {
+            functions::messages::SendMedia::CONSTRUCTOR_ID => {
+                Some(vec![Reply::Result(answer.clone())])
+            }
+            functions::messages::SaveGif::CONSTRUCTOR_ID => {
+                Some(vec![Reply::Result(true.to_bytes())])
+            }
+            _ => None,
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("media-unsave");
+    let client = started(&server, &dir).await;
+    let file_id = v["file_id"].as_str().unwrap();
+    let cases = v["cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 2);
+    for case in cases {
+        let unsave = case["unsave"].as_bool().unwrap();
+        let before = sent::<functions::messages::SaveGif>(&server).len();
+        let attributes = AnimationAttributes {
+            unsave,
+            ..AnimationAttributes::default()
+        };
+        let message = client
+            .send_animation(
+                "me",
+                InputFile::FileId(file_id.into()),
+                attributes,
+                SendMediaOptions::default(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(i64::from(message.id), case["message_id"].as_i64().unwrap());
+        let requests: Vec<String> = sent::<functions::messages::SaveGif>(&server)[before..]
+            .iter()
+            .map(|q| hex::encode(q.to_bytes()))
+            .collect();
+        let expected: Vec<String> = case["requests"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r.as_str().unwrap().to_string())
+            .collect();
+        assert_eq!(requests, expected, "unsave: {unsave}");
+    }
     client.stop().await;
 }

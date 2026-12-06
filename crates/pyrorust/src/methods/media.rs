@@ -191,6 +191,9 @@ pub struct AnimationAttributes {
     pub width: i32,
     /// Height.
     pub height: i32,
+    /// Removes the animation from the saved animations once it is sent: Telegram saves every new
+    /// animation sent.
+    pub unsave: bool,
 }
 
 /// Attributes of a round video note.
@@ -501,8 +504,34 @@ impl Client {
         attributes: AnimationAttributes,
         options: SendMediaOptions,
     ) -> Result<Message, ClientError> {
+        let unsave = attributes.unsave;
         let kind = MediaKind::Animation(attributes);
-        self.send_media(chat, animation, kind, options).await
+        let message = self.send_media(chat, animation, kind, options).await?;
+        if unsave {
+            // As pyrofork: the file id of the sent message, which must be an animation's.
+            let file_id = match (&message.animation, &message.document) {
+                (Some(a), _) => &a.info.file_id,
+                (None, Some(d)) => &d.info.file_id,
+                (None, None) => {
+                    return Err(ClientError::UnexpectedAnswer(
+                        "a sent animation without media",
+                    ))
+                }
+            };
+            let enums::InputMedia::InputMediaDocument(media) =
+                input_media_from_file_id(file_id, Some(FileType::Animation), false, None)?
+            else {
+                return Err(ClientError::InvalidArgument(
+                    "the file id is of another kind of media",
+                ));
+            };
+            self.invoke(&functions::messages::SaveGif {
+                id: media.id,
+                unsave: true,
+            })
+            .await?;
+        }
+        Ok(message)
     }
 
     /// Sends a round video note.

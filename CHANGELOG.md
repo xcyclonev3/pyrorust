@@ -10,6 +10,9 @@ changes is marked **Breaking**.
 
 - `Client::update_color`, pyrofork's `update_color`: the reply or profile color of the account,
   or the color of a channel, with `ColorChoice` (from a `ReplyColor` or a `ProfileColor`).
+- **Breaking**: `AnimationAttributes::unsave`, pyrofork's `unsave` of `send_animation`: the sent
+  animation is removed from the saved animations (`messages.saveGif`). An `AnimationAttributes`
+  written field by field needs `unsave: false` or `..Default::default()`.
 
 ### Changed
 
