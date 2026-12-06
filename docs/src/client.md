@@ -36,6 +36,10 @@ before `Client::new`:
 {{#include ../../crates/pyrorust/tests/guide/client.rs:run}}
 ```
 
+A started client keeps running until `stop`, even when the program drops it: its connections
+and handlers hold their own clones. Always end it with `stop` (or use `run`), so that the
+session is saved and the connections are closed.
+
 To run several clients at once, for example a bot and a user account, start them together with
 `compose`; it stops them all on the stop signal:
 
