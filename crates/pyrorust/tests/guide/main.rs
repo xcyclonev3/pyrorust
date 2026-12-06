@@ -12,6 +12,7 @@ mod filters;
 mod messages;
 mod pyromod;
 mod quick_start;
+mod scale;
 mod storage;
 mod sync;
 mod updates;

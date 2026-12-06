@@ -19,6 +19,7 @@
 - [Errors and flood waits](errors.md)
 - [Conversations](pyromod.md)
 - [Synchronous code](sync.md)
+- [Running many accounts](scale.md)
 
 # Reference
 
