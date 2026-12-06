@@ -42,7 +42,8 @@ changes is marked **Breaking**.
   second later now.
 - `Pagination::create` with huge `lines` or `columns` panicked in debug builds.
 - Business connection ids that couldn't be read were remembered forever; they are now forgotten
-  once expired.
+  once expired. The lock that lets one request read a connection for all was also kept forever
+  when that request returned early or was cancelled.
 
 ## The library
 

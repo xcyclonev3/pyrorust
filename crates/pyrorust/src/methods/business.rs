@@ -279,11 +279,15 @@ impl Client {
         if unreadable(self) {
             return Ok(None);
         }
-        let gate = lock(&self.inner.business_connection_lookups)
-            .entry(connection_id.to_string())
-            .or_insert_with(|| Arc::new(tokio::sync::Mutex::new(())))
-            .clone();
-        let _reading = gate.lock().await;
+        let gate = LookupGate {
+            client: self,
+            connection_id,
+            gate: lock(&self.inner.business_connection_lookups)
+                .entry(connection_id.to_string())
+                .or_insert_with(|| Arc::new(tokio::sync::Mutex::new(())))
+                .clone(),
+        };
+        let _reading = gate.gate.lock().await;
         // Read meanwhile by the request that held the gate.
         if let Some(c) = lock(&self.inner.business_connections).get(&connection_id.to_string()) {
             return Ok(Some(c.clone()));
@@ -305,7 +309,6 @@ impl Client {
             Err(ClientError::UnexpectedAnswer(_)) => Ok(None),
             Err(e) => Err(e),
         };
-        lock(&self.inner.business_connection_lookups).remove(connection_id);
         result
     }
 
@@ -697,5 +700,60 @@ impl Client {
         })
         .await?;
         Ok(true)
+    }
+}
+
+/// A request's hold on the gate of a connection id; the last holder takes the gate out of the
+/// map, whether its request returned early, failed or was cancelled.
+struct LookupGate<'a> {
+    client: &'a Client,
+    connection_id: &'a str,
+    gate: Arc<tokio::sync::Mutex<()>>,
+}
+
+impl Drop for LookupGate<'_> {
+    fn drop(&mut self) {
+        let mut lookups = lock(&self.client.inner.business_connection_lookups);
+        // Gates are cloned only under this lock: two holders (the map and this one) means no
+        // request waits on it.
+        if lookups
+            .get(self.connection_id)
+            .is_some_and(|gate| Arc::ptr_eq(gate, &self.gate) && Arc::strong_count(gate) == 2)
+        {
+            lookups.remove(self.connection_id);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ClientConfig;
+
+    fn take<'a>(client: &'a Client, id: &'a str) -> LookupGate<'a> {
+        LookupGate {
+            client,
+            connection_id: id,
+            gate: lock(&client.inner.business_connection_lookups)
+                .entry(id.to_string())
+                .or_insert_with(|| Arc::new(tokio::sync::Mutex::new(())))
+                .clone(),
+        }
+    }
+
+    #[test]
+    fn the_last_request_takes_the_gate_away() {
+        let client = Client::new(ClientConfig::new("lookups", 1, "hash"));
+        let count = || lock(&client.inner.business_connection_lookups).len();
+        let first = take(&client, "a");
+        let second = take(&client, "a");
+        assert!(Arc::ptr_eq(&first.gate, &second.gate));
+        drop(first);
+        assert_eq!(count(), 1, "the second request still waits on it");
+        drop(second);
+        assert_eq!(count(), 0);
+        // An early return or a cancelled request leaves nothing behind either.
+        drop(take(&client, "b"));
+        assert_eq!(count(), 0);
     }
 }
