@@ -451,3 +451,19 @@ fn usernames_expire_after_8_hours() {
         matches!(s.get_peer_by_username("alias"), Err(StorageError::NotFound(m)) if m.contains("expired"))
     );
 }
+
+/// A new session file holds an auth key: only its owner may read it.
+#[cfg(unix)]
+#[test]
+fn new_session_files_are_private() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = temp_dir("private");
+    let path = dir.join("p.session");
+    let mut s = SqliteStorage::open_file(&path).unwrap();
+    s.set_dc_id(2).unwrap();
+    s.save().unwrap();
+    let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o600, "mode {mode:o}");
+    std::fs::remove_dir_all(dir).ok();
+}

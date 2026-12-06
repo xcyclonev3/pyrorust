@@ -118,11 +118,29 @@ fn unix_now() -> i64 {
         .unwrap_or(0)
 }
 
+/// Creates an empty file only its owner can read and write. SQLite gives its journal files the
+/// same permissions.
+fn create_private(path: &Path) -> Result<(), StorageError> {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    options
+        .open(path)
+        .map(drop)
+        .map_err(|e| StorageError::Database(format!("unable to create the session file: {e}")))
+}
+
 impl SqliteStorage {
     /// Opens (or creates) a session file, migrating old versions and
     /// compacting it when more than a quarter of its pages are free.
+    ///
+    /// A new file is readable by its owner only (mode 0600 on Unix): it holds the auth key.
     pub fn open_file(path: &Path) -> Result<Self, StorageError> {
         let exists = path.is_file();
+        if !exists {
+            create_private(path)?;
+        }
         let conn = Connection::open(path)?;
         conn.busy_timeout(Duration::from_secs(1))?;
         let mut storage = SqliteStorage {
@@ -429,13 +447,13 @@ impl Storage for SqliteStorage {
                 )
                 .optional()?;
             let (peer_id, updated) = alias.ok_or_else(not_found)?;
-            if (unix_now() - updated).abs() > USERNAME_TTL {
+            if unix_now().abs_diff(updated) > USERNAME_TTL.unsigned_abs() {
                 return Err(expired());
             }
             row = by("SELECT id, access_hash, type, last_update_on FROM peers WHERE id = ?1 ORDER BY last_update_on DESC", &peer_id)?;
         }
         let (id, hash, kind, updated) = row.ok_or_else(not_found)?;
-        if (unix_now() - updated).abs() > USERNAME_TTL {
+        if unix_now().abs_diff(updated) > USERNAME_TTL.unsigned_abs() {
             return Err(expired());
         }
         Self::peer_from_row(id, hash, kind)
