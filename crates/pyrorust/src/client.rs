@@ -77,6 +77,9 @@ pub struct ClientConfig {
     pub max_message_cache_size: usize,
     /// Business connections kept (10000).
     pub max_business_user_connection_cache_size: usize,
+    /// Uploads, and downloads, that run at once (1, as pyrofork; 0 counts as 1): the others wait
+    /// for their turn. Many at once can hit network limits.
+    pub max_concurrent_transmissions: usize,
     /// initConnection fields.
     pub init: InitParams,
     /// Connect here instead of the data center (`host:port`; test servers, fakes).
@@ -111,6 +114,10 @@ impl std::fmt::Debug for ClientConfig {
             .field("skip_updates", &self.skip_updates)
             .field("updates_watchdog_interval", &self.updates_watchdog_interval)
             .field("max_message_cache_size", &self.max_message_cache_size)
+            .field(
+                "max_concurrent_transmissions",
+                &self.max_concurrent_transmissions,
+            )
             .field(
                 "max_business_user_connection_cache_size",
                 &self.max_business_user_connection_cache_size,
@@ -149,6 +156,7 @@ impl ClientConfig {
             updates_watchdog_interval: std::time::Duration::from_secs(15 * 60),
             max_message_cache_size: 10_000,
             max_business_user_connection_cache_size: 10_000,
+            max_concurrent_transmissions: 1,
             init: InitParams {
                 api_id,
                 ..InitParams::default()
@@ -298,6 +306,9 @@ pub(crate) struct Inner {
     dispatcher: std::sync::RwLock<Arc<Dispatcher>>,
     /// Reads the session's updates (one per session).
     updates_task: Mutex<Option<JoinHandle<()>>>,
+    /// Turns of `save_file` and of downloads ([`ClientConfig::max_concurrent_transmissions`]).
+    pub(crate) save_file_turns: Arc<tokio::sync::Semaphore>,
+    pub(crate) get_file_turns: Arc<tokio::sync::Semaphore>,
     /// The handler workers' queue, while connected with updates on.
     queue: Mutex<Option<mpsc::UnboundedSender<Packet>>>,
     /// The queue's receiving end until the workers start.
@@ -380,6 +391,7 @@ impl Client {
         let cache_size = config.max_message_cache_size;
         let parse_mode = config.parse_mode;
         let business_cache_size = config.max_business_user_connection_cache_size;
+        let transmissions = config.max_concurrent_transmissions.max(1);
         Client {
             inner: Arc::new(Inner {
                 config,
@@ -388,6 +400,8 @@ impl Client {
                 me: Mutex::new(None),
                 dispatcher: std::sync::RwLock::new(Arc::new(Dispatcher::default())),
                 updates_task: Mutex::new(None),
+                save_file_turns: Arc::new(tokio::sync::Semaphore::new(transmissions)),
+                get_file_turns: Arc::new(tokio::sync::Semaphore::new(transmissions)),
                 queue: Mutex::new(None),
                 idle_queue: Mutex::new(None),
                 workers: Mutex::new(Vec::new()),

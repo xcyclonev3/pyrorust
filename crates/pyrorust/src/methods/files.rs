@@ -368,12 +368,16 @@ impl Client {
     }
 
     /// Downloads a file part by part: the next parts are requested while the current one is handed
-    /// out.
+    /// out. The download takes one of the [`ClientConfig::max_concurrent_transmissions`] turns
+    /// until it ends or is dropped.
+    ///
+    /// [`ClientConfig::max_concurrent_transmissions`]: crate::ClientConfig::max_concurrent_transmissions
     pub async fn get_file(
         &self,
         file_id: &FileId,
         options: DownloadOptions,
     ) -> Result<FileDownload, ClientError> {
+        let turn = transmission_turn(&self.inner.get_file_turns).await?;
         let location = input_location(file_id)?;
         let session = self.media_session(file_id.dc_id).await?;
         let total = if options.limit == 0 {
@@ -396,6 +400,7 @@ impl Client {
             pending: VecDeque::new(),
             done: false,
             stopped: false,
+            turn: Some(turn),
         })
     }
 
@@ -512,12 +517,16 @@ impl Client {
     }
 
     /// Uploads a file: parts of 512 KiB, up to [`UPLOAD_PARTS_IN_FLIGHT`] at a time; files above 10
-    /// MiB as big files. The progress is reported as parts are read, in order.
+    /// MiB as big files. The progress is reported as parts are read, in order. The upload waits for
+    /// one of the [`ClientConfig::max_concurrent_transmissions`] turns.
+    ///
+    /// [`ClientConfig::max_concurrent_transmissions`]: crate::ClientConfig::max_concurrent_transmissions
     pub async fn save_file(
         &self,
         source: UploadSource,
         progress: Option<Progress>,
     ) -> Result<enums::InputFile, ClientError> {
+        let _turn = transmission_turn(&self.inner.save_file_turns).await?;
         let (mut reader, name, size): (Box<dyn PartReader>, String, u64) = match source {
             UploadSource::Bytes { data, name } => {
                 let size = data.len() as u64;
@@ -756,6 +765,21 @@ pub struct FileDownload {
     done: bool,
     /// The progress callback asked to stop after the last chunk handed out.
     stopped: bool,
+    /// The download's turn, given back when it ends.
+    turn: Option<tokio::sync::OwnedSemaphorePermit>,
+}
+
+/// One of the client's turns to transmit (pyrofork's `save_file_semaphore` and
+/// `get_file_semaphore`).
+async fn transmission_turn(
+    turns: &std::sync::Arc<tokio::sync::Semaphore>,
+) -> Result<tokio::sync::OwnedSemaphorePermit, ClientError> {
+    // INFALLIBLE in practice: the client never closes its semaphores.
+    turns
+        .clone()
+        .acquire_owned()
+        .await
+        .map_err(|_| ClientError::InvalidArgument("the client is gone"))
 }
 
 impl std::fmt::Debug for FileDownload {
@@ -820,6 +844,10 @@ impl FileDownload {
             for task in self.pending.drain(..) {
                 task.abort();
             }
+        }
+        if self.done || self.stopped {
+            // The next download can start.
+            self.turn = None;
         }
         result
     }

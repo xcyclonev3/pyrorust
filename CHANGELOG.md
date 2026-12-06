@@ -13,12 +13,17 @@ changes is marked **Breaking**.
 - **Breaking**: `AnimationAttributes::unsave`, pyrofork's `unsave` of `send_animation`: the sent
   animation is removed from the saved animations (`messages.saveGif`). An `AnimationAttributes`
   written field by field needs `unsave: false` or `..Default::default()`.
+- `ClientConfig::max_concurrent_transmissions`, pyrofork's: how many uploads, and how many
+  downloads, run at once.
 - **Breaking**: `Dice::stake_gram_amount` and `Dice::prize_gram_amount`, pyrofork's: the Toncoin
   staked and won by a stake dice (`send_stake_dice`), from its game outcome. A `Dice` written
   field by field needs them (`None` for other dice).
 
 ### Changed
 
+- **Breaking**: uploads and downloads run one at a time by default, as in pyrofork
+  (`max_concurrent_transmissions: 1`); they all ran at once. A download keeps its turn until it
+  ends or is dropped.
 - **Breaking**: pyrorust needs Rust 1.100 or newer (it was 1.89).
 - **Breaking**: the media fields of `Message` (`photo`, `document`, `video`, `audio`, `voice`,
   `animation`, `video_note`, `sticker`, `contact`, `venue`, `todo`) are boxed, as `sender_chat`

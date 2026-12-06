@@ -121,6 +121,10 @@ fn serve(store: Shared, starts: Arc<AtomicUsize>) -> pyrorust_session::testing::
 }
 
 async fn client(store: &Shared) -> (Client, FakeServer, WorkDir) {
+    client_with(store, 1).await
+}
+
+async fn client_with(store: &Shared, transmissions: usize) -> (Client, FakeServer, WorkDir) {
     let (rsa, d) = test_rsa_key();
     let server = FakeServer::start_with_key_exchange(
         TransportKind::Abridged,
@@ -134,6 +138,7 @@ async fn client(store: &Shared) -> (Client, FakeServer, WorkDir) {
     session_file(&dir, Some(BOT_ID));
     let client = Client::new(ClientConfig {
         server_keys: vec![rsa],
+        max_concurrent_transmissions: transmissions,
         ..config(&server, &dir)
     });
     client.start().await.unwrap();
@@ -862,4 +867,81 @@ async fn stream_media_reads_parts_as_pyrofork() {
         );
     }
     client.stop().await;
+}
+
+/// pyrofork's `max_concurrent_transmissions` (1 by default): a download waits for the one before
+/// it to end or be dropped; with 2, both run.
+#[tokio::test]
+async fn downloads_take_turns() {
+    let store = Shared::default();
+    for id in 1..=3 {
+        store.lock().unwrap().files.insert(id, data(1000));
+    }
+    let (client, _server, _dir) = client(&store).await;
+    let files: Vec<FileId> = (0..=3).map(|id| document(id, 2)).collect();
+    let start = |id: usize| client.get_file(&files[id], DownloadOptions::default());
+    let first = start(1).await.unwrap();
+    let waiting = tokio::time::timeout(Duration::from_millis(300), start(2)).await;
+    assert!(waiting.is_err(), "the second waits for the first");
+    drop(first);
+    let mut second = tokio::time::timeout(Duration::from_secs(5), start(2))
+        .await
+        .expect("the first was dropped")
+        .unwrap();
+    while second.next_chunk().await.unwrap().is_some() {}
+    // Ended, the second gives its turn back while it is still around.
+    let third = tokio::time::timeout(Duration::from_secs(5), start(3)).await;
+    assert!(third.is_ok(), "the second has ended");
+    drop((second, third));
+    client.stop().await;
+
+    let (client, _server, _dir) = client_with(&store, 2).await;
+    let first = client
+        .get_file(&document(1, 2), DownloadOptions::default())
+        .await
+        .unwrap();
+    let second = tokio::time::timeout(
+        Duration::from_secs(5),
+        client.get_file(&document(2, 2), DownloadOptions::default()),
+    )
+    .await;
+    assert!(second.is_ok(), "two at once");
+    drop((first, second));
+    client.stop().await;
+}
+
+/// The same for uploads: the second starts sending once the first is done.
+#[tokio::test]
+async fn uploads_take_turns() {
+    for (transmissions, at_once) in [(1, 1), (2, 2)] {
+        let store = Shared::default();
+        store.lock().unwrap().upload_delay = Some(Duration::from_millis(400));
+        let (client, server, _dir) = client_with(&store, transmissions).await;
+        let upload = |name: &str| {
+            client.save_file(
+                UploadSource::Bytes {
+                    data: data(100),
+                    name: name.into(),
+                },
+                None,
+            )
+        };
+        let parts_sent = || {
+            server
+                .requests()
+                .iter()
+                .filter(|r| r.constructor_id() == functions::upload::SaveFilePart::CONSTRUCTOR_ID)
+                .count()
+        };
+        let check = async {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            parts_sent()
+        };
+        let (a, b, sent) = tokio::join!(upload("a"), upload("b"), check);
+        a.unwrap();
+        b.unwrap();
+        assert_eq!(sent, at_once, "{transmissions} at a time");
+        assert_eq!(parts_sent(), 2);
+        client.stop().await;
+    }
 }

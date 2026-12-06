@@ -48,6 +48,8 @@ async fn main() -> Result<(), pyrorust::ClientError> {
 | `filters.text` | `filters::text()` |
 | `filters.create(func)` | `Filter::new(func)` |
 | `message.matches` | run the pattern again in the handler |
+| `message.caption_entities` | `message.entities`: the entities of the text, or of the caption |
+| `Client(max_concurrent_transmissions=…)` | `ClientConfig::max_concurrent_transmissions` (1, as in pyrofork) |
 | `raise ContinuePropagation` | `return Err(HandlerError::ContinuePropagation)` |
 | `except FloodWait as e:` | `pyrorust::rpc_error(&error)` and `RpcErrorKind::FloodWait` |
 | `ErrorHandler(callback, exceptions)` | `Handler::error`: look at the error's type (`downcast_ref`) and return `false` for the others |
