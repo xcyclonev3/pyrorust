@@ -494,8 +494,23 @@ impl Session {
     }
 
     /// Restarts in the background if `generation` is still the current connection.
+    ///
+    /// The connection is dead: the requests waiting for an answer fail at once with
+    /// [`InvocationError::ConnectionLost`] (and are retried), instead of each waiting out its
+    /// timeout; so does a start, which then tries again.
     fn restart_for(&self, generation: u64) {
-        if self.inner.generation.load(Ordering::SeqCst) == generation {
+        let current = {
+            let mut state = lock(&self.inner.state);
+            // Checked under the lock: a new connection sets its writer under it, after the
+            // generation moved on.
+            let current = self.inner.generation.load(Ordering::SeqCst) == generation;
+            if current {
+                state.writer = None;
+                state.pending.clear();
+            }
+            current
+        };
+        if current {
             let session = self.clone();
             tokio::spawn(async move { session.restart().await });
         }

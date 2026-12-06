@@ -363,6 +363,38 @@ async fn a_dropped_connection_restarts_and_the_request_is_retried() {
     session.stop().await;
 }
 
+/// A start whose connection drops gives up on it at once and tries again, instead of waiting out
+/// `start_timeout` on a dead connection (thousands of clients starting through an unstable
+/// network would each hang that long).
+#[tokio::test]
+async fn a_start_that_loses_its_connection_tries_again_at_once() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let c = calls.clone();
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        standard(move |r| {
+            (r.constructor_id() == INVOKE_WITH_LAYER && c.fetch_add(1, Ordering::SeqCst) == 0)
+                .then(|| vec![Reply::Close])
+        }),
+    )
+    .await
+    .unwrap();
+    let cfg = SessionConfig {
+        start_attempts: Some(2),
+        start_timeout: Duration::from_secs(60),
+        ..config(&server)
+    };
+    let (session, _updates) = Session::new(cfg, server.auth_key.clone());
+    let begun = std::time::Instant::now();
+    tokio::time::timeout(Duration::from_secs(10), session.start())
+        .await
+        .expect("not stuck on the dead connection")
+        .unwrap();
+    assert!(begun.elapsed() < Duration::from_secs(10));
+    assert_eq!(server.connections(), 2);
+    session.stop().await;
+}
+
 #[tokio::test]
 async fn transport_error_404_means_the_auth_key_is_gone() {
     let server = FakeServer::start(
