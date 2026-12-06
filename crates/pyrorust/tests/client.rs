@@ -1592,3 +1592,121 @@ async fn a_connected_client_hands_its_updates_over() {
     assert!(matches!(update, enums::Update::UpdateLoginToken));
     client.disconnect().await.unwrap();
 }
+
+fn short_message(id: i32, pts: i32) -> enums::Updates {
+    types::UpdateShortMessage {
+        out: false,
+        mentioned: false,
+        media_unread: false,
+        silent: false,
+        id,
+        user_id: USER_ID,
+        message: "short".into(),
+        pts,
+        pts_count: 1,
+        date: DATE,
+        fwd_from: None,
+        via_bot_id: None,
+        reply_to: None,
+        entities: None,
+        ttl_period: None,
+    }
+    .into()
+}
+
+/// A pyrofork subclass overriding `handle_updates` (a filter before `super().handle_updates`): the
+/// gate sees every container first; what it drops costs no request (a short message's difference)
+/// and reaches no handler, what it changes is handled as changed.
+#[tokio::test]
+async fn the_update_gate_sees_the_updates_first() {
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(|r| {
+            // the difference of a short message the gate let through fails: the next updates still come
+            (r.constructor_id() == functions::updates::GetDifference::CONSTRUCTOR_ID)
+                .then(|| vec![Reply::Error(400, "PERSISTENT_TIMESTAMP_INVALID".into())])
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("update-gate");
+    let client = started(&server, &dir).await;
+    let seen = Arc::new(AtomicUsize::new(0));
+    let counted = seen.clone();
+    client.set_update_gate(Some(Arc::new(move |updates| {
+        counted.fetch_add(1, Ordering::SeqCst);
+        match updates {
+            enums::Updates::Updates(mut u) => {
+                // keeps only the new messages, and changes their text
+                u.updates
+                    .retain(|x| matches!(x, enums::Update::UpdateNewMessage(_)));
+                for x in &mut u.updates {
+                    if let enums::Update::UpdateNewMessage(n) = x {
+                        if let enums::Message::Message(m) = &mut n.message {
+                            m.message = "gated".into();
+                        }
+                    }
+                }
+                Some(enums::Updates::Updates(u))
+            }
+            _ => None,
+        }
+    })));
+    let mut raw = raw_recorder(&client, 0);
+    assert!(server.push(Reply::Body(short_message(7, 51).to_bytes())));
+    assert!(server.push(new_message_push(4, "after")));
+    let RawUpdate {
+        update: enums::Update::UpdateNewMessage(u),
+        ..
+    } = next(&mut raw).await
+    else {
+        panic!("not the kept message")
+    };
+    assert!(matches!(&u.message, enums::Message::Message(m) if m.id == 4 && m.message == "gated"));
+    assert_eq!(seen.load(Ordering::SeqCst), 2);
+    assert!(sent::<functions::updates::GetDifference>(&server).is_empty());
+    // removed: the next short message is fetched and handled again
+    client.set_update_gate(None);
+    assert!(server.push(Reply::Body(short_message(8, 52).to_bytes())));
+    assert!(server.push(new_message_push(9, "last")));
+    loop {
+        if let RawUpdate {
+            update: enums::Update::UpdateNewMessage(u),
+            ..
+        } = next(&mut raw).await
+        {
+            if matches!(&u.message, enums::Message::Message(m) if m.id == 9) {
+                break;
+            }
+        }
+    }
+    assert_eq!(sent::<functions::updates::GetDifference>(&server).len(), 1);
+    client.stop().await;
+}
+
+/// A pyrofork subclass whose `fetch_peers` returns False: a channel message with min peers is
+/// handled with them, without asking the channel's difference.
+#[tokio::test]
+async fn min_peers_stay_min_when_full_peers_are_off() {
+    let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))
+        .await
+        .unwrap();
+    let dir = WorkDir::new("min-off");
+    let client = started(&server, &dir).await;
+    client.fetch_peers(&[], &[channel(CHANNEL, false)]).unwrap();
+    client.set_full_min_peers(false);
+    let mut raw = raw_recorder(&client, 0);
+    assert!(server.push(min_channel_push(channel_text_message())));
+    let got = vec![next(&mut raw).await, next(&mut raw).await];
+    assert_eq!(kinds(&got), ["UpdateNewChannelMessage", "UpdateUserStatus"]);
+    let message = got
+        .iter()
+        .find(|u| matches!(u.update, enums::Update::UpdateNewChannelMessage(_)))
+        .unwrap();
+    assert!(matches!(
+        message.chats.get(&CHANNEL),
+        Some(enums::Chat::Channel(c)) if c.min
+    ));
+    assert!(sent::<functions::updates::GetChannelDifference>(&server).is_empty());
+    client.stop().await;
+}

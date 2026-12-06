@@ -286,6 +286,10 @@ impl Default for Backlog {
 /// A raw update, queued for the handler workers.
 type Packet = RawUpdate;
 
+/// Sees every updates container the session receives before anything else does: what it returns
+/// is handled, None drops it (see [`Client::set_update_gate`]).
+pub type UpdateGate = Arc<dyn Fn(enums::Updates) -> Option<enums::Updates> + Send + Sync>;
+
 /// Topics kept for the messages of updates.
 const MAX_TOPIC_CACHE_SIZE: usize = 1000;
 
@@ -327,6 +331,11 @@ pub(crate) struct Inner {
     disconnect_task: Mutex<Option<JoinHandle<()>>>,
     /// When the last updates came.
     last_update: Mutex<std::time::Instant>,
+    /// Sees the updates first ([`Client::set_update_gate`]).
+    update_gate: Mutex<Option<UpdateGate>>,
+    /// Whether a channel message that came with "min" peers gets the full ones
+    /// ([`Client::set_full_min_peers`]).
+    full_min_peers: std::sync::atomic::AtomicBool,
     /// Parsed messages by (chat id, message id).
     /// Boxed: the table keeps a pointer per slot, not a whole `Message` (3 KiB), and a hash
     /// table has up to twice as many slots as entries.
@@ -411,6 +420,8 @@ impl Client {
                 initialized: std::sync::atomic::AtomicBool::new(false),
                 disconnect_task: Mutex::new(None),
                 last_update: Mutex::new(std::time::Instant::now()),
+                update_gate: Mutex::new(None),
+                full_min_peers: std::sync::atomic::AtomicBool::new(true),
                 message_cache: Mutex::new(crate::cache::Cache::new(cache_size)),
                 reads_flood_until: Mutex::new(None),
                 topic_cache: Mutex::new(crate::cache::Cache::new(MAX_TOPIC_CACHE_SIZE)),
@@ -1799,10 +1810,38 @@ impl Client {
         }
     }
 
+    /// A filter in front of the updates, as a pyrofork subclass overriding `handle_updates` before
+    /// calling `super().handle_updates`: every updates container the session receives goes through
+    /// `gate` first, which returns what to handle (it may drop or change updates) or None to drop it
+    /// all, before any peer is cached, any update state is saved and any request is made for it (the
+    /// difference of a short message, the full peers of a min one). The watchdog counts the updates
+    /// it drops as received. None removes it.
+    pub fn set_update_gate(&self, gate: Option<UpdateGate>) {
+        *lock(&self.inner.update_gate) = gate;
+    }
+
+    /// Whether a new channel message that came with "min" peers gets the full ones first
+    /// (`updates.getChannelDifference` for that message; on by default, as pyrofork). Off is a
+    /// pyrofork subclass whose `fetch_peers` returns False: the update is handled with the min
+    /// peers, without the request.
+    pub fn set_full_min_peers(&self, on: bool) {
+        self.inner
+            .full_min_peers
+            .store(on, std::sync::atomic::Ordering::Relaxed);
+    }
+
     /// Caches peers, keeps the update state, and hands the updates to the handler workers (or runs
     /// the handlers in the calling task when there are no workers: not connected, or `no_updates`).
     pub async fn handle_updates(&self, updates: enums::Updates) {
         *lock(&self.inner.last_update) = std::time::Instant::now();
+        let gate = lock(&self.inner.update_gate).clone();
+        let updates = match gate {
+            Some(gate) => match gate(updates) {
+                Some(updates) => updates,
+                None => return,
+            },
+            None => updates,
+        };
         let mut queue: Vec<RawUpdate> = Vec::new();
         match updates {
             enums::Updates::Updates(u) => {
@@ -1865,7 +1904,12 @@ impl Client {
             .filter_map(|c| raw_chat_id(c).map(|id| (id, c.clone())))
             .collect();
         for update in updates {
-            if is_min {
+            if is_min
+                && self
+                    .inner
+                    .full_min_peers
+                    .load(std::sync::atomic::Ordering::Relaxed)
+            {
                 if let enums::Update::UpdateNewChannelMessage(u) = &update {
                     self.full_peers(u, &mut users, &mut chats).await;
                 }

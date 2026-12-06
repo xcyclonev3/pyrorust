@@ -40,7 +40,7 @@ pub mod sync;
 pub mod types;
 pub mod utils;
 
-pub use client::{rpc_error, Client, ClientConfig, PeerRef, SendOptions};
+pub use client::{rpc_error, Client, ClientConfig, PeerRef, SendOptions, UpdateGate};
 pub use dispatcher::{
     DeletedBusinessMessages, Dispatcher, Handler, HandlerError, HandlerPanic, RawUpdate,
     SharedError, Update,

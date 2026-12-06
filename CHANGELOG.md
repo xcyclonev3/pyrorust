@@ -8,6 +8,13 @@ changes is marked **Breaking**.
 
 ### Added
 
+- `Client::set_update_gate` (`UpdateGate`): a filter in front of the updates, as a pyrofork subclass
+  overriding `handle_updates` before `super().handle_updates`. It sees every updates container
+  first and returns what to handle, or None; what it drops caches no peer, saves no update state
+  and costs no request (the difference of a short message, the full peers of a min one).
+- `Client::set_full_min_peers`: off, a new channel message that came with "min" peers is handled
+  with them, without `updates.getChannelDifference` (a pyrofork subclass whose `fetch_peers`
+  returns False). On by default.
 - `Client::update_color`, pyrofork's `update_color`: the reply or profile color of the account,
   or the color of a channel, with `ColorChoice` (from a `ReplyColor` or a `ProfileColor`).
 - **Breaking**: `AnimationAttributes::unsave`, pyrofork's `unsave` of `send_animation`: the sent
