@@ -15,11 +15,32 @@ mod common;
 
 use std::time::{Duration, Instant};
 
-use pyrorust::Client;
-use pyrorust_mtproto::transport::TransportKind;
-use pyrorust_session::testing::FakeServer;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
 
-use common::{config, responder, session_file, WorkDir, BOT_ID};
+use pyrorust::{Client, Handler, RawUpdate};
+use pyrorust_mtproto::transport::TransportKind;
+use pyrorust_session::testing::{FakeServer, Reply};
+use pyrorust_tl::{types, Serializable};
+
+use common::{
+    config, peer_user, raw_message, raw_user, responder, session_file, updates, WorkDir, BOT_ID,
+    USER_ID,
+};
+
+/// New message `id` from a user, in the order of the account's updates (`pts`).
+fn new_message(id: i32) -> Reply {
+    let push = updates(
+        vec![types::UpdateNewMessage {
+            message: raw_message(id, peer_user(USER_ID), "hi", false),
+            pts: 1 + id,
+            pts_count: 1,
+        }
+        .into()],
+        vec![raw_user(USER_ID, "Alice", None, false)],
+    );
+    Reply::Body(push.to_bytes())
+}
 
 /// Runs `ps` on this process. Through a shell started before the clients: with tens of thousands
 /// of files open, this process can no longer start one.
@@ -103,6 +124,17 @@ async fn many_clients() {
     let workers: Option<usize> = std::env::var("PYRORUST_SCALE_WORKERS")
         .ok()
         .and_then(|v| v.parse().ok());
+    let cache_size: Option<usize> = std::env::var("PYRORUST_SCALE_CACHE")
+        .ok()
+        .and_then(|v| v.parse().ok());
+    let updates_each: usize = std::env::var("PYRORUST_SCALE_UPDATES")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0);
+    let rounds_count: usize = std::env::var("PYRORUST_SCALE_ROUNDS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(3);
     let concurrent_starts: usize = std::env::var("PYRORUST_SCALE_STARTS")
         .ok()
         .and_then(|v| v.parse().ok())
@@ -110,10 +142,12 @@ async fn many_clients() {
     let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))
         .await
         .unwrap();
+    server.forget_requests();
     let mut ps = Ps::start();
     let metrics = tokio::runtime::Handle::current().metrics();
     let (rss0, fds0, tasks0) = (ps.memory_mib(), open_fds(), metrics.num_alive_tasks());
 
+    let handled = Arc::new(AtomicUsize::new(0));
     let started = Instant::now();
     let mut clients = Vec::with_capacity(n);
     let mut dirs = Vec::with_capacity(n);
@@ -124,7 +158,19 @@ async fn many_clients() {
         if let Some(workers) = workers {
             config.workers = workers;
         }
-        clients.push(Client::new(config));
+        if let Some(size) = cache_size {
+            config.max_message_cache_size = size;
+        }
+        let client = Client::new(config);
+        let handled = handled.clone();
+        client.add_handler(
+            Handler::raw_update(move |_client, _update: RawUpdate| {
+                handled.fetch_add(1, Ordering::Relaxed);
+                async { Ok(()) }
+            }),
+            0,
+        );
+        clients.push(client);
         dirs.push(dir);
     }
     // Started in batches, as the guide advises: all at once, they overflow the listening queue
@@ -150,6 +196,33 @@ async fn many_clients() {
     tokio::time::sleep(idle).await;
     let idle_cpu = ps.cpu_seconds() - cpu0;
 
+    // Rounds of updates: the memory after each shows whether it settles (what the allocator
+    // keeps for the next round) or keeps growing (a leak).
+    let mut rounds = Vec::new();
+    for round in 0..rounds_count {
+        if updates_each == 0 {
+            break;
+        }
+        let before = handled.load(Ordering::Relaxed);
+        let begun = Instant::now();
+        for i in 1..=updates_each {
+            let id = i32::try_from(round * updates_each + i).unwrap();
+            assert_eq!(server.push_all(&new_message(id)), n);
+        }
+        let all = n * updates_each;
+        tokio::time::timeout(Duration::from_secs(300), async {
+            while handled.load(Ordering::Relaxed) < before + all {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .expect("every update handled");
+        let took = begun.elapsed();
+        // Settled: the queues and buffers of the burst are freed.
+        tokio::time::sleep(Duration::from_secs(2)).await;
+        rounds.push((all, took, ps.memory_mib()));
+    }
+
     println!(
         "clients:          {n} ({:?} workers each)",
         workers.unwrap_or(0)
@@ -174,6 +247,16 @@ async fn many_clients() {
         "idle CPU:         {:.1}% of a core over {idle:?}",
         idle_cpu / idle.as_secs_f64() * 100.0
     );
+
+    for (round, (all, took, after)) in rounds.into_iter().enumerate() {
+        println!(
+            "round {}:          {all} updates ({updates_each} per client) in {took:.2?}, {:.0}/s; \
+             memory {:+.1} MiB since idle",
+            round + 1,
+            all as f64 / took.as_secs_f64(),
+            after - rss1
+        );
+    }
 
     let stopped = Instant::now();
     let mut stops = tokio::task::JoinSet::new();

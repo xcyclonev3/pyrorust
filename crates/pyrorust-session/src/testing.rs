@@ -78,8 +78,12 @@ pub type Responder = Arc<dyn Fn(&ReceivedRequest) -> Vec<Reply> + Send + Sync>;
 #[derive(Default)]
 struct State {
     requests: Vec<ReceivedRequest>,
+    /// Requests are not kept (see [`FakeServer::forget_requests`]).
+    forgetful: bool,
     connections: usize,
     push: Option<mpsc::UnboundedSender<Reply>>,
+    /// The push channel of every connection, for [`FakeServer::push_all`].
+    pushes: Vec<mpsc::UnboundedSender<Reply>>,
     session_id: i64,
     last_msg_id: i64,
     /// Auth keys clients may use: the test key and every exchanged one.
@@ -234,6 +238,21 @@ impl FakeServer {
             .as_ref()
             .is_some_and(|tx| tx.send(reply).is_ok())
     }
+
+    /// Stops keeping the requests for [`FakeServer::requests`], and drops those kept: a long
+    /// test's memory then measures the clients, not this log.
+    pub fn forget_requests(&self) {
+        let mut state = lock(&self.state);
+        state.forgetful = true;
+        state.requests = Vec::new();
+    }
+
+    /// Pushes a message to every open connection; returns how many it went to.
+    pub fn push_all(&self, reply: &Reply) -> usize {
+        let mut state = lock(&self.state);
+        state.pushes.retain(|tx| tx.send(reply.clone()).is_ok());
+        state.pushes.len()
+    }
 }
 
 fn next_msg_id(state: &Arc<Mutex<State>>) -> i64 {
@@ -299,12 +318,18 @@ async fn serve(
         return;
     }
     let (push_tx, mut push_rx) = mpsc::unbounded_channel::<Reply>();
-    lock(&state).push = Some(push_tx.clone());
+    {
+        let mut s = lock(&state);
+        s.push = Some(push_tx.clone());
+        s.pushes.retain(|tx| !tx.is_closed());
+        s.pushes.push(push_tx.clone());
+    }
     // Delayed answers of this connection, and its session id.
     let (delayed_tx, mut delayed_rx) = mpsc::unbounded_channel::<(i64, Reply)>();
     let mut session_id = 0i64;
+    // Read into `buf` itself: a connection holds no fixed buffer (thousands of them in the
+    // scale test).
     let mut buf = Vec::new();
-    let mut chunk = vec![0u8; 64 * 1024];
     loop {
         // Decode every complete packet, then wait for bytes or a push.
         let mut replies = Vec::new();
@@ -361,7 +386,12 @@ async fn serve(
                     salt: message.salt,
                     body: m.body,
                 };
-                lock(&state).requests.push(request.clone());
+                {
+                    let mut s = lock(&state);
+                    if !s.forgetful {
+                        s.requests.push(request.clone());
+                    }
+                }
                 let constructor = request.constructor_id();
                 replies.extend(
                     answer(&request, salt, &responder)
@@ -409,9 +439,9 @@ async fn serve(
             }
         }
         tokio::select! {
-            read = socket.read(&mut chunk) => match read {
+            read = { buf.reserve(16 * 1024); socket.read_buf(&mut buf) } => match read {
                 Ok(0) | Err(_) => return,
-                Ok(n) => buf.extend_from_slice(&chunk[..n]),
+                Ok(_) => {}
             },
             Some(reply) = push_rx.recv() => {
                 if !send_reply(&mut socket, &mut *codec.encoder, &auth_key, salt, session_id, &state, (0, reply)).await {

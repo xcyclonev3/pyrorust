@@ -21,17 +21,27 @@ under 2 seconds. Telegram is slower, and limits how fast one IP may connect, so 
 batches (below); started all at once, connections overflow the queue of the listening side and
 back off, and it takes longer.
 
-The memory grows with what an account does: mostly its message cache (up to
-`max_message_cache_size` messages, 10000 by default, a few KiB each) and the users and chats in
-its session file.
+The memory grows with what an account does: mostly its message cache, about 2.6 KiB per
+message of text (more with media and long texts), up to `max_message_cache_size` messages:
+10000 by default, so about 26 MiB for a busy account. For thousands of accounts, lower it (see
+Settings).
+
+Updates are fast to handle: with handlers that do nothing, 10000 clients handled 138000 updates
+a second together, and 1000 clients 170000. Rounds of updates leave the memory flat apart from
+the message cache: what a burst needed is reused by the next one.
 
 To measure on your own machine:
 
 ```sh
 ulimit -n 61440   # 10000 clients need 50000 files with the fake server's side
 PYRORUST_SCALE_CLIENTS=10000 PYRORUST_SCALE_WORKERS=2 PYRORUST_SCALE_STARTS=100 \
+PYRORUST_SCALE_UPDATES=20 PYRORUST_SCALE_ROUNDS=3 PYRORUST_SCALE_CACHE=100 \
     cargo test --release -p pyrorust --test scale -- --ignored --nocapture
 ```
+
+`PYRORUST_SCALE_UPDATES` new messages are pushed to every client in each of
+`PYRORUST_SCALE_ROUNDS` rounds; all of a round is queued at once, so keep the product of
+clients and updates within your memory.
 
 ## Settings
 
@@ -45,7 +55,8 @@ The defaults suit one bot; for many accounts, lower what each one keeps:
   min(32, CPUs + 4), is a lot when there are thousands of accounts. An idle worker costs little,
   but each one is a task.
 - **`max_message_cache_size`**: the messages kept to fill in replies and edits without a
-  request; 10000 by default. A few hundred is enough for most accounts.
+  request; 10000 by default (about 26 MiB per busy account). A few hundred is enough for most
+  accounts.
 - **`no_updates = true`** for accounts that only send: they get no updates at all.
 - **`skip_updates`** (true by default): an account doesn't handle what it missed while offline.
   Set it to false only where missed updates matter, as getting them takes requests.
