@@ -41,6 +41,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
+name = "bit-set"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "08807e080ed7f9d5433fa9b275196cfc35414f66a0c79d864dc51a0d825231a3"
+dependencies = [
+ "bit-vec",
+]
+
+[[package]]
+name = "bit-vec"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5e764a1d40d510daf35e07be9eb06e75770908c27d411ee6c92109c9840eaaf7"
+
+[[package]]
 name = "bitflags"
 version = "2.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -182,6 +197,17 @@ name = "fallible-streaming-iterator"
 version = "0.1.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7360491ce676a36bf9bb3c56c1aa791658183a54d2744120f27285738d90465a"
+
+[[package]]
+name = "fancy-regex"
+version = "0.16.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "998b056554fbe42e03ae0e152895cd1a7e1002aec800fdc6635d20270260c46f"
+dependencies = [
+ "bit-set",
+ "regex-automata",
+ "regex-syntax",
+]
 
 [[package]]
 name = "find-msvc-tools"
@@ -438,8 +464,9 @@ dependencies = [
 
 [[package]]
 name = "pyrorust"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
+ "fancy-regex",
  "flate2",
  "md-5",
  "pyrorust-crypto",
@@ -456,7 +483,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-crypto"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aes",
  "num-bigint",
@@ -468,7 +495,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-errors"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "pyrorust-fuzz"
@@ -483,7 +510,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-mtproto"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "crc32fast",
  "getrandom 0.3.4",
@@ -498,7 +525,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-session"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pyrorust-crypto",
  "pyrorust-errors",
@@ -511,7 +538,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-storage"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pyrorust-tl",
  "rusqlite",
@@ -520,7 +547,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-tl"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "flate2",
  "pyrorust-tl-gen",
@@ -530,7 +557,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-tl-gen"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pyrorust-tl-parser",
  "thiserror 2.0.21",
@@ -538,7 +565,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-tl-parser"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "crc32fast",
  "thiserror 2.0.21",

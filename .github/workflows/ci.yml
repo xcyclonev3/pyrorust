@@ -83,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [tl_any, transport, mtproto_packet, message, text_parser, file_id, session_string]
+        target: [tl_any, transport, mtproto_packet, message, text_parser, file_id, session_string, filters]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@nightly
