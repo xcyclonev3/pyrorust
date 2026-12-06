@@ -73,7 +73,7 @@ tokio = { version = "1", features = ["full"] }
 ```
 
 `Cargo.lock` pins the commit; `cargo update -p pyrorust` moves to the latest one. pyrorust needs
-Rust 1.89 or newer.
+Rust 1.100 or newer.
 
 ## Crates
 
@@ -102,7 +102,7 @@ is built with `mdbook build docs`.
 ## Stability of main
 
 The main branch is what pyrorust ships: every commit on it passes CI (formatting, clippy, the
-tests on stable and on Rust 1.89, the documentation, the minimum dependency versions, a license
+tests on stable and on Rust 1.100, the documentation, the minimum dependency versions, a license
 and advisory check, and a minute of fuzzing per target).
 
 - Changes that break code, such as a new Telegram layer or a changed method, are listed in the

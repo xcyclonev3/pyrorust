@@ -219,7 +219,7 @@ enum Outcome {
 }
 
 /// The test's future is large (every method of the file in one match):
-/// with Rust 1.89's debug builds it overflows a test thread's 2 MiB stack,
+/// with some compilers' debug builds (Rust 1.89's) it overflows a test thread's 2 MiB stack,
 /// so it runs, boxed, on a thread with more room.
 #[test]
 fn requests_match_pyrofork() {

@@ -49,7 +49,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         # Keep the second entry equal to workspace.package.rust-version.
-        toolchain: [stable, "1.89"]
+        toolchain: [stable, "1.100"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

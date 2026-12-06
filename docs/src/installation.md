@@ -1,6 +1,6 @@
 # Installation
 
-pyrorust needs Rust 1.89 or newer and runs on tokio. It is used from its Git repository: add it
+pyrorust needs Rust 1.100 or newer and runs on tokio. It is used from its Git repository: add it
 and tokio to your `Cargo.toml`:
 
 ```toml

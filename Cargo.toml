@@ -5,7 +5,7 @@ members = ["crates/*"]
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.89"
+rust-version = "1.100"
 license = "LGPL-3.0-or-later"
 repository = "https://github.com/xcyclonev3/pyrorust"
 homepage = "https://xcyclonev3.github.io/pyrorust/"

@@ -11,7 +11,9 @@ cargo test --workspace --all-features
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features --quiet
 if [[ "${CHECK_MSRV:-1}" == "1" ]]; then
   msrv=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
-  if rustup toolchain list | grep -q "^${msrv}"; then
+  if rustc --version | grep -q "^rustc ${msrv}[. ]"; then
+    echo "MSRV ${msrv} is the active toolchain: tested above"
+  elif rustup toolchain list | grep -q "^${msrv}"; then
     cargo "+${msrv}" test --workspace --all-features
   else
     echo "warning: MSRV toolchain ${msrv} not installed, skipping MSRV tests" >&2

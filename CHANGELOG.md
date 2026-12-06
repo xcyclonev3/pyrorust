@@ -8,6 +8,7 @@ changes is marked **Breaking**.
 
 ### Changed
 
+- **Breaking**: pyrorust needs Rust 1.100 or newer (it was 1.89).
 - `Client::reachable_users` and `Client::reachable_entities` are public, so a caller that builds
   rich text from parsed entities can drop the mentions of users it cannot reach, as the parser of
   pyrofork does.
