@@ -228,6 +228,10 @@ pub struct Dice {
     pub emoji: String,
     /// The value it shows.
     pub value: i32,
+    /// For a stake dice (`send_stake_dice`): the Toncoin staked, in nanotons.
+    pub stake_gram_amount: Option<i64>,
+    /// For a stake dice: the Toncoin won, in nanotons.
+    pub prize_gram_amount: Option<i64>,
 }
 
 /// A file to download and what `download_media` reads from its media object: the name,

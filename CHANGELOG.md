@@ -13,6 +13,9 @@ changes is marked **Breaking**.
 - **Breaking**: `AnimationAttributes::unsave`, pyrofork's `unsave` of `send_animation`: the sent
   animation is removed from the saved animations (`messages.saveGif`). An `AnimationAttributes`
   written field by field needs `unsave: false` or `..Default::default()`.
+- **Breaking**: `Dice::stake_gram_amount` and `Dice::prize_gram_amount`, pyrofork's: the Toncoin
+  staked and won by a stake dice (`send_stake_dice`), from its game outcome. A `Dice` written
+  field by field needs them (`None` for other dice).
 
 ### Changed
 

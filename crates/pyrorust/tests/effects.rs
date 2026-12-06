@@ -215,3 +215,41 @@ async fn requests_match_pyrofork() {
         assert!(queue.lock().unwrap().is_empty(), "{name}: answers left");
     }
 }
+
+/// pyrofork's Dice._parse: a stake dice gives the staked and won amounts of its game outcome, any
+/// other dice none.
+#[test]
+fn stake_dice_amounts_come_from_the_game_outcome() {
+    let dice = |game_outcome: Option<enums::messages::EmojiGameOutcome>| {
+        let enums::Message::Message(mut m) =
+            common::raw_message(7, common::peer_user(common::USER_ID), "", false)
+        else {
+            unreachable!()
+        };
+        m.media = Some(
+            pyrorust_tl::types::MessageMediaDice {
+                value: 6,
+                emoticon: "🎲".into(),
+                game_outcome,
+            }
+            .into(),
+        );
+        let message = Message::from_raw(
+            &enums::Message::Message(m),
+            &Default::default(),
+            &Default::default(),
+        );
+        let d = message.dice.unwrap();
+        (d.emoji, d.value, d.stake_gram_amount, d.prize_gram_amount)
+    };
+    let outcome = pyrorust_tl::types::messages::EmojiGameOutcome {
+        seed: vec![1, 2, 3],
+        stake_ton_amount: 1_000_000_000,
+        ton_amount: 2_500_000_000,
+    };
+    assert_eq!(
+        dice(Some(outcome.into())),
+        ("🎲".into(), 6, Some(1_000_000_000), Some(2_500_000_000))
+    );
+    assert_eq!(dice(None), ("🎲".into(), 6, None, None));
+}

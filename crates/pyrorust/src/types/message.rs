@@ -999,9 +999,16 @@ impl Message {
             M::MessageMediaPaidMedia(p) => self.paid_media = Some(Box::new(PaidMedia::from_raw(p))),
             M::MessageMediaWidget(w) => self.widget = Widget::from_raw(w).map(Box::new),
             M::MessageMediaDice(d) => {
+                // A stake dice carries the outcome of the game (TDLib: messageStakeDice).
+                let outcome = d.game_outcome.as_ref().map(|o| {
+                    let enums::messages::EmojiGameOutcome::EmojiGameOutcome(o) = o;
+                    (o.stake_ton_amount, o.ton_amount)
+                });
                 self.dice = Some(Dice {
                     emoji: d.emoticon.clone(),
                     value: d.value,
+                    stake_gram_amount: outcome.map(|o| o.0),
+                    prize_gram_amount: outcome.map(|o| o.1),
                 })
             }
             M::MessageMediaDocument(d) => {
