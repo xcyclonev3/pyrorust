@@ -9,6 +9,7 @@ use crate::utils::raw_peer_id;
 
 /// What a gift attribute is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum GiftAttributeType {
     /// The gift's model.
     Model,
@@ -22,6 +23,7 @@ pub enum GiftAttributeType {
 
 /// How rare a gift attribute is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum GiftAttributeRarityType {
     /// In per mille: [`GiftAttribute::rarity`].
     PerMille,

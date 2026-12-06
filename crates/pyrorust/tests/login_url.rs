@@ -60,6 +60,7 @@ fn info(r: Result<LoginUrlInfo, ClientError>) -> Value {
             request_phone_number_access,
         ]}),
         Err(e) => error(e),
+        _ => unreachable!("a variant this test doesn't know"),
     }
 }
 

@@ -541,6 +541,7 @@ impl DocumentInfo {
 
 /// The media object of a document, by its attributes.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum DocumentMedia {
     /// An animation.
     Animation(Animation),

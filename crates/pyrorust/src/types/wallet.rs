@@ -237,6 +237,7 @@ impl TonWalletState {
 
 /// What a wallet transaction did.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum TonWalletTransactionType {
     /// Toncoins sent or received.
     #[default]
@@ -606,6 +607,7 @@ impl TonCenterStreamingApiUrl {
 
 /// The state of a TON Connect session.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum TonConnectSessionState {
     /// It waits to be connected.
     #[default]

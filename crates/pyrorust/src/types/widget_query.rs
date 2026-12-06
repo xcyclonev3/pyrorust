@@ -64,6 +64,7 @@ pub struct WidgetQueryTypeSentTransaction {
 
 /// What a widget asks.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum WidgetQueryType {
     /// Data.
     Data(WidgetQueryTypeData),

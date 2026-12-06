@@ -96,6 +96,7 @@ impl CommunityChat {
 
 /// The theme of the screen sharing a link to a user or a chat.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum ChatShareTheme {
     /// Emoji on a background.
     Emoji(ChatShareThemeEmoji),

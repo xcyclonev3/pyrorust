@@ -280,6 +280,7 @@ pub struct InlineKeyboardMarkup {
 
 /// What a poll button asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum PollType {
     /// A regular poll.
     Regular,

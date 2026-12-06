@@ -82,6 +82,7 @@ impl Gift {
 
 /// How a gift crafting ended.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum CraftGiftResultType {
     /// A new gift was crafted.
     Success,

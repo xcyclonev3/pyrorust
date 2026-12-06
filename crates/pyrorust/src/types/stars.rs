@@ -8,6 +8,7 @@ use crate::types::User;
 
 /// An amount of Stars or of Toncoins.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StarsAmount {
     /// Stars, with their nanostars.
     Stars {
@@ -173,6 +174,7 @@ impl CurrencyExchangeRate {
 
 /// Where a boost comes from.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ChatBoostSource {
     /// A Premium subscriber's.
     Premium {

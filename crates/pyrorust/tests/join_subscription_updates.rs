@@ -35,6 +35,7 @@ fn join_result(r: &ChatJoinResult) -> Value {
             ChatJoinResultType::Declined => "DECLINED",
             ChatJoinResultType::Queued => "QUEUED",
             ChatJoinResultType::WebApp => "WEB_APP",
+            _ => unreachable!("a variant this test doesn't know"),
         },
         "url": r.url,
     })

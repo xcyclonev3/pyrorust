@@ -11,6 +11,17 @@ policy in [README.md](README.md#versioning).
 - `Client::reachable_users` and `Client::reachable_entities` are public, so a caller that builds
   rich text from parsed entities can drop the mentions of users it cannot reach, as the parser of
   pyrofork does.
+- The public enums that follow Telegram's growing sets (`Handler`, `ChatEventAction`,
+  `ChatMemberStatus`, `UserStatus`, `MessageSender`, `FileType` and 25 more) are
+  `#[non_exhaustive]`, so that new variants can come in patch releases: match them with a `_`
+  arm.
+- New session files are readable by their owner only (mode 0600 on Unix): they hold the auth key.
+- The minimum versions of the dependencies are the ones tested (tokio 1.54.1, regex 1.13.2, ...);
+  CI builds the workspace with each of them.
+
+### Fixed
+
+- `Pagination::create` with huge `lines` or `columns` panicked in debug builds.
 
 ## [0.1.0] - Unreleased
 

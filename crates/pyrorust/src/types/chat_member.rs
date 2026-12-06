@@ -44,6 +44,7 @@ fn bare_chat(id: i64, kind: ChatType) -> Chat {
 
 /// A member's status.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ChatMemberStatus {
     /// The creator.
     Owner,

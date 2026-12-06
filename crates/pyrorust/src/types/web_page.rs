@@ -119,6 +119,7 @@ pub struct WebPageEmpty {
 
 /// The page of a link preview.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum AnyWebPage {
     /// A preview.
     WebPage(Box<WebPage>),

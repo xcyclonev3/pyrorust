@@ -32,6 +32,7 @@ pub enum FileIdError {
 /// File types.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[allow(missing_docs)]
+#[non_exhaustive]
 pub enum FileType {
     Thumbnail = 0,
     ChatPhoto = 1,

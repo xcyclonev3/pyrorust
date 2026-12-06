@@ -86,6 +86,7 @@ async fn logins_match_pyrofork() {
                 );
                 (json!("error: AttributeError"), json!([]))
             }
+            _ => unreachable!("a variant this test doesn't know"),
         };
         let sent: Vec<String> = server.requests()[before..]
             .iter()

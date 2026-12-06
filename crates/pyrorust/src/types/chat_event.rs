@@ -10,6 +10,7 @@ use crate::types::{
 
 /// What a chat event is about.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ChatEventAction {
     /// The description changed.
     DescriptionChanged,

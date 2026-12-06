@@ -344,6 +344,7 @@ pub enum ChatJoinType {
 
 /// A user or a chat.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum MessageSender {
     /// A user.
     User(Box<User>),

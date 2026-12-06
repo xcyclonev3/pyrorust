@@ -100,6 +100,7 @@ impl MaskPosition {
 
 /// What kind of sticker a file is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum StickerFormat {
     /// A static sticker: a WEBP or PNG image.
     Static,

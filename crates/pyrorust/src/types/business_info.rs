@@ -8,6 +8,7 @@ use crate::types::{Location, User};
 
 /// When an away message is sent.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum BusinessSchedule {
     /// Always.
     Always,

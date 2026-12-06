@@ -10,6 +10,7 @@ use crate::{Client, ClientError, PeerRef};
 
 /// The color of a folder's tag.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum FolderColor {
     /// No color.
     #[default]

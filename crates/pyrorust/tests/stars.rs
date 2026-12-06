@@ -77,6 +77,7 @@ fn status(s: &StarsStatus) -> Value {
     let (kind, nanos) = match s.balance {
         StarsAmount::Stars { nanos, .. } => ("StarsAmount", Some(nanos)),
         StarsAmount::Ton { .. } => ("StarsTonAmount", None),
+        _ => unreachable!("a variant this test doesn't know"),
     };
     json!({"status": [kind, s.balance.amount(), nanos, s.history.len()]})
 }
@@ -252,6 +253,7 @@ async fn requests_match_pyrofork() {
                             *prize_star_count,
                             Some(*is_unclaimed),
                         ),
+                        _ => unreachable!("a variant this test doesn't know"),
                     };
                     json!([b.boost_id, f64::from(b.add_date), f64::from(b.expiration_date), kind, u, message, stars, unclaimed])
                 }).collect::<Vec<_>>()})

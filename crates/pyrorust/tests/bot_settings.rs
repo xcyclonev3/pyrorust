@@ -87,6 +87,7 @@ fn menu_button(b: Option<MenuButton>) -> Value {
         Some(MenuButton::WebApp { text, web_app }) => {
             json!({"menu_button": ["web_app", text, web_app.url]})
         }
+        _ => unreachable!("a variant this test doesn't know"),
     }
 }
 

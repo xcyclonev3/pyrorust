@@ -4,6 +4,7 @@ use pyrorust_tl::enums;
 
 /// What a report needs next.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ReportResultType {
     /// The report was sent.
     Reported,

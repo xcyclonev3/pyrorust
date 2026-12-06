@@ -42,6 +42,7 @@ fn query_type(t: &WidgetQueryType) -> Value {
         WidgetQueryType::SentTransaction(s) => {
             json!({"wallet": wallet(&s.wallet), "msg_hash": s.msg_hash})
         }
+        _ => unreachable!("a variant this test doesn't know"),
     }
 }
 

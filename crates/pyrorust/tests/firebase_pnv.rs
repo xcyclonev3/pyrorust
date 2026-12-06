@@ -53,6 +53,7 @@ fn authorization(r: &AuthorizationResult) -> Value {
         AuthorizationResult::Authorized(u) => json!([u.id, u.first_name]),
         AuthorizationResult::SignUpRequired(Some(t)) => terms(t),
         AuthorizationResult::SignUpRequired(None) => json!(false),
+        _ => unreachable!("a variant this test doesn't know"),
     }
 }
 

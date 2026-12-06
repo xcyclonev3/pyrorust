@@ -6,6 +6,7 @@ use crate::types::DraftMessage;
 
 /// A user or chat a forum topic refers to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Peer {
     /// A user.
     User {

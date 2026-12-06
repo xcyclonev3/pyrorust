@@ -8,6 +8,7 @@ use crate::PeerRef;
 
 /// Who can see a story.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum StoryPrivacy {
     /// Everyone.
     Public,

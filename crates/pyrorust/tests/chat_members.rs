@@ -124,6 +124,7 @@ fn member(m: &Option<ChatMember>) -> Value {
         ChatMemberStatus::Restricted => "RESTRICTED",
         ChatMemberStatus::Left => "LEFT",
         ChatMemberStatus::Banned => "BANNED",
+        _ => unreachable!("a variant this test doesn't know"),
     };
     json!({
         "status": status, "user": user(&m.user), "chat": chat(&m.chat),

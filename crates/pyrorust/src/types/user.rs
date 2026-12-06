@@ -7,6 +7,7 @@ use super::{ChatColor, ChatPhoto, EmojiStatus, ProfileColor, ReplyColor, Restric
 
 /// When a user was last online.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum UserStatus {
     /// Online now.
     Online,

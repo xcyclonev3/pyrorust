@@ -121,6 +121,7 @@ fn business_message(m: &BusinessMessage) -> Value {
             BusinessSchedule::Always => "ALWAYS",
             BusinessSchedule::OutsideWorkHours => "OUTSIDE_WORK_HOURS",
             BusinessSchedule::Custom => "CUSTOM",
+            _ => "UNKNOWN",
         }),
         m.start_date,
         m.end_date
@@ -229,6 +230,7 @@ fn described(chat: &Chat) -> Value {
                     .filter_map(|a| a.sticker.as_ref().map(|s| s.set_name.clone()))
                     .collect::<Vec<_>>()
             ]),
+            _ => json!(null),
         }),
         // pyrofork: none for none.
         "community_chats": (!chat.community_chats.is_empty()).then(|| chat

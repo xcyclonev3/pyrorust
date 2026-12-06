@@ -119,6 +119,7 @@ fn web_page_preview(p: &WebPagePreview) -> Value {
             w.custom_emoji_id,
         ]),
         AnyWebPage::Empty(e) => json!([e.id, e.url]),
+        _ => unreachable!("a variant this test doesn't know"),
     };
     json!([
         page,
@@ -417,6 +418,7 @@ fn describe(m: &Message) -> Value {
             Some(MessageSender::User(u)) => json!(["user", u.id]),
             Some(MessageSender::Chat(c)) => json!(["chat", c.id]),
             None => Value::Null,
+            _ => unreachable!("a variant this test doesn't know"),
         },
     );
     put("reply_to_message_id", json!(m.reply_to_message_id));

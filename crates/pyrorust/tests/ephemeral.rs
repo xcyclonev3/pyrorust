@@ -154,6 +154,7 @@ fn described(m: &EphemeralMessage) -> Value {
         m.web_page_preview.as_ref().map(|w| match &w.webpage {
             AnyWebPage::WebPage(p) => p.url.clone(),
             AnyWebPage::Empty(p) => p.url.clone().unwrap_or_default(),
+            _ => unreachable!("a variant this test doesn't know"),
         }),
     ])
 }

@@ -87,6 +87,7 @@ fn poll(p: &Poll) -> Value {
         "type": p.kind.map(|k| match k {
             PollType::Regular => "REGULAR",
             PollType::Quiz => "QUIZ",
+            _ => unreachable!("a variant this test doesn't know"),
         }),
         "allows_multiple_answers": p.allows_multiple_answers,
         "chosen_option_id": p.chosen_option_id, "correct_option_id": p.correct_option_id,

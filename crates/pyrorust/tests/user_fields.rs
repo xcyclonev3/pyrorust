@@ -22,6 +22,7 @@ fn status(s: Option<UserStatus>) -> Value {
         UserStatus::LastWeek => "LAST_WEEK",
         UserStatus::LastMonth => "LAST_MONTH",
         UserStatus::LongAgo => "LONG_AGO",
+        _ => unreachable!("a variant this test doesn't know"),
     }))
 }
 

@@ -42,6 +42,7 @@ fn color(c: FolderColor) -> &'static str {
         FolderColor::Cyan => "CYAN",
         FolderColor::Blue => "BLUE",
         FolderColor::Pink => "PINK",
+        _ => unreachable!("a variant this test doesn't know"),
     }
 }
 

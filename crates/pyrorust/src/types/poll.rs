@@ -428,6 +428,7 @@ impl From<String> for InputPollOption {
 
 /// A statistics graph.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StatisticalGraph {
     /// The graph's data.
     Data {

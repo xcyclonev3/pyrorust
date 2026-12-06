@@ -397,6 +397,7 @@ type DisconnectCallback =
 
 /// A handler.
 #[derive(Clone)]
+#[non_exhaustive]
 pub enum Handler {
     /// New messages.
     Message(Callback<Message>, Option<Filter>),

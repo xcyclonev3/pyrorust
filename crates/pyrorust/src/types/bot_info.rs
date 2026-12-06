@@ -39,6 +39,7 @@ pub struct WebAppInfo {
 
 /// The menu button of a bot in a private chat.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MenuButton {
     /// The list of the bot's commands (`MenuButtonCommands`).
     Commands,
@@ -126,6 +127,7 @@ impl SentWebAppMessage {
 
 /// How a bot answers a request to join a chat it guards.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ChatJoinResultType {
     /// The user may join.
     Approved,
@@ -172,6 +174,7 @@ impl CollectibleItemInfo {
 /// What to do with a login button or an external link (`LoginUrlInfoOpen` or
 /// `LoginUrlInfoRequestConfirmation`).
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum LoginUrlInfo {
     /// An HTTP URL needs to be opened.
     Open {

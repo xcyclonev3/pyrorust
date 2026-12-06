@@ -330,6 +330,7 @@ impl TermsOfService {
 /// What a login gives: the account, or the terms of service to accept before signing up
 /// (`finish_firebase_pnv_login` and `firebase_pnv_sign_up`).
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum AuthorizationResult {
     /// Logged in: the account.
     Authorized(Box<crate::types::User>),
@@ -387,6 +388,7 @@ impl LoginToken {
 
 /// What `sign_in_qrcode` gives (a `LoginToken` or a `User`).
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum QrCodeLogin {
     /// A token to show as a QR code ([`LoginToken::url`]) until a logged-in
     /// app scans it; then (an `updateLoginToken` comes) or once it expires,

@@ -84,6 +84,7 @@ impl Default for ClickOptions {
 
 /// What pressing a button gave.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum ClickResult {
     /// The bot's answer to a callback button.
     CallbackAnswer(enums::messages::BotCallbackAnswer),

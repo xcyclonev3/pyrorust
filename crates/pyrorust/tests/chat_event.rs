@@ -95,6 +95,7 @@ fn member(m: &ChatMember) -> Value {
         ChatMemberStatus::Restricted => "RESTRICTED",
         ChatMemberStatus::Left => "LEFT",
         ChatMemberStatus::Banned => "BANNED",
+        _ => unreachable!("a variant this test doesn't know"),
     };
     json!([
         status,
@@ -127,6 +128,7 @@ fn topic(t: &ForumTopic) -> Value {
         Peer::User { user_id } => json!(["user", user_id]),
         Peer::Channel { channel_id } => json!(["channel", channel_id]),
         Peer::Chat { chat_id } => json!(["chat", chat_id]),
+        _ => unreachable!("a variant this test doesn't know"),
     };
     json!({"id": t.id, "date": t.date, "title": t.title, "icon_color": t.icon_color,
            "top_message": t.top_message, "read_inbox_max_id": t.read_inbox_max_id,
