@@ -23,7 +23,7 @@ changes is marked **Breaking**.
   sits next to an open session file.
 - Idle clients take less memory: an idle update worker no longer holds the state of parsing and
   dispatching, and connections read into their buffer instead of a new 64 KiB chunk per packet
-  (712 KiB to about 290 KiB per idle client, measured with `tests/scale.rs`).
+  (712 KiB to about 290 KiB resident per idle client, measured with `tests/scale.rs`).
 - Each update takes the handlers with one atomic increment instead of a copy of the dispatcher.
 - A warning is logged when 1000 updates wait for the handlers, then 10000, and so on: the queue
   has no limit, and handlers slower than the updates used to fill the memory silently.
@@ -34,6 +34,9 @@ changes is marked **Breaking**.
 
 ### Fixed
 
+- A connection that died left the requests waiting on it, and a start in progress, to wait out
+  their timeout (`start_timeout`: a start hung that long on each try). They fail at once now and
+  are retried. Seen with 10000 clients starting at once.
 - A handler, filter or error handler that panicked killed its update worker: after `workers`
   panics a client handled no update again, and its queue grew without end. Panics are caught now;
   error handlers get them as `HandlerPanic`, and the update goes on to the next group.

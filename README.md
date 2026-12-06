@@ -52,8 +52,8 @@ alternative), from Rust.
   downloads.
 - **Typed**: every type and method of the API is a Rust type, checked at compile time.
 - **Async**: everything is async, and `pyrorust::sync` runs it from synchronous code.
-- **Many accounts**: one process runs thousands of them, at about 290 KiB and four open files per
-  idle account; a panicking handler doesn't stop its account
+- **Many accounts**: one process runs thousands of them (tested with 10000), at about 250 KiB and
+  four open files per idle account; a panicking handler doesn't stop its account
   ([guide](https://xcyclonev3.github.io/pyrorust/scale.html)).
 - **Safe**: no `unsafe` code; everything read from the network is checked, and the parsers are
   fuzzed.

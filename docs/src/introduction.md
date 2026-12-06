@@ -18,8 +18,8 @@ accounts and bots: everything the official apps can do, a program can do too.
 - **Updates with handlers and filters.** Register async functions for new messages, button
   presses, inline queries and dozens of other updates; filters combine with `&`, `|` and `!`.
 - **Conversations.** Ask a question and wait for the answer, as pyromod does.
-- **Many accounts.** One process runs thousands of them, at about 290 KiB and four open files per
-  idle account. See [Running many accounts](scale.md).
+- **Many accounts.** One process runs thousands of them, at about 250 KiB and four open files per
+  idle account (tested with 10000). See [Running many accounts](scale.md).
 - **Fast and safe.** Built on tokio, with no `unsafe` code; everything read from the network or
   from users is checked, and the parsers are fuzzed.
 - **Compatible with pyrofork.** Session files, session strings, file ids and download paths are

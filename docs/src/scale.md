@@ -5,18 +5,21 @@ tokio runtime. This chapter is about what that costs and the settings that keep 
 
 ## What a client costs
 
-Measured with `tests/scale.rs` (1000 clients connected and idle, on a laptop; the fake server
-runs in the same process, so its side of each connection is counted too):
+Measured with `tests/scale.rs` (1000 and 10000 clients connected and idle, two update workers
+each, on a laptop; the fake server runs in the same process, so its side of each connection is
+counted too):
 
 | | Per client |
 |---|---|
-| Memory | about 290 KiB |
+| Memory | about 250 KiB (2.5 GiB for 10000 clients) |
 | File descriptors | 4: the connection, the session file and its `-wal` and `-shm` files |
-| Tasks | a few, plus one per update worker |
-| CPU when idle | 1000 clients together use under 1% of a core |
+| Tasks | 9 with two workers (with the fake server's): one per worker, the others fixed |
+| CPU when idle | 10000 clients together use about 12% of a core, mostly pings |
 
-Starting 1000 clients at once took 2 to 5 seconds against the fake server; Telegram is slower, and
-limits how fast one IP may connect, so start them in batches (below).
+Starting 10000 clients, 100 at a time, took 12 seconds against the fake server, and stopping them
+under 2 seconds. Telegram is slower, and limits how fast one IP may connect, so start them in
+batches (below); started all at once, connections overflow the queue of the listening side and
+back off, and it takes longer.
 
 The memory grows with what an account does: mostly its message cache (up to
 `max_message_cache_size` messages, 10000 by default, a few KiB each) and the users and chats in
@@ -25,8 +28,8 @@ its session file.
 To measure on your own machine:
 
 ```sh
-ulimit -n 65536
-PYRORUST_SCALE_CLIENTS=1000 PYRORUST_SCALE_WORKERS=2 \
+ulimit -n 61440   # 10000 clients need 50000 files with the fake server's side
+PYRORUST_SCALE_CLIENTS=10000 PYRORUST_SCALE_WORKERS=2 PYRORUST_SCALE_STARTS=100 \
     cargo test --release -p pyrorust --test scale -- --ignored --nocapture
 ```
 
