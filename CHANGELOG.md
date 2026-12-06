@@ -6,6 +6,11 @@ changes is marked **Breaking**.
 
 ## 2026-12-06
 
+### Added
+
+- `Client::update_color`, pyrofork's `update_color`: the reply or profile color of the account,
+  or the color of a channel, with `ColorChoice` (from a `ReplyColor` or a `ProfileColor`).
+
 ### Changed
 
 - **Breaking**: pyrorust needs Rust 1.100 or newer (it was 1.89).

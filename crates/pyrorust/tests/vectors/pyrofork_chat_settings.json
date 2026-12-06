@@ -399,5 +399,55 @@
   "answers": [
    "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c000000000000000000000000"
   ]
+ },
+ {
+  "case": "color me",
+  "value": true,
+  "requests": [
+   "4e214d6804000000cf5a4bb50300000005000000ee1f0000641e804a"
+  ],
+  "answers": [
+   "b5757299"
+  ]
+ },
+ {
+  "case": "color me profile",
+  "value": true,
+  "requests": [
+   "4e214d6806000000cf5a4bb50100000003000000"
+  ],
+  "answers": [
+   "b5757299"
+  ]
+ },
+ {
+  "case": "color me red",
+  "value": true,
+  "requests": [
+   "4e214d6804000000cf5a4bb50100000000000000"
+  ],
+  "answers": [
+   "b5757299"
+  ]
+ },
+ {
+  "case": "color supergroup",
+  "value": true,
+  "requests": [
+   "7136aad805000000fcbbbc2790010000000000000400000000000000110000002a00000000000000"
+  ],
+  "answers": [
+   "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c000000000000000000000000"
+  ]
+ },
+ {
+  "case": "color supergroup profile",
+  "value": true,
+  "requests": [
+   "7136aad804000000fcbbbc279001000000000000040000000000000006000000"
+  ],
+  "answers": [
+   "4042ae7415c4b51c0000000015c4b51c0000000015c4b51c000000000000000000000000"
+  ]
  }
 ]

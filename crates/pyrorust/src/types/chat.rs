@@ -285,6 +285,38 @@ color_enum!(
     }
 );
 
+/// The color [`Client::update_color`](crate::Client::update_color) sets: a [`ReplyColor`]
+/// (names and replies) or a [`ProfileColor`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ColorChoice {
+    /// The color of the name and of replies.
+    Reply(ReplyColor),
+    /// The color of the profile.
+    Profile(ProfileColor),
+}
+
+impl ColorChoice {
+    /// The raw value.
+    pub fn value(self) -> i32 {
+        match self {
+            ColorChoice::Reply(c) => c.value(),
+            ColorChoice::Profile(c) => c.value(),
+        }
+    }
+}
+
+impl From<ReplyColor> for ColorChoice {
+    fn from(color: ReplyColor) -> Self {
+        ColorChoice::Reply(color)
+    }
+}
+
+impl From<ProfileColor> for ColorChoice {
+    fn from(color: ProfileColor) -> Self {
+        ColorChoice::Profile(color)
+    }
+}
+
 /// A color of a user or chat: a [`ReplyColor`] or a [`ProfileColor`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ChatColor<C> {

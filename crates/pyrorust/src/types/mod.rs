@@ -78,7 +78,7 @@ pub use business_info::{
 pub use callback_query::{pack_inline_message_id, unpack_inline_message_id, CallbackQuery};
 pub use chat::{
     Birthday, Chat, ChatColor, ChatPhoto, ChatPreview, ChatShareThemeBackdrop, ChatType,
-    ProfileColor, ReplyColor, Restriction, Username,
+    ColorChoice, ProfileColor, ReplyColor, Restriction, Username,
 };
 pub use chat_action::ChatAction;
 pub use chat_event::{ChatEvent, ChatEventAction, ChatEventFilter};

@@ -3,7 +3,7 @@
 //! unpin_chat_message, unpin_all_chat_messages, set_slow_mode,
 //! set_chat_protected_content, mark_chat_unread, set_chat_username,
 //! archive_chats, unarchive_chats, delete_channel, delete_supergroup,
-//! set_chat_join_by_request), compared byte for byte with every request
+//! set_chat_join_by_request, update_color), compared byte for byte with every request
 //! pyrofork makes and with what it returns. The fake server gives
 //! pyrofork's answers, in order.
 
@@ -14,7 +14,7 @@ mod common;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use pyrorust::types::{Chat, ChatType, Message};
+use pyrorust::types::{Chat, ChatType, Message, ProfileColor, ReplyColor};
 use pyrorust::{rpc_error, ClientError, PeerRef};
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
@@ -28,7 +28,7 @@ const SUPERGROUP: i64 = -1_000_000_000_400;
 const LINK: &str = "https://t.me/joinchat/XyZ-9";
 
 /// The requests of these methods, answered from the vectors.
-const REQUESTS: [u32; 21] = [
+const REQUESTS: [u32; 23] = [
     functions::messages::EditChatTitle::CONSTRUCTOR_ID,
     functions::channels::EditTitle::CONSTRUCTOR_ID,
     functions::messages::EditChatAbout::CONSTRUCTOR_ID,
@@ -50,6 +50,8 @@ const REQUESTS: [u32; 21] = [
     functions::folders::EditPeerFolders::CONSTRUCTOR_ID,
     functions::channels::DeleteChannel::CONSTRUCTOR_ID,
     functions::channels::ToggleJoinRequest::CONSTRUCTOR_ID,
+    functions::account::UpdateColor::CONSTRUCTOR_ID,
+    functions::channels::UpdateColor::CONSTRUCTOR_ID,
 ];
 
 /// pyrofork sends `resolve_peer`'s InputPeerChannel / InputPeerUser where the
@@ -88,6 +90,12 @@ fn normalise(body: &[u8]) -> Vec<u8> {
             }
             if out.get(32..36) == Some(&INPUT_PEER_USER[..]) {
                 out[32..36].copy_from_slice(&INPUT_USER);
+            }
+        }
+        // flags, channel
+        functions::channels::UpdateColor::CONSTRUCTOR_ID => {
+            if out[8..12] == INPUT_PEER_CHANNEL {
+                out[8..12].copy_from_slice(&INPUT_CHANNEL);
             }
         }
         // flags, peer
@@ -294,6 +302,23 @@ async fn requests_match_pyrofork() {
                     .set_chat_join_by_request(SUPERGROUP, true, None, false)
                     .await,
             ),
+            "color me" => value(
+                client
+                    .update_color("me", ReplyColor::Blue, Some(5_368_324_170_671_202_286))
+                    .await,
+            ),
+            "color me profile" => value(client.update_color("me", ProfileColor::Green, None).await),
+            "color me red" => value(client.update_color("me", ReplyColor::Red, None).await),
+            "color supergroup" => value(
+                client
+                    .update_color(SUPERGROUP, ReplyColor::CyanWhiteGreen, Some(42))
+                    .await,
+            ),
+            "color supergroup profile" => value(
+                client
+                    .update_color(SUPERGROUP, ProfileColor::Pink, None)
+                    .await,
+            ),
             other => panic!("no Rust call for {other}"),
         };
         let mut want = case.clone();
@@ -315,6 +340,14 @@ async fn requests_match_pyrofork() {
         assert_eq!(sent, expected, "{name}");
         assert!(queue.lock().unwrap().is_empty(), "{name}: answers left");
     }
-    assert_eq!(cases.len(), 39);
+    assert_eq!(cases.len(), 44);
+    // pyrofork sends channels.updateColor with the user's InputPeerUser, which Telegram refuses;
+    // pyrorust refuses it before sending anything.
+    let before = server.requests().len();
+    assert!(matches!(
+        client.update_color(7, ReplyColor::Red, None).await,
+        Err(ClientError::InvalidArgument(_))
+    ));
+    assert_eq!(server.requests().len(), before);
     client.stop().await;
 }

@@ -1,5 +1,5 @@
 //! Chats (get_chat, restrict_chat_member, set_chat_permissions, titles, descriptions, photos, pins,
-//! joining and leaving, archiving, slow mode, usernames, join requests).
+//! joining and leaving, archiving, slow mode, usernames, colors, join requests).
 
 use std::sync::LazyLock;
 
@@ -7,7 +7,7 @@ use pyrorust_tl::{enums, functions, types};
 use regex::Regex;
 
 use crate::methods::messages::{GetMessagesOptions, MessageIds};
-use crate::types::{Chat, ChatPermissions, ChatPreview, ChatShareTheme, Message};
+use crate::types::{Chat, ChatPermissions, ChatPreview, ChatShareTheme, ColorChoice, Message};
 use crate::utils::{get_channel_id, input_channel, input_user};
 use crate::{Client, ClientError, PeerRef};
 
@@ -680,6 +680,44 @@ impl Client {
             username: username.unwrap_or("").to_string(),
         })
         .await
+    }
+
+    /// Sets the color of the account (`"me"`), as a [`ReplyColor`](crate::types::ReplyColor) or a
+    /// [`ProfileColor`](crate::types::ProfileColor), or the color of a channel or supergroup, with
+    /// an optional custom emoji for the background.
+    ///
+    /// For a channel the value is sent as its reply color, as pyrofork does, even for a
+    /// [`ProfileColor`](crate::types::ProfileColor).
+    pub async fn update_color(
+        &self,
+        chat: impl Into<PeerRef>,
+        color: impl Into<ColorChoice>,
+        background_emoji_id: Option<i64>,
+    ) -> Result<bool, ClientError> {
+        let color = color.into();
+        let peer = self.resolve_peer(chat).await?;
+        if matches!(peer, enums::InputPeer::InputPeerSelf) {
+            return self
+                .invoke(&functions::account::UpdateColor {
+                    for_profile: matches!(color, ColorChoice::Profile(_)),
+                    color: Some(
+                        types::PeerColor {
+                            color: Some(color.value()),
+                            background_emoji_id,
+                        }
+                        .into(),
+                    ),
+                })
+                .await;
+        }
+        self.invoke(&functions::channels::UpdateColor {
+            for_profile: false,
+            channel: input_channel(&peer).ok_or_else(not_a_channel)?,
+            color: Some(color.value()),
+            background_emoji_id,
+        })
+        .await?;
+        Ok(true)
     }
 
     async fn move_to_folder<P: Into<PeerRef>>(
