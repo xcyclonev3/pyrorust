@@ -1343,7 +1343,7 @@ impl Client {
     /// The users that can be mentioned, the ones the session knows and the ones Telegram tells
     /// about now. The unknown ones are asked for in one users.getUsers (in increasing id order); if
     /// Telegram refuses it, up to five are asked for one by one, more are left unreachable.
-    pub(crate) async fn reachable_users(
+    pub async fn reachable_users(
         &self,
         user_ids: std::collections::BTreeSet<i64>,
     ) -> Result<std::collections::HashSet<i64>, ClientError> {
@@ -1398,7 +1398,7 @@ impl Client {
 
     /// The entities but the mentions of users that can't be reached ([`Client::reachable_users`]),
     /// which must not keep a message from being copied.
-    pub(crate) async fn reachable_entities(
+    pub async fn reachable_entities(
         &self,
         entities: &[MessageEntity],
     ) -> Result<Vec<MessageEntity>, ClientError> {

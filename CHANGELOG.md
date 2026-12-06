@@ -6,6 +6,12 @@ policy in [README.md](README.md#versioning).
 
 ## [Unreleased]
 
+### Changed
+
+- `Client::reachable_users` and `Client::reachable_entities` are public, so a caller that builds
+  rich text from parsed entities can drop the mentions of users it cannot reach, as the parser of
+  pyrofork does.
+
 ## [0.1.0] - Unreleased
 
 The first release.
