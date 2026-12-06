@@ -3,13 +3,24 @@ resolver = "2"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.0.0"
+version = "0.1.0"
 edition = "2021"
 rust-version = "1.89"
 license = "LGPL-3.0-or-later"
 repository = "https://github.com/xcyclonev3/pyrorust"
+homepage = "https://xcyclonev3.github.io/pyrorust/"
 authors = ["pyrorust contributors"]
-publish = false
+
+# Internal crates, with the version they are published with.
+[workspace.dependencies]
+pyrorust-crypto = { path = "crates/pyrorust-crypto", version = "0.1.0" }
+pyrorust-tl-parser = { path = "crates/pyrorust-tl-parser", version = "0.1.0" }
+pyrorust-tl-gen = { path = "crates/pyrorust-tl-gen", version = "0.1.0" }
+pyrorust-tl = { path = "crates/pyrorust-tl", version = "0.1.0" }
+pyrorust-errors = { path = "crates/pyrorust-errors", version = "0.1.0" }
+pyrorust-mtproto = { path = "crates/pyrorust-mtproto", version = "0.1.0" }
+pyrorust-session = { path = "crates/pyrorust-session", version = "0.1.0" }
+pyrorust-storage = { path = "crates/pyrorust-storage", version = "0.1.0" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

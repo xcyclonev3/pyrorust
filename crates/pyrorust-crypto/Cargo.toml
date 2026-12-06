@@ -1,13 +1,18 @@
 [package]
 name = "pyrorust-crypto"
-description = "AES-256 IGE/CTR/CBC, hashes, RSA and prime helpers for MTProto (port of tgcrypto and pyrogram/crypto)."
+description = "Cryptography for MTProto: AES-256 IGE/CTR/CBC, SHA-1/256, server RSA keys, pq factorisation, Diffie-Hellman checks and the SRP 2FA check."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-publish.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/pyrorust-crypto"
+readme = "README.md"
+keywords = ["telegram", "mtproto", "aes", "ige", "srp"]
+categories = ["cryptography"]
+exclude = ["tests/", "benches/"]
 
 [dependencies]
 aes = "0.9"

@@ -779,7 +779,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "flate2",
  "hex",
@@ -800,7 +800,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-crypto"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aes",
  "criterion",
@@ -815,11 +815,11 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-errors"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "pyrorust-mtproto"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "crc32fast",
  "criterion",
@@ -838,7 +838,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-session"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "hex",
  "pyrorust-crypto",
@@ -853,7 +853,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-storage"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pyrorust-tl",
  "rusqlite",
@@ -862,7 +862,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-tl"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "criterion",
  "flate2",
@@ -874,7 +874,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-tl-gen"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pyrorust-tl-parser",
  "thiserror 2.0.21",
@@ -882,7 +882,7 @@ dependencies = [
 
 [[package]]
 name = "pyrorust-tl-parser"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "crc32fast",
  "thiserror 2.0.21",

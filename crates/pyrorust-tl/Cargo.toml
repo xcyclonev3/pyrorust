@@ -1,13 +1,18 @@
 [package]
 name = "pyrorust-tl"
-description = "Generated Telegram API (TL) types and functions."
+description = "Telegram API (TL layer) types and functions, generated from the schema, with binary serialization."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-publish.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/pyrorust-tl"
+readme = "README.md"
+keywords = ["telegram", "tl", "mtproto", "api"]
+categories = ["api-bindings", "encoding"]
+exclude = ["tests/", "benches/"]
 build = "build.rs"
 
 [dependencies]
@@ -15,8 +20,8 @@ flate2 = "1"
 thiserror = "2"
 
 [build-dependencies]
-pyrorust-tl-parser = { path = "../pyrorust-tl-parser" }
-pyrorust-tl-gen = { path = "../pyrorust-tl-gen" }
+pyrorust-tl-parser.workspace = true
+pyrorust-tl-gen.workspace = true
 
 [dev-dependencies]
 criterion = "0.8"

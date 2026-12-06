@@ -1,16 +1,21 @@
 [package]
 name = "pyrorust-storage"
-description = "Session storage: Storage trait, SQLite and memory backends, pyrofork-compatible session strings."
+description = "Session storage for pyrorust: SQLite and memory backends, and session strings compatible with Pyrogram and pyrofork."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-publish.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/pyrorust-storage"
+readme = "README.md"
+keywords = ["telegram", "mtproto", "session", "sqlite"]
+categories = ["database"]
+exclude = ["tests/", "benches/"]
 
 [dependencies]
-pyrorust-tl = { path = "../pyrorust-tl" }
+pyrorust-tl.workspace = true
 rusqlite = { version = "0.43", features = ["bundled"] }
 thiserror = "2"
 

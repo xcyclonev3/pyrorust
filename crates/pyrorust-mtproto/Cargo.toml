@@ -1,19 +1,24 @@
 [package]
 name = "pyrorust-mtproto"
-description = "MTProto 2.0: auth key generation, message encryption, containers and transports."
+description = "MTProto 2.0: auth key generation, message encryption, transports and proxies."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-publish.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/pyrorust-mtproto"
+readme = "README.md"
+keywords = ["telegram", "mtproto", "protocol", "encryption"]
+categories = ["network-programming", "cryptography"]
+exclude = ["tests/", "benches/"]
 
 [dependencies]
 crc32fast = "1"
 getrandom = "0.3"
-pyrorust-crypto = { path = "../pyrorust-crypto" }
-pyrorust-tl = { path = "../pyrorust-tl" }
+pyrorust-crypto.workspace = true
+pyrorust-tl.workspace = true
 subtle = "2.6"
 thiserror = "2"
 tokio = { version = "1", features = ["net", "io-util", "time"] }

@@ -1,23 +1,28 @@
 [package]
 name = "pyrorust-session"
-description = "MTProto session lifecycle: invoke, retries, flood waits, reconnects and DC migration."
+description = "MTProto sessions: requests, acks, retries, flood waits, reconnects and data center migration."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-publish.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/pyrorust-session"
+readme = "README.md"
+keywords = ["telegram", "mtproto", "session", "async"]
+categories = ["network-programming", "asynchronous"]
+exclude = ["tests/", "benches/"]
 
 [features]
 # A fake Telegram server for offline tests (used by this crate's and the client's tests).
 testing = ["pyrorust-mtproto/testing"]
 
 [dependencies]
-pyrorust-crypto = { path = "../pyrorust-crypto" }
-pyrorust-errors = { path = "../pyrorust-errors" }
-pyrorust-mtproto = { path = "../pyrorust-mtproto" }
-pyrorust-tl = { path = "../pyrorust-tl" }
+pyrorust-crypto.workspace = true
+pyrorust-errors.workspace = true
+pyrorust-mtproto.workspace = true
+pyrorust-tl.workspace = true
 thiserror = "2"
 tokio = { version = "1", features = ["net", "io-util", "time", "rt", "sync", "macros"] }
 tracing = "0.1"

@@ -6,7 +6,9 @@ policy in [README.md](README.md#versioning).
 
 ## [Unreleased]
 
-The first release will be 0.1.0. Nothing has been published yet.
+## [0.1.0] - Unreleased
+
+The first release.
 
 ### Added
 
@@ -31,13 +33,9 @@ The first release will be 0.1.0. Nothing has been published yet.
   pipeline, transfers over a simulated network) and of the crypto, TL and
   MTProto layers.
 
-### Not ported
+### Not included
 
-- pyrofork's MongoStorage: a MongoDB backend implements the `Storage` trait.
+- pyrofork's MongoStorage. A MongoDB backend can implement the `Storage` trait.
 
-
-### Fixed
-
-- HTML of entities whose length is `i32::MIN`, and peer ids out of range,
-  no longer panic in debug builds.
-- File ids with more than 255 zero bytes in a row are encoded correctly.
+[Unreleased]: https://github.com/xcyclonev3/pyrorust/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/xcyclonev3/pyrorust/releases/tag/v0.1.0

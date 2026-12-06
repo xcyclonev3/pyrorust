@@ -1,21 +1,26 @@
 [package]
 name = "pyrorust"
-description = "High-level async Telegram MTProto client, a Rust port of pyrofork."
+description = "Async Telegram MTProto client library for users and bots, compatible with pyrofork's sessions and file ids."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-publish.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/pyrorust"
+readme = "../../README.md"
+keywords = ["telegram", "mtproto", "bot", "client", "async"]
+categories = ["api-bindings", "asynchronous", "network-programming"]
+exclude = ["tests/", "benches/"]
 
 [dependencies]
-pyrorust-crypto = { path = "../pyrorust-crypto" }
-pyrorust-errors = { path = "../pyrorust-errors" }
-pyrorust-mtproto = { path = "../pyrorust-mtproto" }
-pyrorust-session = { path = "../pyrorust-session" }
-pyrorust-storage = { path = "../pyrorust-storage" }
-pyrorust-tl = { path = "../pyrorust-tl" }
+pyrorust-crypto.workspace = true
+pyrorust-errors.workspace = true
+pyrorust-mtproto.workspace = true
+pyrorust-session.workspace = true
+pyrorust-storage.workspace = true
+pyrorust-tl.workspace = true
 flate2 = "1"
 md-5 = "0.11"
 regex = "1"

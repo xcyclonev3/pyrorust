@@ -1,16 +1,21 @@
 [package]
 name = "pyrorust-tl-gen"
-description = "Rust code generator for TL schemas parsed by pyrorust-tl-parser."
+description = "Rust code generator for Telegram TL schemas."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-publish.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/pyrorust-tl-gen"
+readme = "README.md"
+keywords = ["telegram", "tl", "codegen", "mtproto"]
+categories = ["development-tools::build-utils"]
+exclude = ["tests/", "benches/"]
 
 [dependencies]
-pyrorust-tl-parser = { path = "../pyrorust-tl-parser" }
+pyrorust-tl-parser.workspace = true
 thiserror = "2"
 
 [lints]

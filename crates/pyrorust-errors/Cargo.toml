@@ -1,13 +1,18 @@
 [package]
 name = "pyrorust-errors"
-description = "Telegram RPC errors generated from pyrofork compiler/errors/source/*.tsv."
+description = "Telegram RPC errors: every documented error, by code and id."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-publish.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/pyrorust-errors"
+readme = "README.md"
+keywords = ["telegram", "mtproto", "errors", "rpc"]
+categories = ["api-bindings"]
+exclude = ["tests/", "benches/"]
 build = "build.rs"
 
 [dependencies]

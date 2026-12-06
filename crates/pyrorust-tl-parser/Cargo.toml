@@ -1,13 +1,18 @@
 [package]
 name = "pyrorust-tl-parser"
-description = "Parser for Telegram .tl schema files (port of pyrofork compiler/api/compiler.py)."
+description = "Parser for Telegram TL schema files."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-publish.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/pyrorust-tl-parser"
+readme = "README.md"
+keywords = ["telegram", "tl", "schema", "parser", "mtproto"]
+categories = ["parser-implementations"]
+exclude = ["tests/", "benches/"]
 
 [dependencies]
 crc32fast = "1"
