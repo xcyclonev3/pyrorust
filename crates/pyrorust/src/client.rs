@@ -252,7 +252,8 @@ pub(crate) struct Inner {
     storage: Mutex<Option<Box<dyn Storage>>>,
     session: RwLock<Option<Session>>,
     me: Mutex<Option<User>>,
-    dispatcher: std::sync::RwLock<Dispatcher>,
+    /// Copy on write: each update takes the current handlers with one atomic increment.
+    dispatcher: std::sync::RwLock<Arc<Dispatcher>>,
     /// Reads the session's updates (one per session).
     updates_task: Mutex<Option<JoinHandle<()>>>,
     /// The handler workers' queue, while connected with updates on.
@@ -339,7 +340,7 @@ impl Client {
                 storage: Mutex::new(None),
                 session: RwLock::new(None),
                 me: Mutex::new(None),
-                dispatcher: std::sync::RwLock::new(Dispatcher::default()),
+                dispatcher: std::sync::RwLock::new(Arc::new(Dispatcher::default())),
                 updates_task: Mutex::new(None),
                 queue: Mutex::new(None),
                 idle_queue: Mutex::new(None),
@@ -404,22 +405,24 @@ impl Client {
 
     /// Adds a handler to a group: gives the handler and the group, for [`Client::remove_handler`].
     pub fn add_handler(&self, handler: Handler, group: i32) -> (Handler, i32) {
-        self.inner
+        let mut dispatcher = self
+            .inner
             .dispatcher
             .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .add_handler(handler.clone(), group);
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        Arc::make_mut(&mut dispatcher).add_handler(handler.clone(), group);
         (handler, group)
     }
 
     /// Removes a handler added before, or a clone of it, from its group (see
     /// [`Dispatcher::remove_handler`]): `false` when it isn't there.
     pub fn remove_handler(&self, handler: &Handler, group: i32) -> bool {
-        self.inner
+        let mut dispatcher = self
+            .inner
             .dispatcher
             .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .remove_handler(handler, group)
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        Arc::make_mut(&mut dispatcher).remove_handler(handler, group)
     }
 
     pub(crate) fn session_config(&self, dc_id: i32, test_mode: bool) -> SessionConfig {
@@ -562,7 +565,11 @@ impl Client {
                 let Some(inner) = weak.upgrade() else { break };
                 let client = Client { inner };
                 for _ in seen..now {
-                    client.call_disconnect_handler().await;
+                    if let Err(message) =
+                        crate::dispatcher::catch_panic(client.call_disconnect_handler()).await
+                    {
+                        tracing::error!(%message, "the disconnect handler panicked");
+                    }
                 }
                 seen = now;
             }
@@ -617,8 +624,17 @@ impl Client {
                         break;
                     };
                     let client = Client { inner };
-                    let parsed = client.parse_update(&raw).await;
-                    client.dispatch(&raw, parsed.as_ref()).await;
+                    // Handlers' panics are caught by the dispatcher; this catches the rest (an
+                    // update the parser can't read), so that the worker lives on.
+                    // Boxed: the state of parsing and dispatching is big, and an idle worker (one
+                    // of `workers` per client) must not hold it.
+                    let work = Box::pin(async {
+                        let parsed = client.parse_update(&raw).await;
+                        client.dispatch(&raw, parsed.as_ref()).await;
+                    });
+                    if let Err(message) = crate::dispatcher::catch_panic(work).await {
+                        tracing::error!(%message, "handling an update panicked");
+                    }
                 }
             }));
         }
@@ -929,11 +945,12 @@ impl Client {
         if drop_handlers && !self.inner.config.no_updates {
             // Stopping drops the handlers (those of a client with updates): they
             // are added again before a restart.
-            self.inner
+            let mut dispatcher = self
+                .inner
                 .dispatcher
                 .write()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .reset();
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            Arc::make_mut(&mut dispatcher).reset();
         }
     }
 

@@ -41,7 +41,8 @@ pub mod utils;
 
 pub use client::{rpc_error, Client, ClientConfig, PeerRef, SendOptions};
 pub use dispatcher::{
-    DeletedBusinessMessages, Dispatcher, Handler, HandlerError, RawUpdate, SharedError, Update,
+    DeletedBusinessMessages, Dispatcher, Handler, HandlerError, HandlerPanic, RawUpdate,
+    SharedError, Update,
 };
 pub use error::ClientError;
 pub use methods::actions::{SendChatActionOptions, SendReactionOptions};

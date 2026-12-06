@@ -384,6 +384,36 @@ impl From<crate::ClientError> for HandlerError {
     }
 }
 
+/// A handler, filter or error handler that panicked, as the error handlers get it: the panic is
+/// caught, so the update goes on to the next group and the client keeps handling updates.
+#[derive(Debug, thiserror::Error)]
+#[error("handler panicked: {0}")]
+pub struct HandlerPanic(pub String);
+
+/// The message of a panic payload.
+pub(crate) fn panic_message(payload: &(dyn std::any::Any + Send)) -> String {
+    if let Some(s) = payload.downcast_ref::<&str>() {
+        (*s).to_string()
+    } else if let Some(s) = payload.downcast_ref::<String>() {
+        s.clone()
+    } else {
+        "a panic without a message".to_string()
+    }
+}
+
+/// Runs `future`, catching a panic of any of its polls as `Err` with the panic's message.
+pub(crate) async fn catch_panic<F: Future>(future: F) -> Result<F::Output, String> {
+    let mut future = std::pin::pin!(future);
+    std::future::poll_fn(move |cx| {
+        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| future.as_mut().poll(cx))) {
+            Ok(std::task::Poll::Ready(output)) => std::task::Poll::Ready(Ok(output)),
+            Ok(std::task::Poll::Pending) => std::task::Poll::Pending,
+            Err(payload) => std::task::Poll::Ready(Err(panic_message(&*payload))),
+        }
+    })
+    .await
+}
+
 type BoxFuture = Pin<Box<dyn Future<Output = Result<(), HandlerError>> + Send>>;
 type Callback<T> = Arc<dyn Fn(Client, T) -> BoxFuture + Send + Sync>;
 
@@ -1335,8 +1365,10 @@ impl Dispatcher {
     async fn handle_error(&self, client: &Client, parsed: Option<&Update>, error: SharedError) {
         if let Some(update) = parsed {
             for handler in &self.error_handlers {
-                if handler(client.clone(), update.clone(), error.clone()).await {
-                    return;
+                match catch_panic(handler(client.clone(), update.clone(), error.clone())).await {
+                    Ok(true) => return,
+                    Ok(false) => {}
+                    Err(message) => tracing::error!(%message, "an error handler panicked"),
                 }
             }
         }
@@ -1360,10 +1392,20 @@ impl Dispatcher {
                 continue;
             }
             for handler in handlers {
-                let Some(future) = handler.run(client, raw, parsed) else {
-                    continue;
+                // The filter runs here: a panicking filter is a failed handler.
+                let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    handler.run(client, raw, parsed)
+                }));
+                let result = match run {
+                    Ok(None) => continue,
+                    Ok(Some(future)) => catch_panic(future).await.unwrap_or_else(|message| {
+                        Err(HandlerError::Other(Box::new(HandlerPanic(message))))
+                    }),
+                    Err(payload) => Err(HandlerError::Other(Box::new(HandlerPanic(
+                        panic_message(&*payload),
+                    )))),
                 };
-                match future.await {
+                match result {
                     Ok(()) => continue 'groups,
                     Err(HandlerError::ContinuePropagation) => continue,
                     Err(HandlerError::StopPropagation) => break 'groups,
