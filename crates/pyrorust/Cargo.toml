@@ -35,7 +35,7 @@ pyrorust-session = { path = "../pyrorust-session", features = ["testing"] }
 tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "sync", "time", "macros"] }
 hex = "0.4.3"
 num-bigint = "0.5.1"
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 
 [[bench]]
 name = "pipeline"
