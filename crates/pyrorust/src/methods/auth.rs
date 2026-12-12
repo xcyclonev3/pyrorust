@@ -78,6 +78,53 @@ impl LoginInput for StaticLogin {
     }
 }
 
+/// Asks the login's questions on the terminal, as pyrofork does: the phone number, the code and
+/// the password are read from standard input, one line each. A rejected answer is printed to
+/// standard error and asked again.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ConsoleLogin;
+
+fn read_line(question: String) -> LoginFuture<'static, String> {
+    Box::pin(async move {
+        tokio::task::spawn_blocking(move || {
+            use std::io::Write;
+            let mut stdout = std::io::stdout().lock();
+            stdout.write_all(question.as_bytes())?;
+            stdout.flush()?;
+            let mut line = String::new();
+            if std::io::stdin().read_line(&mut line)? == 0 {
+                return Err(std::io::Error::from(std::io::ErrorKind::UnexpectedEof));
+            }
+            Ok(line.trim().to_string())
+        })
+        .await
+        .map_err(|e| ClientError::Io(e.to_string()))?
+        .map_err(|e| ClientError::Io(e.to_string()))
+    })
+}
+
+impl LoginInput for ConsoleLogin {
+    fn phone_number(&self) -> LoginFuture<'_, String> {
+        read_line("Enter phone number: ".into())
+    }
+
+    fn code<'a>(&'a self, sent: &'a SentCode) -> LoginFuture<'a, String> {
+        read_line(format!(
+            "The confirmation code has been sent via {}\nEnter confirmation code: ",
+            sent.kind.description()
+        ))
+    }
+
+    fn password<'a>(&'a self, hint: &'a str) -> LoginFuture<'a, String> {
+        read_line(format!("Password hint: {hint}\nEnter password: "))
+    }
+
+    fn rejected(&self, error: ClientError) -> Result<(), ClientError> {
+        eprintln!("{error}");
+        Ok(())
+    }
+}
+
 /// The phone number without the spaces and `+` around it.
 fn clean_phone(phone_number: &str) -> String {
     phone_number

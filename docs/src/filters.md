@@ -58,7 +58,7 @@ Any function of the update is a filter:
 
 ## Changing sets
 
-A [`PeerSet`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/filters/struct.PeerSet.html) is a set of
+A [`PeerSet`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/filters/type.PeerSet.html) is a set of
 users or chats that can change while the client runs; `filters::user_in` and
 `filters::chat_in` check against it as it is when each update comes:
 

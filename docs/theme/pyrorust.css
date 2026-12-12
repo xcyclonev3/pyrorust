@@ -1,0 +1,518 @@
+/*
+ * The pyrorust look, over mdBook's own themes.
+ *
+ * Two palettes: a warm paper one for light, a warm charcoal one for dark. The one accent is a rust
+ * red-orange, after the project's name; it marks links, the current page and focus, nothing else.
+ * Body text is IBM Plex Sans (served from this site, no third-party request): a technical sans
+ * with open letterforms that stays readable beside Source Code Pro in long API-heavy pages.
+ */
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-sans-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-sans-400-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-sans-600.woff2") format("woff2");
+}
+
+:root {
+  --content-max-width: 780px;
+  --sidebar-target-width: 280px;
+  --text-font: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 6px;
+}
+
+/* Light. Rust, mdBook's other light theme, gets the same palette. */
+.light,
+.rust,
+html:not(.js) {
+  --bg: #fbfaf8;
+  --fg: #1c1917;
+  --muted: #6b635c;
+  --accent: #a3400f;
+  --accent-soft: rgba(163, 64, 15, 0.1);
+  --surface: #f2efea;
+  --rule: #e4dfd8;
+
+  --sidebar-bg: #f2efea;
+  --sidebar-fg: #292524;
+  --sidebar-non-existant: #8a827a;
+  --sidebar-active: #a3400f;
+  --sidebar-spacer: #e4dfd8;
+  --sidebar-header-border-color: #a3400f;
+
+  --scrollbar: #b5ada5;
+  --icons: #6b635c;
+  --icons-hover: #1c1917;
+  --links: #a3400f;
+  --inline-code-color: #1c1917;
+
+  --theme-popup-bg: #fbfaf8;
+  --theme-popup-border: #e4dfd8;
+  --theme-hover: #f2efea;
+
+  --quote-bg: #f2efea;
+  --quote-border: #e4dfd8;
+  --warning-border: #a3400f;
+
+  --table-border-color: #e4dfd8;
+  --table-header-bg: #f2efea;
+  --table-alternate-bg: transparent;
+
+  --searchbar-border-color: #d6cfc6;
+  --searchbar-bg: #ffffff;
+  --searchbar-fg: #1c1917;
+  --searchbar-shadow-color: rgba(163, 64, 15, 0.25);
+  --searchresults-header-fg: #6b635c;
+  --searchresults-border-color: #e4dfd8;
+  --searchresults-li-bg: #f2efea;
+  --search-mark-bg: #f6d3bd;
+
+  --copy-button-filter: invert(40%) sepia(6%) saturate(450%) hue-rotate(345deg);
+  --copy-button-filter-hover: invert(27%) sepia(74%) saturate(2560%) hue-rotate(358deg) brightness(88%);
+
+  --footnote-highlight: #f6d3bd;
+  --overlay-bg: rgba(28, 25, 23, 0.25);
+
+  --blockquote-note-color: #a3400f;
+  --blockquote-tip-color: #3f6b2f;
+  --blockquote-important-color: #6b4aa8;
+  --blockquote-warning-color: #8a5a00;
+  --blockquote-caution-color: #b02a2a;
+}
+
+/* Dark. Navy and Ayu, mdBook's other dark themes, get the same palette. */
+.coal,
+.navy,
+.ayu {
+  --bg: #171412;
+  --fg: #e7e2dc;
+  --muted: #a39c95;
+  --accent: #f0956a;
+  --accent-soft: rgba(240, 149, 106, 0.12);
+  --surface: #1f1b18;
+  --rule: #322c27;
+
+  --sidebar-bg: #1f1b18;
+  --sidebar-fg: #d6d0c9;
+  --sidebar-non-existant: #7d766f;
+  --sidebar-active: #f0956a;
+  --sidebar-spacer: #322c27;
+  --sidebar-header-border-color: #f0956a;
+
+  --scrollbar: #4a423c;
+  --icons: #a39c95;
+  --icons-hover: #f4f0eb;
+  --links: #f0956a;
+  --inline-code-color: #f4f0eb;
+
+  --theme-popup-bg: #1f1b18;
+  --theme-popup-border: #3a332d;
+  --theme-hover: #2a2420;
+
+  --quote-bg: #1f1b18;
+  --quote-border: #322c27;
+  --warning-border: #f0956a;
+
+  --table-border-color: #322c27;
+  --table-header-bg: #1f1b18;
+  --table-alternate-bg: transparent;
+
+  --searchbar-border-color: #3a332d;
+  --searchbar-bg: #1f1b18;
+  --searchbar-fg: #e7e2dc;
+  --searchbar-shadow-color: rgba(240, 149, 106, 0.3);
+  --searchresults-header-fg: #a39c95;
+  --searchresults-border-color: #322c27;
+  --searchresults-li-bg: #241f1b;
+  --search-mark-bg: #6e3a20;
+
+  --copy-button-filter: invert(68%) sepia(6%) saturate(300%) hue-rotate(345deg);
+  --copy-button-filter-hover: invert(72%) sepia(40%) saturate(900%) hue-rotate(330deg);
+
+  --footnote-highlight: #6e3a20;
+  --overlay-bg: rgba(0, 0, 0, 0.45);
+
+  --blockquote-note-color: #f0956a;
+  --blockquote-tip-color: #8fc27a;
+  --blockquote-important-color: #b9a0ea;
+  --blockquote-warning-color: #e2b34c;
+  --blockquote-caution-color: #f08080;
+}
+
+/* One light and one dark theme are offered, besides Auto: the others look the same as these. */
+#mdbook-theme-list li:has(#mdbook-theme-rust),
+#mdbook-theme-list li:has(#mdbook-theme-navy),
+#mdbook-theme-list li:has(#mdbook-theme-ayu) {
+  display: none;
+}
+
+html {
+  font-family: var(--text-font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-size: 1.65rem;
+  line-height: 1.65;
+}
+
+/* Every control shows it can be pressed. */
+a[href],
+button:not(:disabled),
+summary,
+label[for],
+.icon-button {
+  cursor: pointer;
+}
+
+/* Focus is always visible, in the accent colour. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Headings ---------------------------------------------------------------------------------- */
+
+.content h1,
+.content h2,
+.content h3,
+.content h4 {
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.content h1 {
+  font-size: 2.15em;
+  letter-spacing: -0.02em;
+  margin-block: 0.4em 0.6em;
+}
+
+.content h2 {
+  font-size: 1.45em;
+  margin-block-start: 2.2em;
+  padding-block-start: 0.9em;
+  border-block-start: 1px solid var(--rule);
+}
+
+.content h3 {
+  font-size: 1.15em;
+  margin-block-start: 1.8em;
+}
+
+.content h1 + p,
+.content p.lead {
+  font-size: 1.12em;
+  color: var(--muted);
+}
+
+/* Heading anchors stay the heading's colour; the accent is for real links. */
+.content :is(h1, h2, h3, h4) a.header,
+.content :is(h1, h2, h3, h4) a.header:visited {
+  color: inherit;
+}
+
+/* Links: the accent with a thin offset underline, thicker on hover. */
+.content a:link,
+.content a:visited {
+  color: var(--links);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, var(--links) 40%, transparent);
+}
+
+.content a:hover {
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--links);
+}
+
+.content a:active {
+  color: var(--fg);
+}
+
+.content :is(h1, h2, h3, h4) a.header {
+  text-decoration: none;
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+/* Code -------------------------------------------------------------------------------------- */
+
+:not(pre) > code {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0.08em 0.35em;
+  font-size: 0.86em;
+}
+
+a > code {
+  color: inherit;
+}
+
+pre {
+  border-radius: var(--radius);
+  border: 1px solid var(--rule);
+}
+
+pre > code.hljs,
+.hljs {
+  background: var(--surface);
+}
+
+pre > code {
+  padding: 1em 1.15em;
+  line-height: 1.6;
+  font-size: 0.86em;
+}
+
+/* Light syntax colours: the accent for keywords, an olive for strings, an amber for numbers and
+   types, the muted text for comments. mdBook's default blue and purple fight the warm page. */
+.light .hljs,
+.rust .hljs,
+html:not(.js) .hljs {
+  color: var(--fg);
+}
+
+.light .hljs-keyword,
+.light .hljs-selector-tag,
+.rust .hljs-keyword {
+  color: #a3400f;
+}
+
+.light .hljs-string,
+.light .hljs-symbol,
+.light .hljs-bullet,
+.rust .hljs-string {
+  color: #4d6b1f;
+}
+
+.light :is(.hljs-number, .hljs-literal, .hljs-type, .hljs-built_in, .hljs-builtin-name, .hljs-params),
+.rust :is(.hljs-number, .hljs-literal, .hljs-type, .hljs-built_in, .hljs-builtin-name, .hljs-params) {
+  color: #8a5a00;
+}
+
+.light :is(.hljs-comment, .hljs-quote, .hljs-meta),
+.rust :is(.hljs-comment, .hljs-quote, .hljs-meta) {
+  color: #6b635c;
+}
+
+.light :is(.hljs-title, .hljs-section, .hljs-attr, .hljs-variable, .hljs-name, .hljs-tag),
+.rust :is(.hljs-title, .hljs-section, .hljs-attr, .hljs-variable, .hljs-name, .hljs-tag) {
+  color: var(--fg);
+}
+
+/* Tables ------------------------------------------------------------------------------------ */
+
+.table-wrapper {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+table {
+  margin: 0;
+  width: 100%;
+  font-size: 0.94em;
+}
+
+table thead {
+  background: var(--table-header-bg);
+}
+
+table thead th {
+  font-weight: 600;
+  text-align: start;
+}
+
+table td,
+table th {
+  padding: 0.55em 0.9em;
+  border-color: var(--rule);
+  vertical-align: top;
+}
+
+table tr:last-child td {
+  border-block-end: none;
+}
+
+/* Callouts ---------------------------------------------------------------------------------- */
+
+blockquote {
+  border-radius: var(--radius);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  margin: 1.4em 0;
+}
+
+.blockquote-tag {
+  border: 1px solid var(--rule);
+  border-inline-start-width: 3px;
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+
+.blockquote-tag-title {
+  font-weight: 600;
+}
+
+/* Sidebar ----------------------------------------------------------------------------------- */
+
+.sidebar {
+  font-size: 1.5rem;
+  border-inline-end: 1px solid var(--rule);
+}
+
+.chapter li.part-title {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.86em;
+  margin-block: 1.6em 0.3em;
+}
+
+.chapter li a {
+  color: var(--sidebar-fg);
+  border-radius: 4px;
+}
+
+.chapter li a:hover {
+  color: var(--accent);
+}
+
+.chapter li a.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.on-this-page {
+  font-size: 0.93em;
+}
+
+/* Top bar and page navigation --------------------------------------------------------------- */
+
+#mdbook-menu-bar {
+  border-block-end: 1px solid var(--rule);
+  background: var(--bg);
+}
+
+.menu-title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+#mdbook-searchbar {
+  border-radius: var(--radius);
+  font-family: inherit;
+}
+
+.nav-chapters {
+  color: var(--muted);
+  transition: color 150ms ease-out;
+}
+
+.nav-chapters:hover {
+  color: var(--accent);
+  background: transparent;
+}
+
+/* The home page ----------------------------------------------------------------------------- */
+
+/* Where to go next: each entry is a real page, so the whole row is its link. */
+.paths {
+  list-style: none;
+  padding: 0;
+  margin: 1.6em 0 2.4em;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 0.8rem;
+}
+
+.paths li {
+  margin: 0;
+}
+
+.content .paths a:link,
+.content .paths a:visited {
+  display: block;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 1em 1.1em;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--fg);
+  text-decoration: none;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.content .paths a:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.content .paths a:active {
+  background: var(--surface);
+}
+
+.paths strong {
+  display: block;
+  color: var(--accent);
+  margin-block-end: 0.2em;
+}
+
+.paths span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.92em;
+  line-height: 1.5;
+}
+
+/* The first path is where most readers start: it takes the full row. */
+.paths li:first-child {
+  grid-column: 1 / -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-chapters,
+  .content .paths a:link,
+  .content .paths a:visited {
+    transition: none;
+  }
+}
+
+@media only screen and (max-width: 620px) {
+  body {
+    font-size: 1.6rem;
+  }
+
+  .content h1 {
+    font-size: 1.8em;
+  }
+
+  pre > code {
+    font-size: 0.82em;
+  }
+}

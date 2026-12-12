@@ -5,15 +5,21 @@
 #![allow(dead_code)]
 
 mod authorization;
+mod calling;
 mod client;
+mod connection;
 mod errors;
+mod examples;
 mod files;
 mod filters;
+mod formatting;
 mod messages;
 mod pyromod;
 mod quick_start;
+mod raw_api;
 mod readme;
 mod scale;
+mod scheduling;
 mod storage;
 mod sync;
 mod updates;

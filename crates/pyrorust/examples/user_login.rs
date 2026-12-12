@@ -6,46 +6,7 @@
 //! API_ID=12345 API_HASH=0123... cargo run --example user_login
 //! ```
 
-use pyrorust::methods::auth::{LoginFuture, LoginInput};
-use pyrorust::types::SentCode;
-use pyrorust::{Client, ClientConfig, ClientError};
-
-/// Answers the login's questions on the terminal.
-struct Console;
-
-fn ask(question: String) -> LoginFuture<'static, String> {
-    Box::pin(async move {
-        tokio::task::spawn_blocking(move || {
-            use std::io::Write;
-            print!("{question}");
-            std::io::stdout().flush().ok();
-            let mut line = String::new();
-            std::io::stdin().read_line(&mut line).ok();
-            line.trim().to_string()
-        })
-        .await
-        .map_err(|e| ClientError::Io(e.to_string()))
-    })
-}
-
-impl LoginInput for Console {
-    fn phone_number(&self) -> LoginFuture<'_, String> {
-        ask("Enter phone number: ".into())
-    }
-
-    fn code<'a>(&'a self, sent: &'a SentCode) -> LoginFuture<'a, String> {
-        ask(format!("Enter the code sent by {:?}: ", sent.kind))
-    }
-
-    fn password<'a>(&'a self, hint: &'a str) -> LoginFuture<'a, String> {
-        ask(format!("Enter the password (hint: {hint}): "))
-    }
-
-    fn rejected(&self, error: ClientError) -> Result<(), ClientError> {
-        eprintln!("{error}");
-        Ok(())
-    }
-}
+use pyrorust::{Client, ClientConfig, ClientError, ConsoleLogin};
 
 fn env(name: &str) -> String {
     std::env::var(name).unwrap_or_else(|_| {
@@ -61,7 +22,7 @@ async fn main() -> Result<(), ClientError> {
         std::process::exit(2)
     });
     let client = Client::new(ClientConfig::new("my_account", api_id, env("API_HASH")));
-    let me = client.start_with_login(&Console).await?;
+    let me = client.start_with_login(&ConsoleLogin).await?;
     println!(
         "logged in as {} (id {})",
         me.first_name.as_deref().unwrap_or(""),

@@ -58,7 +58,7 @@ async fn user() -> Result<(), ClientError> {
         12345,
         "0123456789abcdef0123456789abcdef",
     ));
-    let me = client.start_with_login(&Console).await?;
+    let me = client.start_with_login(&pyrorust::ConsoleLogin).await?;
     println!(
         "logged in as {}",
         me.first_name.as_deref().unwrap_or_default()

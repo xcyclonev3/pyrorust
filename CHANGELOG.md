@@ -4,6 +4,23 @@ Changes to pyrorust's main branch, newest first, by date. pyrorust is used from 
 published on crates.io): read this before `cargo update -p pyrorust`. A change that needs code
 changes is marked **Breaking**.
 
+## 2026-12-12
+
+### Added
+
+- `ConsoleLogin`: a `LoginInput` that asks the phone number, the code and the password on the
+  terminal, as pyrofork's `start` does: `client.start_with_login(&ConsoleLogin)`.
+- `Proxy`, `ProxyKind`, `TransportKind` and `InitParams` are re-exported at the crate root, so the
+  connection fields of `ClientConfig` can be set without depending on `pyrorust-mtproto` or
+  `pyrorust-session`.
+
+### Documentation
+
+- The guide has a new look (light and dark), an Examples section of eleven complete programs, a
+  FAQ, and new chapters: calling methods, text formatting, debugging, proxies, test servers,
+  scheduled tasks, the raw API, and MTProto compared with the Bot API. Every example is compiled
+  with the library.
+
 ## 2026-12-06
 
 ### Added

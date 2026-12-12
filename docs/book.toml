@@ -7,8 +7,20 @@ src = "src"
 
 [output.html]
 git-repository-url = "https://github.com/xcyclonev3/pyrorust"
+git-repository-icon = "fab-github"
 edit-url-template = "https://github.com/xcyclonev3/pyrorust/edit/main/docs/{path}"
 site-url = "/pyrorust/"
+default-theme = "light"
+preferred-dark-theme = "coal"
+additional-css = ["theme/pyrorust.css"]
+additional-js = ["theme/dedent.js"]
+no-section-label = true
 
 [output.html.playground]
 runnable = false
+
+[output.html.search]
+limit-results = 20
+use-boolean-and = true
+boost-title = 2
+boost-hierarchy = 2

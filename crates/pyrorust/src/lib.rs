@@ -47,7 +47,7 @@ pub use dispatcher::{
 };
 pub use error::ClientError;
 pub use methods::actions::{SendChatActionOptions, SendReactionOptions};
-pub use methods::auth::{LoginFuture, LoginInput, StaticLogin};
+pub use methods::auth::{ConsoleLogin, LoginFuture, LoginInput, StaticLogin};
 pub use methods::bots::{
     AnswerCallbackOptions, AnswerInlineQueryOptions, SendGameOptions, SendInlineBotResultOptions,
     SetBotInfoOptions, SetMySettingsOptions, VerifyOptions, REQUEST_CALLBACK_ANSWER_TIMEOUT,
@@ -113,3 +113,8 @@ pub use methods::web_page::SendWebPageOptions;
 pub use methods::welcome_messages::WelcomeMessageOptions;
 pub use methods::widgets::WidgetOptions;
 pub use types::{Downloadable, MediaFile};
+
+// The types of ClientConfig's connection fields, so that setting them needs no other crate.
+pub use pyrorust_mtproto::connection::{Proxy, ProxyKind};
+pub use pyrorust_mtproto::transport::TransportKind;
+pub use pyrorust_session::InitParams;

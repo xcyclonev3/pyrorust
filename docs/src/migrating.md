@@ -43,6 +43,7 @@ async fn main() -> Result<(), pyrorust::ClientError> {
 | pyrofork | pyrorust |
 |---|---|
 | `Client("name", api_id=…, bot_token=…)` | `ClientConfig::new("name", api_id, api_hash)`, then set fields |
+| `app.start()` asking on the terminal | `client.start_with_login(&ConsoleLogin)` |
 | `@app.on_message(filter, group=1)` | `client.add_handler(Handler::message(f, Some(filter)), 1)` |
 | keyword arguments | an options struct: `SendOptions { field, ..Default::default() }` |
 | `filters.text` | `filters::text()` |

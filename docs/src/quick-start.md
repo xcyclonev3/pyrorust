@@ -20,7 +20,6 @@ What happens:
 3. `start` connects, logs the bot in and starts handling updates. `pyrorust::idle` waits for
    Ctrl+C, and `stop` saves the session and disconnects.
 
-The repository has more examples in
-[`crates/pyrorust/examples`](https://github.com/xcyclonev3/pyrorust/tree/main/crates/pyrorust/examples):
-an echo bot with a `/start` command, a user login on the terminal, and a bot that downloads the
-files sent to it.
+Next, [Calling methods](calling-methods.md) shows how methods, options and results work, and the
+[Examples](examples/index.md) have more complete programs: keyboards, inline mode, chat
+histories and more.

@@ -14,19 +14,25 @@ Set the bot token in the configuration, then call `start`:
 ## User accounts
 
 A user account logs in with its phone number, the code Telegram sends, and the two-step
-verification password when the account has one. The client asks for each through a
-[`LoginInput`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/methods/auth/trait.LoginInput.html):
-an object with one async method per question. This one asks on the terminal:
-
-```rust
-{{#include ../../crates/pyrorust/tests/guide/authorization.rs:console}}
-```
-
-Then log in with `start_with_login`. It asks only what it needs: nothing at all once the session
-is logged in.
+verification password when the account has one. `start_with_login` asks for each, and only for
+what it needs: nothing at all once the session is logged in. `ConsoleLogin` asks on the terminal,
+as pyrofork does:
 
 ```rust
 {{#include ../../crates/pyrorust/tests/guide/authorization.rs:user}}
+```
+
+A wrong code or password is printed and asked again.
+
+### Asking elsewhere
+
+The questions go through a
+[`LoginInput`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/methods/auth/trait.LoginInput.html): an
+object with one async method per question. Implement it to ask somewhere else, such as a web form
+or a bot conversation. This one asks on the terminal, as `ConsoleLogin` does:
+
+```rust
+{{#include ../../crates/pyrorust/tests/guide/authorization.rs:console}}
 ```
 
 A wrong code or password is reported to `LoginInput::rejected` and asked again; return an error
@@ -58,8 +64,9 @@ text. It moves a login to another machine, or into an environment variable:
 
 A client started from a session string keeps its session in memory.
 
-> **Keep session strings and `.session` files secret.** They give full access to the account,
-> without the password.
+> [!WARNING]
+> Keep session strings and `.session` files secret. They give full access to the account, without
+> the password.
 
 Session strings are the same as Pyrogram's and pyrofork's: a string exported by either works
 here, and the other way around.

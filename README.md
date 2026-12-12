@@ -127,8 +127,9 @@ API_ID=12345 API_HASH=0123456789abcdef0123456789abcdef BOT_TOKEN=123456:ABC-DEF 
 ```
 
 The first start logs in and saves the session in `my_bot.session`; later starts reuse it. To log
-in as a user instead, leave out the bot token and call `client.start_with_login(&input)` with a
-`LoginInput` that asks for the phone number, the code and the password (see
+in as a user instead, leave out the bot token and call
+`client.start_with_login(&pyrorust::ConsoleLogin)`, which asks for the phone number, the code and
+the password on the terminal (see
 [`user_login.rs`](https://github.com/xcyclonev3/pyrorust/blob/main/crates/pyrorust/examples/user_login.rs)).
 
 Once started, a client sends, calls the raw API, and reports Telegram's errors by kind:

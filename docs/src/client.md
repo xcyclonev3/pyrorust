@@ -16,13 +16,13 @@ before `Client::new`:
 | `session_string` | none | Start from a [session string](authorization.md#session-strings) |
 | `in_memory` | `false` | Don't write a session file |
 | `workdir` | current directory | Where `<name>.session` is kept |
-| `parse_mode` | Markdown and HTML | How texts are [formatted](messages.md#formatting) |
+| `parse_mode` | Markdown and HTML | How texts are [formatted](text-formatting.md) |
 | `sleep_threshold` | 10 | Flood waits up to this many seconds are [waited out](errors.md#flood-waits) |
 | `no_updates` | `false` | Don't receive updates at all |
 | `skip_updates` | `true` | Don't handle the updates missed while offline |
 | `workers` | min(32, CPUs + 4) | Updates handled at the same time |
-| `proxy` | none | Connect through a SOCKS4, SOCKS5 or HTTP proxy |
-| `ipv6`, `test_mode` | `false` | Connect over IPv6; use Telegram's test servers |
+| `proxy` | none | Connect through a SOCKS4, SOCKS5 or HTTP [proxy](proxy.md) |
+| `ipv6`, `test_mode` | `false` | Connect over IPv6; use Telegram's [test servers](test-servers.md) |
 
 ## Starting and stopping
 
@@ -65,12 +65,10 @@ with a request the first time.
 ## The raw API
 
 Every function of the Telegram API is available through `invoke`, with the types of the
-[`pyrorust-tl`](https://xcyclonev3.github.io/pyrorust/api/pyrorust_tl/) crate (add it to your `Cargo.toml`, with the same
-version as `pyrorust`):
+[`pyrorust-tl`](https://xcyclonev3.github.io/pyrorust/api/pyrorust_tl/) crate:
 
 ```rust
 {{#include ../../crates/pyrorust/tests/guide/client.rs:raw}}
 ```
 
-The [API documentation](https://core.telegram.org/methods) describes each function. Flood waits
-are handled as for the other methods, and the users and chats of the answer are remembered.
+[The raw API](raw-api.md) explains how to find a function, give it peers, and read its answer.

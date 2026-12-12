@@ -63,14 +63,14 @@ There is one constructor per kind of update; some of them:
 | `Handler::bot_business_message` | Business messages |
 | `Handler::raw_update` | Every update, unparsed |
 
-The [`Handler` documentation](https://xcyclonev3.github.io/pyrorust/api/pyrorust/enum.Handler.html) lists
+The [`Handler` documentation](https://xcyclonev3.github.io/pyrorust/api/pyrorust/dispatcher/enum.Handler.html) lists
 them all. Closures work as handlers too:
 
 ```rust
 {{#include ../../crates/pyrorust/tests/guide/updates.rs:others}}
 ```
 
-A raw update handler gets the update as the [raw API](client.md#the-raw-api) has it, with the users
+A raw update handler gets the update as the [raw API](raw-api.md) has it, with the users
 and chats that came with it: everything the typed handlers don't cover is there.
 
 ## Errors and disconnects

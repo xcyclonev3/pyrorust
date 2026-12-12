@@ -36,9 +36,5 @@ A negative threshold waits out every flood wait.
 ## Logging
 
 The client logs with [`tracing`](https://docs.rs/tracing): connections, reconnections, failed
-handlers and flood waits. Install a subscriber to see them, for example with
-[`tracing-subscriber`](https://docs.rs/tracing-subscriber):
-
-```rust,ignore
-tracing_subscriber::fmt().with_env_filter("pyrorust=info").init();
-```
+handlers and flood waits. [Debugging](debugging.md) shows how to see them, and the
+[FAQ](faq/index.md) explains the errors people meet most.

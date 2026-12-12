@@ -17,6 +17,9 @@ version 3 or (at your option) any later version:
   Copyright (C) 2017-present Dan <https://github.com/delivrance>
   Source used for this port: https://github.com/xcyclonev3/tgcrypto-pyrofork
 
+The guide (docs/) serves the IBM Plex Sans font, Copyright 2019 IBM Corp., under
+the SIL Open Font License 1.1, in docs/src/assets/fonts with its license.
+
 The Telegram API schema files (*.tl) and the RPC error tables (*.tsv) are
 copied from pyrofork with their source comments kept.
 

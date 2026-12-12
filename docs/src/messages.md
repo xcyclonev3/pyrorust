@@ -11,25 +11,9 @@ options struct, it has a default: set the fields you need and fill the rest with
 {{#include ../../crates/pyrorust/tests/guide/messages.rs:text}}
 ```
 
-### Formatting
-
-By default texts are parsed as Markdown and HTML together, as Telegram's apps do it:
-
-| Markdown | HTML | Result |
-|---|---|---|
-| `**bold**` | `<b>bold</b>` | **bold** |
-| `__italic__` | `<i>italic</i>` | *italic* |
-| `--underline--` | `<u>underline</u>` | underline |
-| `~~strike~~` | `<s>strike</s>` | ~~strike~~ |
-| `\|\|spoiler\|\|` | `<spoiler>spoiler</spoiler>` | a spoiler |
-| ```code``` | `<code>code</code>` | `code` |
-| `[text](https://…)` | `<a href="https://…">text</a>` | a link |
-| `![👍](tg://emoji?id=…)` | `<emoji id="…">👍</emoji>` | a custom emoji |
-
-Code blocks use triple backticks (with an optional language), quotes `>` at the start of a line
-or `<blockquote>`. The `parse_mode` option, or `Client::set_parse_mode` for every message,
-picks `Markdown` only, `Html` only or `Disabled`; the `entities` option gives the formatting
-directly instead.
+Texts are parsed as Markdown and HTML together by default: `**bold**`, `<i>italic</i>`, links,
+mentions, code blocks and quotes. [Text formatting](text-formatting.md) lists the syntax and how
+to choose the parser.
 
 ## Replies, keyboards and edits
 
@@ -51,7 +35,7 @@ buttons, in place of the user's keyboard):
 
 `send_photo`, `send_video`, `send_audio`, `send_document`, `send_voice`, `send_animation`,
 `send_sticker`, `send_video_note` and `send_media_group` take an
-[`InputFile`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/enum.InputFile.html):
+[`InputFile`](https://xcyclonev3.github.io/pyrorust/api/pyrorust/methods/media/enum.InputFile.html):
 
 - `InputFile::Path`: a file on disk, uploaded (in parallel parts for big files, up to 2 GB, or
   4 GB for premium accounts);
