@@ -359,6 +359,9 @@ pub(crate) struct Inner {
     pub(crate) unreadable_business_connections: Mutex<HashMap<String, std::time::Instant>>,
     /// One read of a connection at a time, for all the requests waiting for it.
     pub(crate) business_connection_lookups: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
+    /// Rich messages Telegram refused to send again (`RICH_MESSAGE_UNSUPPORTED`), by (chat id,
+    /// message id): their copies are forwarded on the server until the time given.
+    pub(crate) unsendable_rich_messages: Mutex<HashMap<(i64, i32), std::time::Instant>>,
     /// The conversations waiting for updates (pyromod).
     pub(crate) pyromod: crate::methods::pyromod::Pyromod,
     /// The data center of TON Center requests, read once from the config.
@@ -435,6 +438,7 @@ impl Client {
                 flush_scheduled: std::sync::atomic::AtomicBool::new(false),
                 unreadable_business_connections: Mutex::new(HashMap::new()),
                 business_connection_lookups: Mutex::new(HashMap::new()),
+                unsendable_rich_messages: Mutex::new(HashMap::new()),
                 pyromod: crate::methods::pyromod::Pyromod::default(),
                 webfile_dc_id: tokio::sync::OnceCell::new(),
             }),

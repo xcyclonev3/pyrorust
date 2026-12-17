@@ -4,7 +4,7 @@ use crate::methods::media::SendMediaOptions;
 use crate::methods::media_misc::{ContactAttributes, LocationAttributes, VenueAttributes};
 use pyrorust_tl::{enums, functions, types};
 
-use crate::client::random_id;
+use crate::client::{lock, random_id};
 use crate::methods::messages::{GetMessagesOptions, MessageIds, RawMessages};
 use crate::methods::rich_messages::RichSource;
 use crate::methods::todo::SendTodoOptions;
@@ -19,6 +19,7 @@ use crate::types::{
 };
 use crate::{Client, ClientError, PeerRef, SendOptions};
 use crate::{SendGameOptions, SendPollOptions, SendRichMessageOptions};
+use std::time::Instant;
 
 /// The keyboard of a copy.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -490,6 +491,8 @@ impl Message {
     /// markup, as TDLib copies it. If Telegram refuses what its blocks became, the message is
     /// copied on the server instead, as a forward without the author, which keeps the content but
     /// not its buttons: unless the caller gave the reply markup, which the forward would lose.
+    /// A message refused with `RICH_MESSAGE_UNSUPPORTED` is forwarded at once for an hour, where
+    /// pyrofork asks again (and logs the refusal) for each copy.
     async fn copy_rich_message(
         &self,
         client: &Client,
@@ -516,6 +519,21 @@ impl Message {
             reply_markup,
             ..SendRichMessageOptions::default()
         };
+        // Refused before: each copy of the same message (a broadcast to many chats) would ask again
+        // and be refused again.
+        let key = self.chat.as_ref().map(|c| (c.id, self.id));
+        let refused = key.is_some_and(|key| {
+            lock(&client.inner.unsendable_rich_messages)
+                .get(&key)
+                .is_some_and(|until| Instant::now() < *until)
+        });
+        if refused && keeps_reply_markup {
+            tracing::debug!(
+                message_id = self.id,
+                "the rich message was refused before: it's copied on the server"
+            );
+            return self.forward_rich_message(client, chat, &options).await;
+        }
         for attempt in 0..2 {
             // The full message: only part of it came along, or the
             // references to its files are too old.
@@ -541,6 +559,15 @@ impl Message {
                 Err(e) if e.rpc().is_some_and(|r| r.code == 400) => {
                     if !keeps_reply_markup {
                         return Err(e);
+                    }
+                    if let Some(key) =
+                        key.filter(|_| e.rpc().is_some_and(|r| r.id == "RICH_MESSAGE_UNSUPPORTED"))
+                    {
+                        let mut refused = lock(&client.inner.unsendable_rich_messages);
+                        // Expired entries go: a long-running client copies many messages.
+                        let now = Instant::now();
+                        refused.retain(|_, until| now < *until);
+                        refused.insert(key, now + UNSENDABLE_RICH_MESSAGE);
                     }
                     tracing::warn!(
                         error = %e,
@@ -648,6 +675,9 @@ impl Message {
 }
 
 /// A message without its chat (not made by pyrorust's parser).
+/// How long a rich message Telegram refused to send again is forwarded without asking again.
+const UNSENDABLE_RICH_MESSAGE: std::time::Duration = std::time::Duration::from_secs(60 * 60);
+
 const NO_CHAT: ClientError = ClientError::InvalidArgument("the message has no chat");
 
 /// The account is a bot (unknown is a user).

@@ -147,14 +147,9 @@ fn options(case: &str) -> CopyOptions {
     }
 }
 
-#[tokio::test]
-async fn copies_match_pyrofork() {
-    let state = Arc::new(State {
-        queue: Mutex::default(),
-        message: Mutex::default(),
-        bot: AtomicBool::new(true),
-    });
-    let s = state.clone();
+/// The fake server: pyrofork's answers from the state's queue.
+async fn serve(state: Arc<State>) -> FakeServer {
+    let s = state;
     let serve = responder(move |r: &ReceivedRequest| {
         let id = r.constructor_id();
         if asks_for_me(r) {
@@ -186,9 +181,19 @@ async fn copies_match_pyrofork() {
             None => Reply::Error(400, format!("UNEXPECTED_{id:08x}")),
         }])
     });
-    let server = FakeServer::start(TransportKind::Abridged, serve)
+    FakeServer::start(TransportKind::Abridged, serve)
         .await
-        .unwrap();
+        .unwrap()
+}
+
+#[tokio::test]
+async fn copies_match_pyrofork() {
+    let state = Arc::new(State {
+        queue: Mutex::default(),
+        message: Mutex::default(),
+        bot: AtomicBool::new(true),
+    });
+    let server = serve(state.clone()).await;
     let vectors: Value =
         serde_json::from_str(include_str!("vectors/pyrofork_rich_copy.json")).unwrap();
     let cases = vectors["cases"].as_array().unwrap();
@@ -252,5 +257,80 @@ async fn copies_match_pyrofork() {
             "{name}: answers left"
         );
         drop(client);
+    }
+}
+
+/// A rich message Telegram refuses to send again (`RICH_MESSAGE_UNSUPPORTED`) is forwarded at once
+/// when it is copied again: a broadcast copies it to many chats.
+#[tokio::test]
+async fn refused_rich_message_is_forwarded_at_once() {
+    let state = Arc::new(State {
+        queue: Mutex::default(),
+        message: Mutex::default(),
+        bot: AtomicBool::new(false),
+    });
+    let server = serve(state.clone()).await;
+    let vectors: Value =
+        serde_json::from_str(include_str!("vectors/pyrofork_rich_copy.json")).unwrap();
+    let case = vectors["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["case"] == "refused")
+        .unwrap();
+    let forwarded = case["answers"][1].as_str().unwrap().to_string();
+    *state.message.lock().unwrap() = hex::decode(case["message"].as_str().unwrap()).unwrap();
+    let dir = WorkDir::new("rich-copy-refused");
+    let client = client_for(&server, &dir, false).await;
+    let message = client
+        .get_messages(CHAT, MessageIds::Ids(vec![1]), Default::default())
+        .await
+        .unwrap()
+        .remove(0);
+    let sent = |before: usize| -> Vec<u32> {
+        server.requests()[before..]
+            .iter()
+            .filter(|r| REQUESTS.contains(&r.constructor_id()) && !asks_for_me(r))
+            .map(ReceivedRequest::constructor_id)
+            .collect()
+    };
+    let send = functions::messages::SendMessage::CONSTRUCTOR_ID;
+    let forward = functions::messages::ForwardMessages::CONSTRUCTOR_ID;
+
+    *state.queue.lock().unwrap() = VecDeque::from([
+        "error:400:RICH_MESSAGE_UNSUPPORTED".to_string(),
+        forwarded.clone(),
+    ]);
+    let before = server.requests().len();
+    let copy = message
+        .copy(&client, CHAT, CopyOptions::default())
+        .await
+        .unwrap();
+    assert_eq!(copy.id, 23);
+    assert_eq!(sent(before), [send, forward]);
+
+    for _ in 0..2 {
+        *state.queue.lock().unwrap() = VecDeque::from([forwarded.clone()]);
+        let before = server.requests().len();
+        let copy = message
+            .copy(&client, CHAT, CopyOptions::default())
+            .await
+            .unwrap();
+        assert_eq!(copy.id, 23);
+        assert_eq!(sent(before), [forward], "asked again");
+    }
+
+    // Another refusal is not remembered: the next copy asks again.
+    let dir = WorkDir::new("rich-copy-refused-other");
+    let client = client_for(&server, &dir, false).await;
+    for _ in 0..2 {
+        *state.queue.lock().unwrap() =
+            VecDeque::from(["error:400:MEDIA_INVALID".to_string(), forwarded.clone()]);
+        let before = server.requests().len();
+        message
+            .copy(&client, CHAT, CopyOptions::default())
+            .await
+            .unwrap();
+        assert_eq!(sent(before), [send, forward]);
     }
 }
