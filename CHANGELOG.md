@@ -12,8 +12,10 @@ changes is marked **Breaking**.
   every request before it leaves, in every session of the client (the account's own, media, other
   data centers and business connections), and may refuse it with `Err(reason)`. A refused request
   fails with `ClientError::Invocation(InvocationError::Blocked { .. })` and never reaches Telegram.
-  Session start and pings are not gated. `RequestInfo::internal` marks the requests pyrorust makes
-  itself (authorization transfers, the business connection and `no_updates` / takeout wrappers).
+  Session start and pings are not gated. `RequestInfo::internal` says where pyrorust took part:
+  `DcAuthorization` is a request pyrorust sends itself (authorization transfers); `ClientWrapper`
+  (`no_updates`, takeout) and `BusinessConnection` vouch only for the wrapper in `wrappers`, and
+  `id` is still the application's request. Do not allow a request just because `internal` is set.
   Without a gate nothing changes.
 
 ## 2026-12-12

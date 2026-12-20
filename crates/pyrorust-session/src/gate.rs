@@ -7,14 +7,19 @@ use std::fmt;
 use std::future::Future;
 use std::sync::{Arc, PoisonError, RwLock};
 
-/// A request made by the library itself rather than by the application.
+/// What the library added to a request, or made itself. Do not allow a request just because
+/// `internal` is set: only [`Internal::DcAuthorization`] is a request the library sends on its
+/// own, and for the other two `id` is still the application's request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Internal {
-    /// Exporting or importing an authorization for another data center.
+    /// A request pyrorust sends itself: exporting or importing an authorization for another
+    /// data center.
     DcAuthorization,
-    /// A request sent on behalf of a business connection.
+    /// The `invokeWithBusinessConnection` wrapper in `wrappers` is the library's; `id` is the
+    /// application's own request and must be judged on its own.
     BusinessConnection,
-    /// A wrapper the client adds around the application's request.
+    /// The `invokeWithoutUpdates` or `invokeWithTakeout` wrapper in `wrappers` is the library's;
+    /// `id` is the application's own request and must be judged on its own.
     ClientWrapper,
 }
 
@@ -45,7 +50,8 @@ pub struct RequestInfo<'a> {
     pub name: &'static str,
     /// The ids of the wrappers around it, outer first.
     pub wrappers: &'a [u32],
-    /// Set when the library sends the request itself.
+    /// Set when the library is involved in the request. It vouches only for what it names: see
+    /// [`Internal`]. Do not allow a request just because this is set.
     pub internal: Option<Internal>,
     /// The data center the session talks to.
     pub dc_id: i32,

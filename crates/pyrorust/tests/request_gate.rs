@@ -148,6 +148,15 @@ async fn business_reply_is_wrapped_and_internal() {
         ..SendOptions::default()
     };
     client.send_message("me", "hi", options).await.unwrap();
+    // The connection read before the send is an ordinary request of the client.
+    assert_eq!(
+        seen(&log, READ),
+        vec![Seen {
+            id: READ,
+            wrappers: vec![],
+            internal: None
+        }]
+    );
     assert_eq!(
         seen(&log, SEND_MESSAGE),
         vec![Seen {
@@ -361,6 +370,11 @@ async fn startup_and_ping_are_not_gated() {
     // The session did start (initConnection reached the server) ...
     assert!(count(&server, INVOKE_WITH_LAYER) > 0);
     // ... and the gate was told of none of its startup or ping requests.
+    assert!(
+        log.iter()
+            .any(|s| s.id == functions::updates::GetState::CONSTRUCTOR_ID),
+        "the gate never reached the session: {log:?}"
+    );
     assert!(
         log.iter().all(|s| !hidden.contains(&s.id)),
         "gate saw: {log:?}"

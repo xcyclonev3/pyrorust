@@ -1835,10 +1835,12 @@ impl Client {
     /// its pings. It can be replaced while the client runs, and the sessions already open
     /// follow.
     ///
-    /// [`RequestInfo::internal`] is set on the protocol requests pyrorust makes itself: the
-    /// transfer of an authorization to another data center, the business connection wrapper
-    /// and the `no_updates` / takeout wrappers. A gate can tell them from the application's
-    /// own requests.
+    /// [`RequestInfo::internal`] says where the library took part. `DcAuthorization` marks a
+    /// request pyrorust sends itself (the authorization export and import for another data
+    /// center). `ClientWrapper` (`no_updates`, takeout) and `BusinessConnection` vouch only for
+    /// the wrapper listed in [`RequestInfo::wrappers`]: `id` is still the application's own
+    /// request and must be judged on its own. Do not allow a request just because `internal`
+    /// is set.
     ///
     /// pyrorust does not interpret the answer: `Err(reason)` blocks the request and `Ok(())`
     /// lets it through. A blocked request fails with
