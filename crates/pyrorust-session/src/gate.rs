@@ -29,6 +29,8 @@ tokio::task_local! {
 
 /// Runs `fut` marked as library-internal. If a scope is already active, its
 /// kind stays: the outermost scope wins.
+///
+/// For the library's own protocol paths; marking application requests defeats a policy.
 pub async fn internal<F: Future>(kind: Internal, fut: F) -> F::Output {
     match current_internal() {
         Some(_) => fut.await,

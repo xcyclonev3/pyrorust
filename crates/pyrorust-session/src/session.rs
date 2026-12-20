@@ -106,7 +106,7 @@ pub struct SessionConfig {
     pub start_attempts: Option<u32>,
     /// Retries and flood waits of [`Session::invoke`].
     pub retry: RetryPolicy,
-    /// Sees every request of [`Session::invoke`] before it is sent and may
+    /// Sees every request of [`Session::invoke`] and [`Session::send`] before it is sent and may
     /// refuse it. Empty by default: nothing is checked.
     pub request_gate: GateSlot,
 }
@@ -675,12 +675,12 @@ impl Session {
         policy: &RetryPolicy,
         timeout: Duration,
     ) -> Result<R::Return, InvocationError> {
-        let mut started = self.inner.started.subscribe();
-        let _ =
-            tokio::time::timeout(self.inner.config.request_timeout, started.wait_for(|s| *s)).await;
         let body = request.to_bytes();
         let name = retry::query_name(&body);
         self.check_gate(&body)?;
+        let mut started = self.inner.started.subscribe();
+        let _ =
+            tokio::time::timeout(self.inner.config.request_timeout, started.wait_for(|s| *s)).await;
         let bytes = retry::run(name, policy, || {
             let body = body.clone();
             async move {

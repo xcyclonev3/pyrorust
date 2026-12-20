@@ -117,4 +117,4 @@ pub use types::{Downloadable, MediaFile};
 // The types of ClientConfig's connection fields, so that setting them needs no other crate.
 pub use pyrorust_mtproto::connection::{Proxy, ProxyKind};
 pub use pyrorust_mtproto::transport::TransportKind;
-pub use pyrorust_session::{InitParams, Internal, RequestGate, RequestInfo};
+pub use pyrorust_session::{InitParams, Internal, InvocationError, RequestGate, RequestInfo};

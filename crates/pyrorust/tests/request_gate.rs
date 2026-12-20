@@ -345,11 +345,15 @@ async fn gate_set_later_reaches_cached_sessions() {
     );
     // The cached session on data center 4 refused it: nothing more was sent.
     assert_eq!(count(&server, EDIT_INLINE), 1);
+    // The session was cached: no second authorization transfer was tried (it would have been
+    // blocked, and the result the same).
+    assert_eq!(count(&server, EXPORT), 1);
+    assert_eq!(count(&server, IMPORT), 1);
     client.stop().await;
 }
 
 #[tokio::test]
-async fn startup_and_ping_are_not_gated() {
+async fn startup_is_not_gated() {
     let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))
         .await
         .unwrap();
@@ -369,7 +373,9 @@ async fn startup_and_ping_are_not_gated() {
     let log = log.lock().unwrap();
     // The session did start (initConnection reached the server) ...
     assert!(count(&server, INVOKE_WITH_LAYER) > 0);
-    // ... and the gate was told of none of its startup or ping requests.
+    // ... and the gate was told of none of its startup requests. (The client stops long before
+    // the first ping, so this does not observe pings; they are unreachable by the gate because
+    // `ping_loop` calls the private `enqueue`.)
     assert!(
         log.iter()
             .any(|s| s.id == functions::updates::GetState::CONSTRUCTOR_ID),
