@@ -4,6 +4,18 @@ Changes to pyrorust's main branch, newest first, by date. pyrorust is used from 
 published on crates.io): read this before `cargo update -p pyrorust`. A change that needs code
 changes is marked **Breaking**.
 
+## Unreleased
+
+### Added
+
+- `Client::set_request_gate` (`RequestGate`, `RequestInfo`, `Internal`): a hook that is told about
+  every request before it leaves, in every session of the client (the account's own, media, other
+  data centers and business connections), and may refuse it with `Err(reason)`. A refused request
+  fails with `ClientError::Invocation(InvocationError::Blocked { .. })` and never reaches Telegram.
+  Session start and pings are not gated. `RequestInfo::internal` marks the requests pyrorust makes
+  itself (authorization transfers, the business connection and `no_updates` / takeout wrappers).
+  Without a gate nothing changes.
+
 ## 2026-12-12
 
 ### Added

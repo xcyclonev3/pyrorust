@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use pyrorust_session::{InvocationError, Session};
+use pyrorust_session::{internal, Internal, InvocationError, Session};
 use pyrorust_tl::{enums, functions, types, RemoteCall};
 
 use crate::client::lock;
@@ -362,7 +362,11 @@ impl Client {
             connection_id: id.to_string(),
             query: request,
         };
-        self.invoke_on(&session, &wrapped, sleep_threshold).await
+        internal(
+            Internal::BusinessConnection,
+            self.invoke_on(&session, &wrapped, sleep_threshold),
+        )
+        .await
     }
 
     /// A file to upload (or a URL) is made a photo or a document first with messages.uploadMedia,

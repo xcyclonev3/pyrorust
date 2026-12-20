@@ -12,8 +12,8 @@ use pyrorust_mtproto::connection::{ConnectionConfig, Proxy};
 use pyrorust_mtproto::encryption::{random_bytes, AuthKey};
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::{
-    create_auth_key, create_auth_key_with_keys, InitParams, InvocationError, RetryPolicy, Session,
-    SessionConfig,
+    create_auth_key, create_auth_key_with_keys, internal, GateSlot, InitParams, Internal,
+    InvocationError, RequestGate, RetryPolicy, Session, SessionConfig,
 };
 use pyrorust_storage::{PeerKind, PeerRecord, SqliteStorage, Storage, UpdateState};
 use pyrorust_tl::{enums, functions, types, Deserializable, Peers, RemoteCall};
@@ -333,6 +333,8 @@ pub(crate) struct Inner {
     last_update: Mutex<std::time::Instant>,
     /// Sees the updates first ([`Client::set_update_gate`]).
     update_gate: Mutex<Option<UpdateGate>>,
+    /// The request gate every session of this client reads ([`Client::set_request_gate`]).
+    request_gate: GateSlot,
     /// Whether a channel message that came with "min" peers gets the full ones
     /// ([`Client::set_full_min_peers`]).
     full_min_peers: std::sync::atomic::AtomicBool,
@@ -424,6 +426,7 @@ impl Client {
                 disconnect_task: Mutex::new(None),
                 last_update: Mutex::new(std::time::Instant::now()),
                 update_gate: Mutex::new(None),
+                request_gate: GateSlot::default(),
                 full_min_peers: std::sync::atomic::AtomicBool::new(true),
                 message_cache: Mutex::new(crate::cache::Cache::new(cache_size)),
                 reads_flood_until: Mutex::new(None),
@@ -527,6 +530,7 @@ impl Client {
                 sleep_threshold: c.sleep_threshold,
                 ..RetryPolicy::default()
             },
+            request_gate: self.inner.request_gate.clone(),
             ..SessionConfig::default()
         }
     }
@@ -1167,38 +1171,35 @@ impl Client {
         let takeout = self.takeout_id();
         let result = match (self.inner.config.no_updates, takeout) {
             (true, None) => {
-                session
-                    .invoke_with(
-                        &functions::InvokeWithoutUpdates { query: request },
-                        policy,
-                        timeout,
-                    )
-                    .await?
+                let wrapped = functions::InvokeWithoutUpdates { query: request };
+                internal(
+                    Internal::ClientWrapper,
+                    session.invoke_with(&wrapped, policy, timeout),
+                )
+                .await?
             }
             (true, Some(takeout_id)) => {
                 let query = functions::InvokeWithoutUpdates { query: request };
-                session
-                    .invoke_with(
-                        &functions::InvokeWithTakeout {
-                            takeout_id,
-                            query: &query,
-                        },
-                        policy,
-                        timeout,
-                    )
-                    .await?
+                let wrapped = functions::InvokeWithTakeout {
+                    takeout_id,
+                    query: &query,
+                };
+                internal(
+                    Internal::ClientWrapper,
+                    session.invoke_with(&wrapped, policy, timeout),
+                )
+                .await?
             }
             (false, Some(takeout_id)) => {
-                session
-                    .invoke_with(
-                        &functions::InvokeWithTakeout {
-                            takeout_id,
-                            query: request,
-                        },
-                        policy,
-                        timeout,
-                    )
-                    .await?
+                let wrapped = functions::InvokeWithTakeout {
+                    takeout_id,
+                    query: request,
+                };
+                internal(
+                    Internal::ClientWrapper,
+                    session.invoke_with(&wrapped, policy, timeout),
+                )
+                .await?
             }
             (false, None) => session.invoke_with(request, policy, timeout).await?,
         };
@@ -1822,6 +1823,32 @@ impl Client {
     /// it drops as received. None removes it.
     pub fn set_update_gate(&self, gate: Option<UpdateGate>) {
         *lock(&self.inner.update_gate) = gate;
+    }
+
+    /// Puts a gate in front of every request this client sends, or removes it with `None`.
+    ///
+    /// The gate is told about each request before it leaves, in every session of the client:
+    /// the account's own, the media sessions, the sessions of other data centers and the
+    /// business ones. It sees the request inside its `invokeWithoutUpdates`,
+    /// `invokeWithTakeout` and `invokeWithBusinessConnection` wrappers (listed in
+    /// [`RequestInfo::wrappers`]). It does not see a session's start (`initConnection`) nor
+    /// its pings. It can be replaced while the client runs, and the sessions already open
+    /// follow.
+    ///
+    /// [`RequestInfo::internal`] is set on the protocol requests pyrorust makes itself: the
+    /// transfer of an authorization to another data center, the business connection wrapper
+    /// and the `no_updates` / takeout wrappers. A gate can tell them from the application's
+    /// own requests.
+    ///
+    /// pyrorust does not interpret the answer: `Err(reason)` blocks the request and `Ok(())`
+    /// lets it through. A blocked request fails with
+    /// `ClientError::Invocation(InvocationError::Blocked { .. })` and never reaches Telegram.
+    /// It is not retried.
+    ///
+    /// [`RequestInfo::wrappers`]: crate::RequestInfo::wrappers
+    /// [`RequestInfo::internal`]: crate::RequestInfo::internal
+    pub fn set_request_gate(&self, gate: Option<RequestGate>) {
+        self.inner.request_gate.set(gate);
     }
 
     /// Whether a new channel message that came with "min" peers gets the full ones first

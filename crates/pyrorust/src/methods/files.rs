@@ -13,7 +13,7 @@ use std::sync::Arc;
 use md5::{Digest, Md5};
 use pyrorust_errors::RpcErrorKind;
 use pyrorust_mtproto::encryption::AuthKey;
-use pyrorust_session::{InvocationError, RetryPolicy, Session};
+use pyrorust_session::{internal, Internal, InvocationError, RetryPolicy, Session};
 use pyrorust_tl::{enums, functions, types, RemoteCall};
 use tokio::io::{AsyncReadExt, AsyncSeekExt};
 use tokio::task::JoinHandle;
@@ -347,15 +347,19 @@ impl Client {
     async fn import_authorization(&self, session: &Session, dc_id: i32) -> Result<(), ClientError> {
         let mut last = None;
         for _ in 0..3 {
-            let enums::auth::ExportedAuthorization::ExportedAuthorization(exported) = self
-                .invoke(&functions::auth::ExportAuthorization { dc_id })
-                .await?;
-            let imported = session
-                .invoke(&functions::auth::ImportAuthorization {
-                    id: exported.id,
-                    bytes: exported.bytes,
-                })
-                .await;
+            let transfer = async {
+                let enums::auth::ExportedAuthorization::ExportedAuthorization(exported) = self
+                    .invoke(&functions::auth::ExportAuthorization { dc_id })
+                    .await?;
+                let imported = session
+                    .invoke(&functions::auth::ImportAuthorization {
+                        id: exported.id,
+                        bytes: exported.bytes,
+                    })
+                    .await;
+                Ok::<_, ClientError>(imported)
+            };
+            let imported = internal(Internal::DcAuthorization, transfer).await?;
             match imported {
                 Ok(_) => return Ok(()),
                 Err(InvocationError::Rpc(e)) if e.is(RpcErrorKind::AuthBytesInvalid) => {
