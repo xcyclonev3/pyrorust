@@ -8,7 +8,8 @@ mod common;
 use std::time::Duration;
 
 use pyrorust::{
-    Client, ClientConfig, ClientError, GetChatHistoryOptions, GetChatMembersOptions, UploadSource,
+    Client, ClientConfig, ClientError, CopyOptions, GetChatHistoryOptions, GetChatMembersOptions,
+    GetMessagesOptions, MessageIds, UploadSource,
 };
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
@@ -163,5 +164,65 @@ async fn get_chat_members_page_flood_wait_uses_config() {
     .expect("the flood wait of 30 s was waited out");
     let error = outcome.expect_err("a flood wait over the threshold fails");
     assert!(is_flood_wait(&error), "{error:?}");
+    client.stop().await;
+}
+
+#[tokio::test]
+async fn get_messages_default_follows_method_sleep_threshold() {
+    let (client, _server, _dir) = client(
+        Some(5),
+        functions::messages::GetMessages::CONSTRUCTOR_ID,
+        "FLOOD_WAIT_30",
+    )
+    .await;
+    let outcome = tokio::time::timeout(
+        WAIT_LIMIT,
+        client.get_messages(8, MessageIds::Ids(vec![1]), GetMessagesOptions::default()),
+    )
+    .await
+    .expect("the flood wait of 30 s was waited out");
+    let error = outcome.expect_err("a flood wait over the threshold fails");
+    assert!(is_flood_wait(&error), "{error:?}");
+    client.stop().await;
+}
+
+#[tokio::test]
+async fn copy_message_follows_method_sleep_threshold() {
+    let (client, _server, _dir) = client(
+        Some(5),
+        functions::messages::GetMessages::CONSTRUCTOR_ID,
+        "FLOOD_WAIT_30",
+    )
+    .await;
+    let outcome = tokio::time::timeout(
+        WAIT_LIMIT,
+        client.copy_message(8, 8, 1, CopyOptions::default()),
+    )
+    .await
+    .expect("the flood wait of 30 s was waited out");
+    let error = outcome.expect_err("a flood wait over the threshold fails");
+    assert!(is_flood_wait(&error), "{error:?}");
+    client.stop().await;
+}
+
+#[tokio::test]
+async fn get_messages_explicit_threshold_wins_over_config() {
+    let (client, server, _dir) = client(
+        Some(0),
+        functions::messages::GetMessages::CONSTRUCTOR_ID,
+        "FLOOD_WAIT_1",
+    )
+    .await;
+    let options = GetMessagesOptions {
+        sleep_threshold: 5,
+        ..GetMessagesOptions::default()
+    };
+    let _ = client
+        .get_messages(8, MessageIds::Ids(vec![1]), options)
+        .await;
+    assert_eq!(
+        common::sent::<functions::messages::GetMessages>(&server).len(),
+        2
+    );
     client.stop().await;
 }

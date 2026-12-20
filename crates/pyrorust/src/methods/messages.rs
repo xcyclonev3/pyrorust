@@ -31,8 +31,9 @@ pub enum MessageIds {
 pub struct GetMessagesOptions {
     /// How deep replied messages are read (default 1; 0 reads none, negative reads them all).
     pub replies: i32,
-    /// Flood waits up to this many seconds are waited out (default
-    /// -1: all of them).
+    /// Flood waits up to this many seconds are waited out. The default, -1, follows
+    /// [`ClientConfig::method_sleep_threshold`](crate::ClientConfig::method_sleep_threshold)
+    /// when it is set, and waits out all of them otherwise. Any other value is used as given.
     pub sleep_threshold: i64,
 }
 
@@ -175,8 +176,12 @@ impl Client {
         } else {
             options.replies
         };
-        self.read_and_parse(peer, ids, replies, options.sleep_threshold)
-            .await
+        let sleep = if options.sleep_threshold == -1 {
+            self.method_sleep_threshold(-1)
+        } else {
+            options.sleep_threshold
+        };
+        self.read_and_parse(peer, ids, replies, sleep).await
     }
 
     fn read_and_parse(
