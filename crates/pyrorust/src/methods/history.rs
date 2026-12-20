@@ -80,6 +80,7 @@ impl Client {
             options.limit
         };
         let limit = i32::try_from(total.min(100)).unwrap_or(100);
+        let sleep_threshold = self.method_sleep_threshold(HISTORY_SLEEP_THRESHOLD);
         let mut offset_id = options.offset_id;
         let mut out = Vec::new();
         loop {
@@ -96,14 +97,14 @@ impl Client {
                         min_id: options.min_id,
                         hash: 0,
                     },
-                    HISTORY_SLEEP_THRESHOLD,
+                    sleep_threshold,
                 )
                 .await?;
             let mut raw = RawMessages::from(answer);
             if options.reverse {
                 raw.messages.reverse();
             }
-            let messages = self.parse_messages(raw, 0, HISTORY_SLEEP_THRESHOLD).await?;
+            let messages = self.parse_messages(raw, 0, sleep_threshold).await?;
             let Some(last) = messages.last() else {
                 return Ok(out);
             };
@@ -186,6 +187,7 @@ impl Client {
             options.limit
         };
         let limit = i32::try_from(total.min(100)).unwrap_or(100);
+        let sleep_threshold = self.method_sleep_threshold(HISTORY_SLEEP_THRESHOLD);
         let mut offset = options.offset;
         let mut out = Vec::new();
         loop {
@@ -193,10 +195,10 @@ impl Client {
                 .search_request(chat.clone(), &options, offset, limit)
                 .await?;
             let answer = self
-                .invoke_with_sleep_threshold(&request, HISTORY_SLEEP_THRESHOLD)
+                .invoke_with_sleep_threshold(&request, sleep_threshold)
                 .await?;
             let messages = self
-                .parse_messages(RawMessages::from(answer), 0, HISTORY_SLEEP_THRESHOLD)
+                .parse_messages(RawMessages::from(answer), 0, sleep_threshold)
                 .await?;
             if messages.is_empty() {
                 return Ok(out);

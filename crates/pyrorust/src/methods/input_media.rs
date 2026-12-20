@@ -280,8 +280,9 @@ impl Client {
         request: &functions::messages::SendMultiMedia,
         business_connection_id: Option<&str>,
     ) -> Result<Vec<Message>, ClientError> {
+        let threshold = self.method_sleep_threshold(GROUP_SLEEP_THRESHOLD);
         let answer = self
-            .invoke_through(business_connection_id, request, Some(GROUP_SLEEP_THRESHOLD))
+            .invoke_through(business_connection_id, request, Some(threshold))
             .await?;
         self.parse_new_messages(answer).await
     }

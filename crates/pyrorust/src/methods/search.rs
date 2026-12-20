@@ -104,15 +104,16 @@ impl Client {
         R: pyrorust_tl::RemoteCall<Return = enums::messages::Messages>,
         F: Fn(i32, enums::InputPeer, i32) -> R,
     {
+        let sleep_threshold = self.method_sleep_threshold(SEARCH_SLEEP_THRESHOLD);
         let mut out = Vec::new();
         let mut key = None;
         loop {
             let (rate, peer, id) = offsets;
             let answer = self
-                .invoke_with_sleep_threshold(&request(rate, peer, id), SEARCH_SLEEP_THRESHOLD)
+                .invoke_with_sleep_threshold(&request(rate, peer, id), sleep_threshold)
                 .await?;
             let page = RawMessages::from(answer.clone());
-            for message in self.parse_messages(page, 0, SEARCH_SLEEP_THRESHOLD).await? {
+            for message in self.parse_messages(page, 0, sleep_threshold).await? {
                 out.push(message);
                 if out.len() >= total {
                     return Ok(out);

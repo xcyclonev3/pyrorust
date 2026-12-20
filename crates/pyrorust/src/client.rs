@@ -60,6 +60,9 @@ pub struct ClientConfig {
     pub parse_mode: ParseMode,
     /// Flood waits up to this many seconds are waited out (negative: always).
     pub sleep_threshold: i64,
+    /// When set, replaces the fixed flood wait thresholds of paged reads (history, search), media
+    /// groups and file transfers; `None` keeps them (60, 60, 60 and 30 seconds).
+    pub method_sleep_threshold: Option<i64>,
     /// Do not receive updates.
     pub no_updates: bool,
     /// Use a takeout session: a user account starts one at [`Client::start`] and every request goes
@@ -108,6 +111,7 @@ impl std::fmt::Debug for ClientConfig {
             .field("transport", &self.transport)
             .field("parse_mode", &self.parse_mode)
             .field("sleep_threshold", &self.sleep_threshold)
+            .field("method_sleep_threshold", &self.method_sleep_threshold)
             .field("no_updates", &self.no_updates)
             .field("takeout", &self.takeout)
             .field("workers", &self.workers)
@@ -146,6 +150,7 @@ impl ClientConfig {
             transport: TransportKind::Abridged,
             parse_mode: ParseMode::Default,
             sleep_threshold: 10,
+            method_sleep_threshold: None,
             no_updates: false,
             takeout: false,
             workers: std::thread::available_parallelism()
@@ -451,6 +456,12 @@ impl Client {
     /// The settings.
     pub fn config(&self) -> &ClientConfig {
         &self.inner.config
+    }
+
+    /// The flood wait threshold of a method with a fixed one: the configured
+    /// [`ClientConfig::method_sleep_threshold`], or `default`.
+    pub(crate) fn method_sleep_threshold(&self, default: i64) -> i64 {
+        self.inner.config.method_sleep_threshold.unwrap_or(default)
     }
 
     /// Sets the parse mode the methods use when given none: [`ParseMode::Default`] (Markdown and

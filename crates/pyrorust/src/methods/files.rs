@@ -279,9 +279,10 @@ pub fn input_location(file_id: &FileId) -> Result<enums::InputFileLocation, Clie
 async fn invoke_part<R: RemoteCall>(
     session: &Session,
     request: &R,
+    sleep_threshold: i64,
 ) -> Result<R::Return, ClientError> {
     let policy = RetryPolicy {
-        sleep_threshold: TRANSFER_SLEEP_THRESHOLD,
+        sleep_threshold,
         ..session.config().retry.clone()
     };
     Ok(session
@@ -392,6 +393,7 @@ impl Client {
         let offset_bytes = u64::from(options.offset) * DOWNLOAD_CHUNK as u64;
         Ok(FileDownload {
             session,
+            sleep_threshold: self.method_sleep_threshold(TRANSFER_SLEEP_THRESHOLD),
             location,
             file_size: options.file_size,
             total,
@@ -573,6 +575,7 @@ impl Client {
         let home = self.with_storage(|s| s.dc_id())??;
         let session = self.media_session(home).await?;
 
+        let sleep_threshold = self.method_sleep_threshold(TRANSFER_SLEEP_THRESHOLD);
         let mut in_flight: VecDeque<JoinHandle<Result<bool, ClientError>>> = VecDeque::new();
         let result = async {
             for part in 0..total_parts {
@@ -594,14 +597,14 @@ impl Client {
                             file_total_parts: total_parts,
                             bytes: chunk,
                         };
-                        invoke_part(&session, &request).await
+                        invoke_part(&session, &request, sleep_threshold).await
                     } else {
                         let request = functions::upload::SaveFilePart {
                             file_id,
                             file_part: part,
                             bytes: chunk,
                         };
-                        invoke_part(&session, &request).await
+                        invoke_part(&session, &request, sleep_threshold).await
                     }
                 }));
                 let done = ((u64::try_from(part).unwrap_or(0) + 1) * UPLOAD_PART as u64).min(size);
@@ -754,6 +757,8 @@ impl PartReader for FileReader {
 /// the parts requested ahead.
 pub struct FileDownload {
     session: Session,
+    /// The flood wait threshold of each part.
+    sleep_threshold: i64,
     location: enums::InputFileLocation,
     file_size: u64,
     total: u64,
@@ -806,6 +811,7 @@ impl Drop for FileDownload {
 impl FileDownload {
     fn request(&mut self, offset: u64) {
         let session = self.session.clone();
+        let sleep_threshold = self.sleep_threshold;
         let request = functions::upload::GetFile {
             precise: false,
             cdn_supported: false,
@@ -814,7 +820,7 @@ impl FileDownload {
             limit: DOWNLOAD_CHUNK as i32,
         };
         self.pending.push_back(tokio::spawn(async move {
-            invoke_part(&session, &request).await
+            invoke_part(&session, &request, sleep_threshold).await
         }));
         self.requested += 1;
     }

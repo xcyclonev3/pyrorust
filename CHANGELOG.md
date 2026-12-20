@@ -17,6 +17,10 @@ changes is marked **Breaking**.
   (`no_updates`, takeout) and `BusinessConnection` vouch only for the wrapper in `wrappers`, and
   `id` is still the application's request. Do not allow a request just because `internal` is set.
   Without a gate nothing changes.
+- `ClientConfig::method_sleep_threshold`: when set, replaces the fixed flood wait thresholds of
+  paged reads (`get_chat_history`, `search_messages` and the like), media groups and file transfers
+  (60, 60, 60 and 30 seconds), so a client with a small `sleep_threshold` gets those flood waits as
+  errors instead of waiting. `None` (the default) keeps them.
 
 ## 2026-12-12
 
