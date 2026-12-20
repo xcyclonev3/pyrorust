@@ -412,7 +412,7 @@ impl Session {
 
         let config = if self.inner.config.cdn {
             let ping = functions::Ping { ping_id: 0 };
-            self.send(
+            self.send_unchecked(
                 ping.to_bytes(),
                 true,
                 self.inner.config.start_timeout,
@@ -438,7 +438,7 @@ impl Session {
                 },
             };
             let bytes = self
-                .send(
+                .send_unchecked(
                     request.to_bytes(),
                     true,
                     self.inner.config.start_timeout,
@@ -557,7 +557,38 @@ impl Session {
     /// Sends a serialised request; with `wait`, waits for its answer and
     /// handles bad_server_salt / bad_msg_notification by sending it again.
     /// Returns the raw result (rpc_error is turned into [`InvocationError::Rpc`]).
+    ///
+    /// The request gate is checked first, as for [`Session::invoke`].
     pub async fn send(
+        &self,
+        body: Vec<u8>,
+        wait: bool,
+        timeout: Duration,
+        name: &str,
+    ) -> Result<Option<Vec<u8>>, InvocationError> {
+        self.check_gate(&body)?;
+        self.send_unchecked(body, wait, timeout, name).await
+    }
+
+    /// Asks the request gate, if one is set, whether `body` may be sent.
+    fn check_gate(&self, body: &[u8]) -> Result<(), InvocationError> {
+        let Some(gate) = self.inner.config.request_gate.get() else {
+            return Ok(());
+        };
+        let (wrappers, id) = retry::peel(body);
+        let name = pyrorust_tl::name_for_id(id).unwrap_or("unknown");
+        let info = RequestInfo {
+            id,
+            name,
+            wrappers: &wrappers,
+            internal: current_internal(),
+            dc_id: self.inner.config.dc_id,
+        };
+        gate(&info).map_err(|reason| InvocationError::Blocked { name, reason })
+    }
+
+    /// [`Session::send`] without the gate: the session's own requests.
+    async fn send_unchecked(
         &self,
         body: Vec<u8>,
         wait: bool,
@@ -649,26 +680,14 @@ impl Session {
             tokio::time::timeout(self.inner.config.request_timeout, started.wait_for(|s| *s)).await;
         let body = request.to_bytes();
         let name = retry::query_name(&body);
-        if let Some(gate) = self.inner.config.request_gate.get() {
-            let (wrappers, id) = retry::peel(&body);
-            let info = RequestInfo {
-                id,
-                name,
-                wrappers: &wrappers,
-                internal: current_internal(),
-                dc_id: self.inner.config.dc_id,
-            };
-            if let Err(reason) = gate(&info) {
-                return Err(InvocationError::Blocked { name, reason });
-            }
-        }
+        self.check_gate(&body)?;
         let bytes = retry::run(name, policy, || {
             let body = body.clone();
             async move {
                 if self.inner.auth_key_invalid.load(Ordering::SeqCst) {
                     return Err(InvocationError::AuthKeyNotFound);
                 }
-                self.send(body, true, timeout, name).await
+                self.send_unchecked(body, true, timeout, name).await
             }
         })
         .await?;

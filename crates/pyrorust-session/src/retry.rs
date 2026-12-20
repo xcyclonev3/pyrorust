@@ -79,20 +79,17 @@ where
 /// errors and logs are about the query inside them.
 const WRAPPERS: [u32; 3] = [0xbf9459b7, 0xaca9fd2e, 0xdd289f8e];
 
-/// Peels the wrappers off a serialised request: the ids of the wrappers
-/// from the outer one to the inner one, and the id of the request inside.
-///
-/// A truncated or malformed wrapper ends the peeling: its id is returned as
-/// the inner id. Never panics.
-pub fn peel(request: &[u8]) -> (Vec<u32>, u32) {
-    let mut wrappers = Vec::new();
+/// Walks the wrappers of a serialised request, calling `on_wrapper` with
+/// each wrapper id from the outer one to the inner one, and returns the id
+/// of the request inside. Allocates nothing; never panics.
+fn walk(request: &[u8], mut on_wrapper: impl FnMut(u32)) -> u32 {
     let mut data = request;
     loop {
         let Some(id) = data
             .get(..4)
             .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
         else {
-            return (wrappers, 0);
+            return 0;
         };
         let skip = match id {
             0xbf9459b7 => Some(4),
@@ -104,18 +101,30 @@ pub fn peel(request: &[u8]) -> (Vec<u32>, u32) {
             WRAPPERS.contains(&id) && n.checked_add(4).is_some_and(|end| end <= data.len())
         }) {
             Some(n) => {
-                wrappers.push(id);
+                on_wrapper(id);
                 data = &data[n..];
             }
-            None => return (wrappers, id),
+            None => return id,
         }
     }
 }
 
+/// Peels the wrappers off a serialised request: the ids of the wrappers
+/// from the outer one to the inner one, and the id of the request inside.
+///
+/// A truncated or malformed wrapper ends the peeling and is reported as the
+/// inner id itself; a body shorter than 4 bytes gives id 0. Never panics.
+pub fn peel(request: &[u8]) -> (Vec<u32>, u32) {
+    let mut wrappers = Vec::new();
+    let id = walk(request, |w| wrappers.push(w));
+    (wrappers, id)
+}
+
 /// The TL name of a serialised request, looking inside the wrappers.
+///
+/// Same rules as [`peel`] (a short body is `"unknown"`); allocates nothing.
 pub fn query_name(request: &[u8]) -> &'static str {
-    let (_, id) = peel(request);
-    pyrorust_tl::name_for_id(id).unwrap_or("unknown")
+    pyrorust_tl::name_for_id(walk(request, |_| {})).unwrap_or("unknown")
 }
 
 /// Serialised length (with padding) of the TL string at the start of `data`.

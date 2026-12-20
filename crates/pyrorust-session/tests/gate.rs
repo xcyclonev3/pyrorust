@@ -240,3 +240,26 @@ async fn gate_replaced_on_running_session() {
         .unwrap();
     session.stop().await;
 }
+
+#[tokio::test]
+async fn raw_send_is_gated() {
+    let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))
+        .await
+        .unwrap();
+    let slot = GateSlot::default();
+    let session = started(&server, &slot).await;
+    slot.set(Some(deny("raw")));
+    let before = get_config_requests(&server);
+    let body = functions::help::GetConfig {}.to_bytes();
+    match session
+        .send(body, true, Duration::from_secs(1), "help.getConfig")
+        .await
+    {
+        Err(InvocationError::Blocked { name, reason }) => {
+            assert_eq!((name, reason.as_str()), ("help.getConfig", "raw"));
+        }
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(get_config_requests(&server), before);
+    session.stop().await;
+}
