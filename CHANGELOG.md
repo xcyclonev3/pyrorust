@@ -12,15 +12,32 @@ changes is marked **Breaking**.
   every request before it leaves, in every session of the client (the account's own, media, other
   data centers and business connections), and may refuse it with `Err(reason)`. A refused request
   fails with `ClientError::Invocation(InvocationError::Blocked { .. })` and never reaches Telegram.
-  Session start and pings are not gated. `RequestInfo::internal` says where pyrorust took part:
+  Session start, pings, acknowledgements and the key exchange of a new data center session are not
+  gated, and a request already past the gate (waiting out a flood wait or a retry) is still sent. `RequestInfo::internal` says where pyrorust took part:
   `DcAuthorization` is a request pyrorust sends itself (authorization transfers); `ClientWrapper`
   (`no_updates`, takeout) and `BusinessConnection` vouch only for the wrapper in `wrappers`, and
   `id` is still the application's request. Do not allow a request just because `internal` is set.
   Without a gate nothing changes.
 - `ClientConfig::method_sleep_threshold`: when set, replaces the fixed flood wait thresholds of
-  paged reads (`get_chat_history`, `search_messages` and the like), media groups and file transfers
-  (60, 60, 60 and 30 seconds), so a client with a small `sleep_threshold` gets those flood waits as
-  errors instead of waiting. `None` (the default) keeps them.
+  these methods, so a client with a small `sleep_threshold` gets their flood waits as errors
+  instead of waiting. Same meaning as `sleep_threshold`: a negative value always waits, 0 never
+  waits. `None` (the default) keeps them (in seconds, in brackets):
+  - `get_chat_history`, `search_messages`, `get_dialogs`, `get_chat_members`, `get_chat_gifts`,
+    `search_gifts_for_resale`, `get_gifts_for_crafting`, `get_business_account_gifts`,
+    `get_unread_poll_votes`, `get_call_members`, `get_community_chat_requests`,
+    `get_story_album_stories` (60);
+  - media groups and albums, and `send_paid_media` (60);
+  - `get_forum_topics`, `get_forum_topics_by_id`, `get_forum_topics_count`, `get_stories`,
+    `get_peer_stories`, `get_all_stories`, `get_stories_history`, `export_story_link`,
+    `get_scheduled_messages`, `get_media_group`, `get_chat_photos` (always wait, -1);
+  - the parts of file uploads and downloads (30).
+
+  `GetMessagesOptions::sleep_threshold` is the caller's own and is not replaced.
+- `InvocationError` is re-exported at the crate root, so `ClientError::Invocation(InvocationError::
+  Blocked { .. })` can be matched without depending on `pyrorust-session`.
+- `pyrorust-session`: `peel` (the id and wrappers of a request body), `internal`,
+  `current_internal`, `GateSlot` and `SessionConfig::request_gate`; `Session::send` now consults
+  the gate too, as `Session::invoke` does.
 
 ## 2026-12-12
 
