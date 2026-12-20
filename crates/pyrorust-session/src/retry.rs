@@ -79,15 +79,20 @@ where
 /// errors and logs are about the query inside them.
 const WRAPPERS: [u32; 3] = [0xbf9459b7, 0xaca9fd2e, 0xdd289f8e];
 
-/// The TL name of a serialised request, looking inside the wrappers.
-pub fn query_name(request: &[u8]) -> &'static str {
+/// Peels the wrappers off a serialised request: the ids of the wrappers
+/// from the outer one to the inner one, and the id of the request inside.
+///
+/// A truncated or malformed wrapper ends the peeling: its id is returned as
+/// the inner id. Never panics.
+pub fn peel(request: &[u8]) -> (Vec<u32>, u32) {
+    let mut wrappers = Vec::new();
     let mut data = request;
     loop {
         let Some(id) = data
             .get(..4)
             .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
         else {
-            return "unknown";
+            return (wrappers, 0);
         };
         let skip = match id {
             0xbf9459b7 => Some(4),
@@ -95,12 +100,22 @@ pub fn query_name(request: &[u8]) -> &'static str {
             0xdd289f8e => tl_string_len(&data[4..]).map(|n| 4 + n),
             _ => None,
         };
-        match skip.filter(|_| WRAPPERS.contains(&id)) {
-            Some(n) if n <= data.len() => data = &data[n..],
-            Some(_) => return "unknown",
-            None => return pyrorust_tl::name_for_id(id).unwrap_or("unknown"),
+        match skip.filter(|n| {
+            WRAPPERS.contains(&id) && n.checked_add(4).is_some_and(|end| end <= data.len())
+        }) {
+            Some(n) => {
+                wrappers.push(id);
+                data = &data[n..];
+            }
+            None => return (wrappers, id),
         }
     }
+}
+
+/// The TL name of a serialised request, looking inside the wrappers.
+pub fn query_name(request: &[u8]) -> &'static str {
+    let (_, id) = peel(request);
+    pyrorust_tl::name_for_id(id).unwrap_or("unknown")
 }
 
 /// Serialised length (with padding) of the TL string at the start of `data`.

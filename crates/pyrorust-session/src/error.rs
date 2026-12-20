@@ -36,6 +36,14 @@ pub enum InvocationError {
     /// The server says the authorization key does not exist (transport error -404).
     #[error("auth key not found: delete the session and log in again")]
     AuthKeyNotFound,
+    /// The request gate refused the request; it was not sent and is never retried.
+    #[error("request {name} blocked: {reason}")]
+    Blocked {
+        /// The TL name of the request inside its wrappers.
+        name: &'static str,
+        /// The reason the gate gave.
+        reason: String,
+    },
 }
 
 impl InvocationError {

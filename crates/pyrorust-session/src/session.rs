@@ -22,6 +22,7 @@ use tokio::sync::{mpsc, oneshot, watch};
 use tokio::task::JoinHandle;
 
 use crate::error::{bad_msg_description, InvocationError};
+use crate::gate::{current_internal, GateSlot, RequestInfo};
 use crate::retry::{self, RetryPolicy};
 
 const MSG_CONTAINER: u32 = 0x73f1f8dc;
@@ -105,6 +106,9 @@ pub struct SessionConfig {
     pub start_attempts: Option<u32>,
     /// Retries and flood waits of [`Session::invoke`].
     pub retry: RetryPolicy,
+    /// Sees every request of [`Session::invoke`] before it is sent and may
+    /// refuse it. Empty by default: nothing is checked.
+    pub request_gate: GateSlot,
 }
 
 impl Default for SessionConfig {
@@ -124,6 +128,7 @@ impl Default for SessionConfig {
             ping_interval: Duration::from_secs(5),
             start_attempts: None,
             retry: RetryPolicy::default(),
+            request_gate: GateSlot::default(),
         }
     }
 }
@@ -644,6 +649,19 @@ impl Session {
             tokio::time::timeout(self.inner.config.request_timeout, started.wait_for(|s| *s)).await;
         let body = request.to_bytes();
         let name = retry::query_name(&body);
+        if let Some(gate) = self.inner.config.request_gate.get() {
+            let (wrappers, id) = retry::peel(&body);
+            let info = RequestInfo {
+                id,
+                name,
+                wrappers: &wrappers,
+                internal: current_internal(),
+                dc_id: self.inner.config.dc_id,
+            };
+            if let Err(reason) = gate(&info) {
+                return Err(InvocationError::Blocked { name, reason });
+            }
+        }
         let bytes = retry::run(name, policy, || {
             let body = body.clone();
             async move {
