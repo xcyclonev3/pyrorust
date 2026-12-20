@@ -1,6 +1,7 @@
 //! The messages of a chat, searches in it, reading and deleting its history and its scheduled
 //! messages.
 
+use crate::methods::ALWAYS_WAIT;
 use pyrorust_tl::{enums, functions, types};
 
 use crate::methods::messages::{GetMessagesOptions, MessageIds, RawMessages};
@@ -315,7 +316,7 @@ impl Client {
                     peer,
                     id: message_ids.into_iter().collect(),
                 },
-                -1,
+                self.method_sleep_threshold(ALWAYS_WAIT),
             )
             .await?;
         let raw = RawMessages::from(answer);
@@ -329,7 +330,9 @@ impl Client {
                 ))
             })
             .collect();
-        let mut messages = self.parse_messages(raw, 0, -1).await?;
+        let mut messages = self
+            .parse_messages(raw, 0, self.method_sleep_threshold(ALWAYS_WAIT))
+            .await?;
         for (message, external) in messages.iter_mut().zip(external) {
             let (false, Some(reply_id), Some(chat)) =
                 (external, message.reply_to_message_id, message.chat.as_ref())
@@ -342,7 +345,7 @@ impl Client {
                     MessageIds::Ids(vec![reply_id]),
                     GetMessagesOptions {
                         replies: 0,
-                        sleep_threshold: -1,
+                        sleep_threshold: self.method_sleep_threshold(ALWAYS_WAIT),
                     },
                 )
                 .await?;

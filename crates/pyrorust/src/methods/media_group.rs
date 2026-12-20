@@ -1,5 +1,6 @@
 //! Media groups of a chat.
 
+use crate::methods::ALWAYS_WAIT;
 use pyrorust_tl::{enums, functions, types};
 
 use crate::client::random_id;
@@ -102,7 +103,9 @@ impl Client {
         let ids = (first..=message_id.saturating_add(window))
             .map(|id| types::InputMessageID { id }.into())
             .collect();
-        let mut raw = self.read_messages(&peer, ids, true, -1).await?;
+        let mut raw = self
+            .read_messages(&peer, ids, true, self.method_sleep_threshold(ALWAYS_WAIT))
+            .await?;
         let group_id = raw
             .messages
             .iter()
@@ -121,7 +124,8 @@ impl Client {
             enums::Message::Message(m) => m.id,
             _ => 0,
         });
-        self.parse_messages(raw, 0, -1).await
+        self.parse_messages(raw, 0, self.method_sleep_threshold(ALWAYS_WAIT))
+            .await
     }
 
     /// Copies a media group: sends its photos, videos, audios and documents again as an album.

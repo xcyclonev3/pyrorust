@@ -1,5 +1,6 @@
 //! Profile photos of chats and users.
 
+use crate::methods::ALWAYS_WAIT;
 use pyrorust_tl::{enums, functions, types};
 
 use crate::methods::files::UploadSource;
@@ -93,7 +94,11 @@ impl Client {
                     })
                     .await?;
                 let messages = self
-                    .parse_messages(RawMessages::from(answer), 1, -1)
+                    .parse_messages(
+                        RawMessages::from(answer),
+                        1,
+                        self.method_sleep_threshold(ALWAYS_WAIT),
+                    )
                     .await?;
                 extra = messages
                     .into_iter()

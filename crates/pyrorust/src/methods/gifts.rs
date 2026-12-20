@@ -1,6 +1,7 @@
 //! Star gifts: the gifts for sale, sending, the gifts of a chat and what their owner does with
 //! them.
 
+use crate::methods::PAGE_SLEEP_THRESHOLD;
 use std::sync::LazyLock;
 
 use pyrorust_errors::RpcErrorKind;
@@ -204,8 +205,12 @@ impl Client {
         loop {
             let mut request = options.filter.request(peer.clone(), offset, limit);
             request.sort_by_value = options.sort_by_value;
-            let enums::payments::SavedStarGifts::SavedStarGifts(r) =
-                self.invoke_with_sleep_threshold(&request, 60).await?;
+            let enums::payments::SavedStarGifts::SavedStarGifts(r) = self
+                .invoke_with_sleep_threshold(
+                    &request,
+                    self.method_sleep_threshold(PAGE_SLEEP_THRESHOLD),
+                )
+                .await?;
             if r.gifts.is_empty() {
                 return Ok(out);
             }

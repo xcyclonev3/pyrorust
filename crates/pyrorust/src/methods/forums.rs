@@ -1,5 +1,6 @@
 //! Forum topics.
 
+use crate::methods::ALWAYS_WAIT;
 use pyrorust_tl::{enums, functions};
 
 use crate::client::random_id;
@@ -215,7 +216,7 @@ impl Client {
                         offset_topic,
                         limit: chunk,
                     },
-                    -1,
+                    self.method_sleep_threshold(ALWAYS_WAIT),
                 )
                 .await?;
             for topic in &r.topics {
@@ -275,7 +276,7 @@ impl Client {
                     peer,
                     topics: topic_ids.to_vec(),
                 },
-                -1,
+                self.method_sleep_threshold(ALWAYS_WAIT),
             )
             .await?;
         Ok(r.topics.iter().map(ForumTopic::from_raw).collect())
@@ -299,7 +300,7 @@ impl Client {
                     offset_topic: 0,
                     limit: 0,
                 },
-                -1,
+                self.method_sleep_threshold(ALWAYS_WAIT),
             )
             .await?;
         Ok(r.count)

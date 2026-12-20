@@ -1,5 +1,6 @@
 //! Business connections.
 
+use crate::methods::PAGE_SLEEP_THRESHOLD;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -577,7 +578,11 @@ impl Client {
             let mut request = options.filter.request(peer, offset, limit);
             request.sort_by_value = options.sort_by_value;
             let enums::payments::SavedStarGifts::SavedStarGifts(r) = self
-                .invoke_through(Some(business_connection_id), &request, Some(60))
+                .invoke_through(
+                    Some(business_connection_id),
+                    &request,
+                    Some(self.method_sleep_threshold(PAGE_SLEEP_THRESHOLD)),
+                )
                 .await?;
             if r.gifts.is_empty() {
                 return Ok(out);

@@ -1,5 +1,6 @@
 //! Gift resale and crafting, Premium gift codes and Premium gifts paid with Stars.
 
+use crate::methods::PAGE_SLEEP_THRESHOLD;
 use std::sync::LazyLock;
 
 use pyrorust_tl::{enums, functions, types};
@@ -164,8 +165,12 @@ impl Client {
                 limit,
             };
             async move {
-                let enums::payments::ResaleStarGifts::ResaleStarGifts(r) =
-                    self.invoke_with_sleep_threshold(&request, 60).await?;
+                let enums::payments::ResaleStarGifts::ResaleStarGifts(r) = self
+                    .invoke_with_sleep_threshold(
+                        &request,
+                        self.method_sleep_threshold(PAGE_SLEEP_THRESHOLD),
+                    )
+                    .await?;
                 let users = users_by_id(r.users);
                 let chats = chats_by_id(r.chats);
                 let mut gifts: Vec<Gift> = r
@@ -267,7 +272,7 @@ impl Client {
                         offset,
                         limit,
                     },
-                    60,
+                    self.method_sleep_threshold(PAGE_SLEEP_THRESHOLD),
                 )
                 .await?;
             let users = users_by_id(r.users);

@@ -1,5 +1,6 @@
 //! The account's chat list.
 
+use crate::methods::PAGE_SLEEP_THRESHOLD;
 use std::collections::{HashMap, HashSet};
 
 use pyrorust_tl::{enums, functions, types};
@@ -86,7 +87,7 @@ impl Client {
                         limit: page,
                         hash: 0,
                     },
-                    60,
+                    self.method_sleep_threshold(PAGE_SLEEP_THRESHOLD),
                 )
                 .await?;
             let (slice, r) = match answer {

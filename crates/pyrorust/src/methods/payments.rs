@@ -1,5 +1,6 @@
 //! Telegram Stars, paid reactions, currency rates, boosts, invoices and payment forms.
 
+use crate::methods::PAGE_SLEEP_THRESHOLD;
 use std::sync::LazyLock;
 
 use pyrorust_tl::{enums, functions, types};
@@ -622,7 +623,13 @@ impl Client {
         };
         // Flood waits below a minute are waited out, except through a business connection.
         let answer = self
-            .invoke_through(business, &request, business.is_none().then_some(60))
+            .invoke_through(
+                business,
+                &request,
+                self.config()
+                    .method_sleep_threshold
+                    .or(business.is_none().then_some(PAGE_SLEEP_THRESHOLD)),
+            )
             .await?;
         self.parse_new_messages(answer).await
     }

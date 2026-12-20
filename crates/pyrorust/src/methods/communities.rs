@@ -1,5 +1,6 @@
 //! Communities.
 
+use crate::methods::PAGE_SLEEP_THRESHOLD;
 use pyrorust_tl::{enums, functions};
 
 use crate::types::community::peers;
@@ -135,7 +136,7 @@ impl Client {
                         offset: offset.clone(),
                         limit: page,
                     },
-                    60,
+                    self.method_sleep_threshold(PAGE_SLEEP_THRESHOLD),
                 )
                 .await?;
             if r.requests.is_empty() {

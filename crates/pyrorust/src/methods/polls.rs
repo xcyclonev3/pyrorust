@@ -1,5 +1,6 @@
 //! Polls.
 
+use crate::methods::PAGE_SLEEP_THRESHOLD;
 use std::collections::HashMap;
 
 use pyrorust_tl::{enums, functions, types};
@@ -502,10 +503,16 @@ impl Client {
                         max_id: 0,
                         min_id: 0,
                     },
-                    60,
+                    self.method_sleep_threshold(PAGE_SLEEP_THRESHOLD),
                 )
                 .await?;
-            let messages = self.parse_messages(RawMessages::from(raw), 0, 60).await?;
+            let messages = self
+                .parse_messages(
+                    RawMessages::from(raw),
+                    0,
+                    self.method_sleep_threshold(PAGE_SLEEP_THRESHOLD),
+                )
+                .await?;
             let Some(last) = messages.last() else {
                 return Ok(out);
             };

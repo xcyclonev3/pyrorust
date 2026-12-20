@@ -1,5 +1,6 @@
 //! Chat members.
 
+use crate::methods::PAGE_SLEEP_THRESHOLD;
 use std::collections::HashMap;
 
 use pyrorust_errors::RpcError;
@@ -343,7 +344,7 @@ impl Client {
                         limit,
                         hash: 0,
                     },
-                    60,
+                    self.method_sleep_threshold(PAGE_SLEEP_THRESHOLD),
                 )
                 .await?;
             let r = match answer {

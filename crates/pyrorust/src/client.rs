@@ -60,8 +60,22 @@ pub struct ClientConfig {
     pub parse_mode: ParseMode,
     /// Flood waits up to this many seconds are waited out (negative: always).
     pub sleep_threshold: i64,
-    /// When set, replaces the fixed flood wait thresholds of paged reads (history, search), media
-    /// groups and file transfers; `None` keeps them (60, 60, 60 and 30 seconds).
+    /// When set, replaces the fixed flood wait thresholds of these methods; `None` keeps them
+    /// (the value in brackets, in seconds). Same meaning as `sleep_threshold`: flood waits up to
+    /// this many seconds are waited out, a negative value always waits, 0 never waits.
+    ///
+    /// - `get_chat_history` (60), `search_messages` (60), `get_dialogs` (60), `get_chat_members`
+    ///   (60), `get_chat_gifts` (60), `search_gifts_for_resale` (60), `get_gifts_for_crafting`
+    ///   (60), `get_business_account_gifts` (60), `get_unread_poll_votes` (60), `get_call_members`
+    ///   (60), `get_community_chat_requests` (60), `get_story_album_stories` (60);
+    /// - `send_media_group`, albums and `send_paid_media` (60; through a business connection
+    ///   `send_paid_media` otherwise follows `sleep_threshold`);
+    /// - `get_forum_topics`, `get_forum_topics_by_id`, `get_forum_topics_count`, `get_stories`,
+    ///   `get_peer_stories`, `get_all_stories`, `get_stories_history`, `export_story_link`,
+    ///   `get_scheduled_messages`, `get_media_group` and `get_chat_photos` (always wait: -1);
+    /// - the parts of file uploads and downloads (30).
+    ///
+    /// `GetMessagesOptions::sleep_threshold` is the caller's own and is not replaced.
     pub method_sleep_threshold: Option<i64>,
     /// Do not receive updates.
     pub no_updates: bool,
@@ -1843,8 +1857,10 @@ impl Client {
     /// business ones. It sees the request inside its `invokeWithoutUpdates`,
     /// `invokeWithTakeout` and `invokeWithBusinessConnection` wrappers (listed in
     /// [`RequestInfo::wrappers`]). It does not see a session's start (`initConnection`) nor
-    /// its pings. It can be replaced while the client runs, and the sessions already open
-    /// follow.
+    /// its pings, nor the acknowledgements and the key exchange of a new data center session
+    /// (protocol traffic, not API requests). It can be replaced while the client runs, and the
+    /// sessions already open follow. A request already past the gate (waiting out a flood wait or
+    /// a retry) is still sent.
     ///
     /// [`RequestInfo::internal`] says where the library took part. `DcAuthorization` marks a
     /// request pyrorust sends itself (the authorization export and import for another data

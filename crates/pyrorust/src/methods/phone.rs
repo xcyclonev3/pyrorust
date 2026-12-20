@@ -1,5 +1,6 @@
 //! Group calls.
 
+use crate::methods::PAGE_SLEEP_THRESHOLD;
 use std::collections::HashMap;
 
 use pyrorust_tl::{enums, functions, types};
@@ -60,7 +61,7 @@ impl Client {
                         offset: offset.clone(),
                         limit: page,
                     },
-                    60,
+                    self.method_sleep_threshold(PAGE_SLEEP_THRESHOLD),
                 )
                 .await?;
             let users: HashMap<i64, &enums::User> =

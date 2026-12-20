@@ -56,3 +56,11 @@ pub mod wallet;
 pub mod web_page;
 pub mod welcome_messages;
 pub mod widgets;
+
+/// The flood wait threshold of a read that pages or fetches one thing and has always waited up to a
+/// minute; [`ClientConfig::method_sleep_threshold`] replaces it.
+pub(crate) const PAGE_SLEEP_THRESHOLD: i64 = 60;
+
+/// The flood wait threshold of a read that has always waited out any flood wait (a negative
+/// threshold); [`ClientConfig::method_sleep_threshold`] replaces it.
+pub(crate) const ALWAYS_WAIT: i64 = -1;

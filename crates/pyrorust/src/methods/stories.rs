@@ -2,6 +2,7 @@
 //! get_story_album_stories, export_story_link, delete_stories) and the requests that read a
 //! story: its poster, forward header and channel posts.
 
+use crate::methods::{ALWAYS_WAIT, PAGE_SLEEP_THRESHOLD};
 use pyrorust_tl::{enums, functions};
 
 use crate::types::{
@@ -231,7 +232,7 @@ impl Client {
                     peer: peer.clone(),
                     id: story_ids.to_vec(),
                 },
-                -1,
+                self.method_sleep_threshold(ALWAYS_WAIT),
             )
             .await?;
         self.parse_stories(&r.stories, Owner::of_input(&peer)).await
@@ -246,7 +247,7 @@ impl Client {
         let enums::stories::PeerStories::PeerStories(r) = self
             .invoke_with_sleep_threshold(
                 &functions::stories::GetPeerStories { peer: peer.clone() },
-                -1,
+                self.method_sleep_threshold(ALWAYS_WAIT),
             )
             .await?;
         let enums::PeerStories::PeerStories(stories) = &r.stories;
@@ -263,7 +264,7 @@ impl Client {
                     hidden: false,
                     state: None,
                 },
-                -1,
+                self.method_sleep_threshold(ALWAYS_WAIT),
             )
             .await?
         {
@@ -295,7 +296,7 @@ impl Client {
                     offset_id,
                     limit,
                 },
-                -1,
+                self.method_sleep_threshold(ALWAYS_WAIT),
             )
             .await?;
         self.parse_stories(&r.stories, Owner::of_input(&peer)).await
@@ -325,7 +326,7 @@ impl Client {
                         offset,
                         limit: (total - out.len()).min(100) as i32,
                     },
-                    60,
+                    self.method_sleep_threshold(PAGE_SLEEP_THRESHOLD),
                 )
                 .await?;
             if r.stories.is_empty() {
@@ -354,7 +355,7 @@ impl Client {
         let link = self
             .invoke_with_sleep_threshold(
                 &functions::stories::ExportStoryLink { peer, id: story_id },
-                -1,
+                self.method_sleep_threshold(ALWAYS_WAIT),
             )
             .await?;
         Ok(ExportedStoryLink::from_raw(&link))

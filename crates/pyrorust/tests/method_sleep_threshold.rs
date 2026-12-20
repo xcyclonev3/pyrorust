@@ -7,10 +7,12 @@ mod common;
 
 use std::time::Duration;
 
-use pyrorust::{Client, ClientConfig, ClientError, GetChatHistoryOptions, UploadSource};
+use pyrorust::{
+    Client, ClientConfig, ClientError, GetChatHistoryOptions, GetChatMembersOptions, UploadSource,
+};
 use pyrorust_mtproto::transport::TransportKind;
 use pyrorust_session::testing::{FakeServer, ReceivedRequest, Reply};
-use pyrorust_tl::{enums, functions, types, Identifiable, Serializable};
+use pyrorust_tl::{enums, functions, types, Deserializable, Identifiable, Serializable};
 
 use common::{config, raw_user, responder, session_file, WorkDir};
 
@@ -129,6 +131,36 @@ async fn transfer_part_uses_config() {
     )
     .await
     .expect("the flood wait of 3 s was waited out");
+    let error = outcome.expect_err("a flood wait over the threshold fails");
+    assert!(is_flood_wait(&error), "{error:?}");
+    client.stop().await;
+}
+
+#[tokio::test]
+async fn get_chat_members_page_flood_wait_uses_config() {
+    let (client, _server, _dir) = client(
+        Some(5),
+        functions::channels::GetParticipants::CONSTRUCTOR_ID,
+        "FLOOD_WAIT_30",
+    )
+    .await;
+    let enums::Chat::Channel(mut channel) =
+        enums::Chat::from_bytes(&common::golden("types.channel unset")).unwrap()
+    else {
+        panic!("not a channel")
+    };
+    channel.id = 1_234_567_890;
+    channel.access_hash = Some(99);
+    channel.megagroup = true;
+    client
+        .fetch_peers(&[], &[enums::Chat::Channel(channel)])
+        .unwrap();
+    let outcome = tokio::time::timeout(
+        WAIT_LIMIT,
+        client.get_chat_members(-1_001_234_567_890, GetChatMembersOptions::default()),
+    )
+    .await
+    .expect("the flood wait of 30 s was waited out");
     let error = outcome.expect_err("a flood wait over the threshold fails");
     assert!(is_flood_wait(&error), "{error:?}");
     client.stop().await;
