@@ -28,13 +28,7 @@ struct Handler {
 
 impl Handler {
     fn data(&mut self, data: &str) {
-        let length = utf16_len(data) as i32;
-        for (_, entities) in &mut self.open {
-            for e in entities {
-                e.length += length;
-            }
-        }
-        self.utf16 += length;
+        self.utf16 += utf16_len(data) as i32;
         self.text.push_str(data);
     }
 
@@ -111,7 +105,8 @@ impl Handler {
 
     fn end(&mut self, tag: &str) {
         if let Some(pos) = self.open.iter().position(|(t, _)| t == tag) {
-            if let Some(e) = self.open[pos].1.pop() {
+            if let Some(mut e) = self.open[pos].1.pop() {
+                e.length = self.utf16 - e.offset;
                 self.entities.push(e);
             }
             if self.open[pos].1.is_empty() {

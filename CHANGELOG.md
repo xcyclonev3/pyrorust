@@ -39,6 +39,18 @@ changes is marked **Breaking**.
   `current_internal`, `GateSlot` and `SessionConfig::request_gate`; `Session::send` now consults
   the gate too, as `Session::invoke` does.
 
+### Fixed
+
+- Security: a text sent with the default or Markdown parse mode could exhaust the memory of the
+  process. `{CODE_SECTION_1}` written inside a `<code>` section was taken for the parser's own
+  placeholder and replaced by the next section, again and again: 12 sections in 741 characters
+  became 13.5 MB, and a message has room for 64. What the user writes now stays text (pyrofork
+  replaces it too).
+- The Markdown and HTML parsers take time proportional to the text. Each delimiter and link copied
+  the whole text, so 64 KiB of `||` took seconds. The results are the same, with one exception: past
+  8 million characters of work on links that pyrofork replaces somewhere else than where they are
+  (no text of 4096 characters needs as much), the remaining links are replaced where they are.
+
 ## 2026-12-12
 
 ### Added

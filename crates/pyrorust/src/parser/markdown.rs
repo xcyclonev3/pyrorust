@@ -4,6 +4,9 @@
 //! `<a>`/`<emoji>`/`<tg-time>`) and handed to the HTML parser. Replacements use the positions of
 //! the matches in the text before any replacement.
 
+use std::collections::{BTreeSet, HashMap};
+use std::ops::Range;
+
 use super::html::date_format_of;
 use super::utils::{
     custom_emoji_id, date_flags, html_escape, html_unescape, py_isspace, unix_time,
@@ -72,148 +75,160 @@ fn blockquote_parser(text: &str) -> String {
     result.join("\n")
 }
 
-type Chars = Vec<char>;
+/// A character of the text while Markdown is rewritten, or [`SECTION`]` + i`: the `{` of the
+/// placeholder of code section `i`, which the same characters written by the user never equal.
+type Symbol = u32;
 
-fn find(text: &[char], needle: &[char], start: usize, end: usize) -> Option<usize> {
+const SECTION: Symbol = char::MAX as Symbol + 1;
+const NEWLINE: Symbol = '\n' as Symbol;
+
+fn symbols(s: &str) -> impl Iterator<Item = Symbol> + '_ {
+    s.chars().map(Symbol::from)
+}
+
+fn string(symbols: &[Symbol]) -> String {
+    symbols
+        .iter()
+        .map(|s| char::from_u32(*s).unwrap_or('{'))
+        .collect()
+}
+
+fn find(text: &[Symbol], needle: &[Symbol], start: usize, end: usize) -> Option<usize> {
     if needle.is_empty() || start > end || end > text.len() || end - start < needle.len() {
         return None;
     }
     (start..=end - needle.len()).find(|&k| text[k..k + needle.len()] == *needle)
 }
 
-/// `source[:start] + source[start:].replace(old, new, 1)` on characters.
-fn replace_once(source: &[char], old: &[char], new: &[char], start: usize) -> Chars {
-    let start = start.min(source.len());
-    let mut out: Chars = source[..start].to_vec();
-    match find(source, old, start, source.len()) {
-        Some(k) => {
-            out.extend_from_slice(&source[start..k]);
-            out.extend_from_slice(new);
-            out.extend_from_slice(&source[k + old.len()..]);
+/// The text with each `<code>.*?</code>` (no newline inside) replaced by `{CODE_SECTION_i}`, and
+/// the sections, left to right.
+fn take_code_sections(text: &str) -> (Vec<Symbol>, Vec<&str>) {
+    const OPEN: &str = "<code>";
+    const CLOSE: &str = "</code>";
+    let mut out = Vec::with_capacity(text.len());
+    let mut sections = Vec::new();
+    let mut copied = 0;
+    let mut at = 0;
+    let mut line_end = 0;
+    while let Some(start) = text[at..].find(OPEN).map(|p| at + p) {
+        if start >= line_end {
+            line_end = text[start..].find('\n').map_or(text.len(), |p| start + p);
         }
-        None => out.extend_from_slice(&source[start..]),
+        let inside = start + OPEN.len();
+        let Some(close) = text[inside..line_end].find(CLOSE) else {
+            // Nor is there one for the other sections opened on this line.
+            at = line_end;
+            continue;
+        };
+        at = inside + close + CLOSE.len();
+        out.extend(symbols(&text[copied..start]));
+        out.push(SECTION + sections.len() as Symbol);
+        out.extend(symbols(&format!("CODE_SECTION_{}}}", sections.len())));
+        sections.push(&text[start..at]);
+        copied = at;
     }
-    out
+    out.extend(symbols(&text[copied..]));
+    (out, sections)
 }
 
-fn chars(s: &str) -> Chars {
-    s.chars().collect()
+/// The text with the code sections back in the place of their placeholders.
+fn restore_code_sections(text: &[Symbol], sections: &[&str]) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut symbols = text.iter();
+    while let Some(&s) = symbols.next() {
+        if let Some(c) = char::from_u32(s) {
+            out.push(c);
+        } else {
+            out.push_str(sections.get((s - SECTION) as usize).unwrap_or(&""));
+            symbols.find(|s| **s == Symbol::from('}'));
+        }
+    }
+    out
 }
 
 /// `MARKDOWN_RE.finditer`: (start, delimiter) of every delimiter match.
-fn delimiter_matches(text: &[char]) -> Vec<(usize, &'static str)> {
+fn delimiter_matches(text: &[Symbol]) -> Vec<(usize, &'static str)> {
     let mut out = Vec::new();
     let mut i = 0;
     while i < text.len() {
-        match DELIMS.iter().find(|d| text[i..].starts_with(&chars(d))) {
-            Some(d) => {
-                out.push((i, *d));
-                i += d.chars().count();
-            }
-            None => i += 1,
+        let run = text[i..]
+            .iter()
+            .take(3)
+            .take_while(|s| **s == text[i])
+            .count();
+        let delim = DELIMS
+            .iter()
+            .find(|d| d.len() <= run && symbols(d).next() == Some(text[i]));
+        if let Some(d) = delim {
+            out.push((i, *d));
         }
+        i += delim.map_or(1, |d| d.len());
     }
     out
 }
 
-/// `<code>.*?</code>` matches (no newline inside), left to right.
-fn code_sections(text: &[char]) -> Vec<Chars> {
-    let open = chars("<code>");
-    let close = chars("</code>");
-    let mut out = Vec::new();
-    let mut i = 0;
-    while let Some(start) = find(text, &open, i, text.len()) {
-        let mut k = start + open.len();
-        let mut found = None;
-        while k + close.len() <= text.len() {
-            if text[k..k + close.len()] == *close {
-                found = Some(k);
-                break;
-            }
-            if text[k] == '\n' {
-                break;
-            }
-            k += 1;
-        }
-        match found {
-            Some(end) => {
-                out.push(text[start..end + close.len()].to_vec());
-                i = end + close.len();
-            }
-            None => i = start + 1,
+/// Where the characters of a text are while parts of it are replaced by longer ones (a Fenwick
+/// tree of the growth before each character).
+struct Positions(Vec<usize>);
+
+impl Positions {
+    fn new(len: usize) -> Self {
+        Positions(vec![0; len + 1])
+    }
+
+    /// The characters from `index` on move by `by`.
+    fn shift(&mut self, index: usize, by: usize) {
+        let mut i = index + 1;
+        while i < self.0.len() {
+            self.0[i] += by;
+            i += i.isolate_lowest_one();
         }
     }
-    out
-}
 
-struct Link {
-    start: usize,
-    is_emoji: bool,
-    label: Chars,
-    url: Chars,
-    full: Chars,
-}
-
-fn find_links(text: &[char]) -> Vec<Link> {
-    let mut out = Vec::new();
-    let mut start = 0usize;
-    let mut line_end: isize = -1;
-    let n = text.len();
-    loop {
-        let Some(opening) = find(text, &['['], start.min(n), n) else {
-            return out;
-        };
-        if opening as isize > line_end {
-            line_end = find(text, &['\n'], opening, n).map_or(n as isize, |p| p as isize);
-        }
-        let le = line_end as usize;
-        let closing = find(text, &[']', '('], opening + 2, le.min(n));
-        let end = closing.and_then(|c| find(text, &[')'], c + 3, le.min(n)));
-        let (Some(closing), Some(end)) = (closing, end) else {
-            start = le + 1;
-            if start > n {
-                return out;
+    /// The first character now at `position` or after it.
+    fn first_from(&self, position: usize) -> usize {
+        let len = self.0.len() - 1;
+        let mut index = 0;
+        let mut growth = 0;
+        let mut step = len.checked_ilog2().map_or(0, |log| 1 << log);
+        while step > 0 {
+            let next = index + step;
+            if next <= len && next - 1 + growth + self.0[next] < position {
+                index = next;
+                growth += self.0[next];
             }
-            continue;
-        };
-        let is_emoji = opening > start && text[opening - 1] == '!';
-        let first = opening - usize::from(is_emoji);
-        out.push(Link {
-            start: first,
-            is_emoji,
-            label: text[opening + 1..closing].to_vec(),
-            url: text[closing + 2..end].to_vec(),
-            full: text[first..=end].to_vec(),
-        });
-        start = end + 1;
+            step /= 2;
+        }
+        index
     }
 }
 
-/// Parses Markdown (`strict` escapes HTML first, i.e. ParseMode::Markdown).
-pub fn parse(text: &str, strict: bool) -> Result<ParsedText, ParseError> {
-    if !has_markup(text) {
-        return Ok(ParsedText {
-            text: text.to_string(),
-            entities: Vec::new(),
-        });
+/// Delimiters to tags. pyrofork looks for each delimiter from its position in the text before any
+/// replacement, but in the text as it is by then: when the tags already written moved the text, it
+/// may take the same delimiter left in a code block before this one.
+fn replace_delimiters(text: Vec<Symbol>) -> Vec<Symbol> {
+    let matches = delimiter_matches(&text);
+    if matches.is_empty() {
+        return text;
     }
-    let text = if strict {
-        html_escape(text)
-    } else {
-        text.to_string()
-    };
-    let mut text = chars(&blockquote_parser(&text));
-
-    let mut placeholders: Vec<(Chars, Chars)> = Vec::new();
-    for (i, section) in code_sections(&text).into_iter().enumerate() {
-        let placeholder = chars(&format!("{{CODE_SECTION_{i}}}"));
-        text = replace_once(&text, &section, &placeholder, 0);
-        placeholders.push((placeholder, section));
+    // Where each two-character delimiter can be found (backticks are never left behind: the first
+    // ones found are always those of the match).
+    let mut places: HashMap<&str, BTreeSet<usize>> = HashMap::new();
+    for delim in DELIMS.iter().filter(|d| d.len() == 2) {
+        let c = symbols(delim).next();
+        if matches.iter().any(|(_, d)| d == delim) {
+            let pairs = text.windows(2).enumerate();
+            let at = pairs.filter(|(_, w)| Some(w[0]) == c && w[0] == w[1]);
+            places.insert(delim, at.map(|(i, _)| i).collect());
+        }
     }
-
+    let mut positions = Positions::new(text.len());
+    // (index, characters replaced, tag)
+    let mut edits: Vec<(usize, usize, String)> = Vec::with_capacity(matches.len());
     let mut open: Vec<&str> = Vec::new();
     let mut fixed_width = false;
-    for (start, delim) in delimiter_matches(&text.clone()) {
+    let mut line_end = 0;
+    for (start, delim) in matches {
         if delim == "`" || delim == "```" {
             fixed_width = !fixed_width;
         }
@@ -235,45 +250,106 @@ pub fn parse(text: &str, strict: bool) -> Result<ParsedText, ParseError> {
         } else {
             open.retain(|d| *d != delim);
         }
-        if delim == "```" && opening {
-            let pre = chars("```");
-            let from = find(&text, &pre, 0, text.len()).unwrap_or(text.len());
-            let line: Chars = text[from..]
-                .iter()
-                .take_while(|c| **c != '\n')
-                .copied()
-                .collect();
-            let language: String = line.iter().skip(3).collect();
-            text = replace_once(
-                &text,
-                &line,
-                &chars(&format!("<pre language=\"{language}\">")),
-                start,
-            );
-            continue;
+        let mut at = start;
+        if let Some(places) = places.get_mut(delim) {
+            let first = places.range(positions.first_from(start)..).next();
+            at = first.copied().unwrap_or(start);
+            // Nor can the pairs sharing a character with it be found again.
+            for place in at.saturating_sub(1)..=at + 1 {
+                places.remove(&place);
+            }
         }
-        let tag = if opening {
+        let tag = if delim == "```" && opening {
+            // The rest of the line is the language.
+            if start >= line_end {
+                let rest = text[start..].iter();
+                line_end = start + rest.take_while(|s| **s != NEWLINE).count();
+            }
+            edits.push((line_end, 0, "\">".into()));
+            positions.shift(line_end, 2);
+            "<pre language=\"".to_string()
+        } else if opening {
             format!("<{tag}>")
         } else {
             format!("</{tag}>")
         };
-        text = replace_once(&text, &chars(delim), &chars(&tag), start);
+        positions.shift(at + delim.len(), tag.len() - delim.len());
+        edits.push((at, delim.len(), tag));
     }
+    // Stable: the ends of the languages of one line stay in order.
+    edits.sort_by_key(|(at, ..)| *at);
+    let mut out = Vec::with_capacity(text.len() * 2);
+    let mut copied = 0;
+    for (at, len, tag) in edits {
+        out.extend_from_slice(&text[copied..at]);
+        out.extend(symbols(&tag));
+        copied = at + len;
+    }
+    out.extend_from_slice(&text[copied..]);
+    out
+}
 
-    for link in find_links(&text.clone()) {
-        let label: String = link.label.iter().collect();
-        let url: String = link.url.iter().collect();
-        if !link.is_emoji {
-            if !label.is_empty() {
-                text = replace_once(
-                    &text,
-                    &link.full,
-                    &chars(&format!("<a href=\"{url}\">{label}</a>")),
-                    link.start,
-                );
+/// A link or custom emoji: ranges of the text.
+struct Link {
+    is_emoji: bool,
+    label: Range<usize>,
+    url: Range<usize>,
+    full: Range<usize>,
+}
+
+fn find_links(text: &[Symbol]) -> Vec<Link> {
+    let [open, bang, close] = ['[', '!', ')'].map(Symbol::from);
+    let middle = [']', '('].map(Symbol::from);
+    let mut out = Vec::new();
+    let mut start = 0usize;
+    let mut line_end: isize = -1;
+    let n = text.len();
+    loop {
+        let Some(opening) = find(text, &[open], start.min(n), n) else {
+            return out;
+        };
+        if opening as isize > line_end {
+            line_end = find(text, &[NEWLINE], opening, n).map_or(n as isize, |p| p as isize);
+        }
+        let le = line_end as usize;
+        let closing = find(text, &middle, opening + 2, le.min(n));
+        let end = closing.and_then(|c| find(text, &[close], c + 3, le.min(n)));
+        let (Some(closing), Some(end)) = (closing, end) else {
+            start = le + 1;
+            if start > n {
+                return out;
             }
             continue;
+        };
+        let is_emoji = opening > start && text[opening - 1] == bang;
+        out.push(Link {
+            is_emoji,
+            label: opening + 1..closing,
+            url: closing + 2..end,
+            full: opening - usize::from(is_emoji)..end + 1,
+        });
+        start = end + 1;
+    }
+}
+
+impl Link {
+    /// The tag of this link of `text`, or None when it stays as it is written.
+    fn markup(&self, text: &[Symbol]) -> Result<Option<Vec<Symbol>>, ParseError> {
+        let label = &text[self.label.clone()];
+        let tag = |open: &str, close: &str| -> Vec<Symbol> {
+            let label = label.iter().copied();
+            symbols(open).chain(label).chain(symbols(close)).collect()
+        };
+        if !self.is_emoji {
+            if label.is_empty() {
+                return Ok(None);
+            }
+            let mut markup: Vec<Symbol> = symbols("<a href=\"").collect();
+            markup.extend_from_slice(&text[self.url.clone()]);
+            markup.extend(tag("\">", "</a>"));
+            return Ok(Some(markup));
         }
+        let url = string(&text[self.url.clone()]);
         if let Some(query) = url.strip_prefix("tg://time?") {
             let mut unix = None;
             let mut format = None;
@@ -289,31 +365,107 @@ pub fn parse(text: &str, strict: bool) -> Result<ParsedText, ParseError> {
                 .ok_or_else(|| ParseError::InvalidUnixTime(url.clone()))?;
             let format = format.unwrap_or_default();
             date_flags(Some(&format)).map_err(ParseError::InvalidDateFormat)?;
-            let markup = format!("<tg-time unix=\"{unix}\" format=\"{format}\">{label}</tg-time>");
-            text = replace_once(&text, &link.full, &chars(&markup), link.start);
-            continue;
+            let open = format!("<tg-time unix=\"{unix}\" format=\"{format}\">");
+            return Ok(Some(tag(&open, "</tg-time>")));
         }
-        let Some(id) = url
+        let id = url
             .strip_prefix("tg://emoji?id=")
-            .and_then(|v| custom_emoji_id(Some(v)))
-        else {
+            .and_then(|v| custom_emoji_id(Some(v)));
+        Ok(id.map(|id| tag(&format!("<emoji id={id}>"), "</emoji>")))
+    }
+}
+
+/// Characters looked at or copied to replace links as pyrofork does where that isn't in place:
+/// more than any text Telegram takes needs.
+const LINK_WORK: usize = 1 << 23;
+
+/// Links to tags. pyrofork replaces the first text equal to the link from the link's position in
+/// the text before any replacement. That is the link itself, unless the text got shorter before it
+/// or an equal text was left before it; `work` bounds what is spent on those cases, and with none
+/// left each link is replaced in place.
+fn replace_links(text: Vec<Symbol>, mut work: usize) -> Result<Vec<Symbol>, ParseError> {
+    let open = Symbol::from('[');
+    let links = find_links(&text);
+    let mut out: Vec<Symbol> = Vec::with_capacity(text.len());
+    let mut copied = 0;
+    // The places in `out` where a text equal to a link could start.
+    let mut brackets: Vec<usize> = Vec::new();
+    let append = |out: &mut Vec<Symbol>, brackets: &mut Vec<usize>, part: &[Symbol]| {
+        let from = out.len();
+        let opens = part.iter().enumerate().filter(|(_, s)| **s == open);
+        brackets.extend(opens.map(|(i, _)| from + i));
+        out.extend_from_slice(part);
+    };
+    for (i, link) in links.iter().enumerate() {
+        let Some(markup) = link.markup(&text)? else {
             continue;
         };
-        text = replace_once(
-            &text,
-            &link.full,
-            &chars(&format!("<emoji id={id}>{label}</emoji>")),
-            link.start,
-        );
+        let start = link.full.start;
+        append(&mut out, &mut brackets, &text[copied..start]);
+        let full = &text[link.full.clone()];
+        let before = usize::from(link.is_emoji);
+        let first = brackets.partition_point(|b| *b < start + before);
+        let mut elsewhere = work > 0 && start > out.len();
+        for bracket in &brackets[first..] {
+            if elsewhere || work == 0 {
+                break;
+            }
+            let there = out[bracket - before..].iter().chain(&text[start..]);
+            let equal = there.zip(full).take_while(|(a, b)| a == b).count();
+            elsewhere = equal == full.len();
+            work = work.saturating_sub(equal + 1);
+        }
+        if elsewhere {
+            out.extend_from_slice(&text[start..]);
+            return replace_links_elsewhere(out, &text, &links[i..], work);
+        }
+        append(&mut out, &mut brackets, &markup);
+        copied = link.full.end;
     }
+    out.extend_from_slice(&text[copied..]);
+    Ok(out)
+}
 
-    let mut text: String = text.into_iter().collect();
-    for (placeholder, section) in &placeholders {
-        let placeholder: String = placeholder.iter().collect();
-        let section: String = section.iter().collect();
-        text = text.replace(&placeholder, &section);
+/// The rest of [`replace_links`] when one isn't replaced in place: `out` is the text so far.
+fn replace_links_elsewhere(
+    mut out: Vec<Symbol>,
+    text: &[Symbol],
+    links: &[Link],
+    mut work: usize,
+) -> Result<Vec<Symbol>, ParseError> {
+    for link in links {
+        let Some(markup) = link.markup(text)? else {
+            continue;
+        };
+        work = work.saturating_sub(out.len());
+        if work == 0 {
+            return replace_links(out, 0);
+        }
+        let full = &text[link.full.clone()];
+        if let Some(at) = find(&out, full, link.full.start, out.len()) {
+            out.splice(at..at + full.len(), markup);
+        }
     }
-    html::parse(&text)
+    Ok(out)
+}
+
+/// Parses Markdown (`strict` escapes HTML first, i.e. ParseMode::Markdown).
+pub fn parse(text: &str, strict: bool) -> Result<ParsedText, ParseError> {
+    if !has_markup(text) {
+        return Ok(ParsedText {
+            text: text.to_string(),
+            entities: Vec::new(),
+        });
+    }
+    let text = if strict {
+        html_escape(text)
+    } else {
+        text.to_string()
+    };
+    let text = blockquote_parser(&text);
+    let (symbols, sections) = take_code_sections(&text);
+    let symbols = replace_links(replace_delimiters(symbols), LINK_WORK)?;
+    html::parse(&restore_code_sections(&symbols, &sections))
 }
 
 /// Python's `str.splitlines()` line lengths (UTF-16 units, separators excluded).
