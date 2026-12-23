@@ -47,9 +47,11 @@ changes is marked **Breaking**.
   became 13.5 MB, and a message has room for 64. What the user writes now stays text (pyrofork
   replaces it too).
 - The Markdown and HTML parsers take time proportional to the text. Each delimiter and link copied
-  the whole text, so 64 KiB of `||` took seconds. The results are the same, with one exception: past
-  8 million characters of work on links that pyrofork replaces somewhere else than where they are
-  (no text of 4096 characters needs as much), the remaining links are replaced where they are.
+  the whole text, so 64 KiB of `||` took seconds. Placeholders aside, the results are the same for
+  every text of up to 4096 characters. In longer ones they can differ only when links aren't where
+  pyrofork looks for them (after a custom emoji or date whose tag is shorter than its Markdown, or
+  an equal text left before the link) and finding them takes more than 16 million characters of
+  work: the links after that are replaced where they are.
 
 ## 2026-12-12
 

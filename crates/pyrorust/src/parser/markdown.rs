@@ -134,13 +134,13 @@ fn take_code_sections(text: &str) -> (Vec<Symbol>, Vec<&str>) {
 /// The text with the code sections back in the place of their placeholders.
 fn restore_code_sections(text: &[Symbol], sections: &[&str]) -> String {
     let mut out = String::with_capacity(text.len());
-    let mut symbols = text.iter();
-    while let Some(&s) = symbols.next() {
+    let mut rest = text.iter();
+    while let Some(&s) = rest.next() {
         if let Some(c) = char::from_u32(s) {
             out.push(c);
         } else {
             out.push_str(sections.get((s - SECTION) as usize).unwrap_or(&""));
-            symbols.find(|s| **s == Symbol::from('}'));
+            rest.find(|s| **s == Symbol::from('}'));
         }
     }
     out
@@ -375,17 +375,45 @@ impl Link {
     }
 }
 
-/// Characters looked at or copied to replace links as pyrofork does where that isn't in place:
-/// more than any text Telegram takes needs.
-const LINK_WORK: usize = 1 << 23;
+/// The first place of `needle` in `text`, in time proportional to both (Knuth-Morris-Pratt).
+fn search<'a>(text: impl Iterator<Item = &'a Symbol>, needle: &[Symbol]) -> Option<usize> {
+    // For each prefix of the needle, the longest shorter one that ends it.
+    let mut shorter = vec![0; needle.len()];
+    let mut matched = 0;
+    for i in 1..needle.len() {
+        while matched > 0 && needle[i] != needle[matched] {
+            matched = shorter[matched - 1];
+        }
+        matched += usize::from(needle[i] == needle[matched]);
+        shorter[i] = matched;
+    }
+    matched = 0;
+    for (i, s) in text.enumerate() {
+        while matched > 0 && *s != needle[matched] {
+            matched = shorter[matched - 1];
+        }
+        matched += usize::from(*s == needle[matched]);
+        if matched == needle.len() {
+            return Some(i + 1 - matched);
+        }
+    }
+    None
+}
+
+/// What may be spent, in characters read or copied, on links that pyrofork may not replace where
+/// they are. A link costs at most the text as it is by then and twice the link. In 4096
+/// characters there are at most 682 links; with quotes, which grow the most (`>` and two line
+/// breaks become 27 characters), around fewer of them, that adds up to 11 million.
+const LINK_WORK: usize = 1 << 24;
 
 /// Links to tags. pyrofork replaces the first text equal to the link from the link's position in
 /// the text before any replacement. That is the link itself, unless the text got shorter before it
-/// or an equal text was left before it; `work` bounds what is spent on those cases, and with none
-/// left each link is replaced in place.
-fn replace_links(text: Vec<Symbol>, mut work: usize) -> Result<Vec<Symbol>, ParseError> {
+/// or an equal text was left before it. Once [`LINK_WORK`] is spent on those cases, the links are
+/// replaced where they are.
+fn replace_links(text: Vec<Symbol>) -> Result<Vec<Symbol>, ParseError> {
     let open = Symbol::from('[');
     let links = find_links(&text);
+    let mut work = LINK_WORK;
     let mut out: Vec<Symbol> = Vec::with_capacity(text.len());
     let mut copied = 0;
     // The places in `out` where a text equal to a link could start.
@@ -405,15 +433,17 @@ fn replace_links(text: Vec<Symbol>, mut work: usize) -> Result<Vec<Symbol>, Pars
         let full = &text[link.full.clone()];
         let before = usize::from(link.is_emoji);
         let first = brackets.partition_point(|b| *b < start + before);
-        let mut elsewhere = work > 0 && start > out.len();
-        for bracket in &brackets[first..] {
-            if elsewhere || work == 0 {
-                break;
+        let mut elsewhere = start > out.len();
+        if let Some(bracket) = brackets.get(first) {
+            let from = bracket - before;
+            let cost = out.len() - from + 2 * full.len();
+            if cost > work {
+                return replace_links_in_place(out, &text, start, &links[i..]);
             }
-            let there = out[bracket - before..].iter().chain(&text[start..]);
-            let equal = there.zip(full).take_while(|(a, b)| a == b).count();
-            elsewhere = equal == full.len();
-            work = work.saturating_sub(equal + 1);
+            work -= cost;
+            // Without the last character of the link, only a text before it can be found.
+            let there = out[from..].iter().chain(&full[..full.len() - 1]);
+            elsewhere = search(there, full).is_some();
         }
         if elsewhere {
             out.extend_from_slice(&text[start..]);
@@ -426,26 +456,55 @@ fn replace_links(text: Vec<Symbol>, mut work: usize) -> Result<Vec<Symbol>, Pars
     Ok(out)
 }
 
-/// The rest of [`replace_links`] when one isn't replaced in place: `out` is the text so far.
+/// The rest of [`replace_links`] from the first link that isn't replaced where it is: `out` is the
+/// text so far, with `text` from that link on at its end.
 fn replace_links_elsewhere(
     mut out: Vec<Symbol>,
     text: &[Symbol],
     links: &[Link],
     mut work: usize,
 ) -> Result<Vec<Symbol>, ParseError> {
+    // How much of the end of `out` is still the end of `text`.
+    let mut same = links.first().map_or(0, |l| text.len() - l.full.start);
+    for (i, link) in links.iter().enumerate() {
+        let Some(markup) = link.markup(text)? else {
+            continue;
+        };
+        let full = &text[link.full.clone()];
+        let cost = out.len() + 2 * full.len();
+        if cost > work {
+            out.truncate(out.len() - same);
+            return replace_links_in_place(out, text, text.len() - same, &links[i..]);
+        }
+        work -= cost;
+        let start = link.full.start.min(out.len());
+        if let Some(at) = search(out[start..].iter(), full).map(|p| start + p) {
+            same = same.min(out.len() - at - full.len());
+            out.splice(at..at + full.len(), markup);
+        }
+    }
+    Ok(out)
+}
+
+/// `out` and `text` from `copied` on, with the links from there replaced where they are.
+fn replace_links_in_place(
+    mut out: Vec<Symbol>,
+    text: &[Symbol],
+    mut copied: usize,
+    links: &[Link],
+) -> Result<Vec<Symbol>, ParseError> {
     for link in links {
         let Some(markup) = link.markup(text)? else {
             continue;
         };
-        work = work.saturating_sub(out.len());
-        if work == 0 {
-            return replace_links(out, 0);
-        }
-        let full = &text[link.full.clone()];
-        if let Some(at) = find(&out, full, link.full.start, out.len()) {
-            out.splice(at..at + full.len(), markup);
+        // One before `copied` was replaced already, or its place taken by another.
+        if link.full.start >= copied {
+            out.extend_from_slice(&text[copied..link.full.start]);
+            out.extend(markup);
+            copied = link.full.end;
         }
     }
+    out.extend_from_slice(&text[copied..]);
     Ok(out)
 }
 
@@ -463,9 +522,9 @@ pub fn parse(text: &str, strict: bool) -> Result<ParsedText, ParseError> {
         text.to_string()
     };
     let text = blockquote_parser(&text);
-    let (symbols, sections) = take_code_sections(&text);
-    let symbols = replace_links(replace_delimiters(symbols), LINK_WORK)?;
-    html::parse(&restore_code_sections(&symbols, &sections))
+    let (text, sections) = take_code_sections(&text);
+    let text = replace_links(replace_delimiters(text))?;
+    html::parse(&restore_code_sections(&text, &sections))
 }
 
 /// Python's `str.splitlines()` line lengths (UTF-16 units, separators excluded).

@@ -56,6 +56,11 @@ const LINKS: &[&str] = &[
     "[a](",
     "[a](\nb)",
     "[q\">](</a>)",
+    "[`](`)",
+    "[a](b**c**)",
+    "[a](<code>x</code>)",
+    "[<code>x</code>](b)",
+    "![<code>x</code>](tg://emoji?id=01)",
     "![",
     "[",
     "](",
@@ -127,6 +132,10 @@ const TEXT: &[&str] = &[
     "{",
     "}",
     "{0}",
+    "\u{1c}",
+    "\u{85}",
+    "\0",
+    "\u{10ffff}",
 ];
 const LINES: &[&str] = &[
     "\n",
@@ -156,6 +165,16 @@ fn generated(n: u64) -> String {
         _ => 1 + rng.below(30),
     };
     let mut text = String::new();
+    if n.is_multiple_of(1000) {
+        // As long as a message, and the links aren't where they were: the most work there is.
+        text.push_str("![x](tg://emoji?id=01)");
+        while text.chars().count() < 4050 {
+            let kind = kinds[rng.below(kinds.len())];
+            let from = if rng.below(2) == 0 { LINKS } else { kind };
+            text.push_str(rng.pick(from));
+        }
+        return text;
+    }
     for _ in 0..pieces {
         let kind = kinds[rng.below(kinds.len())];
         text.push_str(rng.pick(kind));
@@ -297,6 +316,49 @@ fn nested_placeholders_do_not_multiply() {
     }
 }
 
+/// The most work links can ask for in a text as long as a message: hundreds of them, none where it
+/// was, in a text that quotes make nine times longer. All are replaced as pyrofork does.
+#[test]
+fn links_of_a_long_message_are_replaced_as_recorded() {
+    let text = format!(
+        "![x](tg://emoji?id=01){}\n{}z",
+        "[`](`)".repeat(400),
+        ">\n\n".repeat(557)
+    );
+    assert_eq!(text.chars().count(), 4095);
+    let parsed = parse(&text, ParseMode::Default).unwrap();
+    assert_eq!((parsed.text.len(), parsed.entities.len()), (1121, 559));
+}
+
+/// Past the work allowed, links are replaced where they are: each by its own label and address.
+#[test]
+fn links_past_the_work_allowed_keep_their_own_labels() {
+    let links: String = (0..20_000).map(|i| format!("[l{i}](u{i}) ")).collect();
+    let parsed = parse(
+        &format!("![x](tg://emoji?id=0000000000000000001){links}"),
+        ParseMode::Default,
+    )
+    .unwrap();
+    let units: Vec<u16> = parsed.text.encode_utf16().collect();
+    let mut checked = 0;
+    for e in &parsed.entities {
+        let Some(url) = &e.url else { continue };
+        let at = e.offset as usize..(e.offset + e.length) as usize;
+        let label = String::from_utf16(&units[at]).unwrap();
+        assert_eq!(label.replace('l', "u"), *url);
+        checked += 1;
+    }
+    assert!(checked > 19_000, "{checked} links");
+
+    // The brackets left in the labels make no links with the text after them.
+    for repeats in [1000, 3000, 20_000] {
+        let text = format!("![x](tg://emoji?id=01){}", "[[`](`)".repeat(repeats));
+        let parsed = parse(&text, ParseMode::Default).unwrap();
+        let longest = parsed.entities.iter().map(|e| e.length).max();
+        assert_eq!(longest, Some(2), "{repeats} links");
+    }
+}
+
 /// The time for four times the text is about four times as long, up to 256 KiB: sixteen times when
 /// a pass copies or searches the whole text for each match.
 #[test]
@@ -346,19 +408,29 @@ fn time_grows_with_the_text() {
         // Below a millisecond the clock and the caches weigh more than the text.
         runs.min().unwrap().max(Duration::from_millis(1))
     };
-    for (start, unit) in patterns {
+    let check = |name: &str, text: &dyn Fn(usize) -> String| {
         let mut before: Option<Duration> = None;
         for size in [16, 64, 256] {
-            let repeats = (size * 1024 - start.len()) / unit.len();
-            let now = time(&(start.to_string() + &unit.repeat(repeats)));
+            let now = time(&text(size * 1024));
             if let Some(before) = before {
                 let ratio = now.as_secs_f64() / before.as_secs_f64();
                 assert!(
                     ratio < 10.0,
-                    "{start:?}{unit:?}: {size} KiB took {now:?}, a quarter {before:?}"
+                    "{name}: {size} KiB took {now:?}, a quarter {before:?}"
                 );
             }
             before = Some(now);
         }
+    };
+    for (start, unit) in patterns {
+        check(&format!("{start:?}{unit:?}"), &|size| {
+            start.to_string() + &unit.repeat((size - start.len()) / unit.len())
+        });
     }
+    // Few long links that aren't where they were, almost found at each place.
+    check("long links", &|size| {
+        let run = "[".repeat(size / 8);
+        let lines: String = (0..8).map(|i| format!("{run}](b{i})\n")).collect();
+        format!("![x](tg://emoji?id=0000000000000000001){lines}")
+    });
 }
