@@ -58,7 +58,8 @@ pub struct ClientConfig {
     /// Default parse mode of texts, at the start ([`Client::set_parse_mode`]
     /// changes it afterwards).
     pub parse_mode: ParseMode,
-    /// Flood waits up to this many seconds are waited out (negative: always).
+    /// Flood waits up to this many seconds are waited out (negative: always). Fetching the message
+    /// of a short update waits at least 10 seconds, because the caller cannot ask for it again.
     pub sleep_threshold: i64,
     /// When set, replaces the fixed flood wait thresholds of these methods; `None` keeps them
     /// (the value in brackets, in seconds). Same meaning as `sleep_threshold`: flood waits up to
@@ -308,6 +309,9 @@ type Packet = RawUpdate;
 /// Sees every updates container the session receives before anything else does: what it returns
 /// is handled, None drops it (see [`Client::set_update_gate`]).
 pub type UpdateGate = Arc<dyn Fn(enums::Updates) -> Option<enums::Updates> + Send + Sync>;
+
+/// Shortest flood wait threshold, in seconds, of the request behind a short update.
+const SHORT_UPDATE_SLEEP_THRESHOLD: i64 = 10;
 
 /// Topics kept for the messages of updates.
 const MAX_TOPIC_CACHE_SIZE: usize = 1000;
@@ -2218,7 +2222,12 @@ impl Client {
             qts: -1,
             qts_limit: None,
         };
-        let difference = match self.invoke(&request).await {
+        // Nobody can repeat this request for the caller: without the wait the message is lost.
+        let threshold = match self.inner.config.sleep_threshold {
+            always if always < 0 => always,
+            seconds => seconds.max(SHORT_UPDATE_SLEEP_THRESHOLD),
+        };
+        let difference = match self.invoke_with_sleep_threshold(&request, threshold).await {
             Ok(d) => d,
             Err(e) => {
                 tracing::warn!(error = %e, "unable to get the message of a short update");

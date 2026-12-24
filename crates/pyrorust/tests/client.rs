@@ -752,6 +752,87 @@ async fn short_messages_are_completed_with_get_difference() {
     client.stop().await;
 }
 
+/// Nobody can ask again for the message of a short update, so a brief flood wait is waited out even by a client that never
+/// waits (`sleep_threshold: 0`).
+#[tokio::test]
+async fn a_short_message_survives_a_brief_flood_wait_without_a_threshold() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let seen = calls.clone();
+    let server = FakeServer::start(
+        TransportKind::Abridged,
+        responder(move |r| {
+            (r.constructor_id() == functions::updates::GetDifference::CONSTRUCTOR_ID).then(|| {
+                if seen.fetch_add(1, Ordering::SeqCst) == 0 {
+                    return vec![Reply::Error(420, "FLOOD_WAIT_1".into())];
+                }
+                let difference: enums::updates::Difference = types::updates::Difference {
+                    topics: None,
+                    new_messages: vec![raw_message(7, peer_user(USER_ID), "short", false)],
+                    new_encrypted_messages: vec![],
+                    other_updates: vec![],
+                    chats: vec![],
+                    users: vec![raw_user(USER_ID, "Alice", Some("alice"), false)],
+                    state: types::updates::State {
+                        pts: 51,
+                        qts: 0,
+                        date: DATE,
+                        seq: 0,
+                        unread_count: 0,
+                    }
+                    .into(),
+                }
+                .into();
+                vec![Reply::Result(difference.to_bytes())]
+            })
+        }),
+    )
+    .await
+    .unwrap();
+    let dir = WorkDir::new("short-flood");
+    session_file(&dir, Some(BOT_ID));
+    let client = Client::new(ClientConfig {
+        sleep_threshold: 0,
+        ..config(&server, &dir)
+    });
+    client.start().await.unwrap();
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    client.add_handler(
+        Handler::message(
+            move |_client, message| {
+                let tx = tx.clone();
+                async move {
+                    tx.send(message).unwrap();
+                    Ok(())
+                }
+            },
+            Some(filters::text()),
+        ),
+        0,
+    );
+    let short: enums::Updates = types::UpdateShortMessage {
+        out: false,
+        mentioned: false,
+        media_unread: false,
+        silent: false,
+        id: 7,
+        user_id: USER_ID,
+        message: "short".into(),
+        pts: 51,
+        pts_count: 1,
+        date: DATE,
+        fwd_from: None,
+        via_bot_id: None,
+        reply_to: None,
+        entities: None,
+        ttl_period: None,
+    }
+    .into();
+    assert!(server.push(Reply::Body(short.to_bytes())));
+    assert_eq!(next(&mut rx).await.text.as_deref(), Some("short"));
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    client.stop().await;
+}
+
 #[tokio::test]
 async fn a_stopped_client_rejects_requests_and_keeps_its_session() {
     let server = FakeServer::start(TransportKind::Abridged, responder(|_| None))
