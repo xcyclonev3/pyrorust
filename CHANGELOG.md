@@ -8,6 +8,9 @@ changes is marked **Breaking**.
 
 ### Added
 
+- `Client::invoke_once` is public: a raw request without retries, for requests that must not reach
+  Telegram twice (making a chat, for example). `Client::invoke` sends a request again after a
+  timeout, a lost connection or a server error, when Telegram may already have done it.
 - `Client::set_request_gate` (`RequestGate`, `RequestInfo`, `Internal`): a hook that is told about
   every request before it leaves, in every session of the client (the account's own, media, other
   data centers and business connections), and may refuse it with `Err(reason)`. A refused request

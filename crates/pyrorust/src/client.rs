@@ -1174,7 +1174,12 @@ impl Client {
     }
 
     /// [`Client::invoke`] without retries, failing after `timeout`.
-    pub(crate) async fn invoke_once<R: RemoteCall>(
+    ///
+    /// For requests that must not reach Telegram twice, such as making a chat: after a timeout, a
+    /// lost connection or a server error (500, 503) Telegram may have done it all the same, so
+    /// check before sending it again. Flood waits up to [`ClientConfig::sleep_threshold`] are still
+    /// waited out, because Telegram refused those requests.
+    pub async fn invoke_once<R: RemoteCall>(
         &self,
         request: &R,
         timeout: Duration,

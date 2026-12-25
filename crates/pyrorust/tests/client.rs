@@ -1648,6 +1648,42 @@ async fn the_disconnect_handler_runs_on_lost_connections_and_stop() {
     assert_eq!(calls.load(Ordering::SeqCst), 2, "stop");
 }
 
+/// `invoke_once` sends a request a single time: an answer lost with the connection, or a server
+/// error, reaches the caller instead of a second request (which could make a second chat).
+#[tokio::test]
+async fn invoke_once_never_sends_a_request_again() {
+    for lost in [true, false] {
+        let sent = Arc::new(AtomicUsize::new(0));
+        let count = sent.clone();
+        let server = FakeServer::start(
+            TransportKind::Abridged,
+            responder(move |r| {
+                (r.constructor_id() == functions::help::GetNearestDc::CONSTRUCTOR_ID).then(|| {
+                    count.fetch_add(1, Ordering::SeqCst);
+                    if lost {
+                        vec![Reply::Close]
+                    } else {
+                        vec![Reply::Error(500, "INTERNAL".into())]
+                    }
+                })
+            }),
+        )
+        .await
+        .unwrap();
+        let dir = WorkDir::new("invoke-once");
+        let client = started(&server, &dir).await;
+        let timeout = std::time::Duration::from_secs(5);
+        let answer = client
+            .invoke_once(&functions::help::GetNearestDc {}, timeout)
+            .await;
+        assert!(answer.is_err(), "lost: {lost}");
+        // Longer than the pause before a retry.
+        tokio::time::sleep(std::time::Duration::from_millis(900)).await;
+        assert_eq!(sent.load(Ordering::SeqCst), 1, "lost: {lost}");
+        client.stop().await;
+    }
+}
+
 /// pyrogram's QR login reads `dispatcher.updates_queue` of a client that is only connected:
 /// `take_updates` hands the raw updates over once, and `initialize` then starts no workers.
 #[tokio::test]
